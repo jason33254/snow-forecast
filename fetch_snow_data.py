@@ -353,6 +353,7 @@ import http.client
 
 def parse_metno_daily(data, forecast_dates):
     daily_cm = {d: 0.0 for d in forecast_dates}
+    covered_days = set()
     covered_until = None
 
     for step in data.get("properties", {}).get("timeseries", []):
@@ -375,6 +376,10 @@ def parse_metno_daily(data, forecast_dates):
             continue
 
         covered_until = t_utc + dur
+        mid_jst = (t_utc + dur / 2).astimezone(JST).strftime("%Y-%m-%d")
+        if temp is not None and mid_jst in daily_cm:
+            covered_days.add(mid_jst)
+
         if precip <= 0 or temp is None:
             continue
 
@@ -390,12 +395,10 @@ def parse_metno_daily(data, forecast_dates):
         else:
             slr = 0.0
 
-        if slr > 0:
-            mid_jst = (t_utc + dur / 2).astimezone(JST).strftime("%Y-%m-%d")
-            if mid_jst in daily_cm:
-                daily_cm[mid_jst] += precip * slr
+        if slr > 0 and mid_jst in daily_cm:
+            daily_cm[mid_jst] += precip * slr
 
-    return [round(daily_cm[d], 1) for d in forecast_dates]
+    return [round(daily_cm[d], 1) if d in covered_days else None for d in forecast_dates]
 
 
 def fetch_metno_all(resorts, forecast_dates):
@@ -473,6 +476,15 @@ def clean_series(arr, length, fallback=None):
         if v is None:
             v = fallback[i] if (fallback and i < len(fallback)) else 0.0
         out.append(round(float(v), 1))
+    return out
+
+
+def parse_optional_series(arr, length):
+    """Preserve None for missing/unavailable model days instead of coercing to 0.0."""
+    out = []
+    for i in range(length):
+        v = arr[i] if (arr and i < len(arr)) else None
+        out.append(round(float(v), 1) if v is not None else None)
     return out
 
 
@@ -573,25 +585,27 @@ def main():
         dd = d_item["daily"]
         dh = d_item["hourly"]
 
-        best_snow = clean_series(md.get("snowfall_sum_best_match"), n_days)
-        jma_snow = clean_series(md.get("snowfall_sum_jma_seamless"), n_days, fallback=best_snow)
-        ecmwf_snow = clean_series(md.get("snowfall_sum_ecmwf_ifs025"), n_days, fallback=best_snow)
-        gfs_snow = clean_series(md.get("snowfall_sum_gfs_seamless"), n_days, fallback=best_snow)
+        best_snow = parse_optional_series(md.get("snowfall_sum_best_match"), n_days)
+        jma_snow = parse_optional_series(md.get("snowfall_sum_jma_seamless"), n_days)
+        ecmwf_snow = parse_optional_series(md.get("snowfall_sum_ecmwf_ifs025"), n_days)
+        gfs_snow = parse_optional_series(md.get("snowfall_sum_gfs_seamless"), n_days)
 
-        # MET Norway is forecast-only; prepend past 72h actual/best_match for uniform 10-day timeline
-        if metno_7d is not None:
+        # MET Norway is forecast-only; prepend past 72h best_match only if MET Norway succeeded,
+        # otherwise keep None so unavailable sources are NEVER counted as 0 in consensus.
+        if metno_7d is not None and any(v is not None for v in metno_7d):
             metno_snow = best_snow[:past_days] + metno_7d
         else:
-            metno_snow = list(best_snow)
+            metno_snow = [None] * n_days
 
-        # Multi-source Consensus: average across independent models
+        # Multi-source Consensus: average ONLY across models that actually reported data
         consensus_snow = []
         for i in range(n_days):
             if i < past_days:
-                vals = [best_snow[i], jma_snow[i], ecmwf_snow[i], gfs_snow[i]]
+                raw_vals = [best_snow[i], jma_snow[i], ecmwf_snow[i], gfs_snow[i]]
             else:
-                vals = [jma_snow[i], ecmwf_snow[i], gfs_snow[i], metno_snow[i]]
-            consensus_snow.append(round(sum(vals) / len(vals), 1))
+                raw_vals = [jma_snow[i], ecmwf_snow[i], gfs_snow[i], metno_snow[i]]
+            vals = [v for v in raw_vals if v is not None]
+            consensus_snow.append(round(sum(vals) / len(vals), 1) if vals else None)
 
         all_tmax = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_max_best_match", [None] * n_days)]
         all_tmin = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_min_best_match", [None] * n_days)]
@@ -618,17 +632,21 @@ def main():
             all_depth_cm.append(round(max(slice_d) * 100.0, 1) if slice_d else 0.0)
             all_flh_m.append(round(sum(slice_f) / len(slice_f)) if slice_f else 0)
 
+        def sum_optional(seq):
+            valid = [v for v in seq if v is not None]
+            return round(sum(valid), 1) if valid else None
+
         past_snow = consensus_snow[:past_days]
         fcst_snow = consensus_snow[past_days:]
         fcst_depth = all_depth_cm[past_days:]
         depth_7d_max = max([base_depth_cm] + fcst_depth) if fcst_depth else base_depth_cm
 
         totals_by_model = {
-            "consensus": round(sum(fcst_snow), 1),
-            "jma": round(sum(jma_snow[past_days:]), 1),
-            "ecmwf": round(sum(ecmwf_snow[past_days:]), 1),
-            "gfs": round(sum(gfs_snow[past_days:]), 1),
-            "metno": round(sum(metno_snow[past_days:]), 1),
+            "consensus": sum_optional(fcst_snow),
+            "jma": sum_optional(jma_snow[past_days:]),
+            "ecmwf": sum_optional(ecmwf_snow[past_days:]),
+            "gfs": sum_optional(gfs_snow[past_days:]),
+            "metno": sum_optional(metno_snow[past_days:]),
         }
 
         results.append({
@@ -641,8 +659,8 @@ def main():
                 "metno": metno_snow,
             },
             "totals_7d_by_model": totals_by_model,
-            "past_72h_cm": round(sum(past_snow), 1),
-            "total_7d_cm": totals_by_model["consensus"],
+            "past_72h_cm": sum_optional(past_snow) or 0.0,
+            "total_7d_cm": totals_by_model["consensus"] or 0.0,
             "base_depth_cm": base_depth_cm,
             "all_daily_depth_cm": all_depth_cm,
             "depth_7d_max_cm": depth_7d_max,
@@ -681,12 +699,13 @@ def main():
     synced = sync_embedded_html(os.path.join(base_dir, "index.html"), payload)
 
     print(f"Done! {len(results)} resorts across {len(jma_bulletins)} prefectures | Synced index.html: {synced}")
+    fmt_v = lambda v: f"{v:5.1f}" if v is not None else "  N/A"
     top = sorted(results, key=lambda r: r["total_7d_cm"], reverse=True)[:10]
     for i, r in enumerate(top, 1):
         t = r["totals_7d_by_model"]
         print(
-            f"{i:2d}. {r['name_en']:26s} ({r['pref']:9s}) | Cons:{t['consensus']:5.1f} "
-            f"| JMA:{t['jma']:5.1f} ECMWF:{t['ecmwf']:5.1f} GFS:{t['gfs']:5.1f} MET:{t['metno']:5.1f}"
+            f"{i:2d}. {r['name_en']:26s} ({r['pref']:9s}) | Cons:{fmt_v(t['consensus'])} "
+            f"| JMA:{fmt_v(t['jma'])} ECMWF:{fmt_v(t['ecmwf'])} GFS:{fmt_v(t['gfs'])} MET:{fmt_v(t['metno'])}"
         )
 
 
