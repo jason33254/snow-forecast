@@ -1578,6 +1578,7 @@
     }
     .trail-ext-links {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
@@ -1587,6 +1588,54 @@
       font-weight: 600;
     }
     .trail-ext-links a:hover { text-decoration: underline; }
+    .gerende-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--border));
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .gerende-cta-btn:hover {
+      background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+      border-color: var(--accent);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .gerende-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: var(--accent);
+      color: #ffffff;
+      line-height: 1.35;
+    }
+    .gerende-badge.img {
+      background: #0d9488;
+    }
+    .gerende-badge.web {
+      background: var(--text-secondary);
+    }
+    .detail-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .leaflet-popup-content-wrapper {
       background: var(--surface) !important;
       color: var(--text) !important;
@@ -1837,6 +1886,12 @@
             <span class="card-title-ja" id="trail-map-subtitle">スキー場ゲレンデ・コースマップ (OpenSnowMap)</span>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <a id="btn-gerende-map" href="#" target="_blank" rel="noopener" class="gerende-cta-btn hidden" title="Open Official Gerende Map (公式ゲレンデマップ)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              <span id="btn-gerende-label">Official Gerende Map ゲレンデマップ</span>
+              <span id="btn-gerende-badge" class="gerende-badge">PDF</span>
+              <span aria-hidden="true">↗</span>
+            </a>
             <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
               <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;">Topo + Pistes 地形図</button>
               <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;">Satellite 航空写真</button>
@@ -3525,6 +3580,16 @@
         </div>
       ` : "";
 
+      const gm = getGerendeMapInfo(r.id);
+      const gerendeBtnHtml = gm ? `
+        <a href="${gm.primaryUrl}" target="_blank" rel="noopener" class="gerende-cta-btn" style="padding:5px 9px; font-size:11.5px;" title="${gm.tooltip}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Gerende Map</span>
+          <span class="gerende-badge ${gm.badgeCls}">${gm.badge}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ` : "";
+
       return `
         <div class="card-header">
           <div class="card-title-wrap">
@@ -3547,10 +3612,13 @@
               <h3 class="detail-name-ja">${r.name_ja}</h3>
               <div class="detail-name-en">${r.name_en} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
             </div>
-            <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-              <span>Trail Map ↓</span>
-            </button>
+            <div class="detail-head-actions">
+              ${gerendeBtnHtml}
+              <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                <span>Trail Map ↓</span>
+              </button>
+            </div>
           </div>
 
           <div class="metric-quad">
@@ -4135,6 +4203,118 @@
     // =========================================================================
     // 12B. INTERACTIVE SKI RESORT TRAIL & PISTE MAP (LEAFLET + OPENSNOWMAP)
     // =========================================================================
+    // OFFICIAL GERENDE MAP DIRECTORY (65 ski resorts — verified PDF / Map / Web)
+    // =========================================================================
+    const GERENDE_MAPS = {
+      // Hokkaido (13)
+      niseko:            { pdf: "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_JA.pdf", page: "https://www.niseko.ne.jp/ja/map/" },
+      niseko_moiwa:      { pdf: "https://niseko-moiwa.jp/wp-content/themes/moiwa-ja/images/slopemap.pdf", page: "https://niseko-moiwa.jp/ja/slope/" },
+      rusutsu:           { img: "https://rusutsu.com/wp-content/uploads/trail-map-winter.jpg", page: "https://rusutsu.com/trail-map/" },
+      kiroro:            { img: "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_ja2.jpg", page: "https://www.kiroro.co.jp/ja/guide_map/" },
+      sapporo_kokusai:   { page: "https://www.sapporo-kokusai.jp/slopes/" },
+      teine:             { pdf: "https://sapporo-teine.com/snow/wp-content/themes/teine-snow/files/course/course_map.pdf", page: "https://sapporo-teine.com/snow/course" },
+      furano:            { pdf: "https://www.furanotourism.com/jp/bigkey/ski/pdf/map.pdf", page: "https://www.princehotels.co.jp/ski/furano/winter/coursemap/" },
+      asahidake:         { pdf: "https://asahidake.hokkaido.jp/topics/wp-content/themes/asahidake_custom/images/index/pdf/tasukaru_map.pdf", page: "https://asahidake.hokkaido.jp/ja/" },
+      kurodake:          { pdf: "https://www.rinyu.co.jp/kurodake/ski_slope/pdf/map-2025.pdf", page: "https://www.rinyu.co.jp/kurodake/ski_slope/" },
+      kamui:             { pdf: "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf", page: "https://www.kamui-skilinks.com/courses/" },
+      tomamu:            { pdf: "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-jp-02.pdf", page: "https://www.snowtomamu.jp/winter/ski/ski-slope/" },
+      sahoro:            { pdf: "https://sahoro-resort.com/download/g_map.pdf", page: "https://sahoro-resort.com/winter/ski/course-info" },
+      hakodate_nanae:    { page: "https://hakodate-nanae.jp/" },
+      // Tohoku (13)
+      hakkoda:           { page: "https://hakkoda-ropeway.jp/ski/" },
+      iwaki:             { pdf: "https://d3tm25asqtyj7x.cloudfront.net/documents/2606%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E4%B8%80%E9%83%A8%E4%BF%AE%E6%AD%A3.pdf", page: "https://aomorispring.com/ja/ski/mountain" },
+      appi:              { pdf: "https://www.appi.co.jp/snow-mountain-resort/assets/pdf/skiablearea2024-25.pdf", page: "https://www.appi.co.jp/snow-mountain-resort/course/" },
+      hachimantai:       { page: "https://www.hachimantai.co.jp/winter/shimokura/course/" },
+      shizukuishi:       { page: "https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/" },
+      geto:              { page: "https://www.getokogen.com/winter/01trail/" },
+      ani:               { page: "https://www.aniski.jp/ski/" },
+      nyuto:             { page: "https://www.tazawako-ski.com/cou/" },
+      gassan:            { page: "https://mt-gassan.com/snow/guide/" },
+      zao:               { pdf: "https://zaomountainresort.com/wp-content/uploads/2023/11/2024_jp_map2.pdf", page: "https://zaomountainresort.com/gerende/" },
+      miyagi_zao_eboshi: { page: "https://eboshi.co.jp/winter/condition/" },
+      nekoma:            { page: "https://www.nekoma.co.jp/liftguide/" },
+      grandeco:          { pdf: "https://grandecoresort.co.jp/wp-content/themes/snow/assets/images/course/GRANDECO_map.pdf", page: "https://grandecoresort.co.jp/snow/course/" },
+      // Niigata / Myoko (11)
+      myoko_suginohara:  { page: "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/" },
+      akakura:           { img: "https://akr-ski.com/wp-content/themes/akakurakanko/images/slope-map.webp", page: "https://akr-ski.com/slope/" },
+      lotte_arai:        { page: "https://www.lottehotel.com/arai-resort/ja/snow/slopes-map" },
+      seki_onsen:        { page: "https://www.sekionsen.jp/course.html" },
+      charmant_hiuchi:   { page: "https://charmant-hiuchi.jp/gelande/" },
+      kagura:            { pdf: "https://www.princehotels.co.jp/file.jsp?id=466162", page: "https://www.princehotels.co.jp/ski/kagura/winter/coursemap/" },
+      naeba:             { page: "https://www.princehotels.co.jp/ski/naeba/winter/coursemap/" },
+      gala_yuzawa:       { page: "https://gala.co.jp/winter/gelande/" },
+      ishiuchi_maruyama: { pdf: "https://ishiuchi.or.jp/winter/wp/wp-content/uploads/2025/12/25-26_ysl%EF%BC%86ishiuchi_%E3%83%9E%E3%83%83%E3%83%97.pdf", page: "https://ishiuchi.or.jp/winter/ski/lift-course/" },
+      maiko:             { page: "https://www.maiko-resort.com/winter/gelande.html" },
+      joetsu_kokusai:    { pdf: "https://jkokusai.co.jp/ski/wp-content/uploads/2022/11/gerende_map.pdf", page: "https://jkokusai.co.jp/ski/gelande_course/" },
+      // Nagano / Hakuba (11)
+      hakuba_norikura:   { pdf: "https://www.hakubavalley.com/cms/wp-content/uploads/2025/11/%E5%85%B1%E9%80%9AMAP23-24.pdf", page: "https://www.hakunori.com/gelande/" },
+      hakuba_tsugaike:   { pdf: "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2025/03/2024-25season_ol.pdf", page: "https://www.tsugaike.gr.jp/snow/gelande" },
+      hakuba_iwatake:    { pdf: "https://iwatake-mountain-resort.com/wp-content/uploads/2026/11/iwatake2026.pdf", page: "https://iwatake-mountain-resort.com/winter" },
+      hakuba_happo:      { pdf: "https://www.happo-one.jp/wp2019/wp-content/themes/happo-one2020/img/info/pamphlet/2026-2027/course_map.pdf", page: "https://www.happo-one.jp/info/pamphlet/" },
+      hakuba_goryu:      { pdf: "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_47.pdf", page: "https://www.hakubaescal.com/winter/gelande/" },
+      nozawa:            { pdf: "https://nozawaski.com/cms/wp-content/uploads/2026/11/Gerende2027-JP-web.pdf", page: "https://nozawaski.com/winter/course/" },
+      madarao:           { pdf: "https://www.madarao.jp/system/wp-content/uploads/2025/09/map2025_2026_sizeB4_20250909.pdf", page: "https://www.madarao.jp/ski/course" },
+      ryuoo:             { pdf: "https://ryuoo.com/zP7gL2nW/wp-content/uploads/2025/11/course-map.pdf", page: "https://ryuoo.com/winter/gelande/" },
+      shiga_kogen:       { pdf: "https://shigakogen-ski.or.jp/assets/pdf/shigakogen_map_jp.pdf", page: "https://shigakogen-ski.or.jp/" },
+      sugadaira:         { pdf: "https://sugadaira-snowresort.com/wp2/wp-content/uploads/2025/10/sugadaira_map.pdf", page: "https://sugadaira-snowresort.com/condition/" },
+      karuizawa:         { page: "https://www.princehotels.co.jp/ski/karuizawa/winter/coursemap/" },
+      // Kanto / Chubu (12)
+      tenjindaira:       { img: "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg", page: "https://tanigawadake-joch.com/en/mt-t/conditions/" },
+      kawaba:            { page: "https://www.kawaba.co.jp/gelande/course/" },
+      marunuma:          { pdf: "https://www.marunuma.jp/winter/wp/wp-content/uploads/2023/10/%E3%82%B3%E3%83%BC%E3%82%B9%E3%83%9E%E3%83%83%E3%83%97.pdf", page: "https://www.marunuma.jp/winter/course-map/" },
+      kusatsu:           { page: "https://www.932-onsen.com/winter/course/" },
+      hunter_mt:         { page: "https://www.hunter.co.jp/winter/course/" },
+      fujiten:           { page: "https://www.fujiten.net/slopeguide/" },
+      tateyama:          { page: "https://www.tateyama36.co.jp/course/" },
+      ichirino:          { page: "https://www.sam-hakusan.com/ichirino/course/" },
+      skijam:            { pdf: "https://jamresort.jp/wp-content/uploads/2026/06/jam_coursemap.pdf", page: "https://jamresort.jp/activity-white/course-guide/" },
+      takasu:            { pdf: "https://www.takasu.gr.jp/new_parts/images/gelande/dl_map.pdf", page: "https://www.takasu.gr.jp/gelande/" },
+      dynaland:          { pdf: "https://www.dynaland.co.jp/assets/img/gelande/map2024_l.pdf", page: "https://www.dynaland.co.jp/gelande/" },
+      washigatake:       { page: "https://ski.washigatake.jp/gelande/" },
+      // Kansai / West (5)
+      okuibuki:          { page: "https://www.okuibuki.co.jp/gelande/course/" },
+      biwako:            { img: "https://www.biwako-valley.com/wordpress/wp-content/uploads/2025/11/Coursemap_2025-2026%EF%BC%B7_large.jpg", page: "https://www.biwako-valley.com/w_season/openclose" },
+      hachikita:         { page: "https://www.hachi-hachikita.co.jp/hachikita/slope.html" },
+      daisen:            { page: "https://daisen-mountain.jp/snow-conditions" },
+      osorakan:          { pdf: "https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf", page: "https://osorakan.co.jp/winter/course/" },
+    };
+
+    function getGerendeMapInfo(resortId) {
+      const entry = GERENDE_MAPS[resortId];
+      if (!entry) return null;
+      if (entry.pdf) {
+        return {
+          primaryUrl: entry.pdf,
+          pageUrl: entry.page || null,
+          badge: "PDF",
+          badgeCls: "",
+          shortLabel: "Official Gerende Map (PDF)",
+          tooltip: "Open official Gerende Map PDF (公式ゲレンデマップ PDF)"
+        };
+      }
+      if (entry.img) {
+        return {
+          primaryUrl: entry.img,
+          pageUrl: entry.page || null,
+          badge: "MAP",
+          badgeCls: "img",
+          shortLabel: "Official Gerende Map",
+          tooltip: "Open high-resolution official Gerende Map (公式ゲレンデマップ画像)"
+        };
+      }
+      if (entry.page) {
+        return {
+          primaryUrl: entry.page,
+          pageUrl: null,
+          badge: "公式",
+          badgeCls: "web",
+          shortLabel: "Official Course Map",
+          tooltip: "Open official resort course & Gerende map page (公式コースマップ)"
+        };
+      }
+      return null;
+    }
+
     const trailMapCtrl = {
       map: null,
       baseLayers: {},
@@ -4205,13 +4385,32 @@
       if (!r) return;
 
       const vertDrop = Math.max(0, r.summit_m - r.base_m);
+      const gm = getGerendeMapInfo(r.id);
       const titleEl = document.getElementById("trail-map-title");
       const subEl = document.getElementById("trail-map-subtitle");
       const metaEl = document.getElementById("trail-map-meta");
       const extEl = document.getElementById("trail-ext-links");
+      const gmBtn = document.getElementById("btn-gerende-map");
+      const gmLabel = document.getElementById("btn-gerende-label");
+      const gmBadge = document.getElementById("btn-gerende-badge");
 
       if (titleEl) titleEl.textContent = `${r.name_ja} · Ski Resort Trail Map`;
       if (subEl) subEl.textContent = `${r.name_en} (${r.pref_ja} ${r.pref}) · OpenSnowMap Pistes & Lifts`;
+
+      if (gmBtn) {
+        if (gm) {
+          gmBtn.href = gm.primaryUrl;
+          gmBtn.title = gm.tooltip;
+          if (gmLabel) gmLabel.textContent = "Official Gerende Map ゲレンデマップ";
+          if (gmBadge) {
+            gmBadge.textContent = gm.badge;
+            gmBadge.className = gm.badgeCls ? `gerende-badge ${gm.badgeCls}` : "gerende-badge";
+          }
+          gmBtn.classList.remove("hidden");
+        } else {
+          gmBtn.classList.add("hidden");
+        }
+      }
 
       if (metaEl) {
         metaEl.innerHTML = `
@@ -4229,11 +4428,16 @@
       if (extEl) {
         const osmUrl = `https://www.opensnowmap.org/?zoom=14&lat=${r.lat}&lon=${r.lon}`;
         const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`;
-        extEl.innerHTML = `
-          <a href="${osmUrl}" target="_blank" rel="noopener">Open in OpenSnowMap ↗</a>
-          <span>·</span>
-          <a href="${gmapUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
-        `;
+        const links = [];
+        if (gm) {
+          links.push(`<a href="${gm.primaryUrl}" target="_blank" rel="noopener">${gm.shortLabel} ↗</a>`);
+          if (gm.pageUrl && gm.pageUrl !== gm.primaryUrl) {
+            links.push(`<a href="${gm.pageUrl}" target="_blank" rel="noopener">Official Course Page ↗</a>`);
+          }
+        }
+        links.push(`<a href="${osmUrl}" target="_blank" rel="noopener">OpenSnowMap ↗</a>`);
+        links.push(`<a href="${gmapUrl}" target="_blank" rel="noopener">Google Maps ↗</a>`);
+        extEl.innerHTML = links.join("<span>·</span>");
       }
 
       if (typeof L === "undefined") {
@@ -4250,6 +4454,7 @@
       trailMapCtrl.markersLayer.clearLayers();
       for (const item of state.resorts) {
         const isSel = item.id === r.id;
+        const itemGm = getGerendeMapInfo(item.id);
         const marker = L.circleMarker([item.lat, item.lon], {
           radius: isSel ? 9 : 5.5,
           color: isSel ? "#f59e0b" : "#ffffff",
@@ -4257,8 +4462,11 @@
           fillColor: isSel ? "#38bdf8" : "#0284c7",
           fillOpacity: isSel ? 0.95 : 0.72
         });
+        const popupGmLink = itemGm
+          ? `<div style="margin-top:6px; padding-top:5px; border-top:1px solid var(--border);"><a href="${itemGm.primaryUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none; font-size:11.5px;">${itemGm.shortLabel} ↗</a></div>`
+          : "";
         marker.bindPopup(`
-          <div style="min-width:165px;">
+          <div style="min-width:175px;">
             <div style="font-weight:800; font-size:13px;">${item.name_ja}</div>
             <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${item.name_en} · ${fmtElev(item.summit_m)}</div>
             <div style="font-family:var(--font-mono); font-size:11.5px;">
@@ -4266,6 +4474,7 @@
               Past 72h: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
               Snowpack: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(item.depth_7d_max_cm)}</strong>
             </div>
+            ${popupGmLink}
           </div>
         `);
         marker.on("click", () => {
