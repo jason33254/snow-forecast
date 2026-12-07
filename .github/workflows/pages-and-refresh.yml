@@ -1,0 +1,72 @@
+name: Update Snow Data & Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # Twice daily: 06:00 JST (21:00 UTC) and 18:00 JST (09:00 UTC)
+    - cron: "0 21 * * *"
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-snow-forecast"
+  cancel-in-progress: false
+
+jobs:
+  build-and-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh Open-Meteo past 72h + 7-day snow data
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 fetch_snow_data.py
+
+      - name: Commit updated snow snapshot
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet snow_data.json index.html; then
+            git add snow_data.json index.html
+            git commit -m "chore: refresh Open-Meteo snow forecast ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'))"
+            git push
+          else
+            echo "No snow data changes to commit."
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage static site artifact
+        run: |
+          mkdir -p _site
+          cp index.html snow_data.json japan_prefectures.json _site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  deploy:
+    needs: build-and-refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

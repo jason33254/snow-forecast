@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+_site/
+SNOW_FORECAST_Antigravity_Handoff.md
