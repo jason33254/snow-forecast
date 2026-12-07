@@ -2143,7 +2143,7 @@
         </div>
       </div>
 
-      <!-- Timeframe Mode Bar: Past 72h vs 7-Day Forecast vs 10-Day Combined -->
+      <!-- Timeframe Mode Bar: 7-Day Forecast vs 14-Day Forecast vs Past 72h vs Past 3d + 7d -->
       <div class="timeframe-bar">
         <div class="timeframe-left">
           <span class="timeframe-label" data-i18n="timelineLabel">Timeline</span>
@@ -2151,7 +2151,7 @@
             <button type="button" data-tf="forecast" class="seg-btn active" data-i18n="tfForecast">7-Day Forecast</button>
             <button type="button" data-tf="forecast14" class="seg-btn" data-i18n="tfForecast14">14-Day Forecast</button>
             <button type="button" data-tf="past72" class="seg-btn" data-i18n="tfPast72">Past 72h</button>
-            <button type="button" data-tf="combined" class="seg-btn" data-i18n="tfCombined">10-Day Total</button>
+            <button type="button" data-tf="combined" class="seg-btn" data-i18n="tfCombined">Past 3d + 7d</button>
           </div>
         </div>
         <div class="timeframe-hint num" id="timeframe-summary-hint">
@@ -3411,7 +3411,7 @@
         tfForecast: "7-Day Forecast",
         tfForecast14: "14-Day Forecast",
         tfPast72: "Past 72h",
-        tfCombined: "10-Day Total",
+        tfCombined: "Past 3d + 7d",
         top14d: "Top 14-Day Forecast",
         weatherSourceLabel: "Weather Source",
         srcConsensus: "Consensus",
@@ -3481,14 +3481,14 @@
         snowpackDepth: "Snowpack Depth",
         top7d: "Top 7-Day Forecast",
         topPast72: "Top Past 72h Actuals",
-        top10d: "Top 10-Day Total",
+        top10d: "Top Past 3d + 7d",
         topUpcoming7d: "Top Upcoming 7-Day",
         biggestDump: "Biggest Single-Day Dump",
         deepestBase: "Deepest Projected Base",
         deepestCurrentBase: "Deepest Current Base",
         freshSnow72: "Fresh Snow (≥3 cm Past 72h)",
         winPast72Total: "Past 72h Total",
-        win10dCombined: "10-Day Combined",
+        win10dCombined: "Past 3d + 7d",
         winOnlyPast: "Past 72h Only",
         winOnlyForecast: "Next 7 Days Only",
         win7dTotal: "7-Day Total",
@@ -3516,7 +3516,7 @@
         tfForecast: "今後7日間",
         tfForecast14: "今後14日間",
         tfPast72: "過去72時間",
-        tfCombined: "10日間合計",
+        tfCombined: "過去3日＋今後7日",
         top14d: "今後14日間 最多降雪",
         weatherSourceLabel: "気象ソース",
         srcConsensus: "統合平均",
@@ -3586,14 +3586,14 @@
         snowpackDepth: "積雪深推移",
         top7d: "今後7日間 最多降雪",
         topPast72: "過去72時間 最多実績",
-        top10d: "10日間 合計最多",
+        top10d: "過去3日＋今後7日 最多",
         topUpcoming7d: "今後7日間 最多予報",
         biggestDump: "最大日降雪ピーク",
         deepestBase: "最大予想積雪深",
         deepestCurrentBase: "現在最大積雪深",
         freshSnow72: "新雪エリア (過去72h ≥3cm)",
         winPast72Total: "過去3日間合計",
-        win10dCombined: "10日間合計",
+        win10dCombined: "過去3日＋今後7日",
         winOnlyPast: "過去3日間のみ",
         winOnlyForecast: "今後7日間のみ",
         win7dTotal: "7日間合計",
@@ -3621,7 +3621,7 @@
         tfForecast: "未來7天預報",
         tfForecast14: "未來14天預報",
         tfPast72: "過去72小時",
-        tfCombined: "10天總計",
+        tfCombined: "過去3天＋未來7天",
         top14d: "未來14天最多降雪",
         weatherSourceLabel: "氣象來源",
         srcConsensus: "綜合平均",
@@ -3691,14 +3691,14 @@
         snowpackDepth: "積雪深度",
         top7d: "未來7天最多降雪",
         topPast72: "過去72小時最多實績",
-        top10d: "10天總降雪冠軍",
+        top10d: "過去3天＋未來7天 最多",
         topUpcoming7d: "未來7天最多預報",
         biggestDump: "單日最大暴雪",
         deepestBase: "最深預測積雪",
         deepestCurrentBase: "目前最深積雪",
         freshSnow72: "新雪雪場 (過去72h ≥3cm)",
         winPast72Total: "過去3天總計",
-        win10dCombined: "10天合計",
+        win10dCombined: "過去3天＋未來7天",
         winOnlyPast: "僅過去3天",
         winOnlyForecast: "僅未來7天",
         win7dTotal: "7天總計",
@@ -5837,10 +5837,10 @@
           ? "過去72時間＋今後7日間の日別気象"
           : "Past 72h + 7-Day Conditions";
         const tot10Lbl = state.lang === "zh"
-          ? `10 天總計：${fmtSnow(r.total_10d_cm)}`
+          ? `過去3天＋未來7天：${fmtSnow(r.total_10d_cm)}`
           : state.lang === "ja"
-          ? `10日間合計: ${fmtSnow(r.total_10d_cm)}`
-          : `10-Day Total: ${fmtSnow(r.total_10d_cm)}`;
+          ? `過去3日＋今後7日: ${fmtSnow(r.total_10d_cm)}`
+          : `Past 3d + 7d: ${fmtSnow(r.total_10d_cm)}`;
 
         stripSectionHtml = `
           <div>
@@ -6086,16 +6086,6 @@
         : state.lang === "ja"
         ? "マルチ気象モデル 7日間比較"
         : "Multi-Source 7-Day Comparison";
-      const dayStripTitle = state.lang === "zh"
-        ? "過去 72 小時＋未來 7 天每日天氣"
-        : state.lang === "ja"
-        ? "過去72時間＋今後7日間の日別気象"
-        : "Past 72h + 7-Day Conditions";
-      const total10dLbl = state.lang === "zh"
-        ? `10 天總計：${fmtSnow(r.total_10d_cm)}`
-        : state.lang === "ja"
-        ? `10日間合計: ${fmtSnow(r.total_10d_cm)}`
-        : `10-Day Total: ${fmtSnow(r.total_10d_cm)}`;
 
       return `
         <div class="card-header">
