@@ -1,33 +1,29 @@
-# Japan Ski Resorts — Past 72h & 7-Day Snow Forecast
+# Japan Ski Resorts — Multi-Source Past 72h & 7-Day Snow Forecast
 
-Bilingual (**Japanese / English**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, 7-day forecast, and snowpack depth tracker across **35 ski resorts** in Japan — powered by **Open-Meteo**.
+Bilingual (**Japanese / English**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, 7-day forecast, and snowpack depth tracker across **65 ski resorts in 20 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
 
 **Live Site**: https://jason33254.github.io/snow-forecast/
 
-## Features
+## Weather Data Sources
 
-- **Interactive 46-Prefecture Japan Map with Smooth Click-to-Zoom**
-  - Choropleth shading by snowfall intensity across all 11 tracked ski prefectures (Hokkaido, Aomori, Iwate, Akita, Yamagata, Fukushima, Niigata, Nagano, Gunma, Gifu, Shiga).
-  - Click any highlighted prefecture directly on the map (or choose from the prefecture picker) to smoothly zoom into that prefecture.
-  - Zero-overlap two-column callout pills with elbow leader lines and unobstructed clickable resort pins, plus a quick-select Prefecture Resort Tray below the map.
-- **Past 72h vs. 7-Day Forecast vs. 10-Day Timeline**
-  - Powered by Open-Meteo `past_days=3&forecast_days=7` with upper-mountain elevation downscaling (`forecast_elev_m`).
-  - Switch seamlessly between **7-Day Forecast**, **Past 72h Actuals**, and **10-Day Combined** across KPIs, map choropleth, resort timeline charts, and the daily snowfall matrix.
-- **Top 10 Powder Ranking Card**
-  - Japanese social-graphic inspired ranking card supporting Weekday Powder (Mon–Fri), 7-Day Forecast, Past 72h Actuals, Single-Day Peak, and Deepest Snowpack modes with one-click text copy.
-- **Live Browser Refresh & Automated Twice-Daily Updates**
-  - Click **Refresh Live** in the UI to pull fresh Open-Meteo data on demand.
-  - GitHub Actions (`pages-and-refresh.yml`) automatically runs `fetch_snow_data.py` twice daily (06:00 & 18:00 JST), updates `snow_data.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages.
+1. **Open-Meteo Multi-Model NWP** (elevation-downscaled upper-mountain models):
+   - **JMA MSM/GSM** (`jma_seamless`) — Japan Meteorological Agency
+   - **ECMWF IFS** (`ecmwf_ifs025`) — European Centre for Medium-Range Weather Forecasts
+   - **NOAA GFS** (`gfs_seamless`) — US Global Forecast System
+   - **Open-Meteo Best Match** + hourly snow depth & freezing level height
+2. **MET Norway Locationforecast 2.0 (Yr.no)** (`api.met.no`) — Independent Norwegian Meteorological Institute precipitation & altitude temperature model
+3. **Japan Meteorological Agency Official Public Forecast** (`www.jma.go.jp/bosai/forecast`) — Live official Japanese weather bulletins from 20 local JMA meteorological offices
+4. **Multi-Source Consensus (`Consensus 統合`)** — Blended mean across JMA, ECMWF, NOAA GFS, and MET Norway with per-resort model spread comparison
 
-## Local Refresh
+## Coverage — 65 Resorts Across 20 Prefectures
 
-Requires only Python 3 (standard library only, no `pip install`):
+- **Hokkaido 北海道 (13)**: Niseko United, Niseko Moiwa, Rusutsu, Kiroro, Sapporo Kokusai, Sapporo Teine, Furano, Asahidake, Kurodake, Kamui Ski Links, Hoshino Tomamu, Sahoro, Hakodate Nanae
+- **Tohoku 東北 (13 — Aomori, Iwate, Akita, Yamagata, Miyagi, Fukushima)**: Hakkoda, Mt. Iwaki / Aomori Spring, Appi Kogen, Hachimantai, Shizukuishi, Geto Kogen, Ani, Nyuto / Tazawako, Gassan, Zao Onsen, Miyagi Zao Eboshi, Nekoma Mountain, Grandeco
+- **Niigata / Myoko 新潟・妙高 (11)**: Myoko Suginohara, Akakura Kanko/Onsen, Lotte Arai, Seki Onsen, Charmant Hiuchi, Kagura, Naeba, GALA Yuzawa, Ishiuchi Maruyama, Maiko, Joetsu Kokusai
+- **Nagano / Hakuba 長野・白馬 (11)**: Hakuba Norikura/Cortina, Tsugaike, Iwatake, Happo-One, Goryu & 47, Nozawa Onsen, Madarao, Ryuoo Ski Park, Shiga Kogen, Sugadaira, Karuizawa Prince
+- **Kanto / Hokuriku / Chubu 関東・北陸・中部 (12 — Gunma, Tochigi, Yamanashi, Toyama, Ishikawa, Fukui, Gifu)**: Tenjindaira, Kawaba, Marunuma Kogen, Kusatsu Onsen, Hunter Mountain Shiobara, Fujiten, Tateyama Sanroku, Hakusan Ichirino, Ski Jam Katsuyama, Takasu Snow Park, Dynaland, Washigatake
+- **Kansai / Western Japan 関西・中国 (5 — Shiga, Hyogo, Tottori, Hiroshima)**: Gransnow Okuibuki, Biwako Valley, Hachi / Hachikita Kogen, Daisen White Resort, Osorakan Snow Park
 
-```bash
-python3 fetch_snow_data.py
-```
+## Automated Updates
 
-## Attribution
-
-- Weather data by [Open-Meteo.com](https://open-meteo.com/)
-- Simplified Japan prefecture boundaries derived from [dataofjapan/land](https://github.com/dataofjapan/land)
+GitHub Actions (`.github/workflows/pages-and-refresh.yml`) runs `python3 fetch_snow_data.py` (Python 3 stdlib only) twice daily at **06:00 & 18:00 JST**, updates `snow_data.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages automatically.

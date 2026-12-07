@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
-"""Fetch real past 72h (past_days=3) + 7-day snowfall forecast and snow depth
-accumulation from Open-Meteo for 35 major ski resorts across Japan.
+"""Multi-source Japan ski resort snow data pipeline.
+
+Fetches elevation-adjusted past 72h (past_days=3) + 7-day snow forecasts
+for 65 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+
+  1. Open-Meteo Multi-Model NWP API (4 models):
+     - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
+     - ECMWF IFS (European Centre: ecmwf_ifs025)
+     - NOAA GFS (US Global Forecast System: gfs_seamless)
+     - Open-Meteo Best Match (best_match) + hourly snow_depth & freezing_level_height
+  2. MET Norway Locationforecast 2.0 (api.met.no / Yr.no):
+     - Independent Norwegian Meteorological Institute precipitation & altitude temp model
+  3. Japan Meteorological Agency Official Public Forecast (www.jma.go.jp/bosai/forecast):
+     - Official prefecture-level Japanese weather bulletins from 20 local JMA offices
 
 Outputs:
-  - snow_data.json: Full structured JSON payload (past 3 days + 7-day forecast)
-  - index.html: Updates the embedded inline snapshot block if markers exist
+  - snow_data.json: Full structured multi-source JSON snapshot
+  - index.html: Auto-syncs the compact inline snapshot between markers if present
 """
 
 import json
@@ -12,85 +24,329 @@ import os
 import re
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 PAST_DAYS = 3
 FORECAST_DAYS = 7
+USER_AGENT = "JapanSnowForecast/3.0 (https://github.com/jason33254/snow-forecast)"
+JST = timezone(timedelta(hours=9))
 
 RESORTS = [
-    # Hokkaido
+    # =========================================================================
+    # HOKKAIDO 北海道 (13 resorts)
+    # =========================================================================
     {"id": "niseko", "name_ja": "ニセコユナイテッド", "name_en": "Niseko United", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.862, "lon": 140.699, "base_m": 255, "summit_m": 1200, "forecast_elev_m": 1000},
+    {"id": "niseko_moiwa", "name_ja": "ニセコモイワスキーリゾート", "name_en": "Niseko Moiwa", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.845, "lon": 140.625, "base_m": 300, "summit_m": 800, "forecast_elev_m": 700},
     {"id": "rusutsu", "name_ja": "ルスツリゾート", "name_en": "Rusutsu Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.754, "lon": 140.902, "base_m": 400, "summit_m": 994, "forecast_elev_m": 850},
     {"id": "kiroro", "name_ja": "キロロスノーワールド", "name_en": "Kiroro Snow World", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.063, "lon": 140.985, "base_m": 570, "summit_m": 1180, "forecast_elev_m": 1000},
+    {"id": "sapporo_kokusai", "name_ja": "札幌国際スキー場", "name_en": "Sapporo Kokusai", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.074, "lon": 141.078, "base_m": 630, "summit_m": 1100, "forecast_elev_m": 960},
+    {"id": "teine", "name_ja": "サッポロテイネ", "name_en": "Sapporo Teine", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.076, "lon": 141.195, "base_m": 340, "summit_m": 1023, "forecast_elev_m": 880},
     {"id": "furano", "name_ja": "富良野スキー場", "name_en": "Furano", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.332, "lon": 142.345, "base_m": 235, "summit_m": 1074, "forecast_elev_m": 900},
     {"id": "asahidake", "name_ja": "大雪山旭岳", "name_en": "Asahidake", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.663, "lon": 142.854, "base_m": 1100, "summit_m": 1600, "forecast_elev_m": 1500},
+    {"id": "kurodake", "name_ja": "大雪山黒岳", "name_en": "Kurodake", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.698, "lon": 142.920, "base_m": 1300, "summit_m": 1520, "forecast_elev_m": 1450},
     {"id": "kamui", "name_ja": "カムイスキーリンクス", "name_en": "Kamui Ski Links", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.733, "lon": 142.165, "base_m": 150, "summit_m": 751, "forecast_elev_m": 650},
     {"id": "tomamu", "name_ja": "星野リゾート トマム", "name_en": "Hoshino Tomamu", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.062, "lon": 142.625, "base_m": 540, "summit_m": 1239, "forecast_elev_m": 1050},
-    {"id": "teine", "name_ja": "サッポロテイネ", "name_en": "Sapporo Teine", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.076, "lon": 141.195, "base_m": 340, "summit_m": 1023, "forecast_elev_m": 880},
-    {"id": "kurodake", "name_ja": "大雪山黒岳", "name_en": "Kurodake", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.698, "lon": 142.920, "base_m": 1300, "summit_m": 1520, "forecast_elev_m": 1450},
+    {"id": "sahoro", "name_ja": "サホロリゾートスキー場", "name_en": "Sahoro Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.173, "lon": 142.785, "base_m": 410, "summit_m": 1030, "forecast_elev_m": 880},
+    {"id": "hakodate_nanae", "name_ja": "函館七飯スノーパーク", "name_en": "Hakodate Nanae", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.976, "lon": 140.708, "base_m": 331, "summit_m": 980, "forecast_elev_m": 850},
 
-    # Tohoku
+    # =========================================================================
+    # TOHOKU 東北 (13 resorts across 6 prefectures)
+    # =========================================================================
     {"id": "hakkoda", "name_ja": "八甲田・赤倉岳", "name_en": "Hakkoda (Mt. Akakura)", "region": "Tohoku", "region_ja": "東北", "pref": "Aomori", "pref_ja": "青森県", "lat": 40.659, "lon": 140.877, "base_m": 667, "summit_m": 1324, "forecast_elev_m": 1250},
     {"id": "iwaki", "name_ja": "岩木山・青森スプリング", "name_en": "Mt. Iwaki / Aomori Spring", "region": "Tohoku", "region_ja": "東北", "pref": "Aomori", "pref_ja": "青森県", "lat": 40.655, "lon": 140.304, "base_m": 380, "summit_m": 1247, "forecast_elev_m": 1100},
     {"id": "appi", "name_ja": "安比高原スキー場", "name_en": "Appi Kogen", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 40.002, "lon": 140.970, "base_m": 500, "summit_m": 1304, "forecast_elev_m": 1150},
     {"id": "hachimantai", "name_ja": "八幡平・茶臼岳", "name_en": "Hachimantai (Mt. Chausu)", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.956, "lon": 140.900, "base_m": 640, "summit_m": 1578, "forecast_elev_m": 1400},
-    {"id": "nyuto", "name_ja": "乳頭・たざわ湖", "name_en": "Nyuto / Tazawako", "region": "Tohoku", "region_ja": "東北", "pref": "Akita", "pref_ja": "秋田県", "lat": 39.776, "lon": 140.761, "base_m": 578, "summit_m": 1186, "forecast_elev_m": 1050},
+    {"id": "shizukuishi", "name_ja": "雫石スキー場", "name_en": "Shizukuishi", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.754, "lon": 140.961, "base_m": 440, "summit_m": 1170, "forecast_elev_m": 980},
     {"id": "geto", "name_ja": "夏油高原スキー場", "name_en": "Geto Kogen", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.217, "lon": 140.888, "base_m": 640, "summit_m": 1070, "forecast_elev_m": 980},
+    {"id": "ani", "name_ja": "阿仁スキー場", "name_en": "Ani Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Akita", "pref_ja": "秋田県", "lat": 39.974, "lon": 140.531, "base_m": 535, "summit_m": 1167, "forecast_elev_m": 1050},
+    {"id": "nyuto", "name_ja": "乳頭・たざわ湖", "name_en": "Nyuto / Tazawako", "region": "Tohoku", "region_ja": "東北", "pref": "Akita", "pref_ja": "秋田県", "lat": 39.776, "lon": 140.761, "base_m": 578, "summit_m": 1186, "forecast_elev_m": 1050},
     {"id": "gassan", "name_ja": "月山スキー場", "name_en": "Gassan", "region": "Tohoku", "region_ja": "東北", "pref": "Yamagata", "pref_ja": "山形県", "lat": 38.528, "lon": 140.025, "base_m": 1150, "summit_m": 1670, "forecast_elev_m": 1550},
     {"id": "zao", "name_ja": "蔵王温泉スキー場", "name_en": "Zao Onsen", "region": "Tohoku", "region_ja": "東北", "pref": "Yamagata", "pref_ja": "山形県", "lat": 38.165, "lon": 140.405, "base_m": 780, "summit_m": 1661, "forecast_elev_m": 1450},
+    {"id": "miyagi_zao_eboshi", "name_ja": "みやぎ蔵王えぼしリゾート", "name_en": "Miyagi Zao Eboshi", "region": "Tohoku", "region_ja": "東北", "pref": "Miyagi", "pref_ja": "宮城県", "lat": 38.133, "lon": 140.562, "base_m": 550, "summit_m": 1350, "forecast_elev_m": 1150},
     {"id": "nekoma", "name_ja": "ネコマ マウンテン", "name_en": "Nekoma Mountain", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.595, "lon": 140.036, "base_m": 520, "summit_m": 1338, "forecast_elev_m": 1150},
+    {"id": "grandeco", "name_ja": "グランデコスノーリゾート", "name_en": "Grandeco Snow Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.684, "lon": 140.130, "base_m": 1010, "summit_m": 1590, "forecast_elev_m": 1420},
 
-    # Niigata / Myoko
+    # =========================================================================
+    # NIIGATA / MYOKO 新潟・妙高 (11 resorts)
+    # =========================================================================
     {"id": "myoko_suginohara", "name_ja": "妙高杉ノ原スキー場", "name_en": "Myoko Suginohara", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.843, "lon": 138.148, "base_m": 731, "summit_m": 1855, "forecast_elev_m": 1550},
     {"id": "akakura", "name_ja": "赤倉観光・温泉", "name_en": "Akakura Kanko / Onsen", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.890, "lon": 138.172, "base_m": 740, "summit_m": 1500, "forecast_elev_m": 1300},
     {"id": "lotte_arai", "name_ja": "ロッテアライリゾート", "name_en": "Lotte Arai Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.993, "lon": 138.172, "base_m": 329, "summit_m": 1280, "forecast_elev_m": 1100},
     {"id": "seki_onsen", "name_ja": "関温泉スキー場", "name_en": "Seki Onsen", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.905, "lon": 138.151, "base_m": 900, "summit_m": 1200, "forecast_elev_m": 1120},
+    {"id": "charmant_hiuchi", "name_ja": "シャルマン火打スキー場", "name_en": "Charmant Hiuchi", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.968, "lon": 137.989, "base_m": 508, "summit_m": 1009, "forecast_elev_m": 920},
     {"id": "kagura", "name_ja": "かぐらスキー場", "name_en": "Kagura", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.863, "lon": 138.758, "base_m": 620, "summit_m": 1845, "forecast_elev_m": 1600},
     {"id": "naeba", "name_ja": "苗場スキー場", "name_en": "Naeba", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.791, "lon": 138.785, "base_m": 900, "summit_m": 1789, "forecast_elev_m": 1500},
     {"id": "gala_yuzawa", "name_ja": "GALA湯沢スキー場", "name_en": "GALA Yuzawa", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.951, "lon": 138.799, "base_m": 358, "summit_m": 1181, "forecast_elev_m": 1000},
+    {"id": "ishiuchi_maruyama", "name_ja": "石打丸山スキー場", "name_en": "Ishiuchi Maruyama", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.988, "lon": 138.802, "base_m": 256, "summit_m": 920, "forecast_elev_m": 780},
+    {"id": "maiko", "name_ja": "舞子スノーリゾート", "name_en": "Maiko Snow Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.007, "lon": 138.855, "base_m": 260, "summit_m": 920, "forecast_elev_m": 780},
+    {"id": "joetsu_kokusai", "name_ja": "上越国際スキー場", "name_en": "Joetsu Kokusai", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.032, "lon": 138.842, "base_m": 210, "summit_m": 1017, "forecast_elev_m": 820},
 
-    # Nagano / Hakuba
+    # =========================================================================
+    # NAGANO / HAKUBA 長野・白馬 (11 resorts)
+    # =========================================================================
     {"id": "hakuba_norikura", "name_ja": "白馬乗鞍・コルチナ", "name_en": "Hakuba Norikura / Cortina", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.774, "lon": 137.882, "base_m": 710, "summit_m": 1402, "forecast_elev_m": 1300},
+    {"id": "hakuba_tsugaike", "name_ja": "つがいけマウンテンリゾート", "name_en": "Hakuba Tsugaike", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.752, "lon": 137.868, "base_m": 800, "summit_m": 1704, "forecast_elev_m": 1480},
+    {"id": "hakuba_iwatake", "name_ja": "白馬岩岳スノーフィールド", "name_en": "Hakuba Iwatake", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.716, "lon": 137.867, "base_m": 750, "summit_m": 1289, "forecast_elev_m": 1180},
     {"id": "hakuba_happo", "name_ja": "白馬八方尾根", "name_en": "Hakuba Happo-One", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.702, "lon": 137.832, "base_m": 760, "summit_m": 1831, "forecast_elev_m": 1550},
     {"id": "hakuba_goryu", "name_ja": "白馬五竜・47", "name_en": "Hakuba Goryu & 47", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.663, "lon": 137.835, "base_m": 750, "summit_m": 1676, "forecast_elev_m": 1450},
     {"id": "nozawa", "name_ja": "野沢温泉スキー場", "name_en": "Nozawa Onsen", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.921, "lon": 138.452, "base_m": 565, "summit_m": 1650, "forecast_elev_m": 1450},
-    {"id": "shiga_kogen", "name_ja": "志賀高原・横手山", "name_en": "Shiga Kogen (Yokoteyama)", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.670, "lon": 138.528, "base_m": 1340, "summit_m": 2307, "forecast_elev_m": 2000},
     {"id": "madarao", "name_ja": "斑尾高原スキー場", "name_en": "Madarao Mountain", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.845, "lon": 138.299, "base_m": 910, "summit_m": 1305, "forecast_elev_m": 1180},
+    {"id": "ryuoo", "name_ja": "竜王スキーパーク", "name_en": "Ryuoo Ski Park", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.783, "lon": 138.451, "base_m": 850, "summit_m": 1930, "forecast_elev_m": 1680},
+    {"id": "shiga_kogen", "name_ja": "志賀高原・横手山", "name_en": "Shiga Kogen (Yokoteyama)", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.670, "lon": 138.528, "base_m": 1340, "summit_m": 2307, "forecast_elev_m": 2000},
+    {"id": "sugadaira", "name_ja": "菅平高原スノーリゾート", "name_en": "Sugadaira Kogen", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.529, "lon": 138.348, "base_m": 1250, "summit_m": 1650, "forecast_elev_m": 1520},
+    {"id": "karuizawa", "name_ja": "軽井沢プリンスホテルスキー場", "name_en": "Karuizawa Prince", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.337, "lon": 138.636, "base_m": 940, "summit_m": 1155, "forecast_elev_m": 1100},
 
-    # Central / Gunma / Gifu / Kansai
-    {"id": "tenjindaira", "name_ja": "谷川岳天神平", "name_en": "Tenjindaira (Tanigawadake)", "region": "Central / Kansai", "region_ja": "関東・中部・関西", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.814, "lon": 138.947, "base_m": 1319, "summit_m": 1502, "forecast_elev_m": 1450},
-    {"id": "kusatsu", "name_ja": "草津温泉スキー場", "name_en": "Kusatsu Onsen", "region": "Central / Kansai", "region_ja": "関東・中部・関西", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.628, "lon": 138.579, "base_m": 1245, "summit_m": 1600, "forecast_elev_m": 1500},
-    {"id": "takasu", "name_ja": "高鷲スノーパーク", "name_en": "Takasu Snow Park", "region": "Central / Kansai", "region_ja": "関東・中部・関西", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.993, "lon": 136.890, "base_m": 950, "summit_m": 1550, "forecast_elev_m": 1400},
-    {"id": "biwako", "name_ja": "びわ湖バレイ", "name_en": "Biwako Valley", "region": "Central / Kansai", "region_ja": "関東・中部・関西", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.220, "lon": 135.893, "base_m": 900, "summit_m": 1174, "forecast_elev_m": 1100},
+    # =========================================================================
+    # KANTO / HOKURIKU / CHUBU 関東・北陸・中部 (12 resorts across 7 prefectures)
+    # =========================================================================
+    {"id": "tenjindaira", "name_ja": "谷川岳天神平", "name_en": "Tenjindaira (Tanigawadake)", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.814, "lon": 138.947, "base_m": 1319, "summit_m": 1502, "forecast_elev_m": 1450},
+    {"id": "kawaba", "name_ja": "川場スキー場", "name_en": "Kawaba Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.737, "lon": 139.092, "base_m": 1250, "summit_m": 1870, "forecast_elev_m": 1680},
+    {"id": "marunuma", "name_ja": "丸沼高原スキー場", "name_en": "Marunuma Kogen", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.821, "lon": 139.327, "base_m": 1400, "summit_m": 2000, "forecast_elev_m": 1800},
+    {"id": "kusatsu", "name_ja": "草津温泉スキー場", "name_en": "Kusatsu Onsen", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.628, "lon": 138.579, "base_m": 1245, "summit_m": 1600, "forecast_elev_m": 1500},
+    {"id": "hunter_mt", "name_ja": "ハンターマウンテン塩原", "name_en": "Hunter Mountain Shiobara", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Tochigi", "pref_ja": "栃木県", "lat": 36.960, "lon": 139.776, "base_m": 1138, "summit_m": 1638, "forecast_elev_m": 1500},
+    {"id": "fujiten", "name_ja": "ふじてんスノーリゾート", "name_en": "Fujiten Snow Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Yamanashi", "pref_ja": "山梨県", "lat": 35.424, "lon": 138.685, "base_m": 1285, "summit_m": 1485, "forecast_elev_m": 1420},
+    {"id": "tateyama", "name_ja": "立山山麓スキー場", "name_en": "Tateyama Sanroku", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Toyama", "pref_ja": "富山県", "lat": 36.578, "lon": 137.434, "base_m": 580, "summit_m": 1188, "forecast_elev_m": 1050},
+    {"id": "ichirino", "name_ja": "白山一里野温泉スキー場", "name_en": "Hakusan Ichirino", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Ishikawa", "pref_ja": "石川県", "lat": 36.265, "lon": 136.685, "base_m": 550, "summit_m": 1050, "forecast_elev_m": 950},
+    {"id": "skijam", "name_ja": "スキージャム勝山", "name_en": "Ski Jam Katsuyama", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Fukui", "pref_ja": "福井県", "lat": 36.077, "lon": 136.564, "base_m": 610, "summit_m": 1320, "forecast_elev_m": 1180},
+    {"id": "takasu", "name_ja": "高鷲スノーパーク", "name_en": "Takasu Snow Park", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.993, "lon": 136.890, "base_m": 950, "summit_m": 1550, "forecast_elev_m": 1400},
+    {"id": "dynaland", "name_ja": "ダイナランド", "name_en": "Dynaland", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.984, "lon": 136.879, "base_m": 950, "summit_m": 1430, "forecast_elev_m": 1320},
+    {"id": "washigatake", "name_ja": "鷲ヶ岳スキー場", "name_en": "Washigatake", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.951, "lon": 136.909, "base_m": 850, "summit_m": 1250, "forecast_elev_m": 1150},
+
+    # =========================================================================
+    # KANSAI / WESTERN JAPAN 関西・中国 (5 resorts across 4 prefectures)
+    # =========================================================================
+    {"id": "okuibuki", "name_ja": "グランスノー奥伊吹", "name_en": "Gransnow Okuibuki", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.490, "lon": 136.374, "base_m": 750, "summit_m": 1250, "forecast_elev_m": 1120},
+    {"id": "biwako", "name_ja": "びわ湖バレイ", "name_en": "Biwako Valley", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.220, "lon": 135.893, "base_m": 900, "summit_m": 1174, "forecast_elev_m": 1100},
+    {"id": "hachikita", "name_ja": "ハチ・ハチ北高原", "name_en": "Hachi / Hachikita Kogen", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.402, "lon": 134.565, "base_m": 580, "summit_m": 1221, "forecast_elev_m": 1080},
+    {"id": "daisen", "name_ja": "だいせんホワイトリゾート", "name_en": "Daisen White Resort", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Tottori", "pref_ja": "鳥取県", "lat": 35.391, "lon": 133.532, "base_m": 750, "summit_m": 1265, "forecast_elev_m": 1120},
+    {"id": "osorakan", "name_ja": "恐羅漢スノーパーク", "name_en": "Osorakan Snow Park", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 34.598, "lon": 132.129, "base_m": 880, "summit_m": 1346, "forecast_elev_m": 1220},
 ]
 
+# Official JMA prefecture forecast office codes + preferred mountain/ski sub-area keywords
+JMA_PREF_CONFIG = {
+    "Hokkaido":  ("016000", ["後志", "石狩"]),
+    "Aomori":    ("020000", ["津軽"]),
+    "Iwate":     ("030000", ["内陸"]),
+    "Miyagi":    ("040000", ["西部", "東部"]),
+    "Akita":     ("050000", ["内陸", "沿岸"]),
+    "Yamagata":  ("060000", ["村山", "最上"]),
+    "Fukushima": ("070000", ["会津", "中通り"]),
+    "Tochigi":   ("090000", ["北部", "南部"]),
+    "Gunma":     ("100000", ["北部", "南部"]),
+    "Niigata":   ("150000", ["上越", "中越", "下越"]),
+    "Toyama":    ("160000", ["東部", "西部"]),
+    "Ishikawa":  ("170000", ["加賀"]),
+    "Fukui":     ("180000", ["嶺北"]),
+    "Yamanashi": ("190000", ["東部・富士五湖", "中・西部"]),
+    "Nagano":    ("200000", ["北部", "中部"]),
+    "Gifu":      ("210000", ["飛騨", "美濃"]),
+    "Shiga":     ("250000", ["北部", "南部"]),
+    "Hyogo":     ("280000", ["北部", "南部"]),
+    "Tottori":   ("310000", ["中・西部", "西部", "東部"]),
+    "Hiroshima": ("340000", ["北部", "南部"]),
+}
 
-def fetch_batch(resorts):
-    params = {
-        "latitude": ",".join(str(r["lat"]) for r in resorts),
-        "longitude": ",".join(str(r["lon"]) for r in resorts),
-        "elevation": ",".join(str(r["forecast_elev_m"]) for r in resorts),
-        "daily": "weather_code,snowfall_sum,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,precipitation_probability_max",
+
+def fetch_open_meteo_chunk(chunk):
+    """Fetch 4 NWP models (best_match, JMA, ECMWF, GFS) + hourly snow depth in 2 small requests."""
+    lats = ",".join(str(r["lat"]) for r in chunk)
+    lons = ",".join(str(r["lon"]) for r in chunk)
+    elevs = ",".join(str(r["forecast_elev_m"]) for r in chunk)
+
+    # Request A: Multi-model daily snowfall + temperature (4 distinct models)
+    params_multi = {
+        "latitude": lats,
+        "longitude": lons,
+        "elevation": elevs,
+        "daily": "snowfall_sum,temperature_2m_max,temperature_2m_min",
+        "models": "best_match,jma_seamless,ecmwf_ifs025,gfs_seamless",
+        "timezone": "Asia/Tokyo",
+        "past_days": str(PAST_DAYS),
+        "forecast_days": str(FORECAST_DAYS),
+    }
+    url_multi = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_multi)
+    req_a = urllib.request.Request(url_multi, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req_a, timeout=30) as resp:
+        raw_multi = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(raw_multi, list):
+        raw_multi = [raw_multi]
+
+    # Request B: Best-match daily weather/wind/precip + hourly snow_depth & freezing_level
+    params_detail = {
+        "latitude": lats,
+        "longitude": lons,
+        "elevation": elevs,
+        "daily": "weather_code,wind_speed_10m_max,precipitation_probability_max",
         "hourly": "snow_depth,freezing_level_height",
         "timezone": "Asia/Tokyo",
         "past_days": str(PAST_DAYS),
         "forecast_days": str(FORECAST_DAYS),
     }
-    url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent": "JapanSnowForecast/2.0"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    url_detail = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_detail)
+    req_b = urllib.request.Request(url_detail, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req_b, timeout=30) as resp:
+        raw_detail = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(raw_detail, list):
+        raw_detail = [raw_detail]
+
+    return raw_multi, raw_detail
+
+
+def fetch_open_meteo_all(resorts, chunk_size=22):
+    all_multi, all_detail = [], []
+    for i in range(0, len(resorts), chunk_size):
+        chunk = resorts[i:i + chunk_size]
+        m, d = fetch_open_meteo_chunk(chunk)
+        all_multi.extend(m)
+        all_detail.extend(d)
+    return all_multi, all_detail
+
+
+import http.client
+
+
+def parse_metno_daily(data, forecast_dates):
+    daily_cm = {d: 0.0 for d in forecast_dates}
+    covered_until = None
+
+    for step in data.get("properties", {}).get("timeseries", []):
+        t_utc = datetime.fromisoformat(step["time"].replace("Z", "+00:00"))
+        if covered_until is not None and t_utc < covered_until:
+            continue
+
+        dblock = step.get("data", {})
+        temp = dblock.get("instant", {}).get("details", {}).get("air_temperature")
+        n1 = dblock.get("next_1_hours")
+        n6 = dblock.get("next_6_hours")
+
+        if n1 and "details" in n1 and "precipitation_amount" in n1["details"]:
+            precip = float(n1["details"].get("precipitation_amount") or 0.0)
+            dur = timedelta(hours=1)
+        elif n6 and "details" in n6 and "precipitation_amount" in n6["details"]:
+            precip = float(n6["details"].get("precipitation_amount") or 0.0)
+            dur = timedelta(hours=6)
+        else:
+            continue
+
+        covered_until = t_utc + dur
+        if precip <= 0 or temp is None:
+            continue
+
+        # Temperature-dependent snow-to-liquid ratio (cm of snow per mm SWE)
+        if temp <= -6.0:
+            slr = 1.25
+        elif temp <= -2.0:
+            slr = 1.05
+        elif temp <= 0.0:
+            slr = 0.85
+        elif temp <= 0.8:
+            slr = 0.35
+        else:
+            slr = 0.0
+
+        if slr > 0:
+            mid_jst = (t_utc + dur / 2).astimezone(JST).strftime("%Y-%m-%d")
+            if mid_jst in daily_cm:
+                daily_cm[mid_jst] += precip * slr
+
+    return [round(daily_cm[d], 1) for d in forecast_dates]
+
+
+def fetch_metno_all(resorts, forecast_dates):
+    """Fetch independent forecasts from MET Norway Locationforecast 2.0 (Yr.no)
+    over a single polite HTTPS keep-alive connection (~9s for 65 resorts)."""
+    headers = {"User-Agent": USER_AGENT, "Connection": "keep-alive"}
+    conn = http.client.HTTPSConnection("api.met.no", timeout=10)
+    results = []
+    for resort in resorts:
+        path = (
+            "/weatherapi/locationforecast/2.0/compact?"
+            f"lat={resort['lat']:.3f}&lon={resort['lon']:.3f}&altitude={resort['forecast_elev_m']}"
+        )
+        parsed = None
+        for attempt in range(2):
+            try:
+                conn.request("GET", path, headers=headers)
+                resp = conn.getresponse()
+                body = resp.read()
+                if resp.status == 200:
+                    parsed = parse_metno_daily(json.loads(body.decode("utf-8")), forecast_dates)
+                    break
+            except Exception:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+                conn = http.client.HTTPSConnection("api.met.no", timeout=10)
+        results.append(parsed)
+    try:
+        conn.close()
+    except Exception:
+        pass
+    return results
+
+
+def fetch_jma_official_pref(pref_item):
+    """Fetch official Japan Meteorological Agency public forecast bulletin for a prefecture."""
+    pref_en, (code, preferred_areas) = pref_item
+    url = f"https://www.jma.go.jp/bosai/forecast/data/forecast/{code}.json"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        ts = data[0]["timeSeries"][0]
+        areas = ts.get("areas", [])
+        chosen = areas[0]
+        for kw in preferred_areas:
+            match = next((a for a in areas if kw in a.get("area", {}).get("name", "")), None)
+            if match:
+                chosen = match
+                break
+
+        def clean_txt(s):
+            return re.sub(r"[\u3000\s]+", " ", s or "").strip()
+
+        weathers = [clean_txt(w) for w in chosen.get("weathers", [])[:2]]
+        joined = " ".join(weathers)
+        return pref_en, {
+            "office": data[0].get("publishingOffice", ""),
+            "area": chosen.get("area", {}).get("name", ""),
+            "report_time": data[0].get("reportDatetime", "")[:16].replace("T", " "),
+            "today": weathers[0] if len(weathers) > 0 else "",
+            "tomorrow": weathers[1] if len(weathers) > 1 else "",
+            "snow_mention": ("雪" in joined or "ふぶき" in joined or "吹雪" in joined),
+        }
+    except Exception:
+        return pref_en, None
+
+
+def clean_series(arr, length, fallback=None):
+    out = []
+    for i in range(length):
+        v = arr[i] if (arr and i < len(arr)) else None
+        if v is None:
+            v = fallback[i] if (fallback and i < len(fallback)) else 0.0
+        out.append(round(float(v), 1))
+    return out
 
 
 def build_compact_rows(results):
-    """Build compact array rows matching index.html's hydrateResort schema."""
+    """Compact array schema matching index.html hydrateResort."""
     rows = []
     for r in results:
         rows.append([
             r["id"], r["name_ja"], r["name_en"], r["region"], r["region_ja"],
             r["pref"], r["pref_ja"], r["lat"], r["lon"],
             r["base_m"], r["summit_m"], r["forecast_elev_m"],
-            r["all_daily_snow_cm"], r["base_depth_cm"], r["all_daily_depth_cm"],
+            [
+                r["models"]["consensus"],
+                r["models"]["jma"],
+                r["models"]["ecmwf"],
+                r["models"]["gfs"],
+                r["models"]["metno"],
+            ],
+            r["base_depth_cm"], r["all_daily_depth_cm"],
             r["all_tmax_c"], r["all_tmin_c"], r["all_wind_kmh"],
             r["all_weather_code"], r["all_precip_prob"], r["all_freezing_level_m"],
         ])
@@ -113,10 +369,15 @@ def sync_embedded_html(html_path, payload):
         "past_days": payload["past_days"],
         "forecast_days": payload["forecast_days"],
         "all_dates": payload["all_dates"],
+        "sources": payload["sources"],
+        "jma_bulletins": payload["jma_bulletins"],
     }, ensure_ascii=False, separators=(",", ":"))
 
     compact_rows = build_compact_rows(payload["resorts"])
-    rows_lines = ",\n      ".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in compact_rows)
+    rows_lines = ",\n      ".join(
+        json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+        for row in compact_rows
+    )
 
     replacement = (
         f"{start_marker}\n"
@@ -140,34 +401,61 @@ def sync_embedded_html(html_path, payload):
 
 
 def main():
-    raw = fetch_batch(RESORTS)
-    if not isinstance(raw, list):
-        raw = [raw]
+    now_jst = datetime.now(JST)
 
-    jst = timezone(timedelta(hours=9))
-    now_jst = datetime.now(jst)
-
-    all_dates = raw[0]["daily"]["time"]
-    past_days = min(PAST_DAYS, max(0, len(all_dates) - FORECAST_DAYS))
+    print(f"1/3 Fetching Open-Meteo 4-model NWP batch for {len(RESORTS)} resorts...")
+    raw_multi, raw_detail = fetch_open_meteo_all(RESORTS)
+    all_dates = raw_multi[0]["daily"]["time"]
+    n_days = len(all_dates)
+    past_days = min(PAST_DAYS, max(0, n_days - FORECAST_DAYS))
     past_dates = all_dates[:past_days]
     forecast_dates = all_dates[past_days:]
 
+    print(f"2/3 Fetching independent MET Norway (Yr.no) forecasts for {len(RESORTS)} resorts...", flush=True)
+    metno_fcsts = fetch_metno_all(RESORTS, forecast_dates)
+    metno_ok = sum(1 for x in metno_fcsts if x is not None)
+    print(f"    MET Norway succeeded for {metno_ok}/{len(RESORTS)} resorts", flush=True)
+
+    print(f"3/3 Fetching official JMA public prefecture bulletins ({len(JMA_PREF_CONFIG)} prefectures)...")
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        jma_pairs = list(ex.map(fetch_jma_official_pref, JMA_PREF_CONFIG.items()))
+    jma_bulletins = {k: v for k, v in jma_pairs if v is not None}
+    print(f"    JMA official bulletins fetched for {len(jma_bulletins)}/{len(JMA_PREF_CONFIG)} prefectures")
+
     results = []
-    for resort, item in zip(RESORTS, raw):
-        d = item["daily"]
-        h = item["hourly"]
+    for resort, m_item, d_item, metno_7d in zip(RESORTS, raw_multi, raw_detail, metno_fcsts):
+        md = m_item["daily"]
+        dd = d_item["daily"]
+        dh = d_item["hourly"]
 
-        all_snow = [round(float(x or 0.0), 1) for x in d["snowfall_sum"]]
-        all_tmax = [round(float(x), 1) if x is not None else None for x in d["temperature_2m_max"]]
-        all_tmin = [round(float(x), 1) if x is not None else None for x in d["temperature_2m_min"]]
-        all_wind = [round(float(x), 1) if x is not None else None for x in d["wind_speed_10m_max"]]
-        all_wcode = [int(x) if x is not None else 0 for x in d["weather_code"]]
-        all_precip = [int(x) if x is not None else 0 for x in d["precipitation_probability_max"]]
+        best_snow = clean_series(md.get("snowfall_sum_best_match"), n_days)
+        jma_snow = clean_series(md.get("snowfall_sum_jma_seamless"), n_days, fallback=best_snow)
+        ecmwf_snow = clean_series(md.get("snowfall_sum_ecmwf_ifs025"), n_days, fallback=best_snow)
+        gfs_snow = clean_series(md.get("snowfall_sum_gfs_seamless"), n_days, fallback=best_snow)
 
-        hourly_depth = h.get("snow_depth", [])
-        hourly_flh = h.get("freezing_level_height", [])
+        # MET Norway is forecast-only; prepend past 72h actual/best_match for uniform 10-day timeline
+        if metno_7d is not None:
+            metno_snow = best_snow[:past_days] + metno_7d
+        else:
+            metno_snow = list(best_snow)
 
-        # Current base depth = start of today (first hour after past_days)
+        # Multi-source Consensus: average across independent models
+        consensus_snow = []
+        for i in range(n_days):
+            if i < past_days:
+                vals = [best_snow[i], jma_snow[i], ecmwf_snow[i], gfs_snow[i]]
+            else:
+                vals = [jma_snow[i], ecmwf_snow[i], gfs_snow[i], metno_snow[i]]
+            consensus_snow.append(round(sum(vals) / len(vals), 1))
+
+        all_tmax = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_max_best_match", [None] * n_days)]
+        all_tmin = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_min_best_match", [None] * n_days)]
+        all_wind = [round(float(x), 1) if x is not None else None for x in dd.get("wind_speed_10m_max", [None] * n_days)]
+        all_wcode = [int(x) if x is not None else 0 for x in dd.get("weather_code", [0] * n_days)]
+        all_precip = [int(x) if x is not None else 0 for x in dd.get("precipitation_probability_max", [0] * n_days)]
+
+        hourly_depth = dh.get("snow_depth", [])
+        hourly_flh = dh.get("freezing_level_height", [])
         today_hour_idx = min(past_days * 24, max(0, len(hourly_depth) - 1))
         base_depth_cm = (
             round(float(hourly_depth[today_hour_idx] or 0.0) * 100.0, 1)
@@ -177,7 +465,7 @@ def main():
 
         all_depth_cm = []
         all_flh_m = []
-        for day_idx in range(len(all_dates)):
+        for day_idx in range(n_days):
             s = day_idx * 24
             e = s + 24
             slice_d = [float(x) for x in hourly_depth[s:e] if x is not None]
@@ -185,56 +473,35 @@ def main():
             all_depth_cm.append(round(max(slice_d) * 100.0, 1) if slice_d else 0.0)
             all_flh_m.append(round(sum(slice_f) / len(slice_f)) if slice_f else 0)
 
-        past_snow = all_snow[:past_days]
-        forecast_snow = all_snow[past_days:]
-        past_depth = all_depth_cm[:past_days]
-        forecast_depth = all_depth_cm[past_days:]
+        past_snow = consensus_snow[:past_days]
+        fcst_snow = consensus_snow[past_days:]
+        fcst_depth = all_depth_cm[past_days:]
+        depth_7d_max = max([base_depth_cm] + fcst_depth) if fcst_depth else base_depth_cm
 
-        cum_forecast = []
-        running = 0.0
-        for val in forecast_snow:
-            running = round(running + val, 1)
-            cum_forecast.append(running)
-
-        cum_all = []
-        running_all = 0.0
-        for val in all_snow:
-            running_all = round(running_all + val, 1)
-            cum_all.append(running_all)
-
-        past_72h_cm = round(sum(past_snow), 1)
-        total_7d = cum_forecast[-1] if cum_forecast else 0.0
-        total_10d = round(past_72h_cm + total_7d, 1)
-
-        peak_day_idx = max(range(len(forecast_snow)), key=lambda i: forecast_snow[i]) if forecast_snow else 0
-        peak_day_snow = forecast_snow[peak_day_idx] if forecast_snow else 0.0
-        depth_7d_max = max([base_depth_cm] + forecast_depth) if forecast_depth else base_depth_cm
+        totals_by_model = {
+            "consensus": round(sum(fcst_snow), 1),
+            "jma": round(sum(jma_snow[past_days:]), 1),
+            "ecmwf": round(sum(ecmwf_snow[past_days:]), 1),
+            "gfs": round(sum(gfs_snow[past_days:]), 1),
+            "metno": round(sum(metno_snow[past_days:]), 1),
+        }
 
         results.append({
             **resort,
-            "past_daily_snow_cm": past_snow,
-            "past_72h_cm": past_72h_cm,
-            "daily_snow_cm": forecast_snow,
-            "cumulative_snow_cm": cum_forecast,
-            "total_7d_cm": total_7d,
-            "all_daily_snow_cm": all_snow,
-            "all_cumulative_snow_cm": cum_all,
-            "total_10d_cm": total_10d,
-            "peak_day_idx": peak_day_idx,
-            "peak_day_date": forecast_dates[peak_day_idx],
-            "peak_day_cm": peak_day_snow,
+            "models": {
+                "consensus": consensus_snow,
+                "jma": jma_snow,
+                "ecmwf": ecmwf_snow,
+                "gfs": gfs_snow,
+                "metno": metno_snow,
+            },
+            "totals_7d_by_model": totals_by_model,
+            "past_72h_cm": round(sum(past_snow), 1),
+            "total_7d_cm": totals_by_model["consensus"],
             "base_depth_cm": base_depth_cm,
-            "past_daily_depth_cm": past_depth,
-            "daily_depth_cm": forecast_depth,
             "all_daily_depth_cm": all_depth_cm,
             "depth_7d_max_cm": depth_7d_max,
             "depth_gain_cm": round(depth_7d_max - base_depth_cm, 1),
-            "tmax_c": all_tmax[past_days:],
-            "tmin_c": all_tmin[past_days:],
-            "wind_kmh": all_wind[past_days:],
-            "weather_code": all_wcode[past_days:],
-            "precip_prob": all_precip[past_days:],
-            "freezing_level_m": all_flh_m[past_days:],
             "all_tmax_c": all_tmax,
             "all_tmin_c": all_tmin,
             "all_wind_kmh": all_wind,
@@ -245,12 +512,19 @@ def main():
 
     payload = {
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
-        "source": "Open-Meteo Weather API",
+        "sources": [
+            {"id": "consensus", "name": "Multi-Source Consensus", "name_ja": "統合モデル (4ソース平均)", "provider": "JMA + ECMWF + GFS + MET Norway"},
+            {"id": "jma", "name": "JMA MSM/GSM", "name_ja": "気象庁 JMA", "provider": "Japan Meteorological Agency via Open-Meteo"},
+            {"id": "ecmwf", "name": "ECMWF IFS", "name_ja": "欧州 ECMWF", "provider": "ECMWF via Open-Meteo"},
+            {"id": "gfs", "name": "NOAA GFS", "name_ja": "米国 NOAA GFS", "provider": "NOAA via Open-Meteo"},
+            {"id": "metno", "name": "MET Norway (Yr.no)", "name_ja": "ノルウェー気象庁", "provider": "MET Norway Locationforecast 2.0"},
+        ],
         "past_days": past_days,
         "forecast_days": len(forecast_dates),
         "past_dates": past_dates,
         "dates": forecast_dates,
         "all_dates": all_dates,
+        "jma_bulletins": jma_bulletins,
         "resorts": results,
     }
 
@@ -261,13 +535,13 @@ def main():
 
     synced = sync_embedded_html(os.path.join(base_dir, "index.html"), payload)
 
-    print(f"Fetched {len(results)} resorts: past {past_dates[0]}..{past_dates[-1]} + forecast {forecast_dates[0]}..{forecast_dates[-1]}")
-    print(f"Wrote snow_data.json | Synced index.html: {synced}")
-    top = sorted(results, key=lambda r: r["total_7d_cm"], reverse=True)[:8]
+    print(f"Done! {len(results)} resorts across {len(jma_bulletins)} prefectures | Synced index.html: {synced}")
+    top = sorted(results, key=lambda r: r["total_7d_cm"], reverse=True)[:10]
     for i, r in enumerate(top, 1):
+        t = r["totals_7d_by_model"]
         print(
-            f"{i:2d}. {r['name_en']:28s} | past72h: {r['past_72h_cm']:5.1f} cm "
-            f"| 7d: {r['total_7d_cm']:5.1f} cm | base: {r['base_depth_cm']:5.1f} -> {r['depth_7d_max_cm']:5.1f} cm"
+            f"{i:2d}. {r['name_en']:26s} ({r['pref']:9s}) | Cons:{t['consensus']:5.1f} "
+            f"| JMA:{t['jma']:5.1f} ECMWF:{t['ecmwf']:5.1f} GFS:{t['gfs']:5.1f} MET:{t['metno']:5.1f}"
         )
 
 
