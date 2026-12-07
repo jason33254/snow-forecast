@@ -2241,16 +2241,30 @@
     };
 
     const SOURCE_INFO = {
-      consensus: { label: "Consensus 統合", short: "Consensus", color: "var(--accent)", desc: "4-source average: JMA MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no)" },
-      jma: { label: "JMA 気象庁", short: "JMA", color: "#38bdf8", desc: "Japan Meteorological Agency (MSM 5km / GSM 20km via Open-Meteo)" },
-      ecmwf: { label: "ECMWF 欧州", short: "ECMWF", color: "#818cf8", desc: "European Centre for Medium-Range Weather Forecasts (IFS 0.25° via Open-Meteo)" },
-      gfs: { label: "NOAA GFS", short: "GFS", color: "#f59e0b", desc: "US National Weather Service Global Forecast System (via Open-Meteo)" },
-      metno: { label: "MET Norway", short: "MET.no", color: "#34d399", desc: "Norwegian Meteorological Institute Locationforecast 2.0 (Yr.no independent API)" }
+      consensus: { label: "Consensus", labelJa: "統合平均", labelZh: "綜合平均", short: "Consensus", shortJa: "統合", shortZh: "綜合平均", color: "var(--accent)", desc: "4-source average: JMA MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no)" },
+      jma: { label: "JMA", labelJa: "気象庁 JMA", labelZh: "日本氣象廳 JMA", short: "JMA", shortJa: "JMA", shortZh: "JMA", color: "#38bdf8", desc: "Japan Meteorological Agency (MSM 5km / GSM 20km via Open-Meteo)" },
+      ecmwf: { label: "ECMWF", labelJa: "欧州 ECMWF", labelZh: "歐洲 ECMWF", short: "ECMWF", shortJa: "ECMWF", shortZh: "ECMWF", color: "#818cf8", desc: "European Centre for Medium-Range Weather Forecasts (IFS 0.25° via Open-Meteo)" },
+      gfs: { label: "NOAA GFS", labelJa: "米国 NOAA GFS", labelZh: "美國 NOAA GFS", short: "GFS", shortJa: "GFS", shortZh: "GFS", color: "#f59e0b", desc: "US National Weather Service Global Forecast System (via Open-Meteo)" },
+      metno: { label: "MET Norway", labelJa: "ノルウェー MET", labelZh: "挪威 MET", short: "MET.no", shortJa: "MET.no", shortZh: "MET.no", color: "#34d399", desc: "Norwegian Meteorological Institute Locationforecast 2.0 (Yr.no independent API)" }
     };
 
     const JP_DAYS = ["日", "月", "火", "水", "木", "金", "土"];
     const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const ZH_DAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+    function getSourceLabel(key) {
+      const s = SOURCE_INFO[key] || SOURCE_INFO.consensus;
+      if (state.lang === "zh") return s.labelZh;
+      if (state.lang === "ja") return s.labelJa;
+      return s.label;
+    }
+
+    function getSourceShort(key) {
+      const s = SOURCE_INFO[key] || SOURCE_INFO.consensus;
+      if (state.lang === "zh") return s.shortZh;
+      if (state.lang === "ja") return s.shortJa;
+      return s.short;
+    }
 
     function getResortTitle(r) {
       if (!r) return "";
@@ -2282,6 +2296,216 @@
       if (state.lang === "en") return info.enDow;
       if (state.lang === "zh") return ZH_DAYS[info.dow];
       return info.jpDow;
+    }
+
+    const JMA_OFFICE_MAP = {
+      "札幌管区気象台": { en: "Sapporo Regional JMA", zh: "札幌管區氣象台" },
+      "青森地方気象台": { en: "Aomori JMA", zh: "青森地方氣象台" },
+      "盛岡地方気象台": { en: "Morioka JMA", zh: "盛岡地方氣象台" },
+      "仙台管区気象台": { en: "Sendai Regional JMA", zh: "仙台管區氣象台" },
+      "秋田地方気象台": { en: "Akita JMA", zh: "秋田地方氣象台" },
+      "山形地方気象台": { en: "Yamagata JMA", zh: "山形地方氣象台" },
+      "福島地方気象台": { en: "Fukushima JMA", zh: "福島地方氣象台" },
+      "宇都宮地方気象台": { en: "Utsunomiya JMA", zh: "宇都宮地方氣象台" },
+      "前橋地方気象台": { en: "Maebashi JMA", zh: "前橋地方氣象台" },
+      "新潟地方気象台": { en: "Niigata JMA", zh: "新潟地方氣象台" },
+      "富山地方気象台": { en: "Toyama JMA", zh: "富山地方氣象台" },
+      "金沢地方気象台": { en: "Kanazawa JMA", zh: "金澤地方氣象台" },
+      "福井地方気象台": { en: "Fukui JMA", zh: "福井地方氣象台" },
+      "甲府地方気象台": { en: "Kofu JMA", zh: "甲府地方氣象台" },
+      "長野地方気象台": { en: "Nagano JMA", zh: "長野地方氣象台" },
+      "岐阜地方気象台": { en: "Gifu JMA", zh: "岐阜地方氣象台" },
+      "彦根地方気象台": { en: "Hikone JMA", zh: "彥根地方氣象台" },
+      "神戸地方気象台": { en: "Kobe JMA", zh: "神戶地方氣象台" },
+      "鳥取地方気象台": { en: "Tottori JMA", zh: "鳥取地方氣象台" },
+      "広島地方気象台": { en: "Hiroshima JMA", zh: "廣島地方氣象台" }
+    };
+
+    const JMA_AREA_MAP = {
+      "後志地方": { en: "Shiribeshi", zh: "後志地區" },
+      "石狩地方": { en: "Ishikari", zh: "石狩地區" },
+      "津軽": { en: "Tsugaru", zh: "津輕" },
+      "内陸": { en: "Inland", zh: "內陸" },
+      "沿岸": { en: "Coastal", zh: "沿岸" },
+      "北部": { en: "North", zh: "北部" },
+      "南部": { en: "South", zh: "南部" },
+      "中部": { en: "Central", zh: "中部" },
+      "東部": { en: "East", zh: "東部" },
+      "西部": { en: "West", zh: "西部" },
+      "中・西部": { en: "Central & West", zh: "中・西部" },
+      "東部・富士五湖": { en: "East / Fuji Five Lakes", zh: "東部・富士五湖" },
+      "村山": { en: "Murayama", zh: "村山" },
+      "最上": { en: "Mogami", zh: "最上" },
+      "会津": { en: "Aizu", zh: "會津" },
+      "中通り": { en: "Nakadori", zh: "中通" },
+      "上越": { en: "Joetsu", zh: "上越" },
+      "中越": { en: "Chuetsu", zh: "中越" },
+      "下越": { en: "Kaetsu", zh: "下越" },
+      "加賀": { en: "Kaga", zh: "加賀" },
+      "能登": { en: "Noto", zh: "能登" },
+      "嶺北": { en: "Reihoku", zh: "嶺北" },
+      "嶺南": { en: "Reinan", zh: "嶺南" },
+      "飛騨地方": { en: "Hida", zh: "飛驒地區" },
+      "美濃地方": { en: "Mino", zh: "美濃地區" }
+    };
+
+    function translateJmaWeather(text, lang) {
+      if (!text || lang === "ja") return text || "";
+      const norm = text.replace(/\u3000+/g, " ").replace(/\s+/g, " ").trim();
+      const rulesEn = [
+        [/所により 夜遅く 雷を伴い 激しく 降る/g, ", locally heavy rain with thunder late at night"],
+        [/所により 雷を伴い 激しく 降る/g, ", locally heavy rain with thunder"],
+        [/所により 夜遅く 雷 を伴う/g, ", isolated thunder late at night"],
+        [/所により 明け方 まで 雷 を伴う/g, ", isolated thunder until dawn"],
+        [/所により 朝 まで 雷 を伴う/g, ", isolated thunder until morning"],
+        [/所により 雷 を伴う/g, ", isolated thunder"],
+        [/雷を伴い 激しく 降る/g, "heavy precipitation with thunder"],
+        [/雷 を伴う/g, "with thunder"],
+        [/所により 夜遅く 雪/g, ", isolated snow late at night"],
+        [/所により 夜遅く 雨/g, ", isolated rain late at night"],
+        [/所により 夜 雪/g, ", isolated snow at night"],
+        [/所により 夜 雨/g, ", isolated rain at night"],
+        [/所により 霧/g, ", patchy fog"],
+        [/所により/g, ", locally"],
+        [/夜のはじめ頃/g, "early evening"],
+        [/夜遅く/g, "late at night"],
+        [/明け方 まで/g, "until dawn"],
+        [/昼前 まで/g, "until late morning"],
+        [/昼過ぎ まで/g, "until afternoon"],
+        [/夕方 まで/g, "until evening"],
+        [/朝 まで/g, "until morning"],
+        [/昼前 から/g, "from late morning"],
+        [/昼過ぎ から/g, "from afternoon"],
+        [/夕方 から/g, "from evening"],
+        [/夜 から/g, "from night"],
+        [/朝晩/g, "morning & evening"],
+        [/明け方/g, "at dawn"],
+        [/未明/g, "before dawn"],
+        [/昼前/g, "late morning"],
+        [/昼過ぎ/g, "afternoon"],
+        [/夕方/g, "evening"],
+        [/日中/g, "daytime"],
+        [/夜/g, "at night"],
+        [/朝/g, "in morning"],
+        [/大雪/g, "heavy snow"],
+        [/ふぶき/g, "blizzard"],
+        [/みぞれ/g, "sleet"],
+        [/晴れ/g, "Clear"],
+        [/くもり/g, "Cloudy"],
+        [/時々/g, "occasional"],
+        [/一時/g, "brief"],
+        [/のち/g, "later"],
+        [/雪/g, "snow"],
+        [/雨/g, "rain"],
+        [/霧/g, "fog"],
+        [/雷/g, "thunder"],
+        [/で/g, " "],
+        [/から/g, "from"],
+        [/まで/g, "until"]
+      ];
+      const rulesZh = [
+        [/所により 夜遅く 雷を伴い 激しく 降る/g, "，局部地區深夜伴隨雷擊與強降雨"],
+        [/所により 雷を伴い 激しく 降る/g, "，局部地區伴隨雷擊與強降雨"],
+        [/所により 夜遅く 雷 を伴う/g, "，局部地區深夜有雷"],
+        [/所により 明け方 まで 雷 を伴う/g, "，局部地區至黎明前有雷"],
+        [/所により 朝 まで 雷 を伴う/g, "，局部地區至早晨有雷"],
+        [/所により 雷 を伴う/g, "，局部地區有雷"],
+        [/雷を伴い 激しく 降る/g, "伴隨雷擊與強降雨"],
+        [/雷 を伴う/g, "伴隨雷擊"],
+        [/所により 夜遅く 雪/g, "，局部地區深夜降雪"],
+        [/所により 夜遅く 雨/g, "，局部地區深夜降雨"],
+        [/所により 夜 雪/g, "，局部地區夜間降雪"],
+        [/所により 夜 雨/g, "，局部地區夜間降雨"],
+        [/所により 霧/g, "，局部地區有霧"],
+        [/所により/g, "，局部地區"],
+        [/夜のはじめ頃/g, "傍晚時分"],
+        [/夜遅く/g, "深夜"],
+        [/明け方 まで/g, "至黎明前"],
+        [/昼前 まで/g, "至中午前"],
+        [/昼過ぎ まで/g, "至午後"],
+        [/夕方 まで/g, "至傍晚"],
+        [/朝 まで/g, "至早晨"],
+        [/昼前 から/g, "中午前起"],
+        [/昼過ぎ から/g, "午後起"],
+        [/夕方 から/g, "傍晚起"],
+        [/夜 から/g, "夜間起"],
+        [/朝晩/g, "早晚"],
+        [/明け方/g, "黎明"],
+        [/未明/g, "凌晨"],
+        [/昼前/g, "中午前"],
+        [/昼過ぎ/g, "午後"],
+        [/夕方/g, "傍晚"],
+        [/日中/g, "白天"],
+        [/夜/g, "夜間"],
+        [/朝/g, "早晨"],
+        [/大雪/g, "大雪"],
+        [/ふぶき/g, "暴風雪"],
+        [/みぞれ/g, "雨夾雪"],
+        [/晴れ/g, "晴朗"],
+        [/くもり/g, "多雲"],
+        [/時々/g, "偶有"],
+        [/一時/g, "短暫"],
+        [/のち/g, "轉"],
+        [/雪/g, "降雪"],
+        [/雨/g, "降雨"],
+        [/霧/g, "霧"],
+        [/雷/g, "雷"],
+        [/から/g, "起"],
+        [/まで/g, "止"]
+      ];
+      let res = norm;
+      for (const [re, rep] of (lang === "zh" ? rulesZh : rulesEn)) {
+        res = res.replace(re, rep);
+      }
+      if (lang === "zh") {
+        res = res
+          .replace(/夜間間/g, "夜間")
+          .replace(/深夜間/g, "深夜")
+          .replace(/大降雪/g, "大雪")
+          .replace(/暴風降雪/g, "暴風雪")
+          .replace(/降雨夾降雪/g, "雨夾雪")
+          .replace(/強降降雨/g, "強降雨")
+          .replace(/降降雪/g, "降雪")
+          .replace(/降降雨/g, "降雨")
+          .replace(/\s+/g, " ")
+          .replace(/\s*，\s*/g, "，")
+          .trim();
+      } else {
+        res = res.replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+        if (res) res = res[0].toUpperCase() + res.slice(1);
+      }
+      return res;
+    }
+
+    function renderJmaBulletinHtml(jmaB) {
+      if (!jmaB) return "";
+      const lang = state.lang;
+      const office = lang === "ja"
+        ? jmaB.office
+        : ((JMA_OFFICE_MAP[jmaB.office] && JMA_OFFICE_MAP[jmaB.office][lang]) || jmaB.office.replace("気象台", lang === "zh" ? "氣象台" : " JMA"));
+      const area = lang === "ja"
+        ? jmaB.area
+        : ((JMA_AREA_MAP[jmaB.area] && JMA_AREA_MAP[jmaB.area][lang]) || jmaB.area);
+      const headerLbl = lang === "zh"
+        ? "日本氣象廳官方預報"
+        : lang === "ja"
+        ? "気象庁公式予報"
+        : "JMA Official Forecast";
+      const todayLbl = lang === "en" ? "Today:" : "今日:";
+      const tomLbl = lang === "en" ? "Tomorrow:" : "明日:";
+      const todayTxt = translateJmaWeather(jmaB.today, lang);
+      const tomTxt = jmaB.tomorrow ? translateJmaWeather(jmaB.tomorrow, lang) : "";
+      return `
+        <div class="jma-bulletin">
+          <div class="jma-bulletin-head">
+            <span>${headerLbl} · ${office} (${area})</span>
+            <span class="num" style="color:var(--text-muted); font-weight:500;">${jmaB.report_time}</span>
+          </div>
+          <div class="jma-bulletin-body">
+            <strong>${todayLbl}</strong> ${todayTxt}${tomTxt ? ` &nbsp;·&nbsp; <strong>${tomLbl}</strong> ${tomTxt}` : ""}
+          </div>
+        </div>
+      `;
     }
 
     // Region-level viewBox presets in the 600x540 prefecture coordinate space
@@ -3503,17 +3727,7 @@
           ? "地図ピンまたは下のスキー場をクリックすると詳細とゲレンデ図を表示します"
           : "Click any ski resort pin on the map or below to inspect & load its trail map";
 
-        const jmaHtml = jmaB ? `
-          <div class="jma-bulletin">
-            <div class="jma-bulletin-head">
-              <span>${state.lang === "zh" ? "日本氣象廳官方預報" : "気象庁公式予報"} · ${jmaB.office} (${jmaB.area})</span>
-              <span class="num" style="color:var(--text-muted); font-weight:500;">${jmaB.report_time}</span>
-            </div>
-            <div class="jma-bulletin-body">
-              <strong>今日:</strong> ${jmaB.today}${jmaB.tomorrow ? ` &nbsp;·&nbsp; <strong>明日:</strong> ${jmaB.tomorrow}` : ""}
-            </div>
-          </div>
-        ` : "";
+        const jmaHtml = renderJmaBulletinHtml(jmaB);
 
         // When viewing a multi-prefecture region, show quick prefecture drill-down chips inside the tray
         const drillLabel = state.lang === "zh" ? "縮放都道府縣：" : state.lang === "ja" ? "県別ズーム:" : "Zoom Prefecture:";
@@ -3545,7 +3759,7 @@
               <span>${scopeTitle}</span>
               <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeResorts.length} ${t("resortsUnit")}</span>
             </div>
-            <span style="font-size:11.5px; color:var(--text-muted);">${SOURCE_INFO[state.weatherSource].short} · ${getWindowTitleShort()}</span>
+            <span style="font-size:11.5px; color:var(--text-muted);">${getSourceShort(state.weatherSource)} · ${getWindowTitleShort()}</span>
           </div>
           ${jmaHtml}
           ${regionPrefChipsHtml}
@@ -3827,23 +4041,29 @@
           if (sp) {
             const topR = [...sp.resorts].sort((a, b) => getWindowSnow(b) - getWindowSnow(a))[0];
             const isSel = state.selectedPref === prefEn;
+            const topLbl = state.lang === "zh" ? `最多 (${getWindowTitleShort()})：` : state.lang === "ja" ? `最多 (${getWindowTitleShort()}):` : `Top (${getWindowTitleShort()}):`;
+            const leaderLbl = state.lang === "zh" ? "領先雪場：" : state.lang === "ja" ? "トップ:" : "Leader:";
+            const ctaTxt = isSel
+              ? (state.lang === "zh" ? "已選擇 · 點擊標記檢視預報" : state.lang === "ja" ? "選択中 · ピンをクリックして詳細表示" : "Selected · Click a pin to inspect")
+              : (state.lang === "zh" ? "點擊縮放並選擇滑雪場 →" : state.lang === "ja" ? "クリックして拡大・スキー場を選択 →" : "Click to zoom & select ski resorts →");
             tooltip.innerHTML = `
               <div class="tt-title">${prefTitle}</div>
               <div class="tt-sub">${sp.resorts.length} ${t("resortsUnit")}</div>
               <div class="tt-row">
-                <span class="tt-row-label">Top (${getWindowTitleShort()}):</span>
+                <span class="tt-row-label">${topLbl}</span>
                 <span class="tt-row-val" style="color:${tone};">${fmtSnow(getWindowSnow(topR))}</span>
               </div>
               <div class="tt-row">
-                <span class="tt-row-label">Leader:</span>
+                <span class="tt-row-label">${leaderLbl}</span>
                 <span class="tt-row-val" style="font-family:var(--font-sans); font-size:11.5px;">${getResortTitle(topR)}</span>
               </div>
-              <div class="tt-cta">${isSel ? "Selected · Click a pin to inspect" : "Click to zoom & select ski resorts →"}</div>
+              <div class="tt-cta">${ctaTxt}</div>
             `;
           } else {
+            const noResTxt = state.lang === "zh" ? "此都道府縣暫無追蹤滑雪場" : state.lang === "ja" ? "この都道府県には対象スキー場がありません" : "No tracked ski resorts in this prefecture";
             tooltip.innerHTML = `
               <div class="tt-title">${prefTitle}</div>
-              <div class="tt-sub" style="margin-bottom:0;">No tracked ski resorts in this prefecture</div>
+              <div class="tt-sub" style="margin-bottom:0;">${noResTxt}</div>
             `;
           }
           tooltip.classList.remove("hidden");
@@ -3866,6 +4086,7 @@
         if (!r) return;
         el.addEventListener("mouseenter", ev => {
           ev.stopPropagation();
+          const pinCta = state.lang === "zh" ? "點擊檢視雪場詳細預報" : state.lang === "ja" ? "クリックして詳細予報を表示" : "Click to inspect resort forecast";
           tooltip.innerHTML = `
             <div class="tt-title">${getResortTitle(r)}</div>
             <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
@@ -3881,7 +4102,7 @@
               <span class="tt-row-label">${t("snowpackDepth")}:</span>
               <span class="tt-row-val">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
             </div>
-            <div class="tt-cta">Click to inspect resort forecast</div>
+            <div class="tt-cta">${pinCta}</div>
           `;
           tooltip.classList.remove("hidden");
           positionTooltip(ev, tooltip, stage);
@@ -3944,11 +4165,13 @@
 
       // Shaded background for Past 72h zone
       const splitX = padL + pDays * stepW;
+      const pastZoneLbl = state.lang === "zh" ? "過去 72 小時" : state.lang === "ja" ? "過去72時間" : "PAST 72H";
+      const fcstZoneLbl = state.lang === "zh" ? "未來 7 天預報" : state.lang === "ja" ? "今後7日間予報" : "7-DAY FORECAST";
       const pastZoneBg = `
         <rect x="${padL}" y="${padT}" width="${(splitX - padL).toFixed(1)}" height="${plotH}" fill="var(--past)" opacity="0.06" rx="4" />
         <line x1="${splitX.toFixed(1)}" y1="${padT - 4}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
-        <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--past)" text-anchor="middle">PAST 72H</text>
-        <text x="${(splitX + (w - padR - splitX) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--accent)" text-anchor="middle">7-DAY FORECAST</text>
+        <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--past)" text-anchor="middle">${pastZoneLbl}</text>
+        <text x="${(splitX + (w - padR - splitX) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--accent)" text-anchor="middle">${fcstZoneLbl}</text>
       `;
 
       const ticks = [0, maxVal * 0.5, maxVal];
@@ -4045,12 +4268,15 @@
         `;
       }).join("");
 
+      const pastZoneLbl = state.lang === "zh" ? "過去 72 小時" : state.lang === "ja" ? "過去72時間" : "PAST 72H";
+      const depthZoneLbl = state.lang === "zh" ? "預測積雪深度" : state.lang === "ja" ? "予想積雪深" : "PROJECTED SNOWPACK";
+
       return `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="10-day snowpack depth chart for ${r.name_en}">
           <rect x="${padL}" y="${padT}" width="${(splitX - padL).toFixed(1)}" height="${plotH}" fill="var(--past)" opacity="0.06" rx="4" />
           <line x1="${splitX.toFixed(1)}" y1="${padT - 4}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
-          <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--past)" text-anchor="middle">PAST 72H</text>
-          <text x="${(splitX + (w - padR - splitX) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--combined)" text-anchor="middle">PROJECTED SNOWPACK</text>
+          <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--past)" text-anchor="middle">${pastZoneLbl}</text>
+          <text x="${(splitX + (w - padR - splitX) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--combined)" text-anchor="middle">${depthZoneLbl}</text>
           ${gridHtml}
           <path d="${areaPath}" fill="var(--combined)" opacity="0.18" />
           <polyline fill="none" stroke="var(--combined)" stroke-width="2.3" stroke-linejoin="round" points="${pts}" />
@@ -4076,11 +4302,12 @@
         const isToday = i === pDays;
         const snow = r.all_daily_snow_cm[i];
         const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
+        const fcstTagTxt = state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow;
         const tagHtml = isPast
           ? `<span class="day-tag past">${pastTag}</span>`
           : isToday
           ? `<span class="day-tag today">${todayTag}</span>`
-          : `<span class="day-tag fcst">${info.enDow}</span>`;
+          : `<span class="day-tag fcst">${fcstTagTxt}</span>`;
         return `
           <div class="day-card ${isPast ? "is-past" : ""} ${isPeak ? "is-peak" : ""}">
             ${tagHtml}
@@ -4099,16 +4326,21 @@
       const maxM = Math.max(...indivVals);
       const barMax = Math.max(1, maxM, mTotals.consensus ?? 0);
       const spreadDiff = Math.round((maxM - minM) * 10) / 10;
-      const spreadLabel = maxM < 1 ? "Dry consensus" : spreadDiff <= 4 ? `High agreement · ${fmtSnow(minM, false)}–${fmtSnow(maxM)}` : `Range · ${fmtSnow(minM, false)}–${fmtSnow(maxM)}`;
+      const spreadLabel = maxM < 1
+        ? (state.lang === "zh" ? "無明顯降雪" : state.lang === "ja" ? "降雪ほぼなし" : "Dry consensus")
+        : spreadDiff <= 4
+        ? `${state.lang === "zh" ? "高度一致" : state.lang === "ja" ? "一致度高" : "High agreement"} · ${fmtSnow(minM, false)}–${fmtSnow(maxM)}`
+        : `${state.lang === "zh" ? "預測區間" : state.lang === "ja" ? "予測幅" : "Range"} · ${fmtSnow(minM, false)}–${fmtSnow(maxM)}`;
 
       const modelRowsHtml = ["consensus", "jma", "ecmwf", "gfs", "metno"].map(k => {
         const val = mTotals[k] ?? 0;
         const pct = Math.min(100, Math.round((val / barMax) * 100));
         const info = SOURCE_INFO[k];
+        const srcLbl = getSourceLabel(k);
         const isActive = state.weatherSource === k;
         return `
-          <button type="button" data-pick-source="${k}" class="model-row-btn ${isActive ? "active" : ""}" title="Switch entire app to ${info.label}">
-            <span class="model-row-name">${info.label}</span>
+          <button type="button" data-pick-source="${k}" class="model-row-btn ${isActive ? "active" : ""}" title="${srcLbl}">
+            <span class="model-row-name">${srcLbl}</span>
             <span class="model-bar-track"><span class="model-bar-fill" style="width:${pct}%; background:${info.color};"></span></span>
             <span class="model-row-val">${fmtSnow(val)}</span>
           </button>
@@ -4116,17 +4348,7 @@
       }).join("");
 
       const jmaB = state.jmaBulletins[r.pref];
-      const jmaDetailHtml = jmaB ? `
-        <div class="jma-bulletin">
-          <div class="jma-bulletin-head">
-            <span>${state.lang === "zh" ? "日本氣象廳官方預報" : "気象庁公式予報"} · ${jmaB.office} (${jmaB.area})</span>
-            <span class="num" style="color:var(--text-muted); font-weight:500;">${jmaB.report_time}</span>
-          </div>
-          <div class="jma-bulletin-body">
-            <strong>今日:</strong> ${jmaB.today}${jmaB.tomorrow ? ` &nbsp;·&nbsp; <strong>明日:</strong> ${jmaB.tomorrow}` : ""}
-          </div>
-        </div>
-      ` : "";
+      const jmaDetailHtml = renderJmaBulletinHtml(jmaB);
 
       const gm = getGerendeMapInfo(r.id);
       const gerendeBtnHtml = gm ? `
@@ -4145,11 +4367,33 @@
         ? r.region
         : `${getRegionDisplayLabel(regObj) || r.region_ja} (${r.region})`;
 
+      const metric7dLbl = state.lang === "zh"
+        ? `未來7天 (${getSourceShort(state.weatherSource)})`
+        : state.lang === "ja"
+        ? `今後7日 (${getSourceShort(state.weatherSource)})`
+        : `7d (${getSourceShort(state.weatherSource)})`;
+      const legend7dLbl = state.lang === "zh" ? "未來7天" : state.lang === "ja" ? "今後7日" : "7d";
+      const modelCompareTitle = state.lang === "zh"
+        ? "多氣象模型 7 天比較"
+        : state.lang === "ja"
+        ? "マルチ気象モデル 7日間比較"
+        : "Multi-Source 7-Day Comparison";
+      const dayStripTitle = state.lang === "zh"
+        ? "過去 72 小時＋未來 7 天每日天氣"
+        : state.lang === "ja"
+        ? "過去72時間＋今後7日間の日別気象"
+        : "Past 72h + 7-Day Conditions";
+      const total10dLbl = state.lang === "zh"
+        ? `10 天總計：${fmtSnow(r.total_10d_cm)}`
+        : state.lang === "ja"
+        ? `10日間合計: ${fmtSnow(r.total_10d_cm)}`
+        : `10-Day Total: ${fmtSnow(r.total_10d_cm)}`;
+
       return `
         <div class="card-header">
           <div class="card-title-wrap">
             <h2 class="card-title">${t("selectedResort")}</h2>
-            <span class="card-title-ja">${SOURCE_INFO[state.weatherSource].label}</span>
+            <span class="card-title-ja">${getSourceLabel(state.weatherSource)}</span>
           </div>
           <span class="quality-badge ${qual.cls}">${qual.label}</span>
         </div>
@@ -4158,7 +4402,7 @@
           <div class="detail-head">
             <div style="min-width:0;">
               <div class="detail-loc-row">
-                <button type="button" class="pref-badge-btn" data-zoom-to-pref="${r.pref}" title="Zoom map to ${r.pref}">
+                <button type="button" class="pref-badge-btn" data-zoom-to-pref="${r.pref}" title="${prefBadgeTxt}">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   ${prefBadgeTxt}
                 </button>
@@ -4182,7 +4426,7 @@
               <div class="mini-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</div>
             </div>
             <div class="mini-metric ${state.timeframe === "forecast" ? "highlight-forecast" : ""}">
-              <div class="mini-label">7d (${SOURCE_INFO[state.weatherSource].short})</div>
+              <div class="mini-label">${metric7dLbl}</div>
               <div class="mini-val" style="color:var(--accent);">${fmtSnow(r.total_7d_cm)}</div>
             </div>
             <div class="mini-metric">
@@ -4207,7 +4451,7 @@
               </div>
               <div class="chart-legend">
                 <span class="legend-item"><span class="legend-bar" style="background:var(--past);"></span>${t("tfPast72")}</span>
-                <span class="legend-item"><span class="legend-bar" style="background:${state.detailChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>7d</span>
+                <span class="legend-item"><span class="legend-bar" style="background:${state.detailChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>${legend7dLbl}</span>
               </div>
             </div>
             <div class="chart-box">${chartSvg}</div>
@@ -4216,7 +4460,7 @@
           <!-- Multi-Source 7-Day Weather Model Comparison -->
           <div class="model-compare-card">
             <div class="model-compare-head">
-              <span>Multi-Source 7-Day Comparison · 気象モデル比較</span>
+              <span>${modelCompareTitle}</span>
               <span class="model-spread-pill">${spreadLabel}</span>
             </div>
             <div>${modelRowsHtml}</div>
@@ -4226,8 +4470,8 @@
 
           <div>
             <div class="day-strip-head">
-              <span>Past 72h + 7-Day Conditions · 日別気象</span>
-              <span class="num" style="font-size:11px;">10-Day Total: ${fmtSnow(r.total_10d_cm)}</span>
+              <span>${dayStripTitle}</span>
+              <span class="num" style="font-size:11px;">${total10dLbl}</span>
             </div>
             <div class="day-strip thin-scroll">${dayCards}</div>
           </div>
@@ -4297,13 +4541,14 @@
 
       const pastD = getPastDates();
       const fcstD = getForecastDates();
+      const srcShort = getSourceShort(state.weatherSource);
       const hintEl = document.getElementById("timeframe-summary-hint");
       if (state.timeframe === "past72") {
-        hintEl.textContent = `${t("tfPast72")} (${pastD[0]} – ${pastD[pastD.length - 1]}) · ${srcInfo.short}`;
+        hintEl.textContent = `${t("tfPast72")} (${pastD[0]} – ${pastD[pastD.length - 1]}) · ${srcShort}`;
       } else if (state.timeframe === "combined") {
-        hintEl.textContent = `${t("tfCombined")}: ${pastD[0]}..${pastD[pastD.length - 1]} + ${fcstD[0]}..${fcstD[fcstD.length - 1]} · ${srcInfo.short}`;
+        hintEl.textContent = `${t("tfCombined")}: ${pastD[0]}..${pastD[pastD.length - 1]} + ${fcstD[0]}..${fcstD[fcstD.length - 1]} · ${srcShort}`;
       } else {
-        hintEl.textContent = `${t("tfForecast")} (${fcstD[0]} – ${fcstD[fcstD.length - 1]}) · ${srcInfo.short}`;
+        hintEl.textContent = `${t("tfForecast")} (${fcstD[0]} – ${fcstD[fcstD.length - 1]}) · ${srcShort}`;
       }
 
       // Active prefecture / region badge in table header
@@ -4424,8 +4669,9 @@
         <th class="right" style="padding-right:14px;">${t("snowpackDepth")}</th>
       `;
 
+      const refLbl = state.lang === "zh" ? "參考" : state.lang === "ja" ? "参考" : "ref";
       document.getElementById("day-subheader-row").innerHTML = `
-        <th></th><th></th><th></th><th class="center" style="font-size:10.5px;">ref</th>
+        <th></th><th></th><th></th><th class="center" style="font-size:10.5px;">${refLbl}</th>
         ${activeDates.map((d, i) => {
           const info = parseDateInfo(d);
           const isIn = activeDaySet.has(i);
@@ -4478,7 +4724,7 @@
               <div class="resort-cell-meta">
                 <span>${getResortSubName(r)}</span>
                 <span>·</span>
-                <button type="button" class="row-pref-btn" data-row-pref="${r.pref}" title="Zoom map to ${r.pref}">${getPrefName(r.pref, r.pref_ja)}</button>
+                <button type="button" class="row-pref-btn" data-row-pref="${r.pref}" title="${getPrefName(r.pref, r.pref_ja)}">${getPrefName(r.pref, r.pref_ja)}</button>
                 <span class="num">${fmtElev(r.summit_m)}</span>
               </div>
             </td>
@@ -4527,8 +4773,9 @@
 
       // Intensity legend in table footer
       const legColor = isPastMode ? "var(--past)" : "var(--accent)";
+      const intensityLbl = state.lang === "zh" ? "單日降雪強度：" : state.lang === "ja" ? "日別降雪強度:" : "Daily intensity:";
       document.getElementById("table-intensity-legend").innerHTML = `
-        <span>Daily intensity:</span>
+        <span>${intensityLbl}</span>
         <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:11px; height:11px; border-radius:3px; display:inline-block; background:color-mix(in srgb, ${legColor} 16%, transparent); border:1px solid var(--border);"></span>1–3</span>
         <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:11px; height:11px; border-radius:3px; display:inline-block; background:color-mix(in srgb, ${legColor} 38%, transparent); border:1px solid var(--border);"></span>4–7</span>
         <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:11px; height:11px; border-radius:3px; display:inline-block; background:color-mix(in srgb, ${legColor} 68%, transparent); border:1px solid var(--border);"></span>8+ cm</span>
@@ -4552,14 +4799,14 @@
       let kicker, title, subtitle, badge, valHeader;
       if (mode === "weekday") {
         list.sort((a, b) => getForecastWeekdaySnow(b) - getForecastWeekdaySnow(a));
-        kicker = "National — Weekday Powder Snow Forecast";
+        kicker = state.lang === "zh" ? "全日本 — 平日粉雪降雪預報" : state.lang === "ja" ? "全国 — 平日パウダースノー予報" : "National — Weekday Powder Snow Forecast";
         title = state.lang === "en" ? "Japan Weekday Powder Snow Top 10" : state.lang === "zh" ? "全日本平日粉雪降雪排行榜" : "全国 平日パウダースノーランキング";
         subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Mon–Fri Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 平日（週一至五）降雪預報` : `${state.generatedAt} 発表 | 平日（月〜金）の降雪予報`;
         badge = `${wkStart.short} – ${wkEnd.short}`;
         valHeader = t("colForecast");
       } else if (mode === "7day") {
         list.sort((a, b) => b.total_7d_cm - a.total_7d_cm);
-        kicker = "National — 7-Day Cumulative Snowfall";
+        kicker = state.lang === "zh" ? "全日本 — 未來 7 天累計降雪量" : state.lang === "ja" ? "全国 — 今後7日間 累計降雪量" : "National — 7-Day Cumulative Snowfall";
         title = state.lang === "en" ? "Japan 7-Day Cumulative Snowfall Top 10" : state.lang === "zh" ? "全日本未來7天累計降雪排行榜" : "全国 7日間 累計降雪量ランキング";
         subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Total Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來7天總計降雪預報` : `${state.generatedAt} 発表 | 7日間合計の降雪予報`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
@@ -4568,21 +4815,21 @@
         list.sort((a, b) => b.past_72h_cm - a.past_72h_cm);
         const pStart = parseDateInfo(pastD[0]);
         const pEnd = parseDateInfo(pastD[pastD.length - 1]);
-        kicker = "National — Past 72h Snowfall Actuals";
+        kicker = state.lang === "zh" ? "全日本 — 過去 72 小時實際降雪" : state.lang === "ja" ? "全国 — 過去72時間 降雪実績" : "National — Past 72h Snowfall Actuals";
         title = state.lang === "en" ? "Japan Past 72h Actual Snowfall Top 10" : state.lang === "zh" ? "全日本過去72小時降雪實績排行榜" : "全国 過去72時間 降雪実績ランキング";
         subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Past 3-Day Actuals (Open-Meteo)` : state.lang === "zh" ? `${state.generatedAt} 統計 | 過去3天實際降雪量 (Open-Meteo)` : `${state.generatedAt} 集計 | 過去3日間の降雪量 (Open-Meteo)`;
         badge = `${pStart.short} – ${pEnd.short}`;
         valHeader = t("tfPast72");
       } else if (mode === "peak") {
         list.sort((a, b) => b.peak_day_cm - a.peak_day_cm);
-        kicker = "National — Single-Day Powder Dump";
+        kicker = state.lang === "zh" ? "全日本 — 單日最大降雪量" : state.lang === "ja" ? "全国 — 単日最大降雪量" : "National — Single-Day Powder Dump";
         title = state.lang === "en" ? "Japan Biggest Single-Day Dump Top 10" : state.lang === "zh" ? "全日本單日最大降雪排行榜" : "全国 最大日降雪ランキング";
         subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Peak Single-Day Snowfall` : state.lang === "zh" ? `${state.generatedAt} 更新 | 期間內單日最高降雪` : `${state.generatedAt} 発表 | 期間中の単日ピーク降雪`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
         valHeader = t("posterPeak");
       } else {
         list.sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm);
-        kicker = "National — Projected Snowpack Depth";
+        kicker = state.lang === "zh" ? "全日本 — 預測最大積雪深度" : state.lang === "ja" ? "全国 — 予想最大積雪深" : "National — Projected Snowpack Depth";
         title = state.lang === "en" ? "Japan Deepest Projected Snowpack Top 10" : state.lang === "zh" ? "全日本預測最大積雪深排行榜" : "全国 予想積雪深ランキング";
         subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Peak Snowpack Depth` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來7天最大積雪深度` : `${state.generatedAt} 発表 | 7日間の最大積雪深`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
@@ -5165,8 +5412,11 @@
       const primaryName = getResortTitle(r);
       const secondaryName = getResortSubName(r);
       const prefLabel = state.lang === "en" ? r.pref : `${getPrefName(r.pref, r.pref_ja)} ${r.pref}`;
+      const pistesSub = state.lang === "zh" ? "OpenSnowMap 雪道與纜車" : state.lang === "ja" ? "OpenSnowMap コース＆リフト" : "OpenSnowMap Pistes & Lifts";
+      const elevLbl = state.lang === "zh" ? "海拔：" : state.lang === "ja" ? "標高:" : "Elev:";
+      const src7dLbl = state.lang === "zh" ? `${getSourceShort(state.weatherSource)} 未來7天` : state.lang === "ja" ? `${getSourceShort(state.weatherSource)} 今後7日` : `${getSourceShort(state.weatherSource)} 7d`;
       if (titleEl) titleEl.textContent = `${primaryName} · ${t("trailMapCardSuffix")}`;
-      if (subEl) subEl.textContent = `${secondaryName} (${prefLabel}) · OpenSnowMap Pistes & Lifts`;
+      if (subEl) subEl.textContent = `${secondaryName} (${prefLabel}) · ${pistesSub}`;
 
       if (gmBtn) {
         if (gm) {
@@ -5187,8 +5437,8 @@
         metaEl.innerHTML = `
           <div class="trail-resort-summary">
             <span class="crumb-active-pref">${prefLabel}</span>
-            <span class="trail-stat-pill">Elev: ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})</span>
-            <span class="trail-stat-pill" style="color:var(--accent);">${SOURCE_INFO[state.weatherSource].short} 7d: ${fmtSnow(r.total_7d_cm)}</span>
+            <span class="trail-stat-pill">${elevLbl} ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})</span>
+            <span class="trail-stat-pill" style="color:var(--accent);">${src7dLbl}: ${fmtSnow(r.total_7d_cm)}</span>
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
             <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
           </div>
@@ -5241,7 +5491,7 @@
             <div style="font-weight:800; font-size:13px;">${getResortTitle(item)}</div>
             <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${getResortSubName(item)} · ${fmtElev(item.summit_m)}</div>
             <div style="font-family:var(--font-mono); font-size:11.5px;">
-              7d (${SOURCE_INFO[state.weatherSource].short}): <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
+              ${src7dLbl}: <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
               ${t("tfPast72")}: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
               ${t("snowpackDepth")}: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(item.depth_7d_max_cm)}</strong>
             </div>
@@ -5327,9 +5577,15 @@
       const last = state.allDates[state.allDates.length - 1];
       const skiPrefCount = getSkiPrefectures().length;
       document.getElementById("date-range-label").textContent = `${first} – ${last.slice(5)}`;
-      document.getElementById("data-timestamp").textContent = `${SOURCE_INFO[state.weatherSource].short} · ${state.generatedAt}`;
+      document.getElementById("data-timestamp").textContent = `${getSourceShort(state.weatherSource)} · ${state.generatedAt}`;
       const fCount = document.getElementById("footer-count-label");
-      if (fCount) fCount.textContent = `${state.resorts.length} Japanese Ski Resorts · ${skiPrefCount} Prefectures · Asia/Tokyo`;
+      if (fCount) {
+        fCount.textContent = state.lang === "zh"
+          ? `${state.resorts.length} 座日本滑雪場 · ${skiPrefCount} 個都道府縣 · 日本時間 (JST)`
+          : state.lang === "ja"
+          ? `全国 ${state.resorts.length} スキー場 · ${skiPrefCount} 道府県 · 日本時間 (Asia/Tokyo)`
+          : `${state.resorts.length} Japanese Ski Resorts · ${skiPrefCount} Prefectures · Asia/Tokyo`;
+      }
     }
 
     function renderAll(applyMapViewBox = true) {
