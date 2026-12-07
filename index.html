@@ -532,6 +532,118 @@
       font-size: 11.5px;
     }
 
+    /* Top-of-Map Top-N Slider & Rank Metric Bar */
+    .map-filter-bar {
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font-size: 12px;
+    }
+    .map-filter-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .map-filter-label {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    #map-rank-switcher .seg-btn {
+      padding: 3px 9px;
+      font-size: 11.5px;
+    }
+    .map-filter-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 190px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .map-topn-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .map-topn-slider {
+      flex: 1 1 auto;
+      min-width: 72px;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+    .map-topn-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      transition: transform 120ms ease;
+    }
+    .map-topn-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.15);
+    }
+    .map-topn-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+    .map-all-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .map-all-chip:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .map-all-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    @media (max-width: 640px) {
+      .map-filter-bar { padding: 8px 12px; }
+      .map-filter-slider-wrap { flex: 1 1 100%; }
+    }
+
     /* Map Stage */
     .map-stage {
       position: relative;
@@ -2019,6 +2131,22 @@
             <div class="crumb-hint" id="map-hint-text" data-i18n="mapHint">Click a highlighted prefecture to zoom in &amp; pick resorts</div>
           </div>
 
+          <!-- Top-of-Map Resort Count Slider & Ranking Metric Bar -->
+          <div class="map-filter-bar" id="map-filter-bar">
+            <div class="map-filter-left">
+              <span class="map-filter-label" data-i18n="mapShowLabel">Map Pins</span>
+              <div class="segmented" id="map-rank-switcher" style="padding:2px;">
+                <button type="button" data-rank="snow" class="seg-btn active-subtle" data-i18n="mapRankSnow">Snowfall</button>
+                <button type="button" data-rank="size" class="seg-btn" data-i18n="mapRankSize">Resort Size</button>
+              </div>
+            </div>
+            <div class="map-filter-slider-wrap">
+              <span id="map-topn-badge" class="map-topn-badge num">Top 10 / 159</span>
+              <input type="range" id="map-topn-slider" class="map-topn-slider" min="5" max="159" value="10" step="1" aria-label="Number of ski resorts shown on map" />
+              <button type="button" id="map-topn-all-btn" class="map-all-chip" data-i18n="mapAllBtn">All</button>
+            </div>
+          </div>
+
           <!-- SVG Map Canvas -->
           <div class="map-stage" id="map-stage">
             <div class="map-overlay-top-left" id="map-back-wrap"></div>
@@ -3030,6 +3158,9 @@
       selectedId: "kiroro",
       detailChartMode: "snowfall", // "snowfall" | "snowpack"
       mapZoomPreset: "all",        // "all" | "hokkaido" | "tohoku" | "alps" | "west" | "pref"
+      mapTopN: 10,                 // default Top 10 resorts shown on map (draggable 5..N)
+      mapShowAll: false,           // true when showing all resorts in current map scope
+      mapRankBy: "snow",           // "snow" (snowfall amount) | "size" (vertical drop / resort size)
       currentViewBox: [...ZOOM_PRESETS.all],
       targetViewBox: [...ZOOM_PRESETS.all],
       zoomAnimId: null,
@@ -3064,6 +3195,10 @@
         zoomAlps: "Alps",
         zoomWest: "West",
         mapHint: "Click a highlighted prefecture to zoom in & pick resorts",
+        mapShowLabel: "Map Pins",
+        mapRankSnow: "Snowfall",
+        mapRankSize: "Resort Size",
+        mapAllBtn: "All",
         rankingTitle: "Snowfall Ranking & Daily Matrix",
         rankingSub: "Resort Snowfall Breakdown",
         searchPlaceholder: "Search resort or prefecture...",
@@ -3163,6 +3298,10 @@
         zoomAlps: "信越・北陸",
         zoomWest: "西日本",
         mapHint: "色付きの都道府県をクリックすると拡大してスキー場を選べます",
+        mapShowLabel: "地図表示",
+        mapRankSnow: "降雪量",
+        mapRankSize: "規模",
+        mapAllBtn: "すべて",
         rankingTitle: "降雪ランキング・日別マトリクス",
         rankingSub: "スキー場別 日別降雪量一覧",
         searchPlaceholder: "スキー場・都道府県を検索...",
@@ -3262,6 +3401,10 @@
         zoomAlps: "信越・北陸",
         zoomWest: "西日本",
         mapHint: "點擊亮色都道府縣即可縮放並選擇滑雪場",
+        mapShowLabel: "地圖顯示",
+        mapRankSnow: "降雪量",
+        mapRankSize: "雪場規模",
+        mapAllBtn: "全部",
         rankingTitle: "降雪排行榜與每日矩陣",
         rankingSub: "各雪場每日降雪明細",
         searchPlaceholder: "搜尋滑雪場或都道府縣...",
@@ -4204,11 +4347,11 @@
       }
 
       // Scale pill height & vertical spacing cleanly with guaranteed clear gap between pills.
-      const baseGap = 21.0 * zoomScale;
+      const baseGap = 24.5 * zoomScale;
       const minGapLeft = leftCol.length > 1 ? Math.min(baseGap, leftAvailH / (leftCol.length - 0.5)) : baseGap;
       const minGapRight = rightCol.length > 1 ? Math.min(baseGap, rightAvailH / (rightCol.length - 0.5)) : baseGap;
       const tightestGap = Math.min(minGapLeft, minGapRight);
-      const pillH = Math.min(15.6 * zoomScale, Math.max(4.5 * zoomScale, tightestGap * 0.78));
+      const pillH = Math.min(18.5 * zoomScale, Math.max(4.5 * zoomScale, tightestGap * 0.78));
 
       spreadColumnY(leftCol, minGapLeft, leftMinY, leftMaxY);
       spreadColumnY(rightCol, minGapRight, rightMinY, rightMaxY);
@@ -4216,13 +4359,13 @@
       // Compute clean aligned left & right callout lanes strictly outside the pin cloud
       const sidePad = 4.5 * zoomScale;
       const pinClear = 9.5 * zoomScale;
-      const maxLaneW = 114 * zoomScale;
+      const maxLaneW = 128 * zoomScale;
       const leftConnectX = Math.max(
-        vx + sidePad + 60 * zoomScale,
+        vx + sidePad + 64 * zoomScale,
         Math.min(pinMinX - pinClear, vx + sidePad + maxLaneW)
       );
       const rightConnectX = Math.min(
-        vx + vw - sidePad - 60 * zoomScale,
+        vx + vw - sidePad - 64 * zoomScale,
         Math.max(pinMaxX + pinClear, vx + vw - sidePad - maxLaneW)
       );
 
@@ -4232,18 +4375,18 @@
 
       const finalize = (col, side) => {
         const laneMaxW = side === "left"
-          ? Math.max(58 * zoomScale, leftConnectX - (vx + sidePad))
-          : Math.max(58 * zoomScale, (vx + vw - sidePad) - rightConnectX);
+          ? Math.max(62 * zoomScale, leftConnectX - (vx + sidePad))
+          : Math.max(62 * zoomScale, (vx + vw - sidePad) - rightConnectX);
         const connectX = side === "left" ? leftConnectX : rightConnectX;
 
         return col.map(it => {
           const rawName = shortResortMapName(it.r);
           const snowTxt = fmtSnow(it.snow);
-          const densityRatio = Math.min(1, pillH / (15.6 * zoomScale));
-          const charW = 4.05 * zoomScale * Math.max(0.46, densityRatio);
+          const densityRatio = Math.min(1, pillH / (18.5 * zoomScale));
+          const charW = 4.65 * zoomScale * Math.max(0.42, densityRatio);
           const visualLen = s => [...s].reduce((acc, ch) => acc + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.65 : 1), 0);
           const valW = (snowTxt.length + 1.8) * charW;
-          const padTotal = 10.5 * zoomScale * Math.max(0.65, densityRatio);
+          const padTotal = 11.5 * zoomScale * Math.max(0.62, densityRatio);
           const maxNameW = Math.max(24 * zoomScale, laneMaxW - padTotal - valW);
 
           let name = rawName;
@@ -4537,8 +4680,70 @@
         }).join("");
       }
 
-      // 3) Compute Resort Pins
-      const visibleResorts = activeScope ? activeScope.resorts : state.resorts;
+      // 3) Sync Top-of-Map Filter Bar (Top 5..N by Snowfall or Resort Size, default Top 10)
+      const scopePool = activeScope ? activeScope.resorts : state.resorts;
+      const scopeTotal = scopePool.length;
+      const filterBar = document.getElementById("map-filter-bar");
+      const sliderEl = document.getElementById("map-topn-slider");
+      const badgeEl = document.getElementById("map-topn-badge");
+      const allBtnEl = document.getElementById("map-topn-all-btn");
+
+      const getResortVert = r => Math.max(0, (r.summit_m || 0) - (r.base_m || 0));
+      const rankedPool = [...scopePool].sort((a, b) => {
+        if (state.mapRankBy === "size") {
+          const dv = getResortVert(b) - getResortVert(a);
+          if (dv !== 0) return dv;
+          const ds = (b.summit_m || 0) - (a.summit_m || 0);
+          if (ds !== 0) return ds;
+          return getWindowSnow(b) - getWindowSnow(a);
+        }
+        const dw = getWindowSnow(b) - getWindowSnow(a);
+        if (dw !== 0) return dw;
+        const dd = (b.depth_7d_max_cm || 0) - (a.depth_7d_max_cm || 0);
+        if (dd !== 0) return dd;
+        return getResortVert(b) - getResortVert(a);
+      });
+
+      const effectiveLimit = (scopeTotal <= 5 || state.mapShowAll)
+        ? scopeTotal
+        : Math.min(Math.max(5, state.mapTopN), scopeTotal);
+
+      let visibleResorts = rankedPool.slice(0, effectiveLimit);
+      // Always keep the currently selected resort visible if it belongs to the active scope
+      if (effectiveLimit < scopeTotal) {
+        const selInScope = scopePool.find(r => r.id === state.selectedId);
+        if (selInScope && !visibleResorts.some(r => r.id === selInScope.id)) {
+          visibleResorts = [...visibleResorts, selInScope];
+        }
+      }
+
+      if (filterBar && sliderEl && badgeEl && allBtnEl) {
+        const showFilterBar = scopeTotal > 5;
+        filterBar.classList.toggle("hidden", !showFilterBar);
+        if (showFilterBar) {
+          sliderEl.min = "5";
+          sliderEl.max = String(scopeTotal);
+          sliderEl.value = String(effectiveLimit);
+          const isAll = effectiveLimit >= scopeTotal;
+          if (isAll) {
+            badgeEl.textContent = state.lang === "zh" ? `全部 ${scopeTotal}`
+              : state.lang === "ja" ? `全 ${scopeTotal}`
+              : `All ${scopeTotal}`;
+          } else {
+            badgeEl.textContent = state.lang === "zh" ? `前 ${effectiveLimit} / ${scopeTotal}`
+              : state.lang === "ja" ? `上位 ${effectiveLimit} / ${scopeTotal}`
+              : `Top ${effectiveLimit} / ${scopeTotal}`;
+          }
+          allBtnEl.classList.toggle("active", isAll);
+          allBtnEl.textContent = isAll
+            ? (state.lang === "zh" ? "前 10" : state.lang === "ja" ? "上位10" : "Top 10")
+            : t("mapAllBtn");
+          document.querySelectorAll("#map-rank-switcher button").forEach(b => {
+            const active = b.getAttribute("data-rank") === state.mapRankBy;
+            b.className = active ? "seg-btn active-subtle" : "seg-btn";
+          });
+        }
+      }
 
       const sortedPins = [...visibleResorts].sort((a, b) => {
         if (a.id === state.selectedId) return 1;
@@ -4581,14 +4786,14 @@
       let labelsHtml = "";
       if (activeScope) {
         const placed = placeZoomedLabels(pinItems, zoomScale, vb);
-        const densityRatio = placed.length ? Math.min(1, placed[0].pillH / (15.6 * zoomScale)) : 1;
-        const fontRatio = Math.max(0.46, densityRatio);
-        const nameSize = (7.1 * zoomScale * fontRatio).toFixed(2);
-        const valSize = (6.6 * zoomScale * fontRatio).toFixed(2);
+        const densityRatio = placed.length ? Math.min(1, placed[0].pillH / (18.5 * zoomScale)) : 1;
+        const fontRatio = Math.max(0.42, densityRatio);
+        const nameSize = (8.4 * zoomScale * fontRatio).toFixed(2);
+        const valSize = (7.7 * zoomScale * fontRatio).toFixed(2);
         const lineW = (0.9 * zoomScale * Math.max(0.7, densityRatio)).toFixed(2);
-        const pillRx = (3.8 * zoomScale * Math.max(0.5, densityRatio)).toFixed(2);
-        const pillSw = (0.8 * zoomScale * Math.max(0.7, densityRatio)).toFixed(2);
-        const padIn = 4.6 * zoomScale * Math.max(0.65, densityRatio);
+        const pillRx = (4.2 * zoomScale * Math.max(0.5, densityRatio)).toFixed(2);
+        const pillSw = (0.85 * zoomScale * Math.max(0.7, densityRatio)).toFixed(2);
+        const padIn = 5.2 * zoomScale * Math.max(0.62, densityRatio);
 
         leadersHtml = placed.map(it => {
           const isSel = it.r.id === state.selectedId;
@@ -4599,10 +4804,10 @@
 
         labelsHtml = placed.map(it => {
           const isSel = it.r.id === state.selectedId;
-          const textY = (it.ly + 2.2 * zoomScale * fontRatio).toFixed(2);
+          const textY = (it.ly + 2.7 * zoomScale * fontRatio).toFixed(2);
           const bgFill = isSel
             ? `color-mix(in srgb, var(--peak) 16%, var(--surface))`
-            : `color-mix(in srgb, var(--surface) 92%, transparent)`;
+            : `color-mix(in srgb, var(--surface) 94%, transparent)`;
           const borderStroke = isSel ? "var(--peak)" : "var(--border-strong)";
 
           const nameX = (it.rectX + padIn).toFixed(2);
@@ -7336,6 +7541,38 @@
       btn.addEventListener("click", () => {
         setRegionZoomPreset(btn.getAttribute("data-zoom"));
       });
+    });
+
+    document.querySelectorAll("#map-rank-switcher button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mapRankBy = btn.getAttribute("data-rank") || "snow";
+        renderJapanMap(false);
+      });
+    });
+
+    document.getElementById("map-topn-slider").addEventListener("input", e => {
+      const val = parseInt(e.target.value, 10);
+      const maxVal = parseInt(e.target.max, 10);
+      if (!isNaN(val)) {
+        if (val >= maxVal) {
+          state.mapShowAll = true;
+          state.mapTopN = val;
+        } else {
+          state.mapShowAll = false;
+          state.mapTopN = Math.max(5, val);
+        }
+        renderJapanMap(false);
+      }
+    });
+
+    document.getElementById("map-topn-all-btn").addEventListener("click", () => {
+      if (state.mapShowAll) {
+        state.mapShowAll = false;
+        state.mapTopN = 10;
+      } else {
+        state.mapShowAll = true;
+      }
+      renderJapanMap(false);
     });
 
     document.getElementById("search-input").addEventListener("input", e => {
