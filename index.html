@@ -2149,14 +2149,96 @@
     // __SNOW_SNAPSHOT_END__
 
     const REGIONS = [
-      { id: "All", label: "All Japan", labelJa: "全国" },
-      { id: "Hokkaido", label: "Hokkaido", labelJa: "北海道" },
-      { id: "Tohoku", label: "Tohoku", labelJa: "東北" },
-      { id: "Niigata / Myoko", label: "Niigata / Myoko", labelJa: "新潟・妙高" },
-      { id: "Nagano / Hakuba", label: "Nagano / Hakuba", labelJa: "長野・白馬" },
-      { id: "Kanto / Chubu", label: "Kanto / Chubu", labelJa: "関東・北陸・中部" },
-      { id: "Kansai / West", label: "Kansai / West", labelJa: "関西・中国" }
+      { id: "All", label: "All Japan", labelJa: "全国", labelZh: "全日本" },
+      { id: "Hokkaido", label: "Hokkaido", labelJa: "北海道", labelZh: "北海道" },
+      { id: "Tohoku", label: "Tohoku", labelJa: "東北", labelZh: "東北" },
+      { id: "Niigata / Myoko", label: "Niigata / Myoko", labelJa: "新潟・妙高", labelZh: "新潟・妙高" },
+      { id: "Nagano / Hakuba", label: "Nagano / Hakuba", labelJa: "長野・白馬", labelZh: "長野・白馬" },
+      { id: "Kanto / Chubu", label: "Kanto / Chubu", labelJa: "関東・北陸・中部", labelZh: "關東・北陸・中部" },
+      { id: "Kansai / West", label: "Kansai / West", labelJa: "関西・中国", labelZh: "關西・中國" }
     ];
+
+    const PREF_NAMES_ZH = {
+      Hokkaido: "北海道", Aomori: "青森縣", Iwate: "岩手縣", Miyagi: "宮城縣",
+      Akita: "秋田縣", Yamagata: "山形縣", Fukushima: "福島縣", Tochigi: "栃木縣",
+      Gunma: "群馬縣", Niigata: "新潟縣", Toyama: "富山縣", Ishikawa: "石川縣",
+      Fukui: "福井縣", Yamanashi: "山梨縣", Nagano: "長野縣", Gifu: "岐阜縣",
+      Shiga: "滋賀縣", Hyogo: "兵庫縣", Tottori: "鳥取縣", Hiroshima: "廣島縣"
+    };
+
+    const RESORT_NAMES_ZH = {
+      // Hokkaido (13)
+      niseko: "二世谷聯合滑雪場",
+      niseko_moiwa: "二世谷藻岩滑雪度假村",
+      rusutsu: "留壽都度假村",
+      kiroro: "喜樂樂雪世界",
+      sapporo_kokusai: "札幌國際滑雪場",
+      teine: "札幌手稻滑雪場",
+      furano: "富良野滑雪場",
+      asahidake: "大雪山旭岳",
+      kurodake: "大雪山黑岳",
+      kamui: "神居滑雪場",
+      tomamu: "星野度假村 TOMAMU",
+      sahoro: "佐幌度假村滑雪場",
+      hakodate_nanae: "函館七飯雪公園",
+      // Tohoku (13)
+      hakkoda: "八甲田・赤倉岳",
+      iwaki: "岩木山・青森春之滑雪場",
+      appi: "安比高原滑雪場",
+      hachimantai: "八幡平・茶臼岳",
+      shizukuishi: "雫石滑雪場",
+      geto: "夏油高原滑雪場",
+      ani: "森吉山阿仁滑雪場",
+      nyuto: "乳頭・田澤湖滑雪場",
+      gassan: "月山滑雪場",
+      zao: "藏王溫泉滑雪場",
+      miyagi_zao_eboshi: "宮城藏王烏帽子度假村",
+      nekoma: "星野貓魔山滑雪場",
+      grandeco: "格蘭迪科雪度假村",
+      // Niigata / Myoko (11)
+      myoko_suginohara: "妙高杉之原滑雪場",
+      akakura: "赤倉觀光・溫泉滑雪場",
+      lotte_arai: "樂天新井度假村",
+      seki_onsen: "關溫泉滑雪場",
+      charmant_hiuchi: "夏爾曼火打滑雪場",
+      kagura: "神樂滑雪場",
+      naeba: "苗場滑雪場",
+      gala_yuzawa: "GALA 湯澤滑雪場",
+      ishiuchi_maruyama: "石打丸山滑雪場",
+      maiko: "舞子雪度假村",
+      joetsu_kokusai: "上越國際滑雪場",
+      // Nagano / Hakuba (11)
+      hakuba_norikura: "白馬乘鞍・科爾蒂納",
+      hakuba_tsugaike: "栂池高原滑雪場",
+      hakuba_iwatake: "白馬岩岳雪場",
+      hakuba_happo: "白馬八方尾根",
+      hakuba_goryu: "白馬五龍・47",
+      nozawa: "野澤溫泉滑雪場",
+      madarao: "斑尾高原滑雪場",
+      ryuoo: "龍王滑雪公園",
+      shiga_kogen: "志賀高原・橫手山",
+      sugadaira: "菅平高原雪度假村",
+      karuizawa: "輕井澤王子大飯店滑雪場",
+      // Kanto / Chubu (12)
+      tenjindaira: "谷川岳天神平",
+      kawaba: "川場滑雪場",
+      marunuma: "丸沼高原滑雪場",
+      kusatsu: "草津溫泉滑雪場",
+      hunter_mt: "鹽原獵人山滑雪場",
+      fujiten: "富士天滑雪度假村",
+      tateyama: "立山山麓滑雪場",
+      ichirino: "白山一里野溫泉滑雪場",
+      skijam: "勝山滑雪場 (Ski Jam)",
+      takasu: "高鷲雪公園",
+      dynaland: "戴納蘭滑雪場 (Dynaland)",
+      washigatake: "鷲岳滑雪場",
+      // Kansai / West (5)
+      okuibuki: "奧伊吹滑雪場",
+      biwako: "琵琶湖山谷滑雪場",
+      hachikita: "鉢・鉢北高原滑雪場",
+      daisen: "大山白色度假村",
+      osorakan: "恐羅漢雪公園"
+    };
 
     const SOURCE_INFO = {
       consensus: { label: "Consensus 統合", short: "Consensus", color: "var(--accent)", desc: "4-source average: JMA MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no)" },
@@ -2168,6 +2250,39 @@
 
     const JP_DAYS = ["日", "月", "火", "水", "木", "金", "土"];
     const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const ZH_DAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+    function getResortTitle(r) {
+      if (!r) return "";
+      if (state.lang === "en") return r.name_en;
+      if (state.lang === "zh") return RESORT_NAMES_ZH[r.id] || r.name_ja;
+      return r.name_ja;
+    }
+
+    function getResortSubName(r) {
+      if (!r) return "";
+      if (state.lang === "en") return r.name_ja;
+      return r.name_en;
+    }
+
+    function getPrefName(prefEn, prefJa) {
+      if (state.lang === "en") return prefEn;
+      if (state.lang === "zh") return PREF_NAMES_ZH[prefEn] || prefJa || prefEn;
+      return prefJa || prefEn;
+    }
+
+    function getRegionDisplayLabel(reg) {
+      if (!reg) return "";
+      if (state.lang === "en") return reg.label;
+      if (state.lang === "zh") return reg.labelZh || reg.labelJa;
+      return reg.labelJa;
+    }
+
+    function getDowLabel(info) {
+      if (state.lang === "en") return info.enDow;
+      if (state.lang === "zh") return ZH_DAYS[info.dow];
+      return info.jpDow;
+    }
 
     // Region-level viewBox presets in the 600x540 prefecture coordinate space
     const ZOOM_PRESETS = {
@@ -2760,23 +2875,23 @@
 
     function getWindowTitleShort() {
       if (state.windowMode === "all_active") {
-        if (state.timeframe === "past72") return "Past 72h";
-        if (state.timeframe === "combined") return "10-Day Total";
-        return "7-Day Forecast";
+        if (state.timeframe === "past72") return t("tfPast72");
+        if (state.timeframe === "combined") return t("tfCombined");
+        return t("tfForecast");
       }
-      if (state.windowMode === "weekday") return "Mon–Fri";
-      if (state.windowMode === "weekend") return "Sat–Sun";
-      if (state.windowMode === "only_past") return "Past 72h";
-      if (state.windowMode === "only_forecast") return "Next 7 Days";
+      if (state.windowMode === "weekday") return t("winWeekdays");
+      if (state.windowMode === "weekend") return t("winWeekend");
+      if (state.windowMode === "only_past") return t("tfPast72");
+      if (state.windowMode === "only_forecast") return t("tfForecast");
       if (state.windowMode.startsWith("day:")) {
         const idx = Number(state.windowMode.split(":")[1]);
         const d = getActiveDates()[idx];
         if (d) {
           const info = parseDateInfo(d);
-          return `${info.short} (${info.jpDow})`;
+          return `${info.short} (${getDowLabel(info)})`;
         }
       }
-      return "Snowfall";
+      return t("tfForecast");
     }
 
     function fmtSnow(cm, showUnit = true) {
@@ -2820,10 +2935,16 @@
       const tMax = resort.tmax_c[peakIdx];
       const tMin = resort.tmin_c[peakIdx];
       const flh = resort.freezing_level_m[peakIdx];
-      if (resort.total_7d_cm < 0.5 && resort.past_72h_cm < 0.5) return { label: "Dry Spell · 降雪少", cls: "quality-muted" };
-      if (tMax <= -3 && flh <= resort.forecast_elev_m) return { label: "Japow Dry Powder · 極上乾雪", cls: "quality-primary" };
-      if (tMax <= 0.5 || (tMin <= -2 && flh <= resort.forecast_elev_m + 200)) return { label: "Fresh Snow · 新雪", cls: "quality-info" };
-      return { label: "Heavy / Mixed · 湿雪・みぞれ", cls: "quality-warn" };
+      if (resort.total_7d_cm < 0.5 && resort.past_72h_cm < 0.5) {
+        return { label: state.lang === "zh" ? "乾燥少雪" : state.lang === "ja" ? "降雪少" : "Dry Spell", cls: "quality-muted" };
+      }
+      if (tMax <= -3 && flh <= resort.forecast_elev_m) {
+        return { label: state.lang === "zh" ? "極品乾粉雪 · Japow" : state.lang === "ja" ? "極上乾雪 · Japow" : "Japow Dry Powder", cls: "quality-primary" };
+      }
+      if (tMax <= 0.5 || (tMin <= -2 && flh <= resort.forecast_elev_m + 200)) {
+        return { label: state.lang === "zh" ? "新鮮粉雪" : state.lang === "ja" ? "新雪" : "Fresh Snow", cls: "quality-info" };
+      }
+      return { label: state.lang === "zh" ? "濕雪 / 雨夾雪" : state.lang === "ja" ? "湿雪・みぞれ" : "Heavy / Mixed", cls: "quality-warn" };
     }
 
     function weatherIconSvg(code, size = 16) {
@@ -2863,7 +2984,9 @@
         if (state.selectedPref && r.pref !== state.selectedPref) return false;
         if (!state.selectedPref && state.region !== "All" && r.region !== state.region) return false;
         if (q) {
-          const hay = `${r.name_en} ${r.name_ja} ${r.region} ${r.region_ja} ${r.pref} ${r.pref_ja}`.toLowerCase();
+          const zhName = RESORT_NAMES_ZH[r.id] || "";
+          const zhPref = PREF_NAMES_ZH[r.pref] || "";
+          const hay = `${r.name_en} ${r.name_ja} ${zhName} ${r.region} ${r.region_ja} ${r.pref} ${r.pref_ja} ${zhPref}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2923,6 +3046,7 @@
           id: state.selectedPref,
           label: state.selectedPref,
           labelJa: p?.ja || "",
+          labelDisplay: getPrefName(state.selectedPref, p?.ja || ""),
           prefNames: [state.selectedPref],
           prefSet: new Set([state.selectedPref]),
           resorts
@@ -2937,6 +3061,7 @@
           id: state.region,
           label: reg?.label || state.region,
           labelJa: reg?.labelJa || "",
+          labelDisplay: getRegionDisplayLabel(reg) || state.region,
           prefNames,
           prefSet: new Set(prefNames),
           resorts
@@ -3087,7 +3212,9 @@
     function renderKPIs() {
       const scope = getActiveMapScope();
       const pool = scope && scope.resorts.length ? scope.resorts : state.resorts;
-      const scopeLabel = scope ? (state.lang === "en" ? scope.label : (scope.labelJa || scope.label)) : t("allJapan");
+      const scopeLabel = scope
+        ? (scope.kind === "pref" ? getPrefName(scope.id, scope.labelJa) : getRegionDisplayLabel(REGIONS.find(x => x.id === scope.id)))
+        : t("allJapan");
 
       const byActive = [...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
       const topActive = byActive[0] || state.resorts[0];
@@ -3100,26 +3227,26 @@
       if (state.timeframe === "past72") {
         const pPeak = parseDateInfo(byPast.past_peak_date);
         cards = [
-          { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
-          { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${byDepth.name_ja} (${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
-          { label: t("freshSnow72"), value: `${activeCount} / ${pool.length}`, sub: `${pPeak.short} (${state.lang === "en" ? pPeak.enDow : pPeak.jpDow})`, id: null, dot: "var(--peak)" }
+          { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
+          { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
+          { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${getResortTitle(byDepth)} (${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
+          { label: t("freshSnow72"), value: `${activeCount} / ${pool.length}`, sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
         ];
       } else if (state.timeframe === "combined") {
         cards = [
-          { label: `${t("top10d")} · ${scopeLabel}`, value: fmtSnow(topActive.total_10d_cm), sub: `${topActive.name_ja} (${fmtSnow(topActive.past_72h_cm, false)} + ${fmtSnow(topActive.total_7d_cm)})`, id: topActive.id, dot: "var(--combined)" },
-          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
-          { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${byDepth.name_ja} · ${byDepth.pref_ja}`, id: byDepth.id, dot: "var(--success)" }
+          { label: `${t("top10d")} · ${scopeLabel}`, value: fmtSnow(topActive.total_10d_cm), sub: `${getResortTitle(topActive)} (${fmtSnow(topActive.past_72h_cm, false)} + ${fmtSnow(topActive.total_7d_cm)})`, id: topActive.id, dot: "var(--combined)" },
+          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
+          { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
+          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${getPrefName(byDepth.pref, byDepth.pref_ja)}`, id: byDepth.id, dot: "var(--success)" }
         ];
       } else {
         const topPeak = [...pool].sort((a, b) => b.peak_day_cm - a.peak_day_cm)[0] || state.resorts[0];
         const pkInfo = parseDateInfo(topPeak.peak_day_date);
         cards = [
-          { label: `${t("top7d")} · ${scopeLabel}`, value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
-          { label: t("biggestDump"), value: fmtSnow(topPeak.peak_day_cm), sub: `${state.lang === "en" ? topPeak.name_en : topPeak.name_ja} (${pkInfo.short} ${state.lang === "en" ? pkInfo.enDow : pkInfo.jpDow})`, id: topPeak.id, dot: "var(--peak)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${byDepth.name_ja} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
+          { label: `${t("top7d")} · ${scopeLabel}`, value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
+          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
+          { label: t("biggestDump"), value: fmtSnow(topPeak.peak_day_cm), sub: `${getResortTitle(topPeak)} (${pkInfo.short} ${getDowLabel(pkInfo)})`, id: topPeak.id, dot: "var(--peak)" },
+          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
         ];
       }
 
@@ -3200,6 +3327,10 @@
     };
 
     function shortResortMapName(r) {
+      if (state.lang === "zh") {
+        const zh = RESORT_NAMES_ZH[r.id] || r.name_ja;
+        return zh.replace(/\s*\([^)]+\)$/, "").replace(/(滑雪度假村|雪度假村|滑雪場|雪公園|度假村|雪場)$/, "").trim() || zh;
+      }
       return SHORT_MAP_NAMES[r.id] || r.name_en;
     }
 
@@ -3274,8 +3405,9 @@
         const name = shortResortMapName(it.r);
         const snowTxt = fmtSnow(it.snow);
         const charW = 4.15 * zoomScale;
-        const textW = (name.length + snowTxt.length + 2.2) * charW;
-        const pillW = Math.min(112 * zoomScale, Math.max(64 * zoomScale, textW + 13 * zoomScale));
+        const visualNameLen = [...name].reduce((acc, ch) => acc + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.65 : 1), 0);
+        const textW = (visualNameLen + snowTxt.length + 2.2) * charW;
+        const pillW = Math.min(118 * zoomScale, Math.max(64 * zoomScale, textW + 13 * zoomScale));
         const edgeX = side === "left"
           ? Math.min(leftEdgeX, it.x - 9 * zoomScale)
           : Math.max(rightEdgeX, it.x + 9 * zoomScale);
@@ -3311,10 +3443,16 @@
 
       // Update Prefecture Dropdown
       const prefSelect = document.getElementById("pref-select");
-      prefSelect.innerHTML = `<option value="">All Prefectures (全国 ${skiPrefs.length}道県)</option>` + skiPrefs.map(sp => {
+      const allPrefOpt = state.lang === "zh"
+        ? `全部都道府縣 (全日本 ${skiPrefs.length} 道縣)`
+        : state.lang === "ja"
+        ? `すべての都道府県 (全国 ${skiPrefs.length}道県)`
+        : `All Prefectures (${skiPrefs.length} Ski Areas)`;
+      prefSelect.innerHTML = `<option value="">${allPrefOpt}</option>` + skiPrefs.map(sp => {
         const topVal = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
         const sel = state.selectedPref === sp.en ? "selected" : "";
-        return `<option value="${sp.en}" ${sel}>${sp.ja} ${sp.en} (${sp.resorts.length}) · ${fmtSnow(topVal)}</option>`;
+        const prefLbl = state.lang === "en" ? sp.en : `${getPrefName(sp.en, sp.ja)} ${sp.en}`;
+        return `<option value="${sp.en}" ${sel}>${prefLbl} (${sp.resorts.length}) · ${fmtSnow(topVal)}</option>`;
       }).join("");
 
       // Update Zoom Preset Buttons
@@ -3340,28 +3478,35 @@
       if (activeScope) {
         const scopeResorts = [...activeScope.resorts].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
         const jmaB = activeScope.kind === "pref" ? state.jmaBulletins[activeScope.id] : null;
+        const scopeTitle = state.lang === "en"
+          ? activeScope.label
+          : `${activeScope.labelDisplay} ${activeScope.label}`;
 
         crumb.innerHTML = `
-          <button type="button" id="crumb-all-btn" class="crumb-link">All Japan 全国</button>
+          <button type="button" id="crumb-all-btn" class="crumb-link">${t("allJapan")}</button>
           <span style="color:var(--text-muted);">›</span>
-          <span class="crumb-active-pref">${activeScope.labelJa} ${activeScope.label} · ${scopeResorts.length} resorts</span>
+          <span class="crumb-active-pref">${scopeTitle} · ${scopeResorts.length} ${t("resortsUnit")}</span>
         `;
         document.getElementById("crumb-all-btn").addEventListener("click", () => selectPrefecture(null));
 
         backWrap.innerHTML = `
           <button type="button" id="btn-back-japan" class="back-japan-btn">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            Back to All Japan · 全国へ戻る
+            ${t("backAllJapan").replace(/^←\s*/, "")}
           </button>
         `;
         document.getElementById("btn-back-japan").addEventListener("click", () => selectPrefecture(null));
 
-        hintEl.textContent = "Click any ski resort pin on the map or below to inspect & load its trail map";
+        hintEl.textContent = state.lang === "zh"
+          ? "點擊地圖標記或下方雪場按鈕，即可檢視預報並載入互動雪道圖"
+          : state.lang === "ja"
+          ? "地図ピンまたは下のスキー場をクリックすると詳細とゲレンデ図を表示します"
+          : "Click any ski resort pin on the map or below to inspect & load its trail map";
 
         const jmaHtml = jmaB ? `
           <div class="jma-bulletin">
             <div class="jma-bulletin-head">
-              <span>気象庁公式予報 · ${jmaB.office} (${jmaB.area})</span>
+              <span>${state.lang === "zh" ? "日本氣象廳官方預報" : "気象庁公式予報"} · ${jmaB.office} (${jmaB.area})</span>
               <span class="num" style="color:var(--text-muted); font-weight:500;">${jmaB.report_time}</span>
             </div>
             <div class="jma-bulletin-body">
@@ -3371,17 +3516,20 @@
         ` : "";
 
         // When viewing a multi-prefecture region, show quick prefecture drill-down chips inside the tray
+        const drillLabel = state.lang === "zh" ? "縮放都道府縣：" : state.lang === "ja" ? "県別ズーム:" : "Zoom Prefecture:";
         const regionPrefChipsHtml = activeScope.kind === "region" ? `
           <div class="region-pref-substrip">
-            <span class="pref-quick-label" style="margin-right:2px;">Zoom Prefecture:</span>
+            <span class="pref-quick-label" style="margin-right:2px;">${drillLabel}</span>
             ${activeScope.prefNames.map(pEn => {
               const sp = skiPrefMap.get(pEn);
               if (!sp) return "";
               const topV = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+              const prefPrimary = getPrefName(sp.en, sp.ja);
+              const prefSec = state.lang === "en" ? "" : `<span style="opacity:0.75;">${sp.en}</span>`;
               return `
                 <button type="button" data-drill-pref="${pEn}" class="pref-chip-btn" style="padding:3px 9px; font-size:11.5px;">
-                  <span>${sp.ja}</span>
-                  <span style="opacity:0.75;">${sp.en}</span>
+                  <span>${prefPrimary}</span>
+                  ${prefSec}
                   <span class="pref-chip-count">${fmtSnow(topV, false)}</span>
                 </button>
               `;
@@ -3394,8 +3542,8 @@
         resortTray.innerHTML = `
           <div class="tray-header">
             <div class="tray-title">
-              <span>${activeScope.labelJa} ${activeScope.label} Ski Resorts</span>
-              <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeResorts.length} areas</span>
+              <span>${scopeTitle}</span>
+              <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeResorts.length} ${t("resortsUnit")}</span>
             </div>
             <span style="font-size:11.5px; color:var(--text-muted);">${SOURCE_INFO[state.weatherSource].short} · ${getWindowTitleShort()}</span>
           </div>
@@ -3408,8 +3556,8 @@
               return `
                 <button type="button" data-tray-resort="${r.id}" class="pref-resort-chip ${active ? "active" : ""}">
                   <div>
-                    <div class="chip-name">${r.name_ja}</div>
-                    <div class="chip-en">${r.name_en} · ${fmtElev(r.summit_m)}</div>
+                    <div class="chip-name">${getResortTitle(r)}</div>
+                    <div class="chip-en">${getResortSubName(r)} · ${fmtElev(r.summit_m)}</div>
                   </div>
                   <span class="chip-val" style="${val > 0 ? `color:${tone};` : ""}">${fmtSnow(val)}</span>
                 </button>
@@ -3424,25 +3572,33 @@
           btn.addEventListener("click", () => selectPrefecture(btn.getAttribute("data-drill-pref")));
         });
       } else {
+        const allJapanCrumb = state.lang === "zh"
+          ? `全日本 (${skiPrefs.length} 個滑雪都道府縣 · ${state.resorts.length} 座雪場)`
+          : state.lang === "ja"
+          ? `全国 (${skiPrefs.length}道府県 · ${state.resorts.length}スキー場)`
+          : `All Japan (${skiPrefs.length} ski prefectures · ${state.resorts.length} resorts)`;
         crumb.innerHTML = `
-          <span class="crumb-link current">All Japan 全国 (${skiPrefs.length} ski prefectures · ${state.resorts.length} resorts)</span>
+          <span class="crumb-link current">${allJapanCrumb}</span>
         `;
         backWrap.innerHTML = state.mapZoomPreset !== "all"
-          ? `<button type="button" id="btn-back-japan" class="back-japan-btn">← Full Japan Map</button>`
+          ? `<button type="button" id="btn-back-japan" class="back-japan-btn">${t("backAllJapan")}</button>`
           : "";
         if (document.getElementById("btn-back-japan")) {
           document.getElementById("btn-back-japan").addEventListener("click", () => setRegionZoomPreset("all"));
         }
-        hintEl.textContent = "Click a highlighted prefecture to zoom in & select ski resorts";
+        hintEl.textContent = t("mapHint");
 
         resortTray.classList.add("hidden");
         quickStrip.classList.remove("hidden");
-        quickStrip.innerHTML = `<span class="pref-quick-label">Jump to Prefecture:</span>` + skiPrefs.map(sp => {
+        const jumpLbl = state.lang === "zh" ? "快速選擇都道府縣：" : state.lang === "ja" ? "都道府県へ移動:" : "Jump to Prefecture:";
+        quickStrip.innerHTML = `<span class="pref-quick-label">${jumpLbl}</span>` + skiPrefs.map(sp => {
           const topVal = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+          const prefPrimary = getPrefName(sp.en, sp.ja);
+          const prefSec = state.lang === "en" ? "" : `<span style="opacity:0.78;">${sp.en}</span>`;
           return `
             <button type="button" data-quick-pref="${sp.en}" class="pref-chip-btn">
-              <span>${sp.ja}</span>
-              <span style="opacity:0.78;">${sp.en}</span>
+              <span>${prefPrimary}</span>
+              ${prefSec}
               <span class="pref-chip-count">${fmtSnow(topVal, false)}</span>
             </button>
           `;
@@ -3531,7 +3687,7 @@
           prefLabelsHtml = `
             <text x="${p.c[0]}" y="${p.c[1]}" font-size="${wmFont}" font-weight="800"
               fill="${tone}" opacity="0.14" text-anchor="middle" style="pointer-events:none;">
-              ${p.ja}
+              ${getPrefName(p.en, p.ja)}
             </text>
           `;
         }
@@ -3540,10 +3696,11 @@
         prefLabelsHtml = activeScope.prefNames.map(pEn => {
           const p = PREF_BY_EN[pEn];
           if (!p) return "";
+          const wmTxt = getPrefName(p.en, p.ja).replace(/[県縣府]$/, "");
           return `
             <text x="${p.c[0]}" y="${p.c[1]}" font-size="${wmFont}" font-weight="800"
               fill="${tone}" opacity="0.22" text-anchor="middle" style="pointer-events:none;">
-              ${p.ja.replace(/[県府]$/, "")}
+              ${wmTxt}
             </text>
           `;
         }).join("");
@@ -3666,25 +3823,26 @@
         const sp = skiPrefMap.get(prefEn);
 
         pathEl.addEventListener("mouseenter", ev => {
+          const prefTitle = state.lang === "en" ? `${pObj.en} · ${pObj.ja}` : `${getPrefName(pObj.en, pObj.ja)} · ${pObj.en}`;
           if (sp) {
             const topR = [...sp.resorts].sort((a, b) => getWindowSnow(b) - getWindowSnow(a))[0];
             const isSel = state.selectedPref === prefEn;
             tooltip.innerHTML = `
-              <div class="tt-title">${pObj.ja} · ${pObj.en}</div>
-              <div class="tt-sub">${sp.resorts.length} ski resort${sp.resorts.length > 1 ? "s" : ""} tracked</div>
+              <div class="tt-title">${prefTitle}</div>
+              <div class="tt-sub">${sp.resorts.length} ${t("resortsUnit")}</div>
               <div class="tt-row">
                 <span class="tt-row-label">Top (${getWindowTitleShort()}):</span>
                 <span class="tt-row-val" style="color:${tone};">${fmtSnow(getWindowSnow(topR))}</span>
               </div>
               <div class="tt-row">
                 <span class="tt-row-label">Leader:</span>
-                <span class="tt-row-val" style="font-family:var(--font-sans); font-size:11.5px;">${topR.name_en}</span>
+                <span class="tt-row-val" style="font-family:var(--font-sans); font-size:11.5px;">${getResortTitle(topR)}</span>
               </div>
-              <div class="tt-cta">${isSel ? "Selected prefecture · Click a pin to inspect" : "Click to zoom & select ski resorts →"}</div>
+              <div class="tt-cta">${isSel ? "Selected · Click a pin to inspect" : "Click to zoom & select ski resorts →"}</div>
             `;
           } else {
             tooltip.innerHTML = `
-              <div class="tt-title">${pObj.ja} · ${pObj.en}</div>
+              <div class="tt-title">${prefTitle}</div>
               <div class="tt-sub" style="margin-bottom:0;">No tracked ski resorts in this prefecture</div>
             `;
           }
@@ -3709,18 +3867,18 @@
         el.addEventListener("mouseenter", ev => {
           ev.stopPropagation();
           tooltip.innerHTML = `
-            <div class="tt-title">${r.name_ja}</div>
-            <div class="tt-sub">${r.name_en} · ${r.pref_ja} · ${fmtElev(r.summit_m)}</div>
+            <div class="tt-title">${getResortTitle(r)}</div>
+            <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
             <div class="tt-row">
-              <span class="tt-row-label">7-Day Forecast:</span>
+              <span class="tt-row-label">${t("tfForecast")}:</span>
               <span class="tt-row-val" style="color:var(--accent);">${fmtSnow(r.total_7d_cm)}</span>
             </div>
             <div class="tt-row">
-              <span class="tt-row-label">Past 72h Actual:</span>
+              <span class="tt-row-label">${t("tfPast72")}:</span>
               <span class="tt-row-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</span>
             </div>
             <div class="tt-row">
-              <span class="tt-row-label">Snowpack:</span>
+              <span class="tt-row-label">${t("snowpackDepth")}:</span>
               <span class="tt-row-val">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
             </div>
             <div class="tt-cta">Click to inspect resort forecast</div>
@@ -3814,7 +3972,7 @@
         return `
           <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="3" fill="${barFill}" opacity="${barOpacity}" />
           <text x="${cx.toFixed(1)}" y="${h - 14}" font-size="10" font-weight="${i === pDays ? "700" : "500"}" fill="${isPast ? "var(--past)" : "var(--text-muted)"}" text-anchor="middle">${info.short}</text>
-          <text x="${cx.toFixed(1)}" y="${h - 3}" font-size="9" fill="var(--text-muted)" opacity="0.8" text-anchor="middle">${info.jpDow}</text>
+          <text x="${cx.toFixed(1)}" y="${h - 3}" font-size="9" fill="var(--text-muted)" opacity="0.8" text-anchor="middle">${getDowLabel(info)}</text>
         `;
       }).join("");
 
@@ -3883,7 +4041,7 @@
           <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="${isPast ? "var(--past)" : "var(--combined)"}" stroke="var(--bg-subtle)" stroke-width="1.5" />
           ${showLbl ? `<text x="${cx.toFixed(1)}" y="${Math.max(padT + 11, cy - 8).toFixed(1)}" font-size="10.5" font-weight="700" fill="var(--text)" text-anchor="${i === n - 1 ? "end" : "middle"}">${conv(v)} ${unitStr}</text>` : ""}
           <text x="${cx.toFixed(1)}" y="${h - 14}" font-size="10" fill="${isPast ? "var(--past)" : "var(--text-muted)"}" text-anchor="middle">${info.short}</text>
-          <text x="${cx.toFixed(1)}" y="${h - 3}" font-size="9" fill="var(--text-muted)" opacity="0.8" text-anchor="middle">${info.jpDow}</text>
+          <text x="${cx.toFixed(1)}" y="${h - 3}" font-size="9" fill="var(--text-muted)" opacity="0.8" text-anchor="middle">${getDowLabel(info)}</text>
         `;
       }).join("");
 
@@ -3909,6 +4067,8 @@
 
       const unitStr = state.unit === "imperial" ? "in" : "cm";
       const pDays = state.pastDays;
+      const pastTag = state.lang === "zh" ? "實績" : state.lang === "ja" ? "実績" : "Past";
+      const todayTag = state.lang === "zh" ? "今日" : state.lang === "ja" ? "今日" : "Today";
 
       const dayCards = state.allDates.map((d, i) => {
         const info = parseDateInfo(d);
@@ -3917,14 +4077,14 @@
         const snow = r.all_daily_snow_cm[i];
         const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
         const tagHtml = isPast
-          ? `<span class="day-tag past">Past</span>`
+          ? `<span class="day-tag past">${pastTag}</span>`
           : isToday
-          ? `<span class="day-tag today">Today</span>`
+          ? `<span class="day-tag today">${todayTag}</span>`
           : `<span class="day-tag fcst">${info.enDow}</span>`;
         return `
           <div class="day-card ${isPast ? "is-past" : ""} ${isPeak ? "is-peak" : ""}">
             ${tagHtml}
-            <div class="day-date num">${info.short} ${info.jpDow}</div>
+            <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
             <div>${weatherIconSvg(r.all_weather_code[i], 17)}</div>
             <div class="day-snow ${snow <= 0 ? "zero" : ""}">${snow > 0 ? fmtSnow(snow, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span></div>
             <div class="day-temp">${fmtTemp(r.all_tmax_c[i])}/${fmtTemp(r.all_tmin_c[i])}</div>
@@ -3959,7 +4119,7 @@
       const jmaDetailHtml = jmaB ? `
         <div class="jma-bulletin">
           <div class="jma-bulletin-head">
-            <span>気象庁公式予報 · ${jmaB.office} (${jmaB.area})</span>
+            <span>${state.lang === "zh" ? "日本氣象廳官方預報" : "気象庁公式予報"} · ${jmaB.office} (${jmaB.area})</span>
             <span class="num" style="color:var(--text-muted); font-weight:500;">${jmaB.report_time}</span>
           </div>
           <div class="jma-bulletin-body">
@@ -3978,6 +4138,13 @@
         </a>
       ` : "";
 
+      const prefDisp = getPrefName(r.pref, r.pref_ja);
+      const prefBadgeTxt = state.lang === "en" ? r.pref : `${prefDisp} ${r.pref}`;
+      const regObj = REGIONS.find(x => x.id === r.region);
+      const regionTxt = state.lang === "en"
+        ? r.region
+        : `${getRegionDisplayLabel(regObj) || r.region_ja} (${r.region})`;
+
       return `
         <div class="card-header">
           <div class="card-title-wrap">
@@ -3993,12 +4160,12 @@
               <div class="detail-loc-row">
                 <button type="button" class="pref-badge-btn" data-zoom-to-pref="${r.pref}" title="Zoom map to ${r.pref}">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  ${r.pref_ja} ${r.pref}
+                  ${prefBadgeTxt}
                 </button>
-                <span class="detail-region-txt">${state.lang === "en" ? r.region : `${r.region_ja} (${r.region})`}</span>
+                <span class="detail-region-txt">${regionTxt}</span>
               </div>
-              <h3 class="detail-name-ja">${state.lang === "en" ? r.name_en : r.name_ja}</h3>
-              <div class="detail-name-en">${state.lang === "en" ? r.name_ja : r.name_en} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
+              <h3 class="detail-name-ja">${getResortTitle(r)}</h3>
+              <div class="detail-name-en">${getResortSubName(r)} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
             </div>
             <div class="detail-head-actions">
               ${gerendeBtnHtml}
@@ -4143,9 +4310,10 @@
       const activeScope = getActiveMapScope();
       const prefChip = document.getElementById("active-pref-table-chip");
       if (activeScope) {
+        const chipLbl = state.lang === "en" ? activeScope.label : `${activeScope.labelDisplay} ${activeScope.label}`;
         prefChip.className = "crumb-active-pref";
         prefChip.innerHTML = `
-          <span>${activeScope.labelJa} ${activeScope.label}</span>
+          <span>${chipLbl}</span>
           <button type="button" id="clear-pref-table-btn" style="color:inherit; font-weight:800; margin-left:2px;" title="${t("allJapan")}">✕</button>
         `;
         document.getElementById("clear-pref-table-btn").addEventListener("click", () => selectPrefecture(null));
@@ -4162,7 +4330,7 @@
         const active = state.selectedPref
           ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
           : (state.region === reg.id);
-        const primaryReg = state.lang === "en" ? reg.label : reg.labelJa;
+        const primaryReg = getRegionDisplayLabel(reg);
         const secondaryReg = state.lang === "en" ? "" : `<span style="opacity:0.72;">${reg.label}</span>`;
         return `
           <button type="button" data-region="${reg.id}" class="filter-pill ${active ? "active" : ""}">
@@ -4181,14 +4349,13 @@
 
       // Window sub-pills based on timeframe
       const activeDates = getActiveDates();
-      const dayDow = (info) => state.lang === "en" ? info.enDow : info.jpDow;
       let pills = [];
       if (state.timeframe === "past72") {
         pills = [
           { id: "all_active", label: t("winPast72Total") },
           ...activeDates.map((d, idx) => {
             const info = parseDateInfo(d);
-            return { id: `day:${idx}`, label: `${info.short} (${dayDow(info)})` };
+            return { id: `day:${idx}`, label: `${info.short} (${getDowLabel(info)})` };
           })
         ];
       } else if (state.timeframe === "combined") {
@@ -4204,7 +4371,7 @@
           { id: "weekend", label: t("winWeekend") },
           ...activeDates.map((d, idx) => {
             const info = parseDateInfo(d);
-            return { id: `day:${idx}`, label: `${info.short} (${dayDow(info)})` };
+            return { id: `day:${idx}`, label: `${info.short} (${getDowLabel(info)})` };
           })
         ];
       }
@@ -4237,22 +4404,24 @@
       const isPastMode = state.timeframe === "past72";
       const pDays = state.pastDays;
 
-      document.getElementById("table-count").textContent = `${list.length} of ${state.resorts.length} resorts`;
+      document.getElementById("table-count").textContent = state.lang === "en"
+        ? `${list.length} of ${state.resorts.length} ${t("resortsUnit")}`
+        : `${list.length} / ${state.resorts.length} ${t("resortsUnit")}`;
 
-      const compColTitle = isPastMode ? "Next 7d" : "Past 72h";
+      const compColTitle = isPastMode ? t("tfForecast") : t("tfPast72");
       const daysGroupTitle = isPastMode
-        ? `Past 72h Daily Actuals (${unitStr})`
+        ? `${t("tfPast72")} (${unitStr})`
         : isCombined
-        ? `Past 72h + 7-Day Daily Snowfall (${unitStr})`
-        : `7-Day Daily Forecast (${unitStr})`;
+        ? `${t("tfCombined")} (${unitStr})`
+        : `${t("tfForecast")} (${unitStr})`;
 
       document.getElementById("table-main-head").innerHTML = `
         <th class="center" style="width:42px;">#</th>
-        <th>Ski Resort / スキー場</th>
+        <th>${t("colSkiArea")}</th>
         <th class="right">${getWindowTitleShort()} (${unitStr})</th>
         <th class="center">${compColTitle}</th>
         <th class="center" colspan="${activeDates.length}">${daysGroupTitle}</th>
-        <th class="right" style="padding-right:14px;">Snowpack</th>
+        <th class="right" style="padding-right:14px;">${t("snowpackDepth")}</th>
       `;
 
       document.getElementById("day-subheader-row").innerHTML = `
@@ -4265,18 +4434,23 @@
           return `
             <th class="center num ${dividerCls}" style="padding:5px 4px; opacity:${isIn ? 1 : 0.36};">
               <div style="color:${isPastCol ? "var(--past)" : "var(--text)"};">${info.short}</div>
-              <div style="font-size:10px; font-weight:500;">${info.jpDow}</div>
+              <div style="font-size:10px; font-weight:500;">${getDowLabel(info)}</div>
             </th>
           `;
         }).join("")}
-        <th class="right" style="padding-right:14px; font-size:10.5px;">Base → Peak</th>
+        <th class="right" style="padding-right:14px; font-size:10.5px;">${t("baseToPeak")}</th>
       `;
 
       const maxWindowVal = Math.max(1, ...list.map(r => getWindowSnow(r)));
 
       if (!list.length) {
+        const emptyMsg = state.lang === "zh"
+          ? "沒有符合篩選條件的滑雪場。"
+          : state.lang === "ja"
+          ? "条件に一致するスキー場がありません。"
+          : "No ski resorts match your filter.";
         document.getElementById("resort-tbody").innerHTML = `
-          <tr><td colspan="${5 + activeDates.length}" class="center" style="padding:36px; color:var(--text-muted);">No ski resorts match your filter.</td></tr>
+          <tr><td colspan="${5 + activeDates.length}" class="center" style="padding:36px; color:var(--text-muted);">${emptyMsg}</td></tr>
         `;
         return;
       }
@@ -4289,7 +4463,8 @@
         const isSel = r.id === state.selectedId;
         const dailyArr = getActiveDailySnow(r);
         const peakObj = getWindowPeak(r);
-        const gainTxt = r.depth_gain_cm > 0 ? `+${fmtDepth(r.depth_gain_cm, false)} ${unitStr}` : "steady";
+        const steadyTxt = state.lang === "zh" ? "持平" : state.lang === "ja" ? "横ばい" : "steady";
+        const gainTxt = r.depth_gain_cm > 0 ? `+${fmtDepth(r.depth_gain_cm, false)} ${unitStr}` : steadyTxt;
 
         const compHtml = isPastMode
           ? `<span class="comp-pill forecast">${fmtSnow(r.total_7d_cm)}</span>`
@@ -4299,11 +4474,11 @@
           <tr data-resort-id="${r.id}" class="${isSel ? "selected" : ""}">
             <td class="center"><span class="rank-badge ${rankCls}">${rank}</span></td>
             <td style="min-width:210px;">
-              <div class="resort-cell-ja">${r.name_ja}</div>
+              <div class="resort-cell-ja">${getResortTitle(r)}</div>
               <div class="resort-cell-meta">
-                <span>${r.name_en}</span>
+                <span>${getResortSubName(r)}</span>
                 <span>·</span>
-                <button type="button" class="row-pref-btn" data-row-pref="${r.pref}" title="Zoom map to ${r.pref}">${r.pref_ja}</button>
+                <button type="button" class="row-pref-btn" data-row-pref="${r.pref}" title="Zoom map to ${r.pref}">${getPrefName(r.pref, r.pref_ja)}</button>
                 <span class="num">${fmtElev(r.summit_m)}</span>
               </div>
             </td>
@@ -4378,40 +4553,40 @@
       if (mode === "weekday") {
         list.sort((a, b) => getForecastWeekdaySnow(b) - getForecastWeekdaySnow(a));
         kicker = "National — Weekday Powder Snow Forecast";
-        title = "全国 平日パウダースノーランキング";
-        subtitle = `${state.generatedAt} 発表 | 平日（月〜金）の降雪予報`;
+        title = state.lang === "en" ? "Japan Weekday Powder Snow Top 10" : state.lang === "zh" ? "全日本平日粉雪降雪排行榜" : "全国 平日パウダースノーランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Mon–Fri Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 平日（週一至五）降雪預報` : `${state.generatedAt} 発表 | 平日（月〜金）の降雪予報`;
         badge = `${wkStart.short} – ${wkEnd.short}`;
-        valHeader = "降雪予報 Forecast";
+        valHeader = t("colForecast");
       } else if (mode === "7day") {
         list.sort((a, b) => b.total_7d_cm - a.total_7d_cm);
         kicker = "National — 7-Day Cumulative Snowfall";
-        title = "全国 7日間 累計降雪量ランキング";
-        subtitle = `${state.generatedAt} 発表 | 7日間合計の降雪予報`;
+        title = state.lang === "en" ? "Japan 7-Day Cumulative Snowfall Top 10" : state.lang === "zh" ? "全日本未來7天累計降雪排行榜" : "全国 7日間 累計降雪量ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Total Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來7天總計降雪預報` : `${state.generatedAt} 発表 | 7日間合計の降雪予報`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
-        valHeader = "7日間累計 Total";
+        valHeader = t("win7dTotal");
       } else if (mode === "past72") {
         list.sort((a, b) => b.past_72h_cm - a.past_72h_cm);
         const pStart = parseDateInfo(pastD[0]);
         const pEnd = parseDateInfo(pastD[pastD.length - 1]);
         kicker = "National — Past 72h Snowfall Actuals";
-        title = "全国 過去72時間 降雪実績ランキング";
-        subtitle = `${state.generatedAt} 集計 | 過去3日間の降雪量 (Open-Meteo)`;
+        title = state.lang === "en" ? "Japan Past 72h Actual Snowfall Top 10" : state.lang === "zh" ? "全日本過去72小時降雪實績排行榜" : "全国 過去72時間 降雪実績ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Past 3-Day Actuals (Open-Meteo)` : state.lang === "zh" ? `${state.generatedAt} 統計 | 過去3天實際降雪量 (Open-Meteo)` : `${state.generatedAt} 集計 | 過去3日間の降雪量 (Open-Meteo)`;
         badge = `${pStart.short} – ${pEnd.short}`;
-        valHeader = "過去72h Actual";
+        valHeader = t("tfPast72");
       } else if (mode === "peak") {
         list.sort((a, b) => b.peak_day_cm - a.peak_day_cm);
         kicker = "National — Single-Day Powder Dump";
-        title = "全国 最大日降雪ランキング";
-        subtitle = `${state.generatedAt} 発表 | 期間中の単日ピーク降雪`;
+        title = state.lang === "en" ? "Japan Biggest Single-Day Dump Top 10" : state.lang === "zh" ? "全日本單日最大降雪排行榜" : "全国 最大日降雪ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Peak Single-Day Snowfall` : state.lang === "zh" ? `${state.generatedAt} 更新 | 期間內單日最高降雪` : `${state.generatedAt} 発表 | 期間中の単日ピーク降雪`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
-        valHeader = "単日最大 Peak";
+        valHeader = t("posterPeak");
       } else {
         list.sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm);
         kicker = "National — Projected Snowpack Depth";
-        title = "全国 予想積雪深ランキング";
-        subtitle = `${state.generatedAt} 発表 | 7日間の最大積雪深`;
+        title = state.lang === "en" ? "Japan Deepest Projected Snowpack Top 10" : state.lang === "zh" ? "全日本預測最大積雪深排行榜" : "全国 予想積雪深ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Peak Snowpack Depth` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來7天最大積雪深度` : `${state.generatedAt} 発表 | 7日間の最大積雪深`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
-        valHeader = "予想積雪深 Depth";
+        valHeader = t("snowpackDepth");
       }
       return { top10: list.slice(0, 10), kicker, title, subtitle, badge, valHeader };
     }
@@ -4449,11 +4624,11 @@
           <tr data-poster-resort="${r.id}">
             <td style="text-align:center;"><span class="rank-badge ${rankCls}">${rank}</span></td>
             <td class="num" style="white-space:nowrap; font-size:13px; font-weight:700; color:var(--peak);">
-              ${pInfo.short} <span style="color:var(--text-muted); font-weight:500;">(${pInfo.jpDow})</span>
+              ${pInfo.short} <span style="color:var(--text-muted); font-weight:500;">(${getDowLabel(pInfo)})</span>
             </td>
             <td>
-              <div style="font-size:15px; font-weight:800; color:var(--text);">${r.name_ja}</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">${r.name_en} · ${r.pref_ja}</div>
+              <div style="font-size:15px; font-weight:800; color:var(--text);">${getResortTitle(r)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)}</div>
             </td>
             <td style="text-align:right; white-space:nowrap;">
               <span class="poster-val">${val}</span>
@@ -4981,10 +5156,11 @@
       const gmLabel = document.getElementById("btn-gerende-label");
       const gmBadge = document.getElementById("btn-gerende-badge");
 
-      const primaryName = state.lang === "en" ? r.name_en : r.name_ja;
-      const secondaryName = state.lang === "en" ? r.name_ja : r.name_en;
+      const primaryName = getResortTitle(r);
+      const secondaryName = getResortSubName(r);
+      const prefLabel = state.lang === "en" ? r.pref : `${getPrefName(r.pref, r.pref_ja)} ${r.pref}`;
       if (titleEl) titleEl.textContent = `${primaryName} · ${t("trailMapCardSuffix")}`;
-      if (subEl) subEl.textContent = `${secondaryName} (${r.pref_ja} ${r.pref}) · OpenSnowMap Pistes & Lifts`;
+      if (subEl) subEl.textContent = `${secondaryName} (${prefLabel}) · OpenSnowMap Pistes & Lifts`;
 
       if (gmBtn) {
         if (gm) {
@@ -5004,7 +5180,7 @@
       if (metaEl) {
         metaEl.innerHTML = `
           <div class="trail-resort-summary">
-            <span class="crumb-active-pref">${r.pref_ja} ${r.pref}</span>
+            <span class="crumb-active-pref">${prefLabel}</span>
             <span class="trail-stat-pill">Elev: ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})</span>
             <span class="trail-stat-pill" style="color:var(--accent);">${SOURCE_INFO[state.weatherSource].short} 7d: ${fmtSnow(r.total_7d_cm)}</span>
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
@@ -5056,8 +5232,8 @@
           : "";
         marker.bindPopup(`
           <div style="min-width:175px;">
-            <div style="font-weight:800; font-size:13px;">${state.lang === "en" ? item.name_en : item.name_ja}</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${state.lang === "en" ? item.name_ja : item.name_en} · ${fmtElev(item.summit_m)}</div>
+            <div style="font-weight:800; font-size:13px;">${getResortTitle(item)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${getResortSubName(item)} · ${fmtElev(item.summit_m)}</div>
             <div style="font-family:var(--font-mono); font-size:11.5px;">
               7d (${SOURCE_INFO[state.weatherSource].short}): <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
               ${t("tfPast72")}: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
@@ -5242,7 +5418,7 @@
             : mode === "past72" ? fmtSnow(r.past_72h_cm)
             : mode === "peak" ? fmtSnow(r.peak_day_cm)
             : fmtDepth(r.depth_7d_max_cm);
-          return `${i + 1}. ${r.name_ja} (${r.name_en} / ${r.pref_ja}) — ${val}`;
+          return `${i + 1}. ${getResortTitle(r)} (${getResortSubName(r)} / ${getPrefName(r.pref, r.pref_ja)}) — ${val}`;
         }),
         "", "Weather data by Open-Meteo.com"
       ];
