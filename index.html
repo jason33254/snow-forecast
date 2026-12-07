@@ -108,7 +108,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; max-width: 100%; }
     body {
       font-family: var(--font-sans);
       font-size: 14px;
@@ -152,6 +152,8 @@
     /* App Shell */
     .shell {
       max-width: 1380px;
+      width: 100%;
+      min-width: 0;
       margin: 0 auto;
       padding: 18px 20px 36px;
       display: flex;
@@ -159,7 +161,7 @@
       gap: 16px;
     }
     @media (max-width: 640px) {
-      .shell { padding: 12px 12px 28px; gap: 12px; }
+      .shell { padding: 12px 10px 36px; gap: 12px; }
     }
 
     /* =========================================================================
@@ -174,20 +176,24 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .masthead-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
+      min-width: 0;
     }
-    .brand-block { min-width: 0; flex: 1 1 320px; }
+    .brand-block { min-width: 0; flex: 1 1 260px; }
     .brand-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px 8px;
       font-size: 12px;
       color: var(--text-muted);
       margin-bottom: 4px;
@@ -218,20 +224,25 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      max-width: 100%;
+      min-width: 0;
     }
 
     /* Segmented Controls & Buttons */
     .seg-group {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 3px;
       gap: 2px;
+      max-width: 100%;
+      min-width: 0;
     }
     .seg-btn {
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
@@ -240,7 +251,9 @@
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
     }
     .seg-btn:hover { color: var(--text); }
     .seg-btn.active {
@@ -1655,6 +1668,44 @@
       align-items: center;
       gap: 6px;
     }
+
+    /* Mobile Responsive Containment (prevents any control from bleeding outside cards) */
+    .timeframe-bar, .timeframe-left, .source-bar, .source-left, .card-header, .map-controls, .search-sort-group, .detail-head {
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (max-width: 640px) {
+      .masthead { padding: 14px 14px; gap: 11px; }
+      .masthead-actions { width: 100%; gap: 6px; }
+      .timeframe-bar, .source-bar { gap: 8px; padding-top: 10px; }
+      .timeframe-left, .source-left { width: 100%; gap: 6px; }
+      #timeframe-switcher, #source-switcher, #trail-layer-switcher, #map-zoom-controls {
+        width: 100%;
+      }
+      #timeframe-switcher .seg-btn,
+      #source-switcher .seg-btn,
+      #trail-layer-switcher .seg-btn,
+      #map-zoom-controls .seg-btn {
+        flex: 1 1 auto;
+        padding: 6px 8px;
+        font-size: 11.5px;
+      }
+      .card-header { padding: 12px 14px; gap: 10px; }
+      .map-controls { width: 100%; }
+      .pref-select { width: 100%; max-width: 100%; }
+      .gerende-cta-btn {
+        max-width: 100%;
+        white-space: normal;
+        line-height: 1.25;
+        font-size: 11.5px;
+      }
+      .detail-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .detail-head-actions { width: 100%; justify-content: flex-start; }
+      .search-sort-group { width: 100%; }
+      .search-wrap { flex: 1 1 180px; }
+      .search-input { width: 100%; }
+      .trail-map-meta, .trail-map-footer, .table-footer { padding: 10px 12px; }
+    }
   </style>
 </head>
 <body>
@@ -1672,15 +1723,15 @@
                 <line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
                 <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
               </svg>
-              全国スキー場 降雪・積雪マップ
+              <span data-i18n="brandKicker">Japan Ski Snow Map</span>
             </span>
             <span>·</span>
             <span id="date-range-label" class="num">2026-12-04 – 12-13</span>
             <span>·</span>
             <span id="data-timestamp" class="num">Open-Meteo</span>
           </div>
-          <h1 class="brand-title">Japan Ski Resorts · Multi-Source Snow Forecast</h1>
-          <p class="brand-sub" id="brand-sub-line">
+          <h1 class="brand-title" data-i18n="brandTitle">Japan Ski Resorts · Multi-Source Snow Forecast</h1>
+          <p class="brand-sub" id="brand-sub-line" data-i18n="brandSub">
             Click any of 20 ski prefectures on the Japan map to zoom in &amp; compare JMA, ECMWF, NOAA GFS, and MET Norway across 65 resorts.
           </p>
         </div>
@@ -1688,8 +1739,15 @@
         <div class="masthead-actions">
           <!-- Primary View Switcher -->
           <div class="seg-group" role="tablist" aria-label="Primary view">
-            <button id="tab-explorer" class="seg-btn active" role="tab" aria-selected="true">Map &amp; Explorer</button>
-            <button id="tab-poster" class="seg-btn" role="tab" aria-selected="false">Top 10 Ranking</button>
+            <button id="tab-explorer" class="seg-btn active" role="tab" aria-selected="true" data-i18n="tabExplorer">Map &amp; Explorer</button>
+            <button id="tab-poster" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabPoster">Top 10 Ranking</button>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="seg-group" role="group" aria-label="Page language" id="lang-switcher">
+            <button type="button" data-lang="en" class="seg-btn active-subtle" title="English">EN</button>
+            <button type="button" data-lang="ja" class="seg-btn" title="日本語">日本語</button>
+            <button type="button" data-lang="zh" class="seg-btn" title="繁體中文">繁中</button>
           </div>
 
           <!-- Units -->
@@ -1709,7 +1767,7 @@
             <svg id="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
             </svg>
-            <span id="refresh-label">Refresh Live</span>
+            <span id="refresh-label" data-i18n="refreshLive">Refresh Live</span>
           </button>
         </div>
       </div>
@@ -1717,11 +1775,11 @@
       <!-- Timeframe Mode Bar: Past 72h vs 7-Day Forecast vs 10-Day Combined -->
       <div class="timeframe-bar">
         <div class="timeframe-left">
-          <span class="timeframe-label">Timeline · 期間</span>
+          <span class="timeframe-label" data-i18n="timelineLabel">Timeline</span>
           <div class="seg-group" role="tablist" aria-label="Timeframe mode" id="timeframe-switcher">
-            <button type="button" data-tf="forecast" class="seg-btn active">7-Day Forecast 今後7日間</button>
-            <button type="button" data-tf="past72" class="seg-btn">Past 72h 過去72時間</button>
-            <button type="button" data-tf="combined" class="seg-btn">10-Day Total 過去3日+7日</button>
+            <button type="button" data-tf="forecast" class="seg-btn active" data-i18n="tfForecast">7-Day Forecast</button>
+            <button type="button" data-tf="past72" class="seg-btn" data-i18n="tfPast72">Past 72h</button>
+            <button type="button" data-tf="combined" class="seg-btn" data-i18n="tfCombined">10-Day Total</button>
           </div>
         </div>
         <div class="timeframe-hint num" id="timeframe-summary-hint">
@@ -1732,13 +1790,13 @@
       <!-- Multi-Source Weather Provider / Model Switcher -->
       <div class="source-bar">
         <div class="source-left">
-          <span class="timeframe-label">Weather Source · 気象ソース</span>
+          <span class="timeframe-label" data-i18n="weatherSourceLabel">Weather Source</span>
           <div class="seg-group" role="tablist" aria-label="Weather data source" id="source-switcher">
-            <button type="button" data-src="consensus" class="seg-btn active">Consensus 統合</button>
-            <button type="button" data-src="jma" class="seg-btn">JMA 気象庁</button>
-            <button type="button" data-src="ecmwf" class="seg-btn">ECMWF 欧州</button>
-            <button type="button" data-src="gfs" class="seg-btn">NOAA GFS</button>
-            <button type="button" data-src="metno" class="seg-btn">MET Norway</button>
+            <button type="button" data-src="consensus" class="seg-btn active" data-i18n="srcConsensus">Consensus</button>
+            <button type="button" data-src="jma" class="seg-btn" data-i18n="srcJma">JMA</button>
+            <button type="button" data-src="ecmwf" class="seg-btn" data-i18n="srcEcmwf">ECMWF</button>
+            <button type="button" data-src="gfs" class="seg-btn" data-i18n="srcGfs">NOAA GFS</button>
+            <button type="button" data-src="metno" class="seg-btn" data-i18n="srcMetno">MET Norway</button>
           </div>
         </div>
         <div class="timeframe-hint" id="source-provider-hint">
@@ -1766,8 +1824,8 @@
         <section class="card" aria-label="Interactive Japan Prefecture Snow Map">
           <div class="card-header">
             <div class="card-title-wrap">
-              <h2 class="card-title">Japan Prefecture Snow Map</h2>
-              <span class="card-title-ja">都道府県別 降雪インタラクティブマップ</span>
+              <h2 class="card-title" data-i18n="mapTitle">Japan Prefecture Snow Map</h2>
+              <span class="card-title-ja" data-i18n="mapSub">Interactive Snowfall Map across 20 Ski Prefectures</span>
             </div>
 
             <div class="map-controls">
@@ -1775,11 +1833,11 @@
                 <!-- Populated by JS -->
               </select>
               <div class="seg-group" id="map-zoom-controls" aria-label="Region zoom presets">
-                <button type="button" data-zoom="all" class="seg-btn active-subtle" style="padding:4px 8px;">All</button>
-                <button type="button" data-zoom="hokkaido" class="seg-btn" style="padding:4px 8px;">Hokkaido</button>
-                <button type="button" data-zoom="tohoku" class="seg-btn" style="padding:4px 8px;">Tohoku</button>
-                <button type="button" data-zoom="alps" class="seg-btn" style="padding:4px 8px;">Alps</button>
-                <button type="button" data-zoom="west" class="seg-btn" style="padding:4px 8px;">West</button>
+                <button type="button" data-zoom="all" class="seg-btn active-subtle" style="padding:4px 8px;" data-i18n="zoomAll">All</button>
+                <button type="button" data-zoom="hokkaido" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomHokkaido">Hokkaido</button>
+                <button type="button" data-zoom="tohoku" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomTohoku">Tohoku</button>
+                <button type="button" data-zoom="alps" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomAlps">Alps</button>
+                <button type="button" data-zoom="west" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomWest">West</button>
               </div>
             </div>
           </div>
@@ -1789,7 +1847,7 @@
             <div class="breadcrumb-trail" id="map-breadcrumb">
               <!-- Populated by JS -->
             </div>
-            <div class="crumb-hint" id="map-hint-text">Click a highlighted prefecture to zoom in &amp; pick resorts</div>
+            <div class="crumb-hint" id="map-hint-text" data-i18n="mapHint">Click a highlighted prefecture to zoom in &amp; pick resorts</div>
           </div>
 
           <!-- SVG Map Canvas -->
@@ -1825,11 +1883,11 @@
         <div class="table-controls">
           <div class="controls-row">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <h2 class="card-title">Snowfall Ranking &amp; Daily Matrix</h2>
-              <span class="card-title-ja">降雪ランキング・日別マトリクス</span>
+              <h2 class="card-title" data-i18n="rankingTitle">Snowfall Ranking &amp; Daily Matrix</h2>
+              <span class="card-title-ja" data-i18n="rankingSub">Resort Snowfall Breakdown</span>
               <span id="active-pref-table-chip" class="hidden"></span>
             </div>
-            <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">35 resorts</span>
+            <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">65 resorts</span>
           </div>
 
           <!-- Region Tabs -->
@@ -1844,18 +1902,18 @@
                 <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
-                <input id="search-input" class="search-input" type="search" placeholder="Search resort / スキー場・県..." />
+                <input id="search-input" class="search-input" type="search" placeholder="Search resort or prefecture..." data-i18n-placeholder="searchPlaceholder" />
               </div>
 
               <label class="sort-label">
-                <span>Sort:</span>
+                <span data-i18n="sortLabel">Sort:</span>
                 <select id="sort-select" class="sort-select">
-                  <option value="active_window">Active Window Snowfall</option>
-                  <option value="forecast_7d">7-Day Forecast Total</option>
-                  <option value="past_72h">Past 72h Actuals</option>
-                  <option value="peak_day">Biggest Single Day</option>
-                  <option value="snowpack">Projected Snowpack</option>
-                  <option value="depth_gain">7-Day Snowpack Gain</option>
+                  <option value="active_window" data-i18n="sortActive">Active Window Snowfall</option>
+                  <option value="forecast_7d" data-i18n="sort7d">7-Day Forecast Total</option>
+                  <option value="past_72h" data-i18n="sortPast72">Past 72h Actuals</option>
+                  <option value="peak_day" data-i18n="sortPeak">Biggest Single Day</option>
+                  <option value="snowpack" data-i18n="sortSnowpack">Projected Snowpack</option>
+                  <option value="depth_gain" data-i18n="sortGain">7-Day Snowpack Gain</option>
                 </select>
               </label>
             </div>
@@ -1873,7 +1931,7 @@
         </div>
 
         <div class="table-footer">
-          <span>Click any row to inspect charts &amp; load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
+          <span data-i18n="tableFooterHint">Click any row to inspect charts &amp; load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
           <div style="display:flex; align-items:center; gap:10px;" id="table-intensity-legend"></div>
         </div>
       </section>
@@ -1883,23 +1941,23 @@
         <div class="card-header">
           <div class="card-title-wrap">
             <h2 class="card-title" id="trail-map-title">Ski Resort Trail &amp; Piste Map</h2>
-            <span class="card-title-ja" id="trail-map-subtitle">スキー場ゲレンデ・コースマップ (OpenSnowMap)</span>
+            <span class="card-title-ja" id="trail-map-subtitle">OpenSnowMap Pistes &amp; Lifts</span>
           </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-            <a id="btn-gerende-map" href="#" target="_blank" rel="noopener" class="gerende-cta-btn hidden" title="Open Official Gerende Map (公式ゲレンデマップ)">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:100%;">
+            <a id="btn-gerende-map" href="#" target="_blank" rel="noopener" class="gerende-cta-btn hidden" title="Open Official Gerende Map">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-              <span id="btn-gerende-label">Official Gerende Map ゲレンデマップ</span>
-              <span id="btn-gerende-badge" class="gerende-badge">PDF</span>
+              <span id="btn-gerende-label">Official Gerende Map</span>
+              <span id="btn-gerende-badge" class="gerende-badge">PDF · EN</span>
               <span aria-hidden="true">↗</span>
             </a>
             <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
-              <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;">Topo + Pistes 地形図</button>
-              <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;">Satellite 航空写真</button>
-              <button type="button" data-layer="dark" class="seg-btn" style="padding:4px 9px;">Dark ダーク</button>
+              <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;" data-i18n="layerTopo">Topo + Pistes</button>
+              <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;" data-i18n="layerSat">Satellite</button>
+              <button type="button" data-layer="dark" class="seg-btn" style="padding:4px 9px;" data-i18n="layerDark">Dark</button>
             </div>
             <button type="button" id="btn-recenter-trail" class="icon-btn" style="padding:5px 10px;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
-              <span>Re-center</span>
+              <span data-i18n="recenter">Re-center</span>
             </button>
           </div>
         </div>
@@ -1912,12 +1970,12 @@
 
         <div class="trail-map-footer">
           <div class="piste-legend">
-            <span style="font-weight:700; color:var(--text-secondary);">Pistes &amp; Lifts:</span>
-            <span><span class="piste-dot" style="background:#22c55e;"></span>Easy 初級</span>
-            <span><span class="piste-dot" style="background:#3b82f6;"></span>Intermediate 中級</span>
-            <span><span class="piste-dot" style="background:#ef4444;"></span>Advanced 上級</span>
-            <span><span class="piste-dot" style="background:#111827; border:1px solid #94a3b8;"></span>Expert 最上級</span>
-            <span><span class="piste-dot" style="background:#eab308;"></span>Lift / Gondola リフト</span>
+            <span style="font-weight:700; color:var(--text-secondary);" data-i18n="pisteLegendTitle">Pistes &amp; Lifts:</span>
+            <span><span class="piste-dot" style="background:#22c55e;"></span><span data-i18n="pisteEasy">Easy</span></span>
+            <span><span class="piste-dot" style="background:#3b82f6;"></span><span data-i18n="pisteInt">Intermediate</span></span>
+            <span><span class="piste-dot" style="background:#ef4444;"></span><span data-i18n="pisteAdv">Advanced</span></span>
+            <span><span class="piste-dot" style="background:#111827; border:1px solid #94a3b8;"></span><span data-i18n="pisteExp">Expert</span></span>
+            <span><span class="piste-dot" style="background:#eab308;"></span><span data-i18n="pisteLift">Lift / Gondola</span></span>
           </div>
           <div class="trail-ext-links" id="trail-ext-links">
             <!-- Populated dynamically -->
@@ -1932,17 +1990,17 @@
     <section id="view-poster" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Top 10 Powder Snow Ranking">
       <div class="poster-controls">
         <div class="pill-strip thin-scroll" id="poster-mode-buttons">
-          <button type="button" data-mode="weekday" class="filter-pill active">Weekday Powder (Mon–Fri 平日)</button>
-          <button type="button" data-mode="7day" class="filter-pill">7-Day Forecast (7日間合計)</button>
-          <button type="button" data-mode="past72" class="filter-pill">Past 72h Actuals (過去72時間)</button>
-          <button type="button" data-mode="peak" class="filter-pill">Single-Day Peak (最大日降雪)</button>
-          <button type="button" data-mode="snowpack" class="filter-pill">Deepest Snowpack (予想積雪深)</button>
+          <button type="button" data-mode="weekday" class="filter-pill active" data-i18n="posterWeekday">Weekday Powder (Mon–Fri)</button>
+          <button type="button" data-mode="7day" class="filter-pill" data-i18n="poster7d">7-Day Forecast</button>
+          <button type="button" data-mode="past72" class="filter-pill" data-i18n="posterPast72">Past 72h Actuals</button>
+          <button type="button" data-mode="peak" class="filter-pill" data-i18n="posterPeak">Single-Day Peak</button>
+          <button type="button" data-mode="snowpack" class="filter-pill" data-i18n="posterSnowpack">Deepest Snowpack</button>
         </div>
 
         <div style="display:flex; align-items:center; gap:8px;">
           <button id="btn-copy-ranking" type="button" class="icon-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span id="copy-ranking-label">Copy Top 10 Text</span>
+            <span id="copy-ranking-label" data-i18n="copyTop10">Copy Top 10 Text</span>
           </button>
         </div>
       </div>
@@ -1954,7 +2012,7 @@
           <div class="poster-header">
             <div>
               <div class="poster-kicker" id="poster-kicker">National — Weekday Powder Snow Forecast</div>
-              <h2 class="poster-title" id="poster-title">全国 平日パウダースノーランキング</h2>
+              <h2 class="poster-title" id="poster-title">National Weekday Powder Snow Ranking</h2>
               <p class="poster-sub num" id="poster-subtitle"></p>
             </div>
             <div class="poster-date-pill">
@@ -1967,10 +2025,10 @@
             <table class="poster-table">
               <thead>
                 <tr>
-                  <th style="width:46px; text-align:center;">順位</th>
-                  <th style="white-space:nowrap;">ピーク日 Peak</th>
-                  <th>スキー場 Ski Area</th>
-                  <th style="text-align:right; white-space:nowrap;" id="poster-val-header">降雪予報 Forecast</th>
+                  <th style="width:46px; text-align:center;" data-i18n="colRank">Rank</th>
+                  <th style="white-space:nowrap;" data-i18n="colPeak">Peak</th>
+                  <th data-i18n="colSkiArea">Ski Area</th>
+                  <th style="text-align:right; white-space:nowrap;" id="poster-val-header" data-i18n="colForecast">Forecast</th>
                 </tr>
               </thead>
               <tbody id="poster-tbody"></tbody>
@@ -1978,8 +2036,8 @@
           </div>
 
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--text-muted); padding-top:8px; border-top:1px solid var(--border);">
-            <span>Click any resort row to jump to its prefecture on the map &amp; inspect full charts</span>
-            <span style="font-weight:600;">Weather data by Open-Meteo.com</span>
+            <span data-i18n="posterFooterHint">Click any resort row to jump to its prefecture on the map &amp; inspect full charts</span>
+            <span style="font-weight:600;">Weather data by Open-Meteo.com · MET Norway · JMA</span>
           </div>
         </div>
       </div>
@@ -1992,8 +2050,8 @@
       <div id="mobile-modal-backdrop" class="modal-backdrop"></div>
       <div class="modal-sheet">
         <div class="modal-topbar">
-          <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Resort Forecast · 詳細予報</span>
-          <button id="btn-close-modal" type="button" class="icon-btn" style="padding:4px 10px;">Close</button>
+          <span style="font-size:12px; font-weight:700; color:var(--text-muted);" data-i18n="mobileDrawerTitle">Resort Forecast</span>
+          <button id="btn-close-modal" type="button" class="icon-btn" style="padding:4px 10px;" data-i18n="closeBtn">Close</button>
         </div>
         <div id="detail-panel-mobile"></div>
       </div>
@@ -2240,6 +2298,7 @@
       timeframe: "forecast",       // "forecast" | "past72" | "combined"
       unit: "metric",              // "metric" | "imperial"
       theme: "dark",               // "dark" | "light"
+      lang: "en",                  // "en" | "ja" | "zh"
       region: "All",
       selectedPref: null,          // null | e.g. "Nagano", "Hokkaido", "Niigata"
       windowMode: "all_active",    // "all_active" | "weekday" | "weekend" | "day:<i>"
@@ -2253,6 +2312,335 @@
       zoomAnimId: null,
       posterMode: "weekday"        // "weekday" | "7day" | "past72" | "peak" | "snowpack"
     };
+
+    const I18N = {
+      en: {
+        brandKicker: "Japan Ski Snow Map",
+        brandTitle: "Japan Ski Resorts · Multi-Source Snow Forecast",
+        brandSub: "Click any of 20 ski prefectures on the Japan map to zoom in & compare JMA, ECMWF, NOAA GFS, and MET Norway across 65 resorts.",
+        tabExplorer: "Map & Explorer",
+        tabPoster: "Top 10 Ranking",
+        themeLight: "Light",
+        themeDark: "Dark",
+        refreshLive: "Refresh Live",
+        timelineLabel: "Timeline",
+        tfForecast: "7-Day Forecast",
+        tfPast72: "Past 72h",
+        tfCombined: "10-Day Total",
+        weatherSourceLabel: "Weather Source",
+        srcConsensus: "Consensus",
+        srcJma: "JMA",
+        srcEcmwf: "ECMWF",
+        srcGfs: "NOAA GFS",
+        srcMetno: "MET Norway",
+        mapTitle: "Japan Prefecture Snow Map",
+        mapSub: "Interactive Snowfall Map across 20 Ski Prefectures",
+        zoomAll: "All",
+        zoomHokkaido: "Hokkaido",
+        zoomTohoku: "Tohoku",
+        zoomAlps: "Alps",
+        zoomWest: "West",
+        mapHint: "Click a highlighted prefecture to zoom in & pick resorts",
+        rankingTitle: "Snowfall Ranking & Daily Matrix",
+        rankingSub: "Resort Snowfall Breakdown",
+        searchPlaceholder: "Search resort or prefecture...",
+        sortLabel: "Sort:",
+        sortActive: "Active Window Snowfall",
+        sort7d: "7-Day Forecast Total",
+        sortPast72: "Past 72h Actuals",
+        sortPeak: "Biggest Single Day",
+        sortSnowpack: "Projected Snowpack",
+        sortGain: "7-Day Snowpack Gain",
+        tableFooterHint: "Click any row to inspect charts & load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.",
+        layerTopo: "Topo + Pistes",
+        layerSat: "Satellite",
+        layerDark: "Dark",
+        recenter: "Re-center",
+        pisteLegendTitle: "Pistes & Lifts:",
+        pisteEasy: "Easy",
+        pisteInt: "Intermediate",
+        pisteAdv: "Advanced",
+        pisteExp: "Expert",
+        pisteLift: "Lift / Gondola",
+        posterWeekday: "Weekday Powder (Mon–Fri)",
+        poster7d: "7-Day Forecast",
+        posterPast72: "Past 72h Actuals",
+        posterPeak: "Single-Day Peak",
+        posterSnowpack: "Deepest Snowpack",
+        copyTop10: "Copy Top 10 Text",
+        copied: "Copied!",
+        colRank: "Rank",
+        colPeak: "Peak",
+        colSkiArea: "Ski Area",
+        colForecast: "Forecast",
+        posterFooterHint: "Click any resort row to jump to its prefecture on the map & inspect full charts",
+        mobileDrawerTitle: "Resort Forecast",
+        closeBtn: "Close",
+        allJapan: "All Japan",
+        backAllJapan: "← Back to All Japan",
+        selectedResort: "Selected Ski Resort",
+        gerendeMapShort: "Course Map",
+        officialGerendeMap: "Official Course Map",
+        officialCoursePage: "Official Course Page",
+        trailMapJump: "Trail Map ↓",
+        trailMapCardSuffix: "Trail & Piste Map",
+        past72hLabel: "Past 72h",
+        baseToPeak: "Base → 7d Peak",
+        modelElev: "Model Elev",
+        snowfallTimeline: "Snowfall Timeline",
+        snowpackDepth: "Snowpack Depth",
+        top7d: "Top 7-Day Forecast",
+        topPast72: "Top Past 72h Actuals",
+        top10d: "Top 10-Day Total",
+        topUpcoming7d: "Top Upcoming 7-Day",
+        biggestDump: "Biggest Single-Day Dump",
+        deepestBase: "Deepest Projected Base",
+        deepestCurrentBase: "Deepest Current Base",
+        freshSnow72: "Fresh Snow (≥3 cm Past 72h)",
+        winPast72Total: "Past 72h Total",
+        win10dCombined: "10-Day Combined",
+        winOnlyPast: "Past 72h Only",
+        winOnlyForecast: "Next 7 Days Only",
+        win7dTotal: "7-Day Total",
+        winWeekdays: "Weekdays (Mon–Fri)",
+        winWeekend: "Weekend (Sat–Sun)",
+        resortsUnit: "resorts",
+        srcDesc: {
+          consensus: "4-source average: JMA MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no) + JMA Official Bulletins",
+          jma: "Japan Meteorological Agency (JMA MSM/GSM) high-resolution Japan snow model",
+          ecmwf: "European Centre for Medium-Range Weather Forecasts (ECMWF IFS 0.25°)",
+          gfs: "US NOAA Global Forecast System (GFS Seamless)",
+          metno: "Norwegian Meteorological Institute Locationforecast 2.0 (Yr.no)"
+        }
+      },
+      ja: {
+        brandKicker: "全国スキー場 降雪・積雪マップ",
+        brandTitle: "日本スキー場・マルチ気象モデル 降雪予報",
+        brandSub: "全国20道府県のスキーエリアをクリックして拡大。気象庁・ECMWF・NOAA GFS・MET Norwayを65スキー場で比較。",
+        tabExplorer: "マップ＆一覧",
+        tabPoster: "トップ10ランキング",
+        themeLight: "ライト",
+        themeDark: "ダーク",
+        refreshLive: "最新データ更新",
+        timelineLabel: "期間",
+        tfForecast: "今後7日間",
+        tfPast72: "過去72時間",
+        tfCombined: "10日間合計",
+        weatherSourceLabel: "気象ソース",
+        srcConsensus: "統合平均",
+        srcJma: "気象庁 JMA",
+        srcEcmwf: "欧州 ECMWF",
+        srcGfs: "米国 GFS",
+        srcMetno: "ノルウェー気象",
+        mapTitle: "都道府県別 降雪マップ",
+        mapSub: "全国20道府県インタラクティブ降雪マップ",
+        zoomAll: "全国",
+        zoomHokkaido: "北海道",
+        zoomTohoku: "東北",
+        zoomAlps: "信越・北陸",
+        zoomWest: "西日本",
+        mapHint: "色付きの都道府県をクリックすると拡大してスキー場を選べます",
+        rankingTitle: "降雪ランキング・日別マトリクス",
+        rankingSub: "スキー場別 日別降雪量一覧",
+        searchPlaceholder: "スキー場・都道府県を検索...",
+        sortLabel: "並び替え:",
+        sortActive: "表示期間の降雪量順",
+        sort7d: "今後7日間合計順",
+        sortPast72: "過去72時間実績順",
+        sortPeak: "1日最大降雪順",
+        sortSnowpack: "予想積雪深順",
+        sortGain: "7日間積雪増加順",
+        tableFooterHint: "行をクリックすると詳細グラフと下のゲレンデマップが切り替わります・都道府県バッジで地図を拡大。",
+        layerTopo: "地形図＋コース",
+        layerSat: "航空写真",
+        layerDark: "ダーク",
+        recenter: "中心に戻す",
+        pisteLegendTitle: "コース・リフト:",
+        pisteEasy: "初級",
+        pisteInt: "中級",
+        pisteAdv: "上級",
+        pisteExp: "最上級",
+        pisteLift: "リフト・ゴンドラ",
+        posterWeekday: "平日パウダー (月〜金)",
+        poster7d: "今後7日間合計",
+        posterPast72: "過去72時間実績",
+        posterPeak: "単日最大降雪",
+        posterSnowpack: "最大予想積雪深",
+        copyTop10: "トップ10をコピー",
+        copied: "コピーしました！",
+        colRank: "順位",
+        colPeak: "ピーク日",
+        colSkiArea: "スキー場",
+        colForecast: "降雪予報",
+        posterFooterHint: "スキー場をクリックすると該当エリアへ移動して詳細グラフを表示します",
+        mobileDrawerTitle: "スキー場 詳細予報",
+        closeBtn: "閉じる",
+        allJapan: "全国",
+        backAllJapan: "← 全国マップに戻る",
+        selectedResort: "選択中のスキー場",
+        gerendeMapShort: "ゲレンデマップ",
+        officialGerendeMap: "公式ゲレンデマップ",
+        officialCoursePage: "公式コース案内",
+        trailMapJump: "ゲレンデ図 ↓",
+        trailMapCardSuffix: "ゲレンデ・コースマップ",
+        past72hLabel: "過去72h実績",
+        baseToPeak: "現在→最大積雪",
+        modelElev: "予報標高",
+        snowfallTimeline: "日別降雪推移",
+        snowpackDepth: "積雪深推移",
+        top7d: "今後7日間 最多降雪",
+        topPast72: "過去72時間 最多実績",
+        top10d: "10日間 合計最多",
+        topUpcoming7d: "今後7日間 最多予報",
+        biggestDump: "最大日降雪ピーク",
+        deepestBase: "最大予想積雪深",
+        deepestCurrentBase: "現在最大積雪深",
+        freshSnow72: "新雪エリア (過去72h ≥3cm)",
+        winPast72Total: "過去3日間合計",
+        win10dCombined: "10日間合計",
+        winOnlyPast: "過去3日間のみ",
+        winOnlyForecast: "今後7日間のみ",
+        win7dTotal: "7日間合計",
+        winWeekdays: "平日 (月〜金)",
+        winWeekend: "週末 (土日)",
+        resortsUnit: "スキー場",
+        srcDesc: {
+          consensus: "4モデル平均: 気象庁 MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no) + 気象庁公式予報",
+          jma: "気象庁 (JMA MSM/GSM) 日本域高解像度モデル",
+          ecmwf: "欧州中期予報センター (ECMWF IFS 0.25°)",
+          gfs: "米国海洋大気庁 (NOAA GFS Seamless)",
+          metno: "ノルウェー気象研究所 Locationforecast 2.0 (Yr.no)"
+        }
+      },
+      zh: {
+        brandKicker: "全日本滑雪場降雪・積雪地圖",
+        brandTitle: "日本滑雪場・多氣象來源降雪預報",
+        brandSub: "點擊日本地圖上任一滑雪都道府縣即可縮放，同步比較日本氣象廳 JMA、ECMWF、NOAA GFS 與 MET Norway 共 65 座雪場。",
+        tabExplorer: "地圖與雪場總覽",
+        tabPoster: "Top 10 排行榜",
+        themeLight: "淺色",
+        themeDark: "深色",
+        refreshLive: "即時更新",
+        timelineLabel: "時間區間",
+        tfForecast: "未來7天預報",
+        tfPast72: "過去72小時",
+        tfCombined: "10天總計",
+        weatherSourceLabel: "氣象來源",
+        srcConsensus: "綜合平均",
+        srcJma: "日本氣象廳",
+        srcEcmwf: "歐洲 ECMWF",
+        srcGfs: "美國 GFS",
+        srcMetno: "挪威氣象",
+        mapTitle: "日本都道府縣降雪地圖",
+        mapSub: "20 個滑雪都道府縣互動式降雪地圖",
+        zoomAll: "全日本",
+        zoomHokkaido: "北海道",
+        zoomTohoku: "東北",
+        zoomAlps: "信越・北陸",
+        zoomWest: "西日本",
+        mapHint: "點擊亮色都道府縣即可縮放並選擇滑雪場",
+        rankingTitle: "降雪排行榜與每日矩陣",
+        rankingSub: "各雪場每日降雪明細",
+        searchPlaceholder: "搜尋滑雪場或都道府縣...",
+        sortLabel: "排序：",
+        sortActive: "目前區間降雪量",
+        sort7d: "未來7天總降雪",
+        sortPast72: "過去72小時實績",
+        sortPeak: "單日最大降雪",
+        sortSnowpack: "預測最大積雪深",
+        sortGain: "7天積雪增量",
+        tableFooterHint: "點擊任一雪場即可查看圖表並於下方載入雪道圖；點擊都道府縣標籤可直接縮放地圖。",
+        layerTopo: "地形圖＋雪道",
+        layerSat: "衛星影像",
+        layerDark: "深色地圖",
+        recenter: "重新置中",
+        pisteLegendTitle: "雪道與纜車：",
+        pisteEasy: "初級",
+        pisteInt: "中級",
+        pisteAdv: "高級",
+        pisteExp: "專家",
+        pisteLift: "纜車 / 吊椅",
+        posterWeekday: "平日粉雪 (週一至五)",
+        poster7d: "未來7天預報",
+        posterPast72: "過去72小時實績",
+        posterPeak: "單日最大降雪",
+        posterSnowpack: "最深預測積雪",
+        copyTop10: "複製 Top 10 文字",
+        copied: "已複製！",
+        colRank: "排名",
+        colPeak: "高峰日",
+        colSkiArea: "滑雪場",
+        colForecast: "降雪預報",
+        posterFooterHint: "點擊任一滑雪場即可跳轉至地圖並查看完整預報圖表",
+        mobileDrawerTitle: "滑雪場詳細預報",
+        closeBtn: "關閉",
+        allJapan: "全日本",
+        backAllJapan: "← 返回全日本地圖",
+        selectedResort: "已選滑雪場",
+        gerendeMapShort: "雪道圖",
+        officialGerendeMap: "官方雪道圖",
+        officialCoursePage: "官方雪道頁面",
+        trailMapJump: "互動雪道圖 ↓",
+        trailMapCardSuffix: "雪道與纜車地圖",
+        past72hLabel: "過去72小時",
+        baseToPeak: "目前→7日積雪",
+        modelElev: "預報海拔",
+        snowfallTimeline: "降雪趨勢",
+        snowpackDepth: "積雪深度",
+        top7d: "未來7天最多降雪",
+        topPast72: "過去72小時最多實績",
+        top10d: "10天總降雪冠軍",
+        topUpcoming7d: "未來7天最多預報",
+        biggestDump: "單日最大暴雪",
+        deepestBase: "最深預測積雪",
+        deepestCurrentBase: "目前最深積雪",
+        freshSnow72: "新雪雪場 (過去72h ≥3cm)",
+        winPast72Total: "過去3天總計",
+        win10dCombined: "10天合計",
+        winOnlyPast: "僅過去3天",
+        winOnlyForecast: "僅未來7天",
+        win7dTotal: "7天總計",
+        winWeekdays: "平日 (週一至五)",
+        winWeekend: "週末 (週六日)",
+        resortsUnit: "座雪場",
+        srcDesc: {
+          consensus: "4 模型平均：日本氣象廳 MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no) + JMA 官方特報",
+          jma: "日本氣象廳 (JMA MSM/GSM) 日本高解析度降雪模型",
+          ecmwf: "歐洲中期天氣預報中心 (ECMWF IFS 0.25°)",
+          gfs: "美國國家海洋暨大氣總署 (NOAA GFS Seamless)",
+          metno: "挪威氣象研究所 Locationforecast 2.0 (Yr.no)"
+        }
+      }
+    };
+
+    function t(key) {
+      const dict = I18N[state.lang] || I18N.en;
+      return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+    }
+
+    function applyLanguage(lang, rerender = true) {
+      if (!I18N[lang]) lang = "en";
+      state.lang = lang;
+      document.documentElement.lang = lang === "ja" ? "ja" : lang === "zh" ? "zh-Hant" : "en";
+      document.querySelectorAll("#lang-switcher button").forEach(btn => {
+        const active = btn.getAttribute("data-lang") === lang;
+        btn.className = active ? "seg-btn active-subtle" : "seg-btn";
+      });
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const val = t(key);
+        if (typeof val === "string") el.textContent = val;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        const val = t(key);
+        if (typeof val === "string") el.setAttribute("placeholder", val);
+      });
+      const themeLbl = document.getElementById("theme-label");
+      if (themeLbl) themeLbl.textContent = state.theme === "dark" ? t("themeLight") : t("themeDark");
+      try { localStorage.setItem("japan-snow-lang", lang); } catch (_) {}
+      if (rerender) renderAll(false);
+    }
 
     function setWeatherSource(sourceKey) {
       if (!SOURCE_INFO[sourceKey]) return;
@@ -2699,7 +3087,7 @@
     function renderKPIs() {
       const scope = getActiveMapScope();
       const pool = scope && scope.resorts.length ? scope.resorts : state.resorts;
-      const scopeLabel = scope ? scope.label : "All Japan";
+      const scopeLabel = scope ? (state.lang === "en" ? scope.label : (scope.labelJa || scope.label)) : t("allJapan");
 
       const byActive = [...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
       const topActive = byActive[0] || state.resorts[0];
@@ -2712,26 +3100,26 @@
       if (state.timeframe === "past72") {
         const pPeak = parseDateInfo(byPast.past_peak_date);
         cards = [
-          { label: `Top Past 72h Snow · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
-          { label: "Top Upcoming 7-Day · 今後7日最多", value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: "Deepest Current Base · 積雪深", value: fmtDepth(byDepth.base_depth_cm), sub: `${byDepth.name_ja} (7d peak ${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
-          { label: "Fresh Snow (≥3 cm Past 72h)", value: `${activeCount} / ${pool.length}`, sub: `Peak recent day: ${pPeak.short} (${pPeak.jpDow})`, id: null, dot: "var(--peak)" }
+          { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
+          { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
+          { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${byDepth.name_ja} (${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
+          { label: t("freshSnow72"), value: `${activeCount} / ${pool.length}`, sub: `${pPeak.short} (${state.lang === "en" ? pPeak.enDow : pPeak.jpDow})`, id: null, dot: "var(--peak)" }
         ];
       } else if (state.timeframe === "combined") {
         cards = [
-          { label: `Top 10-Day Total · ${scopeLabel}`, value: fmtSnow(topActive.total_10d_cm), sub: `${topActive.name_ja} (${fmtSnow(topActive.past_72h_cm, false)} + ${fmtSnow(topActive.total_7d_cm)})`, id: topActive.id, dot: "var(--combined)" },
-          { label: "Top Past 72h Actuals · 過去72h", value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
-          { label: "Top Next 7 Days · 今後7日間", value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: "Deepest Projected Base · 最大積雪深", value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${byDepth.name_ja} · ${byDepth.pref_ja}`, id: byDepth.id, dot: "var(--success)" }
+          { label: `${t("top10d")} · ${scopeLabel}`, value: fmtSnow(topActive.total_10d_cm), sub: `${topActive.name_ja} (${fmtSnow(topActive.past_72h_cm, false)} + ${fmtSnow(topActive.total_7d_cm)})`, id: topActive.id, dot: "var(--combined)" },
+          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
+          { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
+          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${byDepth.name_ja} · ${byDepth.pref_ja}`, id: byDepth.id, dot: "var(--success)" }
         ];
       } else {
         const topPeak = [...pool].sort((a, b) => b.peak_day_cm - a.peak_day_cm)[0] || state.resorts[0];
         const pkInfo = parseDateInfo(topPeak.peak_day_date);
         cards = [
-          { label: `Top 7-Day Forecast · ${scopeLabel}`, value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: "Top Past 72h Actuals · 過去72時間", value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
-          { label: "Biggest Single-Day Dump · 最大日降雪", value: fmtSnow(topPeak.peak_day_cm), sub: `${topPeak.name_en} (${pkInfo.short} ${pkInfo.jpDow})`, id: topPeak.id, dot: "var(--peak)" },
-          { label: "Deepest Projected Base · 最大積雪深", value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${byDepth.name_ja} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
+          { label: `${t("top7d")} · ${scopeLabel}`, value: fmtSnow(byFcst.total_7d_cm), sub: `${byFcst.name_ja} · ${byFcst.name_en}`, id: byFcst.id, dot: "var(--accent)" },
+          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${byPast.name_ja} · ${byPast.name_en}`, id: byPast.id, dot: "var(--past)" },
+          { label: t("biggestDump"), value: fmtSnow(topPeak.peak_day_cm), sub: `${state.lang === "en" ? topPeak.name_en : topPeak.name_ja} (${pkInfo.short} ${state.lang === "en" ? pkInfo.enDow : pkInfo.jpDow})`, id: topPeak.id, dot: "var(--peak)" },
+          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${byDepth.name_ja} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
         ];
       }
 
@@ -3584,7 +3972,7 @@
       const gerendeBtnHtml = gm ? `
         <a href="${gm.primaryUrl}" target="_blank" rel="noopener" class="gerende-cta-btn" style="padding:5px 9px; font-size:11.5px;" title="${gm.tooltip}">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <span>Gerende Map</span>
+          <span>${t("gerendeMapShort")}</span>
           <span class="gerende-badge ${gm.badgeCls}">${gm.badge}</span>
           <span aria-hidden="true">↗</span>
         </a>
@@ -3593,7 +3981,7 @@
       return `
         <div class="card-header">
           <div class="card-title-wrap">
-            <h2 class="card-title">Selected Ski Resort</h2>
+            <h2 class="card-title">${t("selectedResort")}</h2>
             <span class="card-title-ja">${SOURCE_INFO[state.weatherSource].label}</span>
           </div>
           <span class="quality-badge ${qual.cls}">${qual.label}</span>
@@ -3607,23 +3995,23 @@
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   ${r.pref_ja} ${r.pref}
                 </button>
-                <span class="detail-region-txt">${r.region} (${r.region_ja})</span>
+                <span class="detail-region-txt">${state.lang === "en" ? r.region : `${r.region_ja} (${r.region})`}</span>
               </div>
-              <h3 class="detail-name-ja">${r.name_ja}</h3>
-              <div class="detail-name-en">${r.name_en} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
+              <h3 class="detail-name-ja">${state.lang === "en" ? r.name_en : r.name_ja}</h3>
+              <div class="detail-name-en">${state.lang === "en" ? r.name_ja : r.name_en} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
             </div>
             <div class="detail-head-actions">
               ${gerendeBtnHtml}
               <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-                <span>Trail Map ↓</span>
+                <span>${t("trailMapJump")}</span>
               </button>
             </div>
           </div>
 
           <div class="metric-quad">
             <div class="mini-metric ${state.timeframe === "past72" ? "highlight-past" : ""}">
-              <div class="mini-label">Past 72h 実績</div>
+              <div class="mini-label">${t("past72hLabel")}</div>
               <div class="mini-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</div>
             </div>
             <div class="mini-metric ${state.timeframe === "forecast" ? "highlight-forecast" : ""}">
@@ -3631,11 +4019,11 @@
               <div class="mini-val" style="color:var(--accent);">${fmtSnow(r.total_7d_cm)}</div>
             </div>
             <div class="mini-metric">
-              <div class="mini-label">Base → 7d Peak</div>
+              <div class="mini-label">${t("baseToPeak")}</div>
               <div class="mini-val">${fmtDepth(r.base_depth_cm, false)}→${fmtDepth(r.depth_7d_max_cm)}</div>
             </div>
             <div class="mini-metric">
-              <div class="mini-label">Model Elev</div>
+              <div class="mini-label">${t("modelElev")}</div>
               <div class="mini-val">${fmtElev(r.forecast_elev_m)}</div>
             </div>
           </div>
@@ -3644,15 +4032,15 @@
             <div class="chart-header">
               <div class="seg-group">
                 <button type="button" data-chart-mode="snowfall" class="seg-btn ${state.detailChartMode === "snowfall" ? "active" : ""}" style="padding:4px 10px;">
-                  Snowfall Timeline
+                  ${t("snowfallTimeline")}
                 </button>
                 <button type="button" data-chart-mode="snowpack" class="seg-btn ${state.detailChartMode === "snowpack" ? "active" : ""}" style="padding:4px 10px;">
-                  Snowpack Depth
+                  ${t("snowpackDepth")}
                 </button>
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-bar" style="background:var(--past);"></span>Past 72h</span>
-                <span class="legend-item"><span class="legend-bar" style="background:${state.detailChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>7-Day</span>
+                <span class="legend-item"><span class="legend-bar" style="background:var(--past);"></span>${t("tfPast72")}</span>
+                <span class="legend-item"><span class="legend-bar" style="background:${state.detailChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>7d</span>
               </div>
             </div>
             <div class="chart-box">${chartSvg}</div>
@@ -3735,17 +4123,20 @@
       });
       const srcInfo = SOURCE_INFO[state.weatherSource] || SOURCE_INFO.consensus;
       const srcHint = document.getElementById("source-provider-hint");
-      if (srcHint) srcHint.textContent = srcInfo.desc;
+      if (srcHint) {
+        const descMap = (I18N[state.lang] && I18N[state.lang].srcDesc) || I18N.en.srcDesc;
+        srcHint.textContent = descMap[state.weatherSource] || srcInfo.desc;
+      }
 
       const pastD = getPastDates();
       const fcstD = getForecastDates();
       const hintEl = document.getElementById("timeframe-summary-hint");
       if (state.timeframe === "past72") {
-        hintEl.textContent = `Past 72h actual snowfall (${pastD[0]} – ${pastD[pastD.length - 1]}) · ${srcInfo.short}`;
+        hintEl.textContent = `${t("tfPast72")} (${pastD[0]} – ${pastD[pastD.length - 1]}) · ${srcInfo.short}`;
       } else if (state.timeframe === "combined") {
-        hintEl.textContent = `10-day timeline: Past 72h (${pastD[0]}..${pastD[pastD.length - 1]}) + 7-Day Forecast (${fcstD[0]}..${fcstD[fcstD.length - 1]}) · ${srcInfo.short}`;
+        hintEl.textContent = `${t("tfCombined")}: ${pastD[0]}..${pastD[pastD.length - 1]} + ${fcstD[0]}..${fcstD[fcstD.length - 1]} · ${srcInfo.short}`;
       } else {
-        hintEl.textContent = `Upcoming 7-day forecast (${fcstD[0]} – ${fcstD[fcstD.length - 1]}) · ${srcInfo.short}`;
+        hintEl.textContent = `${t("tfForecast")} (${fcstD[0]} – ${fcstD[fcstD.length - 1]}) · ${srcInfo.short}`;
       }
 
       // Active prefecture / region badge in table header
@@ -3755,7 +4146,7 @@
         prefChip.className = "crumb-active-pref";
         prefChip.innerHTML = `
           <span>${activeScope.labelJa} ${activeScope.label}</span>
-          <button type="button" id="clear-pref-table-btn" style="color:inherit; font-weight:800; margin-left:2px;" title="Show all Japan">✕</button>
+          <button type="button" id="clear-pref-table-btn" style="color:inherit; font-weight:800; margin-left:2px;" title="${t("allJapan")}">✕</button>
         `;
         document.getElementById("clear-pref-table-btn").addEventListener("click", () => selectPrefecture(null));
       } else {
@@ -3771,10 +4162,12 @@
         const active = state.selectedPref
           ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
           : (state.region === reg.id);
+        const primaryReg = state.lang === "en" ? reg.label : reg.labelJa;
+        const secondaryReg = state.lang === "en" ? "" : `<span style="opacity:0.72;">${reg.label}</span>`;
         return `
           <button type="button" data-region="${reg.id}" class="filter-pill ${active ? "active" : ""}">
-            <span>${reg.label}</span>
-            <span style="opacity:0.78;">${reg.labelJa}</span>
+            <span>${primaryReg}</span>
+            ${secondaryReg}
             <span class="num" style="opacity:0.72;">${counts[reg.id] || 0}</span>
           </button>
         `;
@@ -3788,29 +4181,30 @@
 
       // Window sub-pills based on timeframe
       const activeDates = getActiveDates();
+      const dayDow = (info) => state.lang === "en" ? info.enDow : info.jpDow;
       let pills = [];
       if (state.timeframe === "past72") {
         pills = [
-          { id: "all_active", label: "Past 72h Total (過去3日間)" },
+          { id: "all_active", label: t("winPast72Total") },
           ...activeDates.map((d, idx) => {
             const info = parseDateInfo(d);
-            return { id: `day:${idx}`, label: `${info.short} (${info.jpDow})` };
+            return { id: `day:${idx}`, label: `${info.short} (${dayDow(info)})` };
           })
         ];
       } else if (state.timeframe === "combined") {
         pills = [
-          { id: "all_active", label: "10-Day Combined (10日間計)" },
-          { id: "only_past", label: "Past 72h Only (過去3日)" },
-          { id: "only_forecast", label: "Next 7 Days Only (今後7日)" }
+          { id: "all_active", label: t("win10dCombined") },
+          { id: "only_past", label: t("winOnlyPast") },
+          { id: "only_forecast", label: t("winOnlyForecast") }
         ];
       } else {
         pills = [
-          { id: "all_active", label: "7-Day Total (7日間)" },
-          { id: "weekday", label: "Weekdays (月〜金)" },
-          { id: "weekend", label: "Weekend (土日)" },
+          { id: "all_active", label: t("win7dTotal") },
+          { id: "weekday", label: t("winWeekdays") },
+          { id: "weekend", label: t("winWeekend") },
           ...activeDates.map((d, idx) => {
             const info = parseDateInfo(d);
-            return { id: `day:${idx}`, label: `${info.short} (${info.jpDow})` };
+            return { id: `day:${idx}`, label: `${info.short} (${dayDow(info)})` };
           })
         ];
       }
@@ -4203,113 +4597,306 @@
     // =========================================================================
     // 12B. INTERACTIVE SKI RESORT TRAIL & PISTE MAP (LEAFLET + OPENSNOWMAP)
     // =========================================================================
-    // OFFICIAL GERENDE MAP DIRECTORY (65 ski resorts — verified PDF / Map / Web)
+    // OFFICIAL GERENDE MAP DIRECTORY (65 ski resorts — EN / JA / ZH verified)
+    // Priority: User selected language -> English default -> Japanese fallback
     // =========================================================================
     const GERENDE_MAPS = {
       // Hokkaido (13)
-      niseko:            { pdf: "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_JA.pdf", page: "https://www.niseko.ne.jp/ja/map/" },
-      niseko_moiwa:      { pdf: "https://niseko-moiwa.jp/wp-content/themes/moiwa-ja/images/slopemap.pdf", page: "https://niseko-moiwa.jp/ja/slope/" },
-      rusutsu:           { img: "https://rusutsu.com/wp-content/uploads/trail-map-winter-1.jpg", page: "https://rusutsu.com/trail-map/" },
-      kiroro:            { img: "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_ja2.jpg", page: "https://www.kiroro.co.jp/ja/guide_map/" },
-      sapporo_kokusai:   { page: "https://www.sapporo-kokusai.jp/slopes/" },
-      teine:             { pdf: "https://sapporo-teine.com/snow/wp-content/themes/teine-snow/files/course/course_map.pdf", page: "https://sapporo-teine.com/snow/course" },
-      furano:            { pdf: "https://www.princehotels.co.jp/file.jsp?id=530420", page: "https://www.princehotels.co.jp/ski/furano/winter/coursemap/" },
-      asahidake:         { pdf: "https://asahidake.hokkaido.jp/topics/wp-content/themes/asahidake_custom/images/index/pdf/tasukaru_map.pdf", page: "https://asahidake.hokkaido.jp/ja/" },
-      kurodake:          { pdf: "https://www.rinyu.co.jp/kurodake/ski_slope/pdf/map-2025.pdf", page: "https://www.rinyu.co.jp/kurodake/ski_slope/" },
-      kamui:             { pdf: "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf", page: "https://www.kamui-skilinks.com/courses/" },
-      tomamu:            { pdf: "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-jp-02.pdf", page: "https://www.snowtomamu.jp/winter/ski/ski-slope/" },
-      sahoro:            { page: "https://sahoro-resort.com/winter/ski/course-info" },
-      hakodate_nanae:    { page: "https://hakodate-nanae.jp/" },
+      niseko: {
+        en: { pdf: "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_EN.pdf", page: "https://www.niseko.ne.jp/en/map/" },
+        ja: { pdf: "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_JA.pdf", page: "https://www.niseko.ne.jp/ja/map/" }
+      },
+      niseko_moiwa: {
+        en: { pdf: "https://niseko-moiwa.jp/wp-content/themes/moiwa/images/slopemap.pdf", page: "https://niseko-moiwa.jp/slope/" },
+        ja: { pdf: "https://niseko-moiwa.jp/wp-content/themes/moiwa-ja/images/slopemap.pdf", page: "https://niseko-moiwa.jp/ja/slope/" }
+      },
+      rusutsu: {
+        en: { pdf: "https://rusutsu.com/wp-content/uploads/trailmap_en-1.pdf", page: "https://rusutsu.com/en/trail-map/" },
+        ja: { img: "https://rusutsu.com/wp-content/uploads/trail-map-winter-1.jpg", page: "https://rusutsu.com/trail-map/" }
+      },
+      kiroro: {
+        en: { img: "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_en-002.jpg", page: "https://www.kiroro.co.jp/guide_map/" },
+        ja: { img: "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_ja2.jpg", page: "https://www.kiroro.co.jp/ja/guide_map/" }
+      },
+      sapporo_kokusai: {
+        en: { page: "https://www.sapporo-kokusai.jp/en/" },
+        zh: { page: "https://www.sapporo-kokusai.jp/tw/" },
+        ja: { page: "https://www.sapporo-kokusai.jp/slopes/" }
+      },
+      teine: {
+        ja: { pdf: "https://sapporo-teine.com/snow/wp-content/themes/teine-snow/files/course/course_map.pdf", page: "https://sapporo-teine.com/snow/course" }
+      },
+      furano: {
+        en: { pdf: "https://www.princehotels.com/en/ski/furano/mountain_map.pdf", page: "https://www.princehotels.com/en/ski/furano/" },
+        zh: { pdf: "https://www.princehotels.com/zh-hant/ski/furano/mountain_map.pdf", page: "https://www.princehotels.com/zh-hant/ski/furano/" },
+        ja: { pdf: "https://www.princehotels.co.jp/file.jsp?id=530420", page: "https://www.princehotels.co.jp/ski/furano/winter/coursemap/" }
+      },
+      asahidake: {
+        en: { pdf: "https://asahidake.hokkaido.jp/topics/wp-content/themes/asahidake_custom/images/index/pdf/tasukaru_map_win_en.pdf", page: "https://asahidake.hokkaido.jp/" },
+        ja: { pdf: "https://asahidake.hokkaido.jp/topics/wp-content/themes/asahidake_custom/images/index/pdf/tasukaru_map.pdf", page: "https://asahidake.hokkaido.jp/ja/" }
+      },
+      kurodake: {
+        ja: { pdf: "https://www.rinyu.co.jp/kurodake/ski_slope/pdf/map-2025.pdf", page: "https://www.rinyu.co.jp/kurodake/ski_slope/" }
+      },
+      kamui: {
+        en: { pdf: "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf", page: "https://www.kamui-skilinks.com/en/courses/" },
+        zh: { pdf: "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf", page: "https://www.kamui-skilinks.com/ch_zh/courses/" },
+        ja: { pdf: "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf", page: "https://www.kamui-skilinks.com/courses/" }
+      },
+      tomamu: {
+        en: { pdf: "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-en-02.pdf", page: "https://www.snowtomamu.jp/winter/en/ski/" },
+        zh: { pdf: "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-cn-02.pdf", page: "https://www.snowtomamu.jp/winter/ski/ski-slope/" },
+        ja: { pdf: "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-jp-02.pdf", page: "https://www.snowtomamu.jp/winter/ski/ski-slope/" }
+      },
+      sahoro: {
+        ja: { page: "https://sahoro-resort.com/winter/ski/course-info" }
+      },
+      hakodate_nanae: {
+        en: { img: "https://hakodate-nanae.jp/img/2027/gelande_map_en.jpg", page: "https://hakodate-nanae.jp/" },
+        ja: { page: "https://hakodate-nanae.jp/" }
+      },
       // Tohoku (13)
-      hakkoda:           { page: "https://hakkoda-ropeway.jp/ski/" },
-      iwaki:             { pdf: "https://d3tm25asqtyj7x.cloudfront.net/documents/2606%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E4%B8%80%E9%83%A8%E4%BF%AE%E6%AD%A3.pdf", page: "https://aomorispring.com/ja/ski/mountain" },
-      appi:              { img: "https://www.appi.co.jp/snow-mountain-resort/assets/img/course/course_2026-27_all.jpg", page: "https://www.appi.co.jp/snow-mountain-resort/course/" },
-      hachimantai:       { page: "https://www.hachimantai.co.jp/winter/shimokura/course/" },
-      shizukuishi:       { pdf: "https://www.princehotels.co.jp/file.jsp?id=496179", page: "https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/" },
-      geto:              { page: "https://www.getokogen.com/winter/01trail/" },
-      ani:               { page: "https://www.aniski.jp/ski/" },
-      nyuto:             { page: "https://www.tazawako-ski.com/cou/" },
-      gassan:            { page: "https://mt-gassan.com/snow/guide/" },
-      zao:               { pdf: "https://zaomountainresort.com/wp-content/uploads/2026/11/2026_2027_ZAO_GUIDE.pdf", page: "https://zaomountainresort.com/gerende/" },
-      miyagi_zao_eboshi: { page: "https://eboshi.co.jp/winter/condition/" },
-      nekoma:            { page: "https://www.nekoma.co.jp/liftguide/" },
-      grandeco:          { pdf: "https://grandecoresort.co.jp/wp-content/themes/snow/assets/images/course/GRANDECO_map.pdf", page: "https://grandecoresort.co.jp/snow/course/" },
+      hakkoda: {
+        en: { page: "https://hakkoda-ropeway.jp/en/" },
+        ja: { page: "https://hakkoda-ropeway.jp/ski/" }
+      },
+      iwaki: {
+        en: { pdf: "https://d3tm25asqtyj7x.cloudfront.net/documents/2606%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E4%B8%80%E9%83%A8%E4%BF%AE%E6%AD%A3ENG.pdf", page: "https://aomorispring.com/ja/ski/mountain" },
+        ja: { pdf: "https://d3tm25asqtyj7x.cloudfront.net/documents/2606%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E4%B8%80%E9%83%A8%E4%BF%AE%E6%AD%A3.pdf", page: "https://aomorispring.com/ja/ski/mountain" }
+      },
+      appi: {
+        ja: { img: "https://www.appi.co.jp/snow-mountain-resort/assets/img/course/course_2026-27_all.jpg", page: "https://www.appi.co.jp/snow-mountain-resort/course/" }
+      },
+      hachimantai: {
+        ja: { page: "https://www.hachimantai.co.jp/winter/shimokura/course/" }
+      },
+      shizukuishi: {
+        en: { pdf: "https://www.princehotels.com/en/ski/shizukuishi/mountain_map.pdf", page: "https://www.princehotels.com/en/ski/shizukuishi/" },
+        zh: { pdf: "https://www.princehotels.com/zh-hant/ski/shizukuishi/mountain_map.pdf", page: "https://www.princehotels.com/zh-hant/ski/shizukuishi/" },
+        ja: { pdf: "https://www.princehotels.co.jp/file.jsp?id=496179", page: "https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/" }
+      },
+      geto: {
+        en: { page: "https://www.getokogen.com/winter_en/index.html" },
+        ja: { page: "https://www.getokogen.com/winter/01trail/" }
+      },
+      ani: {
+        ja: { page: "https://www.aniski.jp/ski/" }
+      },
+      nyuto: {
+        ja: { page: "https://www.tazawako-ski.com/cou/" }
+      },
+      gassan: {
+        ja: { page: "https://mt-gassan.com/snow/guide/" }
+      },
+      zao: {
+        en: { pdf: "https://www.zao-ski.or.jp/wp/wp-content/uploads/2023/01/2023_en-map.pdf", page: "https://zaomountainresort.com/gerende/" },
+        ja: { pdf: "https://zaomountainresort.com/wp-content/uploads/2026/11/2026_2027_ZAO_GUIDE.pdf", page: "https://zaomountainresort.com/gerende/" }
+      },
+      miyagi_zao_eboshi: {
+        ja: { page: "https://eboshi.co.jp/winter/condition/" }
+      },
+      nekoma: {
+        ja: { page: "https://www.nekoma.co.jp/liftguide/" }
+      },
+      grandeco: {
+        ja: { pdf: "https://grandecoresort.co.jp/wp-content/themes/snow/assets/images/course/GRANDECO_map.pdf", page: "https://grandecoresort.co.jp/snow/course/" }
+      },
       // Niigata / Myoko (11)
-      myoko_suginohara:  { pdf: "https://www.princehotels.co.jp/file.jsp?id=528984", page: "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/" },
-      akakura:           { img: "https://akr-ski.com/wp-content/themes/akakurakanko/images/slope-map.webp", page: "https://akr-ski.com/slope/" },
-      lotte_arai:        { page: "https://www.lottehotel.com/arai-resort/ja/snow/slopes-map" },
-      seki_onsen:        { page: "https://www.sekionsen.jp/course.html" },
-      charmant_hiuchi:   { page: "https://charmant-hiuchi.jp/gelande/" },
-      kagura:            { pdf: "https://www.princehotels.co.jp/file.jsp?id=527839", page: "https://www.princehotels.co.jp/ski/kagura/winter/coursemap/" },
-      naeba:             { pdf: "https://www.princehotels.co.jp/file.jsp?id=205769", page: "https://www.princehotels.co.jp/ski/naeba/winter/coursemap/" },
-      gala_yuzawa:       { img: "https://gala.co.jp/winter/wp-content/themes/gala_winter/img/gelande/course_map.jpg", page: "https://gala.co.jp/winter/gelande/" },
-      ishiuchi_maruyama: { pdf: "https://ishiuchi.or.jp/winter/wp/wp-content/uploads/2025/12/25-26_ysl%EF%BC%86ishiuchi_%E3%83%9E%E3%83%83%E3%83%97.pdf", page: "https://ishiuchi.or.jp/winter/ski/lift-course/" },
-      maiko:             { img: "https://www.maiko-resort.com/wp/wp-content/themes/maiko2024/assets/images/winter/gelande/gelande_map2027.jpg", page: "https://www.maiko-resort.com/winter/gelande.html" },
-      joetsu_kokusai:    { pdf: "https://jkokusai.co.jp/ski/wp-content/uploads/2022/11/gerende_map.pdf", page: "https://jkokusai.co.jp/ski/gelande_course/" },
+      myoko_suginohara: {
+        ja: { pdf: "https://www.princehotels.co.jp/file.jsp?id=528984", page: "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/" }
+      },
+      akakura: {
+        ja: { img: "https://akr-ski.com/wp-content/themes/akakurakanko/images/slope-map.webp", page: "https://akr-ski.com/slope/" }
+      },
+      lotte_arai: {
+        en: { page: "https://www.lottehotel.com/arai-resort/en/snow/slopes-map" },
+        zh: { page: "https://www.lottehotel.com/arai-resort/zh/snow/slopes-map" },
+        ja: { page: "https://www.lottehotel.com/arai-resort/ja/snow/slopes-map" }
+      },
+      seki_onsen: {
+        ja: { page: "https://www.sekionsen.jp/course.html" }
+      },
+      charmant_hiuchi: {
+        ja: { page: "https://charmant-hiuchi.jp/gelande/" }
+      },
+      kagura: {
+        en: { pdf: "https://www.princehotels.com/en/ski/kagura/mountain_map.pdf", page: "https://www.princehotels.com/en/ski/kagura/" },
+        zh: { pdf: "https://www.princehotels.com/zh-hant/ski/kagura/mountain_map.pdf", page: "https://www.princehotels.com/zh-hant/ski/kagura/" },
+        ja: { pdf: "https://www.princehotels.co.jp/file.jsp?id=527839", page: "https://www.princehotels.co.jp/ski/kagura/winter/coursemap/" }
+      },
+      naeba: {
+        en: { pdf: "https://www.princehotels.com/en/ski/naeba/mountain_map.pdf", page: "https://www.princehotels.com/en/ski/naeba/" },
+        zh: { pdf: "https://www.princehotels.com/zh-hant/ski/naeba/mountain_map.pdf", page: "https://www.princehotels.com/zh-hant/ski/naeba/" },
+        ja: { pdf: "https://www.princehotels.co.jp/file.jsp?id=205769", page: "https://www.princehotels.co.jp/ski/naeba/winter/coursemap/" }
+      },
+      gala_yuzawa: {
+        ja: { img: "https://gala.co.jp/winter/wp-content/themes/gala_winter/img/gelande/course_map.jpg", page: "https://gala.co.jp/winter/gelande/" }
+      },
+      ishiuchi_maruyama: {
+        ja: { pdf: "https://ishiuchi.or.jp/winter/wp/wp-content/uploads/2025/12/25-26_ysl%EF%BC%86ishiuchi_%E3%83%9E%E3%83%83%E3%83%97.pdf", page: "https://ishiuchi.or.jp/winter/ski/lift-course/" }
+      },
+      maiko: {
+        ja: { img: "https://www.maiko-resort.com/wp/wp-content/themes/maiko2024/assets/images/winter/gelande/gelande_map2027.jpg", page: "https://www.maiko-resort.com/winter/gelande.html" }
+      },
+      joetsu_kokusai: {
+        ja: { pdf: "https://jkokusai.co.jp/ski/wp-content/uploads/2022/11/gerende_map.pdf", page: "https://jkokusai.co.jp/ski/gelande_course/" }
+      },
       // Nagano / Hakuba (11)
-      hakuba_norikura:   { pdf: "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_NORIKURA_JA.pdf", page: "https://www.hakunori.com/gelande/" },
-      hakuba_tsugaike:   { pdf: "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2025/03/2024-25season_ol.pdf", page: "https://www.tsugaike.gr.jp/snow/gelande" },
-      hakuba_iwatake:    { pdf: "https://iwatake-mountain-resort.com/wp-content/uploads/2026/11/iwatake2026.pdf", page: "https://iwatake-mountain-resort.com/winter" },
-      hakuba_happo:      { pdf: "https://www.happo-one.jp/wp2019/wp-content/themes/happo-one2020/img/info/pamphlet/2026-2027/course_map.pdf", page: "https://www.happo-one.jp/info/pamphlet/" },
-      hakuba_goryu:      { pdf: "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/2de59d0c48dc7993a922021766874672.pdf", page: "https://www.hakubaescal.com/winter/gelande/" },
-      nozawa:            { pdf: "https://nozawaski.com/cms/wp-content/uploads/2026/11/Gerende2027-JP-web.pdf", page: "https://nozawaski.com/winter/course/" },
-      madarao:           { pdf: "https://www.madarao.jp/system/wp-content/uploads/2025/09/map2025_2026_sizeB4_20250909.pdf", page: "https://www.madarao.jp/ski/course" },
-      ryuoo:             { pdf: "https://ryuoo.com/zP7gL2nW/wp-content/uploads/2026/12/848839238f717457ec1aa9c15a6b7e63.pdf", page: "https://ryuoo.com/winter/gelande/" },
-      shiga_kogen:       { pdf: "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf", page: "https://shigakogen-ski.or.jp/" },
-      sugadaira:         { pdf: "https://sugadaira-snowresort.com/wp2/wp-content/uploads/2025/10/sugadaira_map.pdf", page: "https://sugadaira-snowresort.com/condition/" },
-      karuizawa:         { pdf: "https://www.princehotels.co.jp/file.jsp?id=460053", page: "https://www.princehotels.co.jp/ski/karuizawa/winter/coursemap/" },
+      hakuba_norikura: {
+        en: { pdf: "https://www.hakunori.com/cms/wp-content/themes/hakunori/img/hakunori_gelande_map2025_en.pdf", page: "https://www.hakunori.com/gelande/" },
+        ja: { pdf: "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_NORIKURA_JA.pdf", page: "https://www.hakunori.com/gelande/" }
+      },
+      hakuba_tsugaike: {
+        ja: { pdf: "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2025/03/2024-25season_ol.pdf", page: "https://www.tsugaike.gr.jp/snow/gelande" }
+      },
+      hakuba_iwatake: {
+        en: { pdf: "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_IWATAKE_EN.pdf", page: "https://iwatake-mountain-resort.com/winter" },
+        ja: { pdf: "https://iwatake-mountain-resort.com/wp-content/uploads/2026/11/iwatake2026.pdf", page: "https://iwatake-mountain-resort.com/winter" }
+      },
+      hakuba_happo: {
+        en: { pdf: "https://www.happo-one.jp/wp2019/wp-content/themes/happo-one2020/img/info/pamphlet/eng2026-2027/course_map.pdf", page: "https://www.happo-one.jp/en/info/pamphlet/" },
+        ja: { pdf: "https://www.happo-one.jp/wp2019/wp-content/themes/happo-one2020/img/info/pamphlet/2026-2027/course_map.pdf", page: "https://www.happo-one.jp/info/pamphlet/" }
+      },
+      hakuba_goryu: {
+        en: { pdf: "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/342137c0adfef59f1c7a0a2a14633dfe.pdf", page: "https://www.hakubaescal.com/winter/gelande/" },
+        ja: { pdf: "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/2de59d0c48dc7993a922021766874672.pdf", page: "https://www.hakubaescal.com/winter/gelande/" }
+      },
+      nozawa: {
+        en: { pdf: "https://en.nozawaski.com/cms/wp-content/uploads/2026/11/Gerende2027-EN-web.pdf", page: "https://en.nozawaski.com/" },
+        ja: { pdf: "https://nozawaski.com/cms/wp-content/uploads/2026/11/Gerende2027-JP-web.pdf", page: "https://nozawaski.com/winter/course/" }
+      },
+      madarao: {
+        ja: { pdf: "https://www.madarao.jp/system/wp-content/uploads/2025/09/map2025_2026_sizeB4_20250909.pdf", page: "https://www.madarao.jp/ski/course" }
+      },
+      ryuoo: {
+        ja: { pdf: "https://ryuoo.com/zP7gL2nW/wp-content/uploads/2026/12/848839238f717457ec1aa9c15a6b7e63.pdf", page: "https://ryuoo.com/winter/gelande/" }
+      },
+      shiga_kogen: {
+        en: { pdf: "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf", page: "https://www.shigakogen-ski.or.jp/english/index.php" },
+        ja: { pdf: "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf", page: "https://shigakogen-ski.or.jp/" }
+      },
+      sugadaira: {
+        ja: { pdf: "https://sugadaira-snowresort.com/wp2/wp-content/uploads/2025/10/sugadaira_map.pdf", page: "https://sugadaira-snowresort.com/condition/" }
+      },
+      karuizawa: {
+        en: { pdf: "https://www.princehotels.com/en/ski/karuizawa/mountain_map.pdf", page: "https://www.princehotels.com/en/ski/karuizawa/" },
+        zh: { pdf: "https://www.princehotels.com/zh-hant/ski/karuizawa/mountain_map.pdf", page: "https://www.princehotels.com/zh-hant/ski/karuizawa/" },
+        ja: { pdf: "https://www.princehotels.co.jp/file.jsp?id=460053", page: "https://www.princehotels.co.jp/ski/karuizawa/winter/coursemap/" }
+      },
       // Kanto / Chubu (12)
-      tenjindaira:       { img: "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg", page: "https://tanigawadake-joch.com/en/mt-t/conditions/" },
-      kawaba:            { page: "https://www.kawaba.co.jp/gelande/course/" },
-      marunuma:          { page: "https://www.marunuma.jp/winter/course-map/" },
-      kusatsu:           { page: "https://www.932-onsen.com/winter/course/" },
-      hunter_mt:         { page: "https://www.hunter.co.jp/winter/course/" },
-      fujiten:           { page: "https://www.fujiten.net/slopeguide/" },
-      tateyama:          { img: "https://www.tateyama36.co.jp/assets/img/course/img-map@2x.png?date=261116", page: "https://www.tateyama36.co.jp/course/" },
-      ichirino:          { page: "https://www.sam-hakusan.com/ichirino/course/" },
-      skijam:            { pdf: "https://jamresort.jp/wp-content/uploads/2026/06/jam_coursemap.pdf", page: "https://jamresort.jp/activity-white/course-guide/" },
-      takasu:            { img: "https://www.takasu.gr.jp/assets/img/gelande/map25-26.jpg", page: "https://www.takasu.gr.jp/gelande/" },
-      dynaland:          { img: "https://www.dynaland.co.jp/assets/img/gelande/map25-26.jpg", page: "https://www.dynaland.co.jp/gelande/" },
-      washigatake:       { img: "https://ski.washigatake.jp/assets/img/gelande/course_map_l.webp", page: "https://ski.washigatake.jp/gelande/" },
+      tenjindaira: {
+        en: { img: "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg", page: "https://tanigawadake-joch.com/en/mt-t/conditions/" },
+        ja: { img: "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg", page: "https://tanigawadake-joch.com/mt-t/conditions/" }
+      },
+      kawaba: {
+        en: { page: "https://www.kawaba.co.jp/en/" },
+        ja: { page: "https://www.kawaba.co.jp/gelande/course/" }
+      },
+      marunuma: {
+        ja: { img: "https://www.marunuma.jp/winter/wp/wp-content/uploads/2025/10/2026wcoursemap.jpg", page: "https://www.marunuma.jp/winter/course-map/" }
+      },
+      kusatsu: {
+        ja: { page: "https://www.932-onsen.com/winter/course/" }
+      },
+      hunter_mt: {
+        ja: { page: "https://www.hunter.co.jp/winter/course/" }
+      },
+      fujiten: {
+        ja: { page: "https://www.fujiten.net/slopeguide/" }
+      },
+      tateyama: {
+        ja: { img: "https://www.tateyama36.co.jp/assets/img/course/img-map@2x.png?date=261116", page: "https://www.tateyama36.co.jp/course/" }
+      },
+      ichirino: {
+        ja: { page: "https://www.sam-hakusan.com/ichirino/course/" }
+      },
+      skijam: {
+        ja: { pdf: "https://jamresort.jp/wp-content/uploads/2026/06/jam_coursemap.pdf", page: "https://jamresort.jp/activity-white/course-guide/" }
+      },
+      takasu: {
+        ja: { img: "https://www.takasu.gr.jp/assets/img/gelande/map25-26.jpg", page: "https://www.takasu.gr.jp/gelande/" }
+      },
+      dynaland: {
+        ja: { img: "https://www.dynaland.co.jp/assets/img/gelande/map25-26.jpg", page: "https://www.dynaland.co.jp/gelande/" }
+      },
+      washigatake: {
+        ja: { img: "https://ski.washigatake.jp/assets/img/gelande/course_map_l.webp", page: "https://ski.washigatake.jp/gelande/" }
+      },
       // Kansai / West (5)
-      okuibuki:          { img: "https://www.okuibuki.co.jp/gelande/course/img/map/img_all.jpg?261020", page: "https://www.okuibuki.co.jp/gelande/course/" },
-      biwako:            { img: "https://www.biwako-valley.com/wordpress/wp-content/uploads/2025/11/Coursemap_2025-2026%EF%BC%B7_large.jpg", page: "https://www.biwako-valley.com/w_season/openclose" },
-      hachikita:         { page: "https://www.hachi-hachikita.co.jp/hachikita/slope.html" },
-      daisen:            { page: "https://daisen-mountain.jp/snow-conditions" },
-      osorakan:          { pdf: "https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf", page: "https://osorakan.co.jp/winter/course/" },
+      okuibuki: {
+        ja: { img: "https://www.okuibuki.co.jp/gelande/course/img/map/img_all.jpg?261020", page: "https://www.okuibuki.co.jp/gelande/course/" }
+      },
+      biwako: {
+        ja: { img: "https://www.biwako-valley.com/wordpress/wp-content/uploads/2025/11/Coursemap_2025-2026%EF%BC%B7_large.jpg", page: "https://www.biwako-valley.com/w_season/openclose" }
+      },
+      hachikita: {
+        ja: { page: "https://www.hachi-hachikita.co.jp/hachikita/slope.html" }
+      },
+      daisen: {
+        ja: { page: "https://daisen-mountain.jp/snow-conditions" }
+      },
+      osorakan: {
+        ja: { pdf: "https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf", page: "https://osorakan.co.jp/winter/course/" }
+      }
     };
 
-    function getGerendeMapInfo(resortId) {
+    function getGerendeMapInfo(resortId, lang = state.lang) {
       const entry = GERENDE_MAPS[resortId];
       if (!entry) return null;
-      if (entry.pdf) {
+
+      // Exact language resolution:
+      // 1. User's selected language (if resort provides a translated map)
+      // 2. English ('en') default if selected language is unavailable
+      // 3. Japanese ('ja') fallback if resort only provides a Japanese map
+      let pickedLang = null;
+      let spec = null;
+      if (entry[lang]) {
+        pickedLang = lang;
+        spec = entry[lang];
+      } else if (entry.en) {
+        pickedLang = "en";
+        spec = entry.en;
+      } else if (entry.ja) {
+        pickedLang = "ja";
+        spec = entry.ja;
+      }
+      if (!spec) return null;
+
+      const langTag = pickedLang === "en" ? "EN" : pickedLang === "zh" ? "繁中" : "JP";
+      const pageUrl = spec.page || (entry[lang] && entry[lang].page) || (entry.en && entry.en.page) || (entry.ja && entry.ja.page) || null;
+      const baseTitle = t("officialGerendeMap");
+
+      if (spec.pdf) {
         return {
-          primaryUrl: entry.pdf,
-          pageUrl: entry.page || null,
-          badge: "PDF",
+          primaryUrl: spec.pdf,
+          pageUrl: pageUrl !== spec.pdf ? pageUrl : null,
+          lang: pickedLang,
+          badge: `PDF · ${langTag}`,
           badgeCls: "",
-          shortLabel: "Official Gerende Map (PDF)",
-          tooltip: "Open official Gerende Map PDF (公式ゲレンデマップ PDF)"
+          shortLabel: `${baseTitle} (PDF · ${langTag})`,
+          tooltip: `${baseTitle} (PDF · ${langTag})`
         };
       }
-      if (entry.img) {
+      if (spec.img) {
         return {
-          primaryUrl: entry.img,
-          pageUrl: entry.page || null,
-          badge: "MAP",
+          primaryUrl: spec.img,
+          pageUrl: pageUrl !== spec.img ? pageUrl : null,
+          lang: pickedLang,
+          badge: `MAP · ${langTag}`,
           badgeCls: "img",
-          shortLabel: "Official Gerende Map",
-          tooltip: "Open high-resolution official Gerende Map (公式ゲレンデマップ画像)"
+          shortLabel: `${baseTitle} (${langTag})`,
+          tooltip: `${baseTitle} (${langTag})`
         };
       }
-      if (entry.page) {
+      if (spec.page) {
         return {
-          primaryUrl: entry.page,
+          primaryUrl: spec.page,
           pageUrl: null,
-          badge: "公式",
+          lang: pickedLang,
+          badge: langTag,
           badgeCls: "web",
-          shortLabel: "Official Course Map",
-          tooltip: "Open official resort course & Gerende map page (公式コースマップ)"
+          shortLabel: `${baseTitle} (${langTag})`,
+          tooltip: `${baseTitle} (${langTag})`
         };
       }
       return null;
@@ -4394,14 +4981,16 @@
       const gmLabel = document.getElementById("btn-gerende-label");
       const gmBadge = document.getElementById("btn-gerende-badge");
 
-      if (titleEl) titleEl.textContent = `${r.name_ja} · Ski Resort Trail Map`;
-      if (subEl) subEl.textContent = `${r.name_en} (${r.pref_ja} ${r.pref}) · OpenSnowMap Pistes & Lifts`;
+      const primaryName = state.lang === "en" ? r.name_en : r.name_ja;
+      const secondaryName = state.lang === "en" ? r.name_ja : r.name_en;
+      if (titleEl) titleEl.textContent = `${primaryName} · ${t("trailMapCardSuffix")}`;
+      if (subEl) subEl.textContent = `${secondaryName} (${r.pref_ja} ${r.pref}) · OpenSnowMap Pistes & Lifts`;
 
       if (gmBtn) {
         if (gm) {
           gmBtn.href = gm.primaryUrl;
           gmBtn.title = gm.tooltip;
-          if (gmLabel) gmLabel.textContent = "Official Gerende Map ゲレンデマップ";
+          if (gmLabel) gmLabel.textContent = t("officialGerendeMap");
           if (gmBadge) {
             gmBadge.textContent = gm.badge;
             gmBadge.className = gm.badgeCls ? `gerende-badge ${gm.badgeCls}` : "gerende-badge";
@@ -4418,8 +5007,8 @@
             <span class="crumb-active-pref">${r.pref_ja} ${r.pref}</span>
             <span class="trail-stat-pill">Elev: ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})</span>
             <span class="trail-stat-pill" style="color:var(--accent);">${SOURCE_INFO[state.weatherSource].short} 7d: ${fmtSnow(r.total_7d_cm)}</span>
-            <span class="trail-stat-pill" style="color:var(--past);">Past 72h: ${fmtSnow(r.past_72h_cm)}</span>
-            <span class="trail-stat-pill">Snowpack: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
+            <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
+            <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
           </div>
           <span class="num" style="font-size:11px; color:var(--text-muted);">${r.lat.toFixed(3)}°N, ${r.lon.toFixed(3)}°E</span>
         `;
@@ -4432,7 +5021,7 @@
         if (gm) {
           links.push(`<a href="${gm.primaryUrl}" target="_blank" rel="noopener">${gm.shortLabel} ↗</a>`);
           if (gm.pageUrl && gm.pageUrl !== gm.primaryUrl) {
-            links.push(`<a href="${gm.pageUrl}" target="_blank" rel="noopener">Official Course Page ↗</a>`);
+            links.push(`<a href="${gm.pageUrl}" target="_blank" rel="noopener">${t("officialCoursePage")} ↗</a>`);
           }
         }
         links.push(`<a href="${osmUrl}" target="_blank" rel="noopener">OpenSnowMap ↗</a>`);
@@ -4467,12 +5056,12 @@
           : "";
         marker.bindPopup(`
           <div style="min-width:175px;">
-            <div style="font-weight:800; font-size:13px;">${item.name_ja}</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${item.name_en} · ${fmtElev(item.summit_m)}</div>
+            <div style="font-weight:800; font-size:13px;">${state.lang === "en" ? item.name_en : item.name_ja}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${state.lang === "en" ? item.name_ja : item.name_en} · ${fmtElev(item.summit_m)}</div>
             <div style="font-family:var(--font-mono); font-size:11.5px;">
               7d (${SOURCE_INFO[state.weatherSource].short}): <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
-              Past 72h: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
-              Snowpack: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(item.depth_7d_max_cm)}</strong>
+              ${t("tfPast72")}: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
+              ${t("snowpackDepth")}: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(item.depth_7d_max_cm)}</strong>
             </div>
             ${popupGmLink}
           </div>
@@ -4509,10 +5098,10 @@
       const icon = document.getElementById("theme-icon");
       const lbl = document.getElementById("theme-label");
       if (theme === "dark") {
-        lbl.textContent = "Light";
+        lbl.textContent = t("themeLight");
         icon.innerHTML = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`;
       } else {
-        lbl.textContent = "Dark";
+        lbl.textContent = t("themeDark");
         icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
       }
       try { localStorage.setItem("japan-snow-theme", theme); } catch (_) {}
@@ -4660,10 +5249,16 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(lines.join("\n")).then(() => {
           const lbl = document.getElementById("copy-ranking-label");
-          lbl.textContent = "Copied!";
-          setTimeout(() => { lbl.textContent = "Copy Top 10 Text"; }, 1800);
+          lbl.textContent = t("copied");
+          setTimeout(() => { lbl.textContent = t("copyTop10"); }, 1800);
         });
       }
+    });
+
+    document.querySelectorAll("#lang-switcher button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.getAttribute("data-lang"), true);
+      });
     });
 
     document.getElementById("btn-refresh").addEventListener("click", refreshLiveFromOpenMeteo);
@@ -4697,6 +5292,13 @@
       } else {
         applyTheme("dark");
       }
+    })();
+
+    // Init language from saved preference (default: English)
+    (function initLanguage() {
+      let saved = null;
+      try { saved = localStorage.getItem("japan-snow-lang"); } catch (_) {}
+      applyLanguage(I18N[saved] ? saved : "en", false);
     })();
 
     // Initial Render
