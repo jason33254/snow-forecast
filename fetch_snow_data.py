@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 7-day snow forecasts
-for 83 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+for 98 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -51,7 +51,7 @@ RESORTS = [
     {"id": "hakodate_nanae", "name_ja": "函館七飯スノーパーク", "name_en": "Hakodate Nanae", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.9732, "lon": 140.7596, "base_m": 331, "summit_m": 980, "forecast_elev_m": 850},
 
     # =========================================================================
-    # TOHOKU 東北 (16 resorts across 6 prefectures)
+    # TOHOKU 東北 (31 resorts across 6 prefectures)
     # =========================================================================
     {"id": "hakkoda", "name_ja": "八甲田・赤倉岳", "name_en": "Hakkoda (Mt. Akakura)", "region": "Tohoku", "region_ja": "東北", "pref": "Aomori", "pref_ja": "青森県", "lat": 40.6815, "lon": 140.8464, "base_m": 667, "summit_m": 1324, "forecast_elev_m": 1250},
     {"id": "iwaki", "name_ja": "岩木山・青森スプリング", "name_en": "Mt. Iwaki / Aomori Spring", "region": "Tohoku", "region_ja": "東北", "pref": "Aomori", "pref_ja": "青森県", "lat": 40.6859, "lon": 140.2829, "base_m": 380, "summit_m": 1247, "forecast_elev_m": 1100},
@@ -67,8 +67,23 @@ RESORTS = [
     {"id": "gassan", "name_ja": "月山スキー場", "name_en": "Gassan", "region": "Tohoku", "region_ja": "東北", "pref": "Yamagata", "pref_ja": "山形県", "lat": 38.5277, "lon": 140.0082, "base_m": 1150, "summit_m": 1670, "forecast_elev_m": 1550},
     {"id": "zao", "name_ja": "蔵王温泉スキー場", "name_en": "Zao Onsen", "region": "Tohoku", "region_ja": "東北", "pref": "Yamagata", "pref_ja": "山形県", "lat": 38.1613, "lon": 140.4077, "base_m": 780, "summit_m": 1661, "forecast_elev_m": 1450},
     {"id": "miyagi_zao_eboshi", "name_ja": "みやぎ蔵王えぼしリゾート", "name_en": "Miyagi Zao Eboshi", "region": "Tohoku", "region_ja": "東北", "pref": "Miyagi", "pref_ja": "宮城県", "lat": 38.1242, "lon": 140.5073, "base_m": 550, "summit_m": 1350, "forecast_elev_m": 1150},
-    {"id": "nekoma", "name_ja": "ネコマ マウンテン", "name_en": "Nekoma Mountain", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6052, "lon": 140.0430, "base_m": 520, "summit_m": 1338, "forecast_elev_m": 1150},
+    {"id": "nekoma", "name_ja": "星野リゾート ネコマ マウンテン", "name_en": "Hoshino Resorts NEKOMA Mountain", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6052, "lon": 140.0430, "base_m": 520, "summit_m": 1338, "forecast_elev_m": 1150},
     {"id": "grandeco", "name_ja": "グランデコスノーリゾート", "name_en": "Grandeco Snow Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.7088, "lon": 140.1255, "base_m": 1010, "summit_m": 1590, "forecast_elev_m": 1420},
+    {"id": "inawashiro", "name_ja": "絶景・猪苗代スキー場", "name_en": "Inawashiro Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.5815, "lon": 140.0887, "base_m": 675, "summit_m": 1255, "forecast_elev_m": 1100},
+    {"id": "inawashiro_minowa", "name_ja": "イナワシロ箕輪スキー場", "name_en": "Inawashiro Minowa Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6510, "lon": 140.2594, "base_m": 1050, "summit_m": 1500, "forecast_elev_m": 1380},
+    {"id": "numajiri", "name_ja": "沼尻スキー場", "name_en": "Numajiri Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6229, "lon": 140.2303, "base_m": 800, "summit_m": 1200, "forecast_elev_m": 1080},
+    {"id": "urabandai", "name_ja": "裏磐梯スキー場", "name_en": "Urabandai Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6290, "lon": 140.0683, "base_m": 980, "summit_m": 1280, "forecast_elev_m": 1180},
+    {"id": "listel", "name_ja": "リステルスキーファンタジア", "name_en": "Listel Ski Fantasia", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.5463, "lon": 140.1527, "base_m": 600, "summit_m": 850, "forecast_elev_m": 780},
+    {"id": "takatsue", "name_ja": "会津高原北日光たかつえスキー場", "name_en": "Aizu Kogen Kita-Nikko Takatsue", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.1156, "lon": 139.6310, "base_m": 945, "summit_m": 1650, "forecast_elev_m": 1450},
+    {"id": "daikura", "name_ja": "会津高原だいくらスキー場", "name_en": "Aizu Kogen Daikura", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.1788, "lon": 139.6303, "base_m": 645, "summit_m": 1082, "forecast_elev_m": 960},
+    {"id": "nango", "name_ja": "会津高原南郷スキー場", "name_en": "Aizu Kogen Nango", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.2605, "lon": 139.5549, "base_m": 584, "summit_m": 1007, "forecast_elev_m": 900},
+    {"id": "takahata", "name_ja": "北日光・高畑スキー場", "name_en": "Kita-Nikko Takahata", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.0920, "lon": 139.4589, "base_m": 780, "summit_m": 1363, "forecast_elev_m": 1200},
+    {"id": "tadami", "name_ja": "町営只見スキー場", "name_en": "Tadami Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.3478, "lon": 139.3084, "base_m": 410, "summit_m": 546, "forecast_elev_m": 510},
+    {"id": "oze_hinoemata", "name_ja": "尾瀬檜枝岐温泉スキー場", "name_en": "Oze Hinoemata Onsen", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.0318, "lon": 139.3973, "base_m": 915, "summit_m": 1087, "forecast_elev_m": 1030},
+    {"id": "sannokura", "name_ja": "喜多方市三ノ倉スキー場", "name_en": "Sannokura Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.7500, "lon": 139.8665, "base_m": 480, "summit_m": 780, "forecast_elev_m": 700},
+    {"id": "kaneyama", "name_ja": "フェアリーランドかねやまスキー場", "name_en": "Fairy Land Kaneyama", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.4426, "lon": 139.5417, "base_m": 430, "summit_m": 775, "forecast_elev_m": 680},
+    {"id": "adatara", "name_ja": "あだたら高原スキー場", "name_en": "Adatara Kogen Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6219, "lon": 140.3190, "base_m": 950, "summit_m": 1160, "forecast_elev_m": 1100},
+    {"id": "nihonmatsu_shiozawa", "name_ja": "二本松塩沢スキー場", "name_en": "Nihonmatsu Shiozawa", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.6384, "lon": 140.3288, "base_m": 760, "summit_m": 990, "forecast_elev_m": 930},
 
     # =========================================================================
     # NIIGATA / MYOKO 新潟・妙高 (26 resorts)
