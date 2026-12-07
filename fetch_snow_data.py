@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 7-day snow forecasts
-for 65 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+for 68 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -51,13 +51,16 @@ RESORTS = [
     {"id": "hakodate_nanae", "name_ja": "函館七飯スノーパーク", "name_en": "Hakodate Nanae", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.9732, "lon": 140.7596, "base_m": 331, "summit_m": 980, "forecast_elev_m": 850},
 
     # =========================================================================
-    # TOHOKU 東北 (13 resorts across 6 prefectures)
+    # TOHOKU 東北 (16 resorts across 6 prefectures)
     # =========================================================================
     {"id": "hakkoda", "name_ja": "八甲田・赤倉岳", "name_en": "Hakkoda (Mt. Akakura)", "region": "Tohoku", "region_ja": "東北", "pref": "Aomori", "pref_ja": "青森県", "lat": 40.6815, "lon": 140.8464, "base_m": 667, "summit_m": 1324, "forecast_elev_m": 1250},
     {"id": "iwaki", "name_ja": "岩木山・青森スプリング", "name_en": "Mt. Iwaki / Aomori Spring", "region": "Tohoku", "region_ja": "東北", "pref": "Aomori", "pref_ja": "青森県", "lat": 40.6859, "lon": 140.2829, "base_m": 380, "summit_m": 1247, "forecast_elev_m": 1100},
-    {"id": "appi", "name_ja": "安比高原スキー場", "name_en": "Appi Kogen", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.9872, "lon": 140.9583, "base_m": 500, "summit_m": 1304, "forecast_elev_m": 1150},
-    {"id": "hachimantai", "name_ja": "八幡平・茶臼岳", "name_en": "Hachimantai (Mt. Chausu)", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.8840, "lon": 140.9775, "base_m": 640, "summit_m": 1578, "forecast_elev_m": 1400},
-    {"id": "shizukuishi", "name_ja": "雫石スキー場", "name_en": "Shizukuishi", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.7844, "lon": 140.9203, "base_m": 440, "summit_m": 1170, "forecast_elev_m": 980},
+    {"id": "appi", "name_ja": "安比高原スキー場", "name_en": "APPI Kogen Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.9872, "lon": 140.9583, "base_m": 500, "summit_m": 1304, "forecast_elev_m": 1150},
+    {"id": "hachimantai", "name_ja": "八幡平リゾート パノラマスキー場", "name_en": "Hachimantai Resort Panorama", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.8840, "lon": 140.9775, "base_m": 560, "summit_m": 1000, "forecast_elev_m": 900},
+    {"id": "hachimantai_shimokura", "name_ja": "八幡平リゾート 下倉スキー場", "name_en": "Hachimantai Resort Shimokura", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.8954, "lon": 140.9408, "base_m": 580, "summit_m": 1130, "forecast_elev_m": 1000},
+    {"id": "amihari_onsen", "name_ja": "網張温泉スキー場", "name_en": "Amihari Onsen Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.8277, "lon": 140.9357, "base_m": 760, "summit_m": 1308, "forecast_elev_m": 1180},
+    {"id": "iwate_kogen", "name_ja": "岩手高原スノーパーク", "name_en": "Iwate Kogen Snow Park", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.8225, "lon": 140.9656, "base_m": 630, "summit_m": 1213, "forecast_elev_m": 1050},
+    {"id": "shizukuishi", "name_ja": "雫石スキー場", "name_en": "Shizukuishi Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.7844, "lon": 140.9203, "base_m": 440, "summit_m": 1170, "forecast_elev_m": 980},
     {"id": "geto", "name_ja": "夏油高原スキー場", "name_en": "Geto Kogen", "region": "Tohoku", "region_ja": "東北", "pref": "Iwate", "pref_ja": "岩手県", "lat": 39.2360, "lon": 140.9058, "base_m": 640, "summit_m": 1070, "forecast_elev_m": 980},
     {"id": "ani", "name_ja": "阿仁スキー場", "name_en": "Ani Ski Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Akita", "pref_ja": "秋田県", "lat": 39.9648, "lon": 140.5086, "base_m": 535, "summit_m": 1167, "forecast_elev_m": 1050},
     {"id": "nyuto", "name_ja": "乳頭・たざわ湖", "name_en": "Nyuto / Tazawako", "region": "Tohoku", "region_ja": "東北", "pref": "Akita", "pref_ja": "秋田県", "lat": 39.7624, "lon": 140.7706, "base_m": 578, "summit_m": 1186, "forecast_elev_m": 1050},
