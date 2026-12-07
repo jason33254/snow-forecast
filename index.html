@@ -4403,9 +4403,87 @@
       hachikita: "鉢・鉢北", daisen: "大山白色", osorakan: "恐羅漢"
     };
 
+    const SHORT_MAP_NAMES_JA = {
+      niseko: "グラン・ヒラフ", niseko_hanazono: "ニセコHANAZONO", niseko_village: "ニセコビレッジ",
+      niseko_annupuri: "アンヌプリ", niseko_moiwa: "ニセコモイワ", rusutsu: "ルスツ",
+      kiroro: "キロロ", iwanai: "IWANAI", kutchan_asahigaoka: "倶知安旭ヶ丘",
+      consadole_niki: "コンサドーレ仁木", teine: "サッポロテイネ", sapporo_kokusai: "札幌国際",
+      sapporo_bankei: "ばんけい", sapporo_moiwa: "札幌藻岩山", fus_snow: "フッズ",
+      takino: "滝野", asarigawa: "朝里川温泉", otaru_tenguyama: "小樽天狗山",
+      snow_cruise_onze: "オーンズ", nakayama_toge: "中山峠", dynasty: "ダイナスティ",
+      ishikari_heigen: "石狩平原", eniwa: "恵庭市民", mount_racey: "マウントレースイ",
+      haginoyama: "萩の山", greenland_white_park: "グリーンランド", bibai: "美唄国設",
+      katsurazawa: "桂沢国設", kamoidake: "かもい岳", kita_naganuma: "北長沼",
+      abira_anpeizan: "安平山", sanlaiva: "サンライバ", orofure: "オロフレ",
+      danpara: "だんパラ", hidaka_kokusai: "日高国際", furano: "富良野",
+      kamui: "カムイ", pippu: "ぴっぷ", canmore: "キャンモア",
+      santa_present_park: "サンタプレゼント", minamifurano: "南ふらの", kamifurano_hinode: "日の出",
+      nakafurano_hokusei: "中富良野北星", asahidake: "旭岳", kurodake: "層雲峡黒岳",
+      nayoro_piyashiri: "名寄ピヤシリ", shibetsu_hinata: "士別日向", wassamu_higashiyama: "和寒東山",
+      horotachi: "ほろたち", bifuka: "美深", otoifuji: "音威富士",
+      wakkanai_komadori: "稚内こまどり", toyotomi_onsen: "豊富温泉", tomamu: "トマム",
+      sahoro: "サホロ", nukabira: "ぬかびら", shintokuyama: "新得山",
+      memuro: "メムロ", makubetsu_akenogaoka: "明野ヶ丘", churui_hakugindai: "忠類白銀台",
+      akan_utara: "阿寒湖畔ウタラ", akan_royal_valley: "阿寒ロイヤル", northern_arc: "ノーザンアーク",
+      kitami_wakamatsu: "北見若松", abashiri_lake_view: "網走レークビュー", engaru_rock_valley: "えんがるロック",
+      mombetsu_oyama: "紋別大山", shari_unabetsu: "斜里ウナベツ", hakodate_nanae: "函館七飯",
+      greenpia_onuma: "GP大沼", imakane_pirika: "今金ピリカ", yakumo: "八雲町営",
+      usujiri: "臼尻", shiriuchi: "知内町営",
+      hakkoda: "八甲田", iwaki: "青森スプリング", appi: "安比高原",
+      hachimantai: "八幡平パノラマ", hachimantai_shimokura: "八幡平下倉", amihari_onsen: "網張温泉",
+      iwate_kogen: "岩手高原", shizukuishi: "雫石", geto: "夏油高原",
+      ani: "阿仁", nyuto: "たざわ湖", gassan: "月山",
+      zao: "蔵王温泉", miyagi_zao_eboshi: "みやぎ蔵王えぼし", nekoma: "ネコママウンテン",
+      grandeco: "グランデコ", inawashiro: "猪苗代", inawashiro_minowa: "箕輪",
+      numajiri: "沼尻", urabandai: "裏磐梯", listel: "リステル",
+      takatsue: "たかつえ", daikura: "だいくら", nango: "南郷",
+      takahata: "高畑", tadami: "只見", oze_hinoemata: "尾瀬檜枝岐",
+      sannokura: "三ノ倉", kaneyama: "かねやま", adatara: "あだたら高原",
+      nihonmatsu_shiozawa: "二本松塩沢",
+      myoko_suginohara: "妙高杉ノ原", ikenotaira: "池の平温泉", akakura: "赤倉観光",
+      akakura_onsen: "赤倉温泉", seki_onsen: "関温泉", kyukamura_myoko: "休暇村妙高",
+      lotte_arai: "アライ", charmant_hiuchi: "シャルマン火打", kagura: "かぐら",
+      naeba: "苗場", gala_yuzawa: "GALA湯沢", yuzawa_kogen: "湯沢高原",
+      kandatsu: "神立", iwappara: "岩原", yuzawa_nakazato: "湯沢中里",
+      nakazato_snow_wood: "中里スノーウッド", yuzawa_park: "湯沢パーク", ipponsugi: "一本杉",
+      naspa: "NASPA", ishiuchi_maruyama: "石打丸山", maiko: "舞子",
+      joetsu_kokusai: "上越国際", muica: "ムイカ", chateau_shiozawa: "シャトー塩沢",
+      hakkaisan: "六日町八海山", hakkaisanroku: "八海山麓",
+      hakuba_happo: "白馬八方尾根", hakuba_iwatake: "白馬岩岳", hakuba_goryu: "白馬五竜",
+      hakuba47: "Hakuba47", hakuba_sanosaka: "白馬さのさか", hakuba_tsugaike: "つがいけ",
+      hakuba_norikura: "白馬乗鞍", hakuba_cortina: "白馬コルチナ", kashimayari: "鹿島槍",
+      jiigatake: "爺ガ岳", shiga_okushiga: "奥志賀高原", shiga_yakebitaiyama: "焼額山",
+      shiga_central: "志賀中央", shiga_kumanoyu: "熊の湯", shiga_kogen: "横手山",
+      shiga_shibutoge: "渋峠", nozawa: "野沢温泉", togari_onsen: "戸狩温泉",
+      madarao: "斑尾高原", tangram: "タングラム", kurohime: "黒姫高原",
+      togakushi: "戸隠", iizuna_resort: "いいづな", romance_no_kamisama: "木島平",
+      kijima_snow_park: "きじま", sakae_club: "さかえ倶楽部", ryuoo: "竜王",
+      kitashiga_komaruyama: "北志賀小丸山", yomase_onsen: "よませ温泉", xjam_takaifuji: "高井富士",
+      yamaboku: "ヤマボク", sugadaira: "菅平高原", minenohara: "峰の原高原",
+      yunomaru: "湯の丸", takamine: "高峰マウンテン", karuizawa: "軽井沢プリンス",
+      saku_parada: "佐久パラダ", yachiho: "八千穂高原", chateraise_koumi: "小海",
+      chateraise_nobeyama: "野辺山", takeshi_banshogahara: "武石番所ヶ原", pilatus_tateshina: "ピラタス蓼科",
+      tateshina_tokyu: "蓼科東急", shirakaba_kokusai: "白樺国際", shirakaba_2in1: "しらかば2in1",
+      shirakabako_royal_hill: "白樺湖ロイヤル", shirakaba_ikenotaira: "白樺池の平", kurumayama: "車山高原",
+      kirigamine: "霧ヶ峰", fujimi_panorama: "富士見パノラマ", fujimi_kogen: "富士見高原",
+      norikura_mt: "Mt.乗鞍", nomugi_toge: "野麦峠", asahi_prime: "あさひプライム",
+      ontake: "御嶽", kiso_fukushima: "木曽福島", ina_ski: "伊那スキー",
+      komagane: "駒ヶ根高原", heavens_sonohara: "ヘブンスそのはら", jibuzaka: "治部坂高原",
+      hiraya: "ひらや高原", chausuyama: "茶臼山高原",
+      tenjindaira: "谷川岳天神平", kawaba: "川場", marunuma: "丸沼高原",
+      kusatsu: "草津温泉", hunter_mt: "ハンターマウンテン", fujiten: "ふじてん",
+      tateyama: "立山山麓", ichirino: "白山一里野", skijam: "スキージャム勝山",
+      takasu: "高鷲", dynaland: "ダイナランド", washigatake: "鷲ヶ岳",
+      okuibuki: "奥伊吹", biwako: "びわ湖バレイ", hachikita: "ハチ・ハチ北",
+      daisen: "だいせん", osorakan: "恐羅漢"
+    };
+
     function shortResortMapName(r) {
       if (state.lang === "zh") {
         return SHORT_MAP_NAMES_ZH[r.id] || RESORT_NAMES_ZH[r.id] || r.name_ja;
+      }
+      if (state.lang === "ja") {
+        return SHORT_MAP_NAMES_JA[r.id] || r.name_ja;
       }
       return SHORT_MAP_NAMES[r.id] || r.name_en;
     }
@@ -4816,10 +4894,10 @@
         const labelFont = (10 * zoomScale).toFixed(1);
         const haloW = (2.6 * zoomScale).toFixed(1);
         const regionalMarkers = [
-          { txt: "北海道 Hokkaido", x: 472, y: 122 },
-          { txt: "東北 Tohoku", x: 438, y: 230 },
-          { txt: "新潟 Niigata", x: 280, y: 274 },
-          { txt: "長野 Nagano", x: 256, y: 342 }
+          { txt: state.lang === "en" ? "Hokkaido" : "北海道", x: 472, y: 122 },
+          { txt: state.lang === "en" ? "Tohoku" : state.lang === "zh" ? "東北" : "東北", x: 438, y: 230 },
+          { txt: state.lang === "en" ? "Niigata" : "新潟", x: 280, y: 274 },
+          { txt: state.lang === "en" ? "Nagano" : "長野", x: 256, y: 342 }
         ];
         prefLabelsHtml = regionalMarkers.map(m => {
           if (m.x < vb[0] + 10 || m.x > vb[0] + vb[2] - 10 || m.y < vb[1] + 10 || m.y > vb[1] + vb[3] - 10) return "";
