@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 7-day snow forecasts
-for 181 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+for 210 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -177,7 +177,7 @@ RESORTS = [
     {"id": "hakkaisanroku", "name_ja": "八海山麓スキー場", "name_en": "Hakkaisanroku Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.1597, "lon": 138.9763, "base_m": 260, "summit_m": 500, "forecast_elev_m": 450},
 
     # =========================================================================
-    # NAGANO / HAKUBA 長野・白馬 (33 resorts)
+    # NAGANO / HAKUBA 長野・白馬 (62 resorts)
     # =========================================================================
     {"id": "hakuba_happo", "name_ja": "白馬八方尾根スキー場", "name_en": "Hakuba Happo-One Snow Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.7036, "lon": 137.8226, "base_m": 760, "summit_m": 1831, "forecast_elev_m": 1550},
     {"id": "hakuba_iwatake", "name_ja": "白馬岩岳スノーフィールド", "name_en": "Hakuba Iwatake Snow Field", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.7271, "lon": 137.8420, "base_m": 750, "summit_m": 1289, "forecast_elev_m": 1180},
@@ -210,8 +210,37 @@ RESORTS = [
     {"id": "yomase_onsen", "name_ja": "よませ温泉スキー場", "name_en": "Yomase Onsen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.7890, "lon": 138.4109, "base_m": 700, "summit_m": 1050, "forecast_elev_m": 980},
     {"id": "xjam_takaifuji", "name_ja": "X-JAM高井富士", "name_en": "X-JAM Takai Fuji", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.7982, "lon": 138.4196, "base_m": 820, "summit_m": 1250, "forecast_elev_m": 1160},
     {"id": "yamaboku", "name_ja": "ヤマボクワイルドスノーパーク", "name_en": "Yamaboku Wild Snow Park", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.6727, "lon": 138.4617, "base_m": 1450, "summit_m": 1700, "forecast_elev_m": 1650},
-    {"id": "sugadaira", "name_ja": "菅平高原スノーリゾート", "name_en": "Sugadaira Kogen", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.5353, "lon": 138.3360, "base_m": 1250, "summit_m": 1650, "forecast_elev_m": 1520},
-    {"id": "karuizawa", "name_ja": "軽井沢プリンスホテルスキー場", "name_en": "Karuizawa Prince", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.3364, "lon": 138.6434, "base_m": 940, "summit_m": 1155, "forecast_elev_m": 1100},
+    {"id": "sugadaira", "name_ja": "菅平高原スノーリゾート", "name_en": "Sugadaira Kogen Snow Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.5353, "lon": 138.3360, "base_m": 1250, "summit_m": 1650, "forecast_elev_m": 1520},
+    {"id": "minenohara", "name_ja": "峰の原高原スキー場", "name_en": "Minenohara Kogen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.5587, "lon": 138.3546, "base_m": 1330, "summit_m": 1500, "forecast_elev_m": 1460},
+    {"id": "yunomaru", "name_ja": "湯の丸スキー場", "name_en": "Yunomaru Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.4235, "lon": 138.4252, "base_m": 1700, "summit_m": 1965, "forecast_elev_m": 1900},
+    {"id": "takamine", "name_ja": "高峰マウンテンパーク", "name_en": "Takamine Mountain Park", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.4075, "lon": 138.4629, "base_m": 1880, "summit_m": 2050, "forecast_elev_m": 2000},
+    {"id": "karuizawa", "name_ja": "軽井沢プリンスホテルスキー場", "name_en": "Karuizawa Prince Hotel Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.3364, "lon": 138.6434, "base_m": 940, "summit_m": 1155, "forecast_elev_m": 1100},
+    {"id": "saku_parada", "name_ja": "佐久スキーガーデン「パラダ」", "name_en": "Saku Ski Garden Parada", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.2937, "lon": 138.5104, "base_m": 820, "summit_m": 1120, "forecast_elev_m": 1050},
+    {"id": "yachiho", "name_ja": "八千穂高原スキー場", "name_en": "Yachiho Kogen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0688, "lon": 138.3756, "base_m": 1630, "summit_m": 1830, "forecast_elev_m": 1780},
+    {"id": "chateraise_koumi", "name_ja": "シャトレーゼスキーバレー小海", "name_en": "Chateraise Ski Valley Koumi", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0540, "lon": 138.4073, "base_m": 1450, "summit_m": 1780, "forecast_elev_m": 1700},
+    {"id": "chateraise_nobeyama", "name_ja": "シャトレーゼスキーバレー野辺山", "name_en": "Chateraise Ski Valley Nobeyama", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.9299, "lon": 138.4987, "base_m": 1300, "summit_m": 1580, "forecast_elev_m": 1510},
+    {"id": "takeshi_banshogahara", "name_ja": "武石番所ヶ原スキー場", "name_en": "Takeshi Banshogahara Ski Area", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.2561, "lon": 138.1087, "base_m": 1330, "summit_m": 1500, "forecast_elev_m": 1460},
+    {"id": "pilatus_tateshina", "name_ja": "ピラタス蓼科スノーリゾート", "name_en": "Pilatus Tateshina Snow Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0739, "lon": 138.3167, "base_m": 1771, "summit_m": 2237, "forecast_elev_m": 2120},
+    {"id": "tateshina_tokyu", "name_ja": "蓼科東急スキー場", "name_en": "Tateshina Tokyu Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0697, "lon": 138.2578, "base_m": 1250, "summit_m": 1370, "forecast_elev_m": 1340},
+    {"id": "shirakaba_kokusai", "name_ja": "白樺高原国際スキー場", "name_en": "Shirakaba Kogen International Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.1269, "lon": 138.2806, "base_m": 1530, "summit_m": 1830, "forecast_elev_m": 1760},
+    {"id": "shirakaba_2in1", "name_ja": "しらかば2in1スキー場", "name_en": "Shirakaba 2-in-1 Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0962, "lon": 138.2629, "base_m": 1550, "summit_m": 1830, "forecast_elev_m": 1760},
+    {"id": "shirakabako_royal_hill", "name_ja": "白樺湖ロイヤルヒルスキー場", "name_en": "Shirakabako Royal Hill Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0968, "lon": 138.2387, "base_m": 1450, "summit_m": 1750, "forecast_elev_m": 1680},
+    {"id": "shirakaba_ikenotaira", "name_ja": "池の平スノーパーク", "name_en": "Ikenotaira Snow Park", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.1098, "lon": 138.2432, "base_m": 1420, "summit_m": 1520, "forecast_elev_m": 1495},
+    {"id": "kurumayama", "name_ja": "車山高原SKYPARKスキー場", "name_en": "Kurumayama Kogen Skypark Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.1015, "lon": 138.2128, "base_m": 1580, "summit_m": 1925, "forecast_elev_m": 1840},
+    {"id": "kirigamine", "name_ja": "霧ヶ峰スキー場", "name_en": "Kirigamine Ski Area", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0965, "lon": 138.1622, "base_m": 1600, "summit_m": 1720, "forecast_elev_m": 1690},
+    {"id": "fujimi_panorama", "name_ja": "富士見パノラマリゾート", "name_en": "Fujimi Panorama Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.9092, "lon": 138.1883, "base_m": 1050, "summit_m": 1780, "forecast_elev_m": 1620},
+    {"id": "fujimi_kogen", "name_ja": "富士見高原スキー場", "name_en": "Fujimi Kogen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.9193, "lon": 138.3078, "base_m": 1250, "summit_m": 1420, "forecast_elev_m": 1380},
+    {"id": "norikura_mt", "name_ja": "Mt.乗鞍スノーリゾート", "name_en": "Mt. Norikura Snow Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.1172, "lon": 137.6140, "base_m": 1500, "summit_m": 2000, "forecast_elev_m": 1880},
+    {"id": "nomugi_toge", "name_ja": "野麦峠スキー場", "name_en": "Nomugi Toge Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.0469, "lon": 137.7304, "base_m": 1400, "summit_m": 2130, "forecast_elev_m": 1960},
+    {"id": "asahi_prime", "name_ja": "あさひプライムスキー場", "name_en": "Asahi Prime Ski Area", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.1174, "lon": 137.8284, "base_m": 940, "summit_m": 1060, "forecast_elev_m": 1030},
+    {"id": "ontake", "name_ja": "御嶽スキー場", "name_en": "Ontake Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.8659, "lon": 137.5270, "base_m": 1680, "summit_m": 2240, "forecast_elev_m": 2100},
+    {"id": "kiso_fukushima", "name_ja": "木曽福島スキー場", "name_en": "Kiso Fukushima Ski Resort (Ski-Only)", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.9481, "lon": 137.6795, "base_m": 1120, "summit_m": 1630, "forecast_elev_m": 1500},
+    {"id": "ina_ski", "name_ja": "伊那スキーリゾート", "name_en": "Ina Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.8153, "lon": 137.9128, "base_m": 900, "summit_m": 1080, "forecast_elev_m": 1040},
+    {"id": "komagane", "name_ja": "駒ヶ根高原スキー場", "name_en": "Komagane Kogen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.7404, "lon": 137.8895, "base_m": 850, "summit_m": 960, "forecast_elev_m": 935},
+    {"id": "heavens_sonohara", "name_ja": "ヘブンスそのはら", "name_en": "Heavens Sonohara", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.4553, "lon": 137.6686, "base_m": 1400, "summit_m": 1602, "forecast_elev_m": 1550},
+    {"id": "jibuzaka", "name_ja": "治部坂高原スキー場", "name_en": "Jibuzaka Kogen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.3517, "lon": 137.6762, "base_m": 1187, "summit_m": 1420, "forecast_elev_m": 1365},
+    {"id": "hiraya", "name_ja": "ひらや高原スキー場", "name_en": "Hiraya Kogen Ski Area", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.3079, "lon": 137.6243, "base_m": 950, "summit_m": 1160, "forecast_elev_m": 1110},
+    {"id": "chausuyama", "name_ja": "茶臼山高原スキー場", "name_en": "Chausuyama Kogen Ski Resort (Aichi–Nagano)", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.2178, "lon": 137.6556, "base_m": 1200, "summit_m": 1358, "forecast_elev_m": 1320},
 
     # =========================================================================
     # KANTO / HOKURIKU / CHUBU 関東・北陸・中部 (12 resorts across 7 prefectures)
