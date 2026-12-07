@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 7-day snow forecasts
-for 127 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+for 159 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -34,7 +34,7 @@ JST = timezone(timedelta(hours=9))
 
 RESORTS = [
     # =========================================================================
-    # HOKKAIDO 北海道 (42 resorts)
+    # HOKKAIDO 北海道 (74 resorts)
     # =========================================================================
     {"id": "niseko", "name_ja": "ニセコ東急 グラン・ヒラフ", "name_en": "Niseko Tokyu Grand Hirafu", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.8620, "lon": 140.6979, "base_m": 260, "summit_m": 1200, "forecast_elev_m": 1000},
     {"id": "niseko_hanazono", "name_ja": "ニセコHANAZONOリゾート", "name_en": "Niseko Hanazono Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.8850, "lon": 140.7010, "base_m": 308, "summit_m": 1200, "forecast_elev_m": 1000},
@@ -71,13 +71,45 @@ RESORTS = [
     {"id": "orofure", "name_ja": "オロフレスキー場", "name_en": "Orofure Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.5578, "lon": 140.9857, "base_m": 410, "summit_m": 543, "forecast_elev_m": 510},
     {"id": "danpara", "name_ja": "室蘭市だんパラスキー場", "name_en": "Muroran Danpara Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.4162, "lon": 141.0025, "base_m": 180, "summit_m": 410, "forecast_elev_m": 360},
     {"id": "hidaka_kokusai", "name_ja": "日高国際スキー場", "name_en": "Hidaka Kokusai Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.8935, "lon": 142.4445, "base_m": 254, "summit_m": 754, "forecast_elev_m": 660},
-    {"id": "furano", "name_ja": "富良野スキー場", "name_en": "Furano", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.3326, "lon": 142.3281, "base_m": 235, "summit_m": 1074, "forecast_elev_m": 900},
-    {"id": "asahidake", "name_ja": "大雪山旭岳", "name_en": "Asahidake", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.6574, "lon": 142.8118, "base_m": 1100, "summit_m": 1600, "forecast_elev_m": 1500},
-    {"id": "kurodake", "name_ja": "大雪山黒岳", "name_en": "Kurodake", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.7176, "lon": 142.9436, "base_m": 1300, "summit_m": 1520, "forecast_elev_m": 1450},
+    {"id": "furano", "name_ja": "富良野スキー場", "name_en": "Furano Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.3326, "lon": 142.3281, "base_m": 235, "summit_m": 1074, "forecast_elev_m": 900},
     {"id": "kamui", "name_ja": "カムイスキーリンクス", "name_en": "Kamui Ski Links", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.7009, "lon": 142.1993, "base_m": 150, "summit_m": 751, "forecast_elev_m": 650},
-    {"id": "tomamu", "name_ja": "星野リゾート トマム", "name_en": "Hoshino Tomamu", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.0702, "lon": 142.6114, "base_m": 540, "summit_m": 1239, "forecast_elev_m": 1050},
-    {"id": "sahoro", "name_ja": "サホロリゾートスキー場", "name_en": "Sahoro Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.1717, "lon": 142.8043, "base_m": 410, "summit_m": 1030, "forecast_elev_m": 880},
-    {"id": "hakodate_nanae", "name_ja": "函館七飯スノーパーク", "name_en": "Hakodate Nanae", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.9732, "lon": 140.7596, "base_m": 331, "summit_m": 980, "forecast_elev_m": 850},
+    {"id": "pippu", "name_ja": "ぴっぷスキー場", "name_en": "Pippu Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.9331, "lon": 142.4998, "base_m": 310, "summit_m": 640, "forecast_elev_m": 574},
+    {"id": "canmore", "name_ja": "キャンモアスキービレッジ", "name_en": "Canmore Ski Village", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.7304, "lon": 142.5388, "base_m": 249, "summit_m": 495, "forecast_elev_m": 446},
+    {"id": "santa_present_park", "name_ja": "サンタプレゼントパーク", "name_en": "Santa Present Park", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.7609, "lon": 142.3026, "base_m": 163, "summit_m": 323, "forecast_elev_m": 291},
+    {"id": "minamifurano", "name_ja": "国設南ふらのスキー場", "name_en": "Minamifurano Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.1598, "lon": 142.5587, "base_m": 384, "summit_m": 599, "forecast_elev_m": 556},
+    {"id": "kamifurano_hinode", "name_ja": "日の出スキー場", "name_en": "Kamifurano Hinode Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.4634, "lon": 142.4815, "base_m": 248, "summit_m": 277, "forecast_elev_m": 271},
+    {"id": "nakafurano_hokusei", "name_ja": "中富良野町北星スキー場", "name_en": "Nakafurano Hokusei Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.4116, "lon": 142.4204, "base_m": 259, "summit_m": 334, "forecast_elev_m": 319},
+    {"id": "asahidake", "name_ja": "大雪山旭岳ロープウェイ", "name_en": "Asahidake Ropeway", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.6574, "lon": 142.8118, "base_m": 1100, "summit_m": 1600, "forecast_elev_m": 1500},
+    {"id": "kurodake", "name_ja": "大雪山層雲峡黒岳スキー場", "name_en": "Daisetsuzan Sounkyo Kurodake Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.7176, "lon": 142.9436, "base_m": 1300, "summit_m": 1520, "forecast_elev_m": 1450},
+    {"id": "nayoro_piyashiri", "name_ja": "名寄ピヤシリスキー場", "name_en": "Nayoro Piyashiri Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.4044, "lon": 142.5134, "base_m": 302, "summit_m": 752, "forecast_elev_m": 662},
+    {"id": "shibetsu_hinata", "name_ja": "士別市日向スキー場", "name_en": "Shibetsu Hinata Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.2656, "lon": 142.3438, "base_m": 182, "summit_m": 387, "forecast_elev_m": 346},
+    {"id": "wassamu_higashiyama", "name_ja": "和寒東山スキー場", "name_en": "Wassamu Higashiyama Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.0341, "lon": 142.4137, "base_m": 153, "summit_m": 273, "forecast_elev_m": 249},
+    {"id": "horotachi", "name_ja": "ほろたちスキー場", "name_en": "Horotachi Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.0153, "lon": 142.1356, "base_m": 291, "summit_m": 498, "forecast_elev_m": 457},
+    {"id": "bifuka", "name_ja": "美深スキー場", "name_en": "Bifuka Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.4883, "lon": 142.3595, "base_m": 86, "summit_m": 144, "forecast_elev_m": 132},
+    {"id": "otoifuji", "name_ja": "音威富士スキー場", "name_en": "Otoifuji Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.7205, "lon": 142.2800, "base_m": 210, "summit_m": 397, "forecast_elev_m": 360},
+    {"id": "wakkanai_komadori", "name_ja": "稚内市こまどりスキー場", "name_en": "Wakkanai Komadori Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 45.3868, "lon": 141.6871, "base_m": 48, "summit_m": 97, "forecast_elev_m": 87},
+    {"id": "toyotomi_onsen", "name_ja": "豊富温泉スキー場", "name_en": "Toyotomi Onsen Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 45.0740, "lon": 141.8420, "base_m": 38, "summit_m": 154, "forecast_elev_m": 131},
+    {"id": "tomamu", "name_ja": "星野リゾート トマム スキー場", "name_en": "Hoshino Resorts TOMAMU Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.0702, "lon": 142.6114, "base_m": 540, "summit_m": 1239, "forecast_elev_m": 1050},
+    {"id": "sahoro", "name_ja": "サホロリゾートスキー場", "name_en": "Sahoro Resort Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.1717, "lon": 142.8043, "base_m": 410, "summit_m": 1030, "forecast_elev_m": 880},
+    {"id": "nukabira", "name_ja": "ぬかびら源泉郷スキー場", "name_en": "Nukabira Gensenkyo Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.3639, "lon": 143.1870, "base_m": 580, "summit_m": 1240, "forecast_elev_m": 1108},
+    {"id": "shintokuyama", "name_ja": "新得山スキー場", "name_en": "Shintokuyama Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.0931, "lon": 142.8312, "base_m": 190, "summit_m": 446, "forecast_elev_m": 395},
+    {"id": "memuro", "name_ja": "メムロスキー場", "name_en": "Memuro Ski Resort", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.8308, "lon": 142.9885, "base_m": 168, "summit_m": 321, "forecast_elev_m": 290},
+    {"id": "makubetsu_akenogaoka", "name_ja": "幕別町明野ヶ丘スキー場", "name_en": "Makubetsu Akenogaoka Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.8971, "lon": 143.3720, "base_m": 51, "summit_m": 108, "forecast_elev_m": 97},
+    {"id": "churui_hakugindai", "name_ja": "幕別町忠類白銀台スキー場", "name_en": "Churui Hakugindai Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.5636, "lon": 143.3100, "base_m": 90, "summit_m": 212, "forecast_elev_m": 188},
+    {"id": "akan_utara", "name_ja": "国設阿寒湖畔スキー場ウタラ", "name_en": "Lake Akan Ski Area Utara", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.4242, "lon": 144.0846, "base_m": 465, "summit_m": 745, "forecast_elev_m": 689},
+    {"id": "akan_royal_valley", "name_ja": "阿寒ロイヤルバレイスキー場", "name_en": "Akan Royal Valley Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.1056, "lon": 144.1338, "base_m": 39, "summit_m": 147, "forecast_elev_m": 125},
+    {"id": "northern_arc", "name_ja": "ノーザンアークリゾートスキー場", "name_en": "Northern Arc Resort Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.8680, "lon": 143.9267, "base_m": 86, "summit_m": 304, "forecast_elev_m": 260},
+    {"id": "kitami_wakamatsu", "name_ja": "北見若松市民スキー場", "name_en": "Kitami Wakamatsu Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.7552, "lon": 143.9212, "base_m": 145, "summit_m": 312, "forecast_elev_m": 279},
+    {"id": "abashiri_lake_view", "name_ja": "網走レークビュースキー場", "name_en": "Abashiri Lake View Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.9883, "lon": 144.2240, "base_m": 26, "summit_m": 206, "forecast_elev_m": 170},
+    {"id": "engaru_rock_valley", "name_ja": "えんがるロックバレースキー場", "name_en": "Engaru Rock Valley Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.0219, "lon": 143.4958, "base_m": 140, "summit_m": 410, "forecast_elev_m": 356},
+    {"id": "mombetsu_oyama", "name_ja": "紋別市営大山スキー場", "name_en": "Mombetsu Oyama Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 44.3479, "lon": 143.3325, "base_m": 102, "summit_m": 335, "forecast_elev_m": 288},
+    {"id": "shari_unabetsu", "name_ja": "斜里町ウナベツスキー場", "name_en": "Shari Unabetsu Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 43.9258, "lon": 144.8088, "base_m": 59, "summit_m": 225, "forecast_elev_m": 192},
+    {"id": "hakodate_nanae", "name_ja": "函館七飯スノーパーク", "name_en": "Hakodate Nanae Snow Park", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.9732, "lon": 140.7596, "base_m": 331, "summit_m": 980, "forecast_elev_m": 850},
+    {"id": "greenpia_onuma", "name_ja": "グリーンピア大沼スキー場", "name_en": "Greenpia Onuma Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.0010, "lon": 140.6015, "base_m": 187, "summit_m": 427, "forecast_elev_m": 379},
+    {"id": "imakane_pirika", "name_ja": "今金町ピリカスキー場", "name_en": "Imakane Pirika Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.4638, "lon": 140.2031, "base_m": 173, "summit_m": 453, "forecast_elev_m": 397},
+    {"id": "yakumo", "name_ja": "八雲町営スキー場", "name_en": "Yakumo Municipal Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 42.2127, "lon": 140.2367, "base_m": 117, "summit_m": 247, "forecast_elev_m": 221},
+    {"id": "usujiri", "name_ja": "臼尻スキー場", "name_en": "Usujiri Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.9300, "lon": 140.9385, "base_m": 69, "summit_m": 149, "forecast_elev_m": 133},
+    {"id": "shiriuchi", "name_ja": "知内町営スキー場", "name_en": "Shiriuchi Municipal Ski Area", "region": "Hokkaido", "region_ja": "北海道", "pref": "Hokkaido", "pref_ja": "北海道", "lat": 41.5936, "lon": 140.4062, "base_m": 40, "summit_m": 140, "forecast_elev_m": 120},
 
     # =========================================================================
     # TOHOKU 東北 (31 resorts across 6 prefectures)
