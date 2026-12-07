@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Japan Ski Resorts — Past 72h &amp; 7-Day Snow Forecast | 全国スキー場 降雪・積雪予報</title>
-  <meta name="description" content="Interactive Japan prefecture snow map, past 72h snowfall actuals, 7-day forecast, and snowpack depth tracker across 35 Japanese ski resorts powered by Open-Meteo." />
+  <title>Japan Ski Resorts — Multi-Source Snow Forecast &amp; Trail Map | 全国スキー場 降雪予報</title>
+  <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, and 7-day multi-source snow forecast across 65 resorts in 20 prefectures." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -1498,6 +1500,112 @@
       color: var(--text-secondary);
       line-height: 1.45;
     }
+
+    /* Ski Resort Interactive Trail & Piste Map (Tier 3 below Ranking Table) */
+    .resort-trail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .trail-map-meta {
+      padding: 10px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .trail-resort-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .trail-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .trail-map-canvas {
+      width: 100%;
+      height: 460px;
+      background: var(--map-ocean);
+      z-index: 1;
+    }
+    @media (max-width: 720px) {
+      .trail-map-canvas { height: 350px; }
+    }
+    .trail-map-footer {
+      padding: 10px 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .piste-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .piste-dot {
+      display: inline-block;
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .trail-ext-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .trail-ext-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .trail-ext-links a:hover { text-decoration: underline; }
+    .leaflet-popup-content-wrapper {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px !important;
+      box-shadow: var(--shadow-md) !important;
+    }
+    .leaflet-popup-tip {
+      background: var(--surface) !important;
+    }
+    .leaflet-container {
+      font-family: var(--font-sans) !important;
+    }
+    .region-pref-substrip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -1716,8 +1824,49 @@
         </div>
 
         <div class="table-footer">
-          <span>Click any row to inspect charts · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
+          <span>Click any row to inspect charts &amp; load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
           <div style="display:flex; align-items:center; gap:10px;" id="table-intensity-legend"></div>
+        </div>
+      </section>
+
+      <!-- TIER 3: LIVE SKI RESORT PISTE & TERRAIN MAP (loads selected resort automatically) -->
+      <section class="resort-trail-card" id="resort-trail-section" aria-label="Selected Ski Resort Trail & Piste Map">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title" id="trail-map-title">Ski Resort Trail &amp; Piste Map</h2>
+            <span class="card-title-ja" id="trail-map-subtitle">スキー場ゲレンデ・コースマップ (OpenSnowMap)</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
+              <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;">Topo + Pistes 地形図</button>
+              <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;">Satellite 航空写真</button>
+              <button type="button" data-layer="dark" class="seg-btn" style="padding:4px 9px;">Dark ダーク</button>
+            </div>
+            <button type="button" id="btn-recenter-trail" class="icon-btn" style="padding:5px 10px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+              <span>Re-center</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="trail-map-meta" id="trail-map-meta">
+          <!-- Populated dynamically for selected ski resort -->
+        </div>
+
+        <div id="resort-trail-map" class="trail-map-canvas" role="region" aria-label="Interactive ski resort pistes and chairlifts map"></div>
+
+        <div class="trail-map-footer">
+          <div class="piste-legend">
+            <span style="font-weight:700; color:var(--text-secondary);">Pistes &amp; Lifts:</span>
+            <span><span class="piste-dot" style="background:#22c55e;"></span>Easy 初級</span>
+            <span><span class="piste-dot" style="background:#3b82f6;"></span>Intermediate 中級</span>
+            <span><span class="piste-dot" style="background:#ef4444;"></span>Advanced 上級</span>
+            <span><span class="piste-dot" style="background:#111827; border:1px solid #94a3b8;"></span>Expert 最上級</span>
+            <span><span class="piste-dot" style="background:#eab308;"></span>Lift / Gondola リフト</span>
+          </div>
+          <div class="trail-ext-links" id="trail-ext-links">
+            <!-- Populated dynamically -->
+          </div>
         </div>
       </section>
     </main>
@@ -2310,15 +2459,64 @@
     // =========================================================================
     // 6. SMOOTH SVG VIEWBOX ZOOM ENGINE FOR PREFECTURE SELECTION
     // =========================================================================
-    function computePrefectureViewBox(prefEn) {
-      const p = PREF_BY_EN[prefEn];
-      if (!p) return [...ZOOM_PRESETS.all];
-      const [x0, y0, x1, y1] = p.bbox;
+    const SINGLE_PREF_BY_REGION = {
+      "Hokkaido": "Hokkaido",
+      "Niigata / Myoko": "Niigata",
+      "Nagano / Hakuba": "Nagano"
+    };
+
+    const REGION_BY_SINGLE_PREF = {
+      "Hokkaido": "Hokkaido",
+      "Niigata": "Niigata / Myoko",
+      "Nagano": "Nagano / Hakuba"
+    };
+
+    function getActiveMapScope() {
+      if (state.selectedPref) {
+        const p = PREF_BY_EN[state.selectedPref];
+        const resorts = state.resorts.filter(r => r.pref === state.selectedPref);
+        return {
+          kind: "pref",
+          id: state.selectedPref,
+          label: state.selectedPref,
+          labelJa: p?.ja || "",
+          prefNames: [state.selectedPref],
+          prefSet: new Set([state.selectedPref]),
+          resorts
+        };
+      }
+      if (state.region && state.region !== "All") {
+        const reg = REGIONS.find(x => x.id === state.region);
+        const resorts = state.resorts.filter(r => r.region === state.region);
+        const prefNames = [...new Set(resorts.map(r => r.pref))];
+        return {
+          kind: "region",
+          id: state.region,
+          label: reg?.label || state.region,
+          labelJa: reg?.labelJa || "",
+          prefNames,
+          prefSet: new Set(prefNames),
+          resorts
+        };
+      }
+      return null;
+    }
+
+    function computeMultiPrefViewBox(prefNames) {
+      const objs = prefNames.map(en => PREF_BY_EN[en]).filter(Boolean);
+      if (!objs.length) return [...ZOOM_PRESETS.all];
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of objs) {
+        x0 = Math.min(x0, p.bbox[0]);
+        y0 = Math.min(y0, p.bbox[1]);
+        x1 = Math.max(x1, p.bbox[2]);
+        y1 = Math.max(y1, p.bbox[3]);
+      }
       let w = Math.max(26, x1 - x0);
       let h = Math.max(26, y1 - y0);
       // Generous horizontal breathing room for non-overlapping left/right resort callouts
       const padX = Math.max(26, w * 0.56);
-      const padY = Math.max(16, h * 0.30);
+      const padY = Math.max(18, h * 0.30);
       let vx = x0 - padX;
       let vy = y0 - padY;
       let vw = w + padX * 2;
@@ -2337,6 +2535,10 @@
       return [vx, vy, vw, vh];
     }
 
+    function computePrefectureViewBox(prefEn) {
+      return computeMultiPrefViewBox([prefEn]);
+    }
+
     function animateViewBox(targetVb) {
       const svg = document.getElementById("japan-map-svg");
       if (!svg) return;
@@ -2349,7 +2551,6 @@
 
       function step(now) {
         const t = Math.min(1, (now - startTime) / duration);
-        // Cubic ease-out
         const e = 1 - Math.pow(1 - t, 3);
         const cur = startVb.map((v, i) => v + (targetVb[i] - v) * e);
         state.currentViewBox = cur;
@@ -2358,7 +2559,6 @@
           state.zoomAnimId = requestAnimationFrame(step);
         } else {
           state.zoomAnimId = null;
-          // Re-render pins/labels at final zoom crispness
           renderJapanMap(false);
         }
       }
@@ -2368,8 +2568,8 @@
     function selectPrefecture(prefEn, autoSelectTopResort = true) {
       state.selectedPref = prefEn;
       if (prefEn) {
-        state.mapZoomPreset = "pref";
-        state.region = "All";
+        state.region = REGION_BY_SINGLE_PREF[prefEn] || "All";
+        state.mapZoomPreset = prefEn === "Hokkaido" ? "hokkaido" : "pref";
         const targetVb = computePrefectureViewBox(prefEn);
         if (autoSelectTopResort) {
           const prefResorts = state.resorts
@@ -2382,27 +2582,69 @@
         renderAll(false);
         animateViewBox(targetVb);
       } else {
+        state.region = "All";
         state.mapZoomPreset = "all";
         renderAll(false);
         animateViewBox(ZOOM_PRESETS.all);
       }
     }
 
-    function setRegionZoomPreset(presetKey) {
+    function selectRegion(regionId, autoSelectTopResort = true) {
+      if (!regionId || regionId === "All") {
+        selectPrefecture(null, false);
+        return;
+      }
+      // Single-prefecture regions (Hokkaido, Niigata, Nagano) route directly to selectPrefecture
+      if (SINGLE_PREF_BY_REGION[regionId]) {
+        selectPrefecture(SINGLE_PREF_BY_REGION[regionId], autoSelectTopResort);
+        return;
+      }
+      // Multi-prefecture regions (Tohoku, Kanto / Chubu, Kansai / West) use the exact same zoomed callout UI!
       state.selectedPref = null;
-      state.mapZoomPreset = presetKey;
+      state.region = regionId;
+      state.mapZoomPreset = regionId === "Tohoku" ? "tohoku"
+        : regionId === "Kansai / West" ? "west"
+        : "alps";
+      const regResorts = state.resorts
+        .filter(r => r.region === regionId)
+        .sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+      const prefNames = [...new Set(regResorts.map(r => r.pref))];
+      const targetVb = computeMultiPrefViewBox(prefNames);
+      if (autoSelectTopResort && regResorts.length && !regResorts.some(r => r.id === state.selectedId)) {
+        state.selectedId = regResorts[0].id;
+      }
       renderAll(false);
-      animateViewBox(ZOOM_PRESETS[presetKey] || ZOOM_PRESETS.all);
+      animateViewBox(targetVb);
+    }
+
+    function setRegionZoomPreset(presetKey) {
+      if (presetKey === "all") {
+        selectPrefecture(null, false);
+      } else if (presetKey === "hokkaido") {
+        selectPrefecture("Hokkaido", true);
+      } else if (presetKey === "tohoku") {
+        selectRegion("Tohoku", true);
+      } else if (presetKey === "west") {
+        selectRegion("Kansai / West", true);
+      } else if (presetKey === "alps") {
+        // Alps preset frames Niigata + Nagano + Gunma + Toyama + Gifu
+        state.selectedPref = null;
+        state.region = "All";
+        state.mapZoomPreset = "alps";
+        renderAll(false);
+        animateViewBox(ZOOM_PRESETS.alps);
+      } else {
+        selectPrefecture(null, false);
+      }
     }
 
     // =========================================================================
     // 7. RENDER KPI STRIP (DYNAMICALLY ADAPTS TO PAST 72H / 7D / 10D)
     // =========================================================================
     function renderKPIs() {
-      const pool = state.selectedPref
-        ? state.resorts.filter(r => r.pref === state.selectedPref)
-        : state.resorts;
-      const scopeLabel = state.selectedPref ? `${state.selectedPref}` : "All Japan";
+      const scope = getActiveMapScope();
+      const pool = scope && scope.resorts.length ? scope.resorts : state.resorts;
+      const scopeLabel = scope ? scope.label : "All Japan";
 
       const byActive = [...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
       const topActive = byActive[0] || state.resorts[0];
@@ -2570,10 +2812,10 @@
         });
       }
 
-      // Scale pill height & vertical spacing cleanly for dense prefectures (up to 13 resorts)
+      // Scale pill height & vertical spacing cleanly for dense prefectures/regions (up to 13 resorts)
       const maxColCount = Math.max(leftCol.length, rightCol.length, 1);
-      const minY = vy + 32 * zoomScale;
-      const maxY = vy + vh - 26 * zoomScale;
+      const minY = vy + 34 * zoomScale;
+      const maxY = vy + vh - 38 * zoomScale; // clear of bottom-left legend pill
       const availH = Math.max(40 * zoomScale, maxY - minY);
       const baseGap = 21.5 * zoomScale;
       const minGap = maxColCount > 1 ? Math.min(baseGap, availH / (maxColCount - 0.6)) : baseGap;
@@ -2615,7 +2857,7 @@
         svg.setAttribute("viewBox", vb.map(n => n.toFixed(2)).join(" "));
       }
 
-      // Dynamic scale factor so strokes, pins & text stay crisp at ANY prefecture zoom level
+      const activeScope = getActiveMapScope();
       const zoomScale = Math.max(0.14, Math.min(1.0, vb[2] / 435));
       const skiPrefs = getSkiPrefectures();
       const skiPrefMap = new Map(skiPrefs.map(p => [p.en, p]));
@@ -2634,7 +2876,13 @@
 
       // Update Zoom Preset Buttons
       document.querySelectorAll("#map-zoom-controls button").forEach(b => {
-        const active = !state.selectedPref && b.getAttribute("data-zoom") === state.mapZoomPreset;
+        const z = b.getAttribute("data-zoom");
+        const active =
+          (z === "all" && !activeScope && state.mapZoomPreset === "all") ||
+          (z === "hokkaido" && state.selectedPref === "Hokkaido") ||
+          (z === "tohoku" && !state.selectedPref && state.region === "Tohoku") ||
+          (z === "west" && !state.selectedPref && state.region === "Kansai / West") ||
+          (z === "alps" && !activeScope && state.mapZoomPreset === "alps");
         b.className = active ? "seg-btn active-subtle" : "seg-btn";
         b.style.padding = "4px 8px";
       });
@@ -2646,14 +2894,14 @@
       const resortTray = document.getElementById("pref-resort-tray");
       const hintEl = document.getElementById("map-hint-text");
 
-      if (state.selectedPref) {
-        const sp = skiPrefMap.get(state.selectedPref);
-        const prefResorts = [...(sp?.resorts || [])].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
-        const jmaB = state.jmaBulletins[state.selectedPref];
+      if (activeScope) {
+        const scopeResorts = [...activeScope.resorts].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+        const jmaB = activeScope.kind === "pref" ? state.jmaBulletins[activeScope.id] : null;
+
         crumb.innerHTML = `
           <button type="button" id="crumb-all-btn" class="crumb-link">All Japan 全国</button>
           <span style="color:var(--text-muted);">›</span>
-          <span class="crumb-active-pref">${sp?.ja || state.selectedPref} ${state.selectedPref} · ${prefResorts.length} resorts</span>
+          <span class="crumb-active-pref">${activeScope.labelJa} ${activeScope.label} · ${scopeResorts.length} resorts</span>
         `;
         document.getElementById("crumb-all-btn").addEventListener("click", () => selectPrefecture(null));
 
@@ -2665,7 +2913,7 @@
         `;
         document.getElementById("btn-back-japan").addEventListener("click", () => selectPrefecture(null));
 
-        hintEl.textContent = "Click any ski resort pin on the map or below to inspect";
+        hintEl.textContent = "Click any ski resort pin on the map or below to inspect & load its trail map";
 
         const jmaHtml = jmaB ? `
           <div class="jma-bulletin">
@@ -2679,19 +2927,39 @@
           </div>
         ` : "";
 
+        // When viewing a multi-prefecture region, show quick prefecture drill-down chips inside the tray
+        const regionPrefChipsHtml = activeScope.kind === "region" ? `
+          <div class="region-pref-substrip">
+            <span class="pref-quick-label" style="margin-right:2px;">Zoom Prefecture:</span>
+            ${activeScope.prefNames.map(pEn => {
+              const sp = skiPrefMap.get(pEn);
+              if (!sp) return "";
+              const topV = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+              return `
+                <button type="button" data-drill-pref="${pEn}" class="pref-chip-btn" style="padding:3px 9px; font-size:11.5px;">
+                  <span>${sp.ja}</span>
+                  <span style="opacity:0.75;">${sp.en}</span>
+                  <span class="pref-chip-count">${fmtSnow(topV, false)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
         quickStrip.classList.add("hidden");
         resortTray.classList.remove("hidden");
         resortTray.innerHTML = `
           <div class="tray-header">
             <div class="tray-title">
-              <span>${sp?.ja || ""} ${state.selectedPref} Ski Resorts</span>
-              <span class="num" style="font-weight:600; color:var(--text-muted);">${prefResorts.length} areas</span>
+              <span>${activeScope.labelJa} ${activeScope.label} Ski Resorts</span>
+              <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeResorts.length} areas</span>
             </div>
             <span style="font-size:11.5px; color:var(--text-muted);">${SOURCE_INFO[state.weatherSource].short} · ${getWindowTitleShort()}</span>
           </div>
           ${jmaHtml}
+          ${regionPrefChipsHtml}
           <div class="tray-pills">
-            ${prefResorts.map(r => {
+            ${scopeResorts.map(r => {
               const active = r.id === state.selectedId;
               const val = getWindowSnow(r);
               return `
@@ -2708,6 +2976,9 @@
         `;
         resortTray.querySelectorAll("[data-tray-resort]").forEach(btn => {
           btn.addEventListener("click", () => selectResort(btn.getAttribute("data-tray-resort"), window.innerWidth <= 1080));
+        });
+        resortTray.querySelectorAll("[data-drill-pref]").forEach(btn => {
+          btn.addEventListener("click", () => selectPrefecture(btn.getAttribute("data-drill-pref")));
         });
       } else {
         crumb.innerHTML = `
@@ -2747,23 +3018,23 @@
 
       // 1) Draw all 46 Prefecture Polygons
       const strokeW = (0.9 * zoomScale).toFixed(2);
-      const activeStrokeW = (2.1 * zoomScale).toFixed(2);
+      const activeStrokeW = (2.0 * zoomScale).toFixed(2);
 
-      // Render non-selected first, selected prefecture last so its crisp border is on top
+      // Render non-selected first, active scope prefectures last so crisp borders sit on top
       const sortedPrefs = [...JAPAN_PREFECTURES].sort((a, b) => {
-        if (a.en === state.selectedPref) return 1;
-        if (b.en === state.selectedPref) return -1;
-        return 0;
+        const aIn = activeScope && activeScope.prefSet.has(a.en) ? 1 : 0;
+        const bIn = activeScope && activeScope.prefSet.has(b.en) ? 1 : 0;
+        return aIn - bIn;
       });
 
       const prefsHtml = sortedPrefs.map(p => {
         const sp = skiPrefMap.get(p.en);
-        const isSel = state.selectedPref === p.en;
+        const isSel = Boolean(activeScope && activeScope.prefSet.has(p.en));
         const hasResorts = Boolean(sp);
         let fill = "var(--map-land-muted)";
         let stroke = "var(--map-land-stroke)";
         let sw = strokeW;
-        let opacity = state.selectedPref ? (isSel ? 1 : 0.36) : 1;
+        let opacity = activeScope ? (isSel ? 1 : 0.34) : 1;
 
         if (hasResorts) {
           const prefMax = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
@@ -2792,8 +3063,7 @@
 
       // 2) Subtle Prefecture / Region Watermarks
       let prefLabelsHtml = "";
-      if (!state.selectedPref) {
-        // Place clean non-overlapping regional callouts in open coastal water beside ski zones
+      if (!activeScope) {
         const labelFont = (10 * zoomScale).toFixed(1);
         const haloW = (2.6 * zoomScale).toFixed(1);
         const regionalMarkers = [
@@ -2811,8 +3081,8 @@
               style="pointer-events:none;">${m.txt}</text>
           `;
         }).join("");
-      } else {
-        const p = PREF_BY_EN[state.selectedPref];
+      } else if (activeScope.kind === "pref") {
+        const p = PREF_BY_EN[activeScope.id];
         if (p) {
           const wmFont = (15 * zoomScale).toFixed(1);
           prefLabelsHtml = `
@@ -2822,12 +3092,22 @@
             </text>
           `;
         }
+      } else {
+        const wmFont = (11 * zoomScale).toFixed(1);
+        prefLabelsHtml = activeScope.prefNames.map(pEn => {
+          const p = PREF_BY_EN[pEn];
+          if (!p) return "";
+          return `
+            <text x="${p.c[0]}" y="${p.c[1]}" font-size="${wmFont}" font-weight="800"
+              fill="${tone}" opacity="0.22" text-anchor="middle" style="pointer-events:none;">
+              ${p.ja.replace(/[県府]$/, "")}
+            </text>
+          `;
+        }).join("");
       }
 
       // 3) Compute Resort Pins
-      const visibleResorts = state.selectedPref
-        ? state.resorts.filter(r => r.pref === state.selectedPref)
-        : state.resorts;
+      const visibleResorts = activeScope ? activeScope.resorts : state.resorts;
 
       const sortedPins = [...visibleResorts].sort((a, b) => {
         if (a.id === state.selectedId) return 1;
@@ -2835,7 +3115,7 @@
         return getWindowSnow(a) - getWindowSnow(b);
       });
 
-      const pinScale = state.selectedPref ? Math.max(0.26, zoomScale * 0.85) : Math.max(0.45, Math.pow(zoomScale, 0.78));
+      const pinScale = activeScope ? Math.max(0.26, zoomScale * 0.85) : Math.max(0.45, Math.pow(zoomScale, 0.78));
       const pinItems = sortedPins.map(r => {
         const [x, y] = projectLonLat(r.lon, r.lat);
         const snow = getWindowSnow(r);
@@ -2868,7 +3148,7 @@
       // 4) Resort Callout Badges & Leader Lines (zero overlap, pins stay unobstructed)
       let leadersHtml = "";
       let labelsHtml = "";
-      if (state.selectedPref) {
+      if (activeScope) {
         const placed = placeZoomedLabels(pinItems, zoomScale, vb);
         const densityRatio = placed.length ? Math.min(1, placed[0].pillH / (16.2 * zoomScale)) : 1;
         const nameSize = (7.1 * zoomScale * Math.max(0.76, densityRatio)).toFixed(2);
@@ -3267,6 +3547,10 @@
               <h3 class="detail-name-ja">${r.name_ja}</h3>
               <div class="detail-name-en">${r.name_en} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
             </div>
+            <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+              <span>Trail Map ↓</span>
+            </button>
           </div>
 
           <div class="metric-quad">
@@ -3352,6 +3636,14 @@
           setWeatherSource(btn.getAttribute("data-pick-source"));
         });
       });
+
+      document.querySelectorAll("[data-scroll-trail-map]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("mobile-modal").classList.add("hidden");
+          const sec = document.getElementById("resort-trail-section");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
     }
 
     // =========================================================================
@@ -3388,14 +3680,14 @@
         hintEl.textContent = `Upcoming 7-day forecast (${fcstD[0]} – ${fcstD[fcstD.length - 1]}) · ${srcInfo.short}`;
       }
 
-      // Active prefecture badge in table header
+      // Active prefecture / region badge in table header
+      const activeScope = getActiveMapScope();
       const prefChip = document.getElementById("active-pref-table-chip");
-      if (state.selectedPref) {
-        const pObj = PREF_BY_EN[state.selectedPref];
+      if (activeScope) {
         prefChip.className = "crumb-active-pref";
         prefChip.innerHTML = `
-          <span>${pObj?.ja || ""} ${state.selectedPref}</span>
-          <button type="button" id="clear-pref-table-btn" style="color:inherit; font-weight:800; margin-left:2px;" title="Show all prefectures">✕</button>
+          <span>${activeScope.labelJa} ${activeScope.label}</span>
+          <button type="button" id="clear-pref-table-btn" style="color:inherit; font-weight:800; margin-left:2px;" title="Show all Japan">✕</button>
         `;
         document.getElementById("clear-pref-table-btn").addEventListener("click", () => selectPrefecture(null));
       } else {
@@ -3403,12 +3695,14 @@
         prefChip.innerHTML = "";
       }
 
-      // Region tabs
+      // Region tabs (kept 100% in sync with Prefecture selection!)
       const counts = { All: state.resorts.length };
       for (const r of state.resorts) counts[r.region] = (counts[r.region] || 0) + 1;
 
       document.getElementById("region-tabs").innerHTML = REGIONS.map(reg => {
-        const active = !state.selectedPref && state.region === reg.id;
+        const active = state.selectedPref
+          ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
+          : (state.region === reg.id);
         return `
           <button type="button" data-region="${reg.id}" class="filter-pill ${active ? "active" : ""}">
             <span>${reg.label}</span>
@@ -3420,15 +3714,7 @@
 
       document.querySelectorAll("[data-region]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.selectedPref = null;
-          state.region = btn.getAttribute("data-region");
-          state.mapZoomPreset = state.region === "Hokkaido" ? "hokkaido"
-            : state.region === "Tohoku" ? "tohoku"
-            : (state.region === "Niigata / Myoko" || state.region === "Nagano / Hakuba" || state.region === "Kanto / Chubu") ? "alps"
-            : state.region === "Kansai / West" ? "west"
-            : "all";
-          renderAll(false);
-          animateViewBox(ZOOM_PRESETS[state.mapZoomPreset]);
+          selectRegion(btn.getAttribute("data-region"), true);
         });
       });
 
@@ -3846,6 +4132,166 @@
     }
 
     // =========================================================================
+    // =========================================================================
+    // 12B. INTERACTIVE SKI RESORT TRAIL & PISTE MAP (LEAFLET + OPENSNOWMAP)
+    // =========================================================================
+    const trailMapCtrl = {
+      map: null,
+      baseLayers: {},
+      pisteLayer: null,
+      activeLayerKey: "topo",
+      markersLayer: null,
+      lastResortId: null
+    };
+
+    function initResortTrailMap() {
+      const el = document.getElementById("resort-trail-map");
+      if (!el || trailMapCtrl.map || typeof L === "undefined") return;
+
+      const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
+      const map = L.map(el, {
+        center: [r.lat, r.lon],
+        zoom: 14,
+        scrollWheelZoom: false
+      });
+
+      trailMapCtrl.baseLayers = {
+        topo: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: "Tiles &copy; Esri"
+        }),
+        satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: "Imagery &copy; Esri"
+        }),
+        dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          maxZoom: 18,
+          subdomains: "abcd",
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        })
+      };
+
+      trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey].addTo(map);
+
+      // OpenSnowMap ski pistes, slopes, chairlifts & gondolas overlay
+      trailMapCtrl.pisteLayer = L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        opacity: 0.92,
+        attribution: "Ski pistes &copy; <a href='https://www.opensnowmap.org/' target='_blank' rel='noopener'>OpenSnowMap</a> / OSM"
+      }).addTo(map);
+
+      trailMapCtrl.markersLayer = L.layerGroup().addTo(map);
+      trailMapCtrl.map = map;
+    }
+
+    function setTrailBaseLayer(layerKey) {
+      if (!trailMapCtrl.baseLayers[layerKey]) return;
+      if (trailMapCtrl.map) {
+        const prev = trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey];
+        if (prev && trailMapCtrl.map.hasLayer(prev)) trailMapCtrl.map.removeLayer(prev);
+        trailMapCtrl.baseLayers[layerKey].addTo(trailMapCtrl.map);
+        if (trailMapCtrl.pisteLayer) trailMapCtrl.pisteLayer.bringToFront();
+      }
+      trailMapCtrl.activeLayerKey = layerKey;
+      document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
+        const active = btn.getAttribute("data-layer") === layerKey;
+        btn.className = active ? "seg-btn active" : "seg-btn";
+        btn.style.padding = "4px 9px";
+      });
+    }
+
+    function renderResortTrailMap(forceFly = false) {
+      const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
+      if (!r) return;
+
+      const vertDrop = Math.max(0, r.summit_m - r.base_m);
+      const titleEl = document.getElementById("trail-map-title");
+      const subEl = document.getElementById("trail-map-subtitle");
+      const metaEl = document.getElementById("trail-map-meta");
+      const extEl = document.getElementById("trail-ext-links");
+
+      if (titleEl) titleEl.textContent = `${r.name_ja} · Ski Resort Trail Map`;
+      if (subEl) subEl.textContent = `${r.name_en} (${r.pref_ja} ${r.pref}) · OpenSnowMap Pistes & Lifts`;
+
+      if (metaEl) {
+        metaEl.innerHTML = `
+          <div class="trail-resort-summary">
+            <span class="crumb-active-pref">${r.pref_ja} ${r.pref}</span>
+            <span class="trail-stat-pill">Elev: ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})</span>
+            <span class="trail-stat-pill" style="color:var(--accent);">${SOURCE_INFO[state.weatherSource].short} 7d: ${fmtSnow(r.total_7d_cm)}</span>
+            <span class="trail-stat-pill" style="color:var(--past);">Past 72h: ${fmtSnow(r.past_72h_cm)}</span>
+            <span class="trail-stat-pill">Snowpack: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
+          </div>
+          <span class="num" style="font-size:11px; color:var(--text-muted);">${r.lat.toFixed(3)}°N, ${r.lon.toFixed(3)}°E</span>
+        `;
+      }
+
+      if (extEl) {
+        const osmUrl = `https://www.opensnowmap.org/?zoom=14&lat=${r.lat}&lon=${r.lon}`;
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`;
+        extEl.innerHTML = `
+          <a href="${osmUrl}" target="_blank" rel="noopener">Open in OpenSnowMap ↗</a>
+          <span>·</span>
+          <a href="${gmapUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+        `;
+      }
+
+      if (typeof L === "undefined") {
+        const el = document.getElementById("resort-trail-map");
+        if (el) el.innerHTML = `<div style="padding:36px; text-align:center; color:var(--text-muted);">Interactive trail map requires network access to Leaflet &amp; OpenSnowMap tiles.</div>`;
+        return;
+      }
+
+      initResortTrailMap();
+      const map = trailMapCtrl.map;
+      if (!map) return;
+
+      // Refresh resort markers (selected resort highlighted; all nearby resorts clickable!)
+      trailMapCtrl.markersLayer.clearLayers();
+      for (const item of state.resorts) {
+        const isSel = item.id === r.id;
+        const marker = L.circleMarker([item.lat, item.lon], {
+          radius: isSel ? 9 : 5.5,
+          color: isSel ? "#f59e0b" : "#ffffff",
+          weight: isSel ? 3 : 1.5,
+          fillColor: isSel ? "#38bdf8" : "#0284c7",
+          fillOpacity: isSel ? 0.95 : 0.72
+        });
+        marker.bindPopup(`
+          <div style="min-width:165px;">
+            <div style="font-weight:800; font-size:13px;">${item.name_ja}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;">${item.name_en} · ${fmtElev(item.summit_m)}</div>
+            <div style="font-family:var(--font-mono); font-size:11.5px;">
+              7d (${SOURCE_INFO[state.weatherSource].short}): <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
+              Past 72h: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
+              Snowpack: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(item.depth_7d_max_cm)}</strong>
+            </div>
+          </div>
+        `);
+        marker.on("click", () => {
+          if (item.id !== state.selectedId) {
+            selectResort(item.id, false);
+          }
+        });
+        marker.addTo(trailMapCtrl.markersLayer);
+        if (isSel) {
+          marker.bringToFront();
+        }
+      }
+
+      // Smoothly fly to the newly selected resort
+      if (forceFly || trailMapCtrl.lastResortId !== r.id) {
+        const isFirst = trailMapCtrl.lastResortId === null;
+        trailMapCtrl.lastResortId = r.id;
+        if (isFirst) {
+          map.setView([r.lat, r.lon], 14, { animate: false });
+        } else {
+          map.flyTo([r.lat, r.lon], 14, { duration: 0.75 });
+        }
+      }
+    }
+
+    // =========================================================================
     // 13. THEME, NAVIGATION & ORCHESTRATION
     // =========================================================================
     function applyTheme(theme) {
@@ -3868,6 +4314,7 @@
       renderTable();
       renderJapanMap(false);
       renderDetailPanels();
+      renderResortTrailMap(false);
       if (openModalOnMobile) {
         document.getElementById("mobile-modal").classList.remove("hidden");
       }
@@ -3884,7 +4331,11 @@
       tPos.setAttribute("aria-selected", String(!isExp));
       tExp.className = isExp ? "seg-btn active" : "seg-btn";
       tPos.className = !isExp ? "seg-btn active" : "seg-btn";
-      if (!isExp) renderPosterCard();
+      if (!isExp) {
+        renderPosterCard();
+      } else if (trailMapCtrl.map) {
+        setTimeout(() => trailMapCtrl.map.invalidateSize(), 60);
+      }
     }
 
     function syncHeaderMeta() {
@@ -3905,6 +4356,7 @@
       renderTable();
       renderJapanMap(applyMapViewBox);
       renderDetailPanels();
+      renderResortTrailMap(false);
       renderPosterCard();
     }
 
@@ -3916,6 +4368,16 @@
       btn.addEventListener("click", () => {
         setWeatherSource(btn.getAttribute("data-src"));
       });
+    });
+
+    document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setTrailBaseLayer(btn.getAttribute("data-layer"));
+      });
+    });
+
+    document.getElementById("btn-recenter-trail").addEventListener("click", () => {
+      renderResortTrailMap(true);
     });
 
     document.querySelectorAll("#timeframe-switcher button").forEach(btn => {
