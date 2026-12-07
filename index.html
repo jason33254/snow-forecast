@@ -1087,6 +1087,94 @@
     .day-temp { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
     .day-wind { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); opacity: 0.85; }
 
+    /* Kiroro Trial: 72h Hourly & 14-Day Extended Forecast */
+    .chart-seg-wrap {
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .trial-chip {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      vertical-align: 1px;
+    }
+    .seg-btn.active .trial-chip {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+    .trial-loading {
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 16px;
+    }
+    .hourly-day-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .hourly-day-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hourly-day-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .hourly-day-btn.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--bg-subtle));
+      color: var(--accent);
+    }
+    .hour-card {
+      flex: 0 0 64px;
+      padding: 6px 4px;
+    }
+    .ext14-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ext14-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .ext14-pill strong {
+      font-size: 12px;
+      color: var(--text);
+    }
+
     /* =========================================================================
        FULL-WIDTH RANKING TABLE & CONTROLS
        ========================================================================= */
@@ -3262,7 +3350,9 @@
       sortBy: "active_window",
       search: "",
       selectedId: "kiroro",
-      detailChartMode: "snowfall", // "snowfall" | "snowpack"
+      detailChartMode: "snowfall", // "snowfall" | "snowpack" | "hourly72" | "extended14"
+      hourlyDayIdx: 0,             // 0 | 1 | 2 for 72h hourly day selector
+      trialData: {},               // On-demand cache for Kiroro trial (hourly + 14d)
       mapZoomPreset: "all",        // "all" | "hokkaido" | "tohoku" | "alps" | "west" | "pref"
       mapTopN: 10,                 // default Top 10 resorts shown on map (draggable 5..N)
       mapShowAll: false,           // true when showing all resorts in current map scope
@@ -5362,40 +5452,553 @@
       `;
     }
 
+    // =========================================================================
+    // 9B. KIRORO SNOW WORLD TRIAL — 72H HOURLY & 14-DAY EXTENDED FORECAST
+    // (Self-contained on-demand Open-Meteo trial; easy to expand or undo)
+    // =========================================================================
+    const TRIAL_RESORT_IDS = new Set(["kiroro"]);
+
+    function isTrialResort(r) {
+      return Boolean(r && TRIAL_RESORT_IDS.has(r.id));
+    }
+
+    function getTrialModelKey() {
+      if (state.weatherSource === "jma" || state.weatherSource === "ecmwf" || state.weatherSource === "gfs") {
+        return state.weatherSource;
+      }
+      return "consensus";
+    }
+
+    async function ensureTrialForecastData(r) {
+      if (!isTrialResort(r)) return;
+      const existing = state.trialData[r.id];
+      if (existing && (existing.status === "loading" || existing.status === "ready")) return;
+
+      state.trialData[r.id] = { status: "loading", hourly: null, ext14: null, error: null };
+      renderDetailPanels();
+
+      try {
+        const tz = encodeURIComponent("Asia/Tokyo");
+        const base = `latitude=${r.lat}&longitude=${r.lon}&elevation=${r.forecast_elev_m}&timezone=${tz}`;
+        const urlH = `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=3&hourly=snowfall,temperature_2m,wind_speed_10m,weather_code,freezing_level_height&models=jma_seamless,ecmwf_ifs025,gfs_seamless,best_match`;
+        const url14 = `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=14&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,weather_code&models=jma_seamless,ecmwf_ifs025,gfs_seamless,best_match`;
+
+        const [respH, resp14] = await Promise.all([
+          fetch(urlH, { mode: "cors" }),
+          fetch(url14, { mode: "cors" })
+        ]);
+        if (!respH.ok) throw new Error(`Hourly HTTP ${respH.status}`);
+        if (!resp14.ok) throw new Error(`14d HTTP ${resp14.status}`);
+
+        const [rawH, raw14] = await Promise.all([respH.json(), resp14.json()]);
+
+        const parseOpt = (arr, n) => Array.from({ length: n }, (_, i) => {
+          const v = arr && arr[i] != null ? arr[i] : null;
+          return v === null ? null : Math.round(Number(v) * 10) / 10;
+        });
+        const avgOpt = (vals) => {
+          const ok = vals.filter(v => v !== null && v !== undefined && Number.isFinite(v));
+          return ok.length ? Math.round((ok.reduce((a, b) => a + b, 0) / ok.length) * 10) / 10 : null;
+        };
+
+        const hd = rawH.hourly || {};
+        const hTimes = hd.time || [];
+        const hN = hTimes.length;
+        const hJma = parseOpt(hd.snowfall_jma_seamless, hN);
+        const hEcmwf = parseOpt(hd.snowfall_ecmwf_ifs025, hN);
+        const hGfs = parseOpt(hd.snowfall_gfs_seamless, hN);
+        const hCons = Array.from({ length: hN }, (_, i) => avgOpt([hJma[i], hEcmwf[i], hGfs[i]]));
+        const hTemp = parseOpt(hd.temperature_2m_best_match, hN);
+        const hWind = parseOpt(hd.wind_speed_10m_best_match, hN);
+        const hFlh = (hd.freezing_level_height_best_match || []).map(v => v == null ? null : Math.round(Number(v)));
+        const hCode = (hd.weather_code_best_match || []).map(v => v == null ? 0 : Number(v));
+
+        const dd = raw14.daily || {};
+        const dTimes = dd.time || [];
+        const dN = dTimes.length;
+        const dJma = parseOpt(dd.snowfall_sum_jma_seamless, dN);
+        const dEcmwf = parseOpt(dd.snowfall_sum_ecmwf_ifs025, dN);
+        const dGfs = parseOpt(dd.snowfall_sum_gfs_seamless, dN);
+        const dCons = Array.from({ length: dN }, (_, i) => avgOpt([dJma[i], dEcmwf[i], dGfs[i]]));
+        const dModelCounts = Array.from({ length: dN }, (_, i) =>
+          [dJma[i], dEcmwf[i], dGfs[i]].filter(v => v !== null).length
+        );
+        const dTmax = parseOpt(dd.temperature_2m_max_best_match, dN);
+        const dTmin = parseOpt(dd.temperature_2m_min_best_match, dN);
+        const dWind = parseOpt(dd.wind_speed_10m_max_best_match, dN);
+        const dCode = (dd.weather_code_best_match || []).map(v => v == null ? 0 : Number(v));
+
+        state.trialData[r.id] = {
+          status: "ready",
+          hourly: {
+            times: hTimes,
+            models: { consensus: hCons, jma: hJma, ecmwf: hEcmwf, gfs: hGfs },
+            temp: hTemp,
+            wind: hWind,
+            flh: hFlh,
+            wcode: hCode
+          },
+          ext14: {
+            dates: dTimes,
+            models: { consensus: dCons, jma: dJma, ecmwf: dEcmwf, gfs: dGfs },
+            modelCounts: dModelCounts,
+            tmax: dTmax,
+            tmin: dTmin,
+            wind: dWind,
+            wcode: dCode
+          },
+          error: null
+        };
+      } catch (err) {
+        state.trialData[r.id] = { status: "error", hourly: null, ext14: null, error: err.message };
+      }
+      renderDetailPanels();
+    }
+
+    function buildHourly72Svg(r, hourlyData) {
+      const w = 460, h = 205;
+      const padL = 34, padR = 34, padT = 24, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const mKey = getTrialModelKey();
+      const times = hourlyData.times || [];
+      const n = times.length;
+      if (!n) return "";
+
+      const snowArr = (hourlyData.models[mKey] || hourlyData.models.consensus).map(v => v == null ? 0 : v);
+      const tempArr = hourlyData.temp || [];
+      const conv = v => state.unit === "imperial" ? v / 2.54 : v;
+      const unitStr = state.unit === "imperial" ? "in" : "cm";
+
+      const maxSnow = Math.max(1.5, ...snowArr.map(v => v * 1.25));
+      const validTemps = tempArr.filter(v => v !== null && v !== undefined);
+      const minT = validTemps.length ? Math.floor(Math.min(...validTemps) - 2) : -10;
+      const maxT = validTemps.length ? Math.ceil(Math.max(...validTemps) + 2) : 5;
+      const spanT = Math.max(4, maxT - minT);
+
+      const stepW = plotW / n;
+      const xAt = i => padL + (i + 0.5) * stepW;
+      const ySnow = v => padT + plotH - (v / maxSnow) * plotH;
+      const yTemp = t => padT + plotH - ((t - minT) / spanT) * plotH;
+      const barW = Math.max(2.6, stepW * 0.72);
+
+      const dayStart = state.hourlyDayIdx * 24;
+      const dayEnd = Math.min(n, dayStart + 24);
+      const hlX = padL + dayStart * stepW;
+      const hlW = (dayEnd - dayStart) * stepW;
+      const activeDayBg = `<rect x="${hlX.toFixed(1)}" y="${padT}" width="${hlW.toFixed(1)}" height="${plotH}" fill="var(--accent)" opacity="0.07" rx="3" />`;
+
+      const ticks = [0, maxSnow * 0.5, maxSnow];
+      const gridHtml = ticks.map(tk => {
+        const y = ySnow(tk);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${tk === 0 ? "" : "3 3"}" />
+          <text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" font-size="9.5" fill="var(--text-muted)" text-anchor="end">${conv(tk).toFixed(tk === 0 ? 0 : 1)}</text>
+        `;
+      }).join("");
+
+      const tTicks = [minT, Math.round((minT + maxT) / 2), maxT];
+      const tempAxisHtml = tTicks.map(tv => {
+        const y = yTemp(tv);
+        const disp = state.unit === "imperial" ? `${Math.round(tv * 9 / 5 + 32)}°` : `${tv > 0 ? "+" : ""}${tv}°`;
+        return `<text x="${w - padR + 5}" y="${(y + 3.5).toFixed(1)}" font-size="9" fill="var(--peak)" opacity="0.85" text-anchor="start">${disp}</text>`;
+      }).join("");
+
+      let dayDivHtml = "";
+      for (let dIdx = 0; dIdx < 3; dIdx++) {
+        const idx = dIdx * 24;
+        if (idx >= n) break;
+        const dateStr = times[idx].slice(0, 10);
+        const info = parseDateInfo(dateStr);
+        const xDiv = padL + idx * stepW;
+        const xMid = padL + (idx + 12) * stepW;
+        if (dIdx > 0) {
+          dayDivHtml += `<line x1="${xDiv.toFixed(1)}" y1="${padT - 4}" x2="${xDiv.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />`;
+        }
+        dayDivHtml += `<text x="${xMid.toFixed(1)}" y="${padT - 7}" font-size="9.5" font-weight="${dIdx === state.hourlyDayIdx ? "800" : "600"}" fill="${dIdx === state.hourlyDayIdx ? "var(--accent)" : "var(--text-muted)"}" text-anchor="middle">${info.short} (${getDowLabel(info)})</text>`;
+      }
+
+      let xTicksHtml = "";
+      for (let i = 0; i < n; i += 6) {
+        const hr = times[i].slice(11, 13);
+        xTicksHtml += `<text x="${xAt(i).toFixed(1)}" y="${h - 10}" font-size="8.5" fill="var(--text-muted)" text-anchor="middle">${hr}h</text>`;
+      }
+
+      let peakIdx = 0;
+      for (let i = 1; i < n; i++) {
+        if (snowArr[i] > snowArr[peakIdx]) peakIdx = i;
+      }
+      const barsHtml = snowArr.map((v, i) => {
+        if (v <= 0) return "";
+        const cx = xAt(i);
+        const y = ySnow(v);
+        const bh = Math.max(2.5, padT + plotH - y);
+        const inSelDay = i >= dayStart && i < dayEnd;
+        return `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="var(--accent)" opacity="${inSelDay ? "0.85" : "0.38"}" />`;
+      }).join("");
+
+      const tempPts = tempArr
+        .map((tv, i) => tv == null ? null : `${xAt(i).toFixed(1)},${yTemp(tv).toFixed(1)}`)
+        .filter(Boolean)
+        .join(" ");
+
+      const peakSnow = snowArr[peakIdx] || 0;
+      const peakCallout = peakSnow > 0
+        ? `<text x="${Math.min(w - padR - 4, Math.max(padL + 36, xAt(peakIdx))).toFixed(1)}" y="${Math.max(padT + 10, ySnow(peakSnow) - 5).toFixed(1)}" font-size="9.5" font-weight="700" fill="var(--text)" text-anchor="middle">${conv(peakSnow).toFixed(1)} ${unitStr}/h</text>`
+        : "";
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="72-hour hourly snowfall forecast for ${r.name_en}">
+          ${activeDayBg}
+          ${gridHtml}
+          ${tempAxisHtml}
+          ${dayDivHtml}
+          ${barsHtml}
+          ${tempPts ? `<polyline fill="none" stroke="var(--peak)" stroke-width="1.6" stroke-opacity="0.82" stroke-linejoin="round" points="${tempPts}" />` : ""}
+          ${peakCallout}
+          ${xTicksHtml}
+        </svg>
+      `;
+    }
+
+    function buildExtended14dSvg(r, ext14) {
+      const w = 460, h = 205;
+      const padL = 36, padR = 14, padT = 26, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const dates = ext14.dates || [];
+      const n = dates.length;
+      if (!n) return "";
+
+      const mKey = getTrialModelKey();
+      const rawSeries = ext14.models[mKey] || ext14.models.consensus;
+      const daily = rawSeries.map(v => v == null ? 0 : v);
+      const isAvail = rawSeries.map(v => v !== null && v !== undefined);
+      const cum = [];
+      let acc = 0;
+      for (let i = 0; i < n; i++) {
+        acc = Math.round((acc + daily[i]) * 10) / 10;
+        cum.push(acc);
+      }
+
+      const conv = v => state.unit === "imperial" ? v / 2.54 : v;
+      const unitStr = state.unit === "imperial" ? "in" : "cm";
+      const maxVal = Math.max(5, cum[cum.length - 1] * 1.16, ...daily.map(v => v * 1.25));
+
+      const stepW = plotW / n;
+      const xCenter = i => padL + (i + 0.5) * stepW;
+      const yPos = v => padT + plotH - (v / maxVal) * plotH;
+      const barW = Math.max(8, Math.floor(stepW * 0.56));
+
+      const splitIdx = Math.min(9, n);
+      const splitX = padL + splitIdx * stepW;
+      const zone1Lbl = state.lang === "zh" ? "第 1–9 天 (3模型)" : state.lang === "ja" ? "1〜9日目 (3モデル)" : "DAYS 1–9 (3 MODELS)";
+      const zone2Lbl = state.lang === "zh" ? "第 10–14 天 (2模型)" : state.lang === "ja" ? "10〜14日目 (2モデル)" : "DAYS 10–14 (2M)";
+      const zoneBg = splitIdx < n ? `
+        <rect x="${splitX.toFixed(1)}" y="${padT}" width="${(w - padR - splitX).toFixed(1)}" height="${plotH}" fill="var(--combined)" opacity="0.06" rx="4" />
+        <line x1="${splitX.toFixed(1)}" y1="${padT - 4}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65" />
+        <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9" font-weight="700" fill="var(--accent)" text-anchor="middle">${zone1Lbl}</text>
+        <text x="${(splitX + (w - padR - splitX) / 2).toFixed(1)}" y="${padT - 8}" font-size="9" font-weight="700" fill="var(--combined)" text-anchor="middle">${zone2Lbl}</text>
+      ` : "";
+
+      const ticks = [0, maxVal * 0.5, maxVal];
+      const gridHtml = ticks.map(tk => {
+        const y = yPos(tk);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${tk === 0 ? "" : "3 3"}" />
+          <text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" font-size="10" fill="var(--text-muted)" text-anchor="end">${conv(tk).toFixed(tk === 0 ? 0 : 1)}</text>
+        `;
+      }).join("");
+
+      const barsHtml = daily.map((v, i) => {
+        const cx = xCenter(i);
+        const y = yPos(v);
+        const bh = Math.max(v > 0 ? 3 : 0, padT + plotH - y);
+        const isExt = i >= splitIdx;
+        const fill = !isAvail[i] ? "var(--border)" : (isExt ? "var(--combined)" : "var(--accent)");
+        const info = parseDateInfo(dates[i]);
+        const showLbl = i === 0 || i === n - 1 || i % 2 === 0;
+        return `
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="2.5" fill="${fill}" opacity="${isAvail[i] ? "0.68" : "0.25"}" />
+          ${showLbl ? `<text x="${cx.toFixed(1)}" y="${h - 14}" font-size="9" font-weight="${i === 0 ? "700" : "500"}" fill="${isExt ? "var(--combined)" : "var(--text-muted)"}" text-anchor="middle">${info.short}</text>` : ""}
+          ${showLbl ? `<text x="${cx.toFixed(1)}" y="${h - 3}" font-size="8.5" fill="var(--text-muted)" opacity="0.8" text-anchor="middle">${getDowLabel(info)}</text>` : ""}
+        `;
+      }).join("");
+
+      const pts = cum.map((v, i) => `${xCenter(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+      const endLbl = `${conv(cum[n - 1]).toFixed(1)} ${unitStr}`;
+      const d7Idx = Math.min(6, n - 1);
+      const dotsHtml = [d7Idx, n - 1].map(idx => {
+        const cx = xCenter(idx);
+        const cy = yPos(cum[idx]);
+        const isLast = idx === n - 1;
+        return `
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${isLast ? "var(--combined)" : "var(--accent)"}" stroke="var(--bg-subtle)" stroke-width="1.5" />
+          <text x="${cx.toFixed(1)}" y="${Math.max(padT + 11, cy - 8).toFixed(1)}" font-size="10" font-weight="700" fill="var(--text)" text-anchor="${isLast ? "end" : "middle"}">${isLast ? endLbl : `${conv(cum[idx]).toFixed(1)} ${unitStr}`}</text>
+        `;
+      }).join("");
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="14-day extended snowfall forecast for ${r.name_en}">
+          ${zoneBg}
+          ${gridHtml}
+          ${barsHtml}
+          <polyline fill="none" stroke="var(--text)" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round" points="${pts}" />
+          ${dotsHtml}
+        </svg>
+      `;
+    }
+
     function buildDetailHtml(r) {
       const qual = getPowderQuality(r);
-      const chartSvg = state.detailChartMode === "snowfall"
-        ? buildSnowfallTimelineSvg(r)
-        : buildSnowpackTimelineSvg(r);
+      const isTrial = isTrialResort(r);
+      const activeChartMode = (!isTrial && (state.detailChartMode === "hourly72" || state.detailChartMode === "extended14"))
+        ? "snowfall"
+        : state.detailChartMode;
+      const trialEntry = isTrial ? state.trialData[r.id] : null;
+      const trialModelKey = getTrialModelKey();
 
       const unitStr = state.unit === "imperial" ? "in" : "cm";
       const pDays = state.pastDays;
       const pastTag = state.lang === "zh" ? "實績" : state.lang === "ja" ? "実績" : "Past";
       const todayTag = state.lang === "zh" ? "今日" : state.lang === "ja" ? "今日" : "Today";
 
-      const dayCards = state.allDates.map((d, i) => {
-        const info = parseDateInfo(d);
-        const isPast = i < pDays;
-        const isToday = i === pDays;
-        const snow = r.all_daily_snow_cm[i];
-        const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
-        const fcstTagTxt = state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow;
-        const tagHtml = isPast
-          ? `<span class="day-tag past">${pastTag}</span>`
-          : isToday
-          ? `<span class="day-tag today">${todayTag}</span>`
-          : `<span class="day-tag fcst">${fcstTagTxt}</span>`;
-        return `
-          <div class="day-card ${isPast ? "is-past" : ""} ${isPeak ? "is-peak" : ""}">
-            ${tagHtml}
-            <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
-            <div>${weatherIconSvg(r.all_weather_code[i], 17)}</div>
-            <div class="day-snow ${snow <= 0 ? "zero" : ""}">${snow > 0 ? fmtSnow(snow, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span></div>
-            <div class="day-temp">${fmtTemp(r.all_tmax_c[i])}/${fmtTemp(r.all_tmin_c[i])}</div>
-            <div class="day-wind">${fmtWind(r.all_wind_kmh[i])}</div>
+      const trialTabsHtml = isTrial ? `
+        <button type="button" data-chart-mode="hourly72" class="seg-btn ${activeChartMode === "hourly72" ? "active" : ""}" style="padding:4px 9px;">
+          ${state.lang === "zh" ? "72h 逐時" : state.lang === "ja" ? "72h (1時間)" : "72h Hourly"}
+          <span class="trial-chip">${state.lang === "zh" ? "試用" : state.lang === "ja" ? "試用" : "Trial"}</span>
+        </button>
+        <button type="button" data-chart-mode="extended14" class="seg-btn ${activeChartMode === "extended14" ? "active" : ""}" style="padding:4px 9px;">
+          ${state.lang === "zh" ? "14 天預報" : state.lang === "ja" ? "14日間予報" : "14-Day"}
+          <span class="trial-chip">${state.lang === "zh" ? "試用" : state.lang === "ja" ? "試用" : "Trial"}</span>
+        </button>
+      ` : "";
+
+      let chartSvg = "";
+      let chartSubHtml = "";
+      let chartLegendHtml = "";
+      let stripSectionHtml = "";
+
+      if (activeChartMode === "snowfall" || activeChartMode === "snowpack") {
+        chartSvg = activeChartMode === "snowfall"
+          ? buildSnowfallTimelineSvg(r)
+          : buildSnowpackTimelineSvg(r);
+
+        const l7d = state.lang === "zh" ? "未來7天" : state.lang === "ja" ? "今後7日" : "7d";
+        chartLegendHtml = `
+          <span class="legend-item"><span class="legend-bar" style="background:var(--past);"></span>${t("tfPast72")}</span>
+          <span class="legend-item"><span class="legend-bar" style="background:${activeChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>${l7d}</span>
+        `;
+
+        const dayCards = state.allDates.map((d, i) => {
+          const info = parseDateInfo(d);
+          const isPast = i < pDays;
+          const isToday = i === pDays;
+          const snow = r.all_daily_snow_cm[i];
+          const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
+          const fcstTagTxt = state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow;
+          const tagHtml = isPast
+            ? `<span class="day-tag past">${pastTag}</span>`
+            : isToday
+            ? `<span class="day-tag today">${todayTag}</span>`
+            : `<span class="day-tag fcst">${fcstTagTxt}</span>`;
+          return `
+            <div class="day-card ${isPast ? "is-past" : ""} ${isPeak ? "is-peak" : ""}">
+              ${tagHtml}
+              <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
+              <div>${weatherIconSvg(r.all_weather_code[i], 17)}</div>
+              <div class="day-snow ${snow <= 0 ? "zero" : ""}">${snow > 0 ? fmtSnow(snow, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span></div>
+              <div class="day-temp">${fmtTemp(r.all_tmax_c[i])}/${fmtTemp(r.all_tmin_c[i])}</div>
+              <div class="day-wind">${fmtWind(r.all_wind_kmh[i])}</div>
+            </div>
+          `;
+        }).join("");
+
+        const dsTitle = state.lang === "zh"
+          ? "過去 72 小時＋未來 7 天每日天氣"
+          : state.lang === "ja"
+          ? "過去72時間＋今後7日間の日別気象"
+          : "Past 72h + 7-Day Conditions";
+        const tot10Lbl = state.lang === "zh"
+          ? `10 天總計：${fmtSnow(r.total_10d_cm)}`
+          : state.lang === "ja"
+          ? `10日間合計: ${fmtSnow(r.total_10d_cm)}`
+          : `10-Day Total: ${fmtSnow(r.total_10d_cm)}`;
+
+        stripSectionHtml = `
+          <div>
+            <div class="day-strip-head">
+              <span>${dsTitle}</span>
+              <span class="num" style="font-size:11px;">${tot10Lbl}</span>
+            </div>
+            <div class="day-strip thin-scroll">${dayCards}</div>
           </div>
         `;
-      }).join("");
+      } else if (activeChartMode === "hourly72") {
+        const snowLbl = state.lang === "zh" ? "每小時降雪" : state.lang === "ja" ? "時間降雪" : "Snow/h";
+        const tempLbl = state.lang === "zh" ? "氣溫" : state.lang === "ja" ? "気温" : "Temp";
+        chartLegendHtml = `
+          <span class="legend-item"><span class="legend-bar" style="background:var(--accent);"></span>${snowLbl}</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--peak); height:3px;"></span>${tempLbl}</span>
+        `;
+
+        if (!trialEntry || trialEntry.status === "loading") {
+          const loadTxt = state.lang === "zh" ? "正在載入 Kiroro 未來 72 小時逐時預報…" : state.lang === "ja" ? "キロロの今後72時間（1時間毎）予報を取得中…" : "Loading Kiroro 72h hourly forecast…";
+          chartSvg = `<div class="trial-loading">${loadTxt}</div>`;
+        } else if (trialEntry.status === "error") {
+          const errTxt = state.lang === "zh" ? "暫時無法載入逐時資料，請稍後重試。" : state.lang === "ja" ? "時間別予報の取得に失敗しました。" : "Could not load hourly forecast.";
+          chartSvg = `<div class="trial-loading">${errTxt} <button type="button" data-retry-trial class="seg-btn" style="margin-left:8px; padding:3px 8px;">Retry</button></div>`;
+        } else {
+          const hd = trialEntry.hourly;
+          chartSvg = buildHourly72Svg(r, hd);
+          const snowArr = (hd.models[trialModelKey] || hd.models.consensus).map(v => v == null ? 0 : v);
+          const dayTabsHtml = [0, 1, 2].map(dIdx => {
+            const start = dIdx * 24;
+            if (start >= hd.times.length) return "";
+            const dateStr = hd.times[start].slice(0, 10);
+            const info = parseDateInfo(dateStr);
+            const daySum = Math.round(snowArr.slice(start, start + 24).reduce((a, b) => a + b, 0) * 10) / 10;
+            const dayPrefix = dIdx === 0 ? todayTag : `${info.short} ${getDowLabel(info)}`;
+            return `
+              <button type="button" data-hourly-day="${dIdx}" class="hourly-day-btn ${state.hourlyDayIdx === dIdx ? "active" : ""}">
+                <span>${dayPrefix}</span>
+                <span class="num" style="opacity:0.85;">${fmtSnow(daySum)}</span>
+              </button>
+            `;
+          }).join("");
+
+          const metNote = state.weatherSource === "metno"
+            ? (state.lang === "zh" ? " · 逐時採 Open-Meteo 3模型平均" : state.lang === "ja" ? " · 時間別はOpen-Meteo 3モデル平均" : " · Uses Open-Meteo 3-model consensus")
+            : "";
+          chartSubHtml = `<div class="hourly-day-tabs">${dayTabsHtml}</div>`;
+
+          const dayStart = state.hourlyDayIdx * 24;
+          const dayEnd = Math.min(hd.times.length, dayStart + 24);
+          const selDate = hd.times[dayStart] ? parseDateInfo(hd.times[dayStart].slice(0, 10)) : null;
+          const daySumSel = Math.round(snowArr.slice(dayStart, dayEnd).reduce((a, b) => a + b, 0) * 10) / 10;
+
+          let peakH = dayStart;
+          for (let i = dayStart + 1; i < dayEnd; i++) {
+            if (snowArr[i] > snowArr[peakH]) peakH = i;
+          }
+
+          const hourCards = [];
+          for (let i = dayStart; i < dayEnd; i++) {
+            const hrStr = hd.times[i].slice(11, 16);
+            const sn = snowArr[i];
+            const isPeakH = sn > 0 && i === peakH;
+            hourCards.push(`
+              <div class="day-card hour-card ${isPeakH ? "is-peak" : ""}">
+                <div class="day-date num">${hrStr}</div>
+                <div>${weatherIconSvg(hd.wcode[i], 16)}</div>
+                <div class="day-snow ${sn <= 0 ? "zero" : ""}">${sn > 0 ? fmtSnow(sn, false) : "0"} <span style="font-size:9.5px; font-weight:500;">${unitStr}</span></div>
+                <div class="day-temp">${fmtTemp(hd.temp[i])}</div>
+                <div class="day-wind">${fmtWind(hd.wind[i])}</div>
+              </div>
+            `);
+          }
+
+          const stripHead = state.lang === "zh"
+            ? `逐時明細 · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`
+            : state.lang === "ja"
+            ? `1時間毎の詳細 · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`
+            : `Hour-by-Hour · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`;
+          const dayTotLbl = state.lang === "zh" ? `當日合計：${fmtSnow(daySumSel)}`
+            : state.lang === "ja" ? `当日合計: ${fmtSnow(daySumSel)}`
+            : `24h total: ${fmtSnow(daySumSel)}`;
+
+          stripSectionHtml = `
+            <div>
+              <div class="day-strip-head">
+                <span>${stripHead}</span>
+                <span class="num" style="font-size:11px;">${dayTotLbl}</span>
+              </div>
+              <div class="day-strip thin-scroll">${hourCards.join("")}</div>
+            </div>
+          `;
+        }
+      } else if (activeChartMode === "extended14") {
+        const d19Lbl = state.lang === "zh" ? "1–9天 (3模型)" : state.lang === "ja" ? "1〜9日 (3モデル)" : "Days 1–9 (3M)";
+        const d1014Lbl = state.lang === "zh" ? "10–14天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日 (ECMWF+GFS)" : "Days 10–14 (2M)";
+        chartLegendHtml = `
+          <span class="legend-item"><span class="legend-bar" style="background:var(--accent);"></span>${d19Lbl}</span>
+          <span class="legend-item"><span class="legend-bar" style="background:var(--combined);"></span>${d1014Lbl}</span>
+        `;
+
+        if (!trialEntry || trialEntry.status === "loading") {
+          const loadTxt = state.lang === "zh" ? "正在載入 Kiroro 未來 14 天延伸預報…" : state.lang === "ja" ? "キロロの今後14日間予報を取得中…" : "Loading Kiroro 14-day extended forecast…";
+          chartSvg = `<div class="trial-loading">${loadTxt}</div>`;
+        } else if (trialEntry.status === "error") {
+          const errTxt = state.lang === "zh" ? "暫時無法載入 14 天資料，請稍後重試。" : state.lang === "ja" ? "14日間予報の取得に失敗しました。" : "Could not load 14-day forecast.";
+          chartSvg = `<div class="trial-loading">${errTxt} <button type="button" data-retry-trial class="seg-btn" style="margin-left:8px; padding:3px 8px;">Retry</button></div>`;
+        } else {
+          const e14 = trialEntry.ext14;
+          chartSvg = buildExtended14dSvg(r, e14);
+          const rawSeries = e14.models[trialModelKey] || e14.models.consensus;
+          const nums = rawSeries.map(v => v == null ? 0 : v);
+          const sumW1 = Math.round(nums.slice(0, 7).reduce((a, b) => a + b, 0) * 10) / 10;
+          const sumW2 = Math.round(nums.slice(7, 14).reduce((a, b) => a + b, 0) * 10) / 10;
+          const sum14 = Math.round((sumW1 + sumW2) * 10) / 10;
+          let peak14 = 0;
+          for (let i = 1; i < nums.length; i++) if (nums[i] > nums[peak14]) peak14 = i;
+          const peakInfo = e14.dates[peak14] ? parseDateInfo(e14.dates[peak14]) : null;
+
+          const l14 = state.lang === "zh" ? "14天總計" : state.lang === "ja" ? "14日間合計" : "14d Total";
+          const lw1 = state.lang === "zh" ? "第 1–7 天" : state.lang === "ja" ? "1〜7日目" : "Days 1–7";
+          const lw2 = state.lang === "zh" ? "第 8–14 天" : state.lang === "ja" ? "8〜14日目" : "Days 8–14";
+          const lpk = state.lang === "zh" ? "最強降雪日" : state.lang === "ja" ? "ピーク日" : "Peak Day";
+          chartSubHtml = `
+            <div class="ext14-summary">
+              <div class="ext14-pill"><span>${l14}</span><strong class="num" style="color:var(--combined);">${fmtSnow(sum14)}</strong></div>
+              <div class="ext14-pill"><span>${lw1}</span><strong class="num">${fmtSnow(sumW1)}</strong></div>
+              <div class="ext14-pill"><span>${lw2}</span><strong class="num">${fmtSnow(sumW2)}</strong></div>
+              <div class="ext14-pill"><span>${lpk}</span><strong class="num">${peakInfo ? peakInfo.short : "—"} · ${fmtSnow(nums[peak14] || 0)}</strong></div>
+            </div>
+          `;
+
+          const jmaEndTxt = state.lang === "zh" ? "無JMA" : state.lang === "ja" ? "JMA外" : "N/A";
+          const extCards = e14.dates.map((d, i) => {
+            const info = parseDateInfo(d);
+            const rawV = rawSeries[i];
+            const hasV = rawV !== null && rawV !== undefined;
+            const sn = hasV ? rawV : 0;
+            const isPeak = hasV && sn > 0 && i === peak14;
+            const mCnt = e14.modelCounts[i];
+            const tagHtml = i === 0
+              ? `<span class="day-tag today">${todayTag}</span>`
+              : i >= 9
+              ? `<span class="day-tag fcst" style="color:var(--combined);">${mCnt}M</span>`
+              : `<span class="day-tag fcst">${state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow}</span>`;
+            return `
+              <div class="day-card ${isPeak ? "is-peak" : ""}" ${!hasV ? 'style="opacity:0.55;"' : ""}>
+                ${tagHtml}
+                <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
+                <div>${weatherIconSvg(e14.wcode[i], 17)}</div>
+                <div class="day-snow ${(!hasV || sn <= 0) ? "zero" : ""}">${hasV ? `${sn > 0 ? fmtSnow(sn, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span>` : jmaEndTxt}</div>
+                <div class="day-temp">${fmtTemp(e14.tmax[i])}/${fmtTemp(e14.tmin[i])}</div>
+                <div class="day-wind">${fmtWind(e14.wind[i])}</div>
+              </div>
+            `;
+          }).join("");
+
+          const extTitle = state.lang === "zh"
+            ? "未來 14 天每日預報（第 10–14 天為 ECMWF + GFS）"
+            : state.lang === "ja"
+            ? "今後14日間の日別予報（10〜14日目は ECMWF + GFS）"
+            : "14-Day Forecast (Days 10–14: ECMWF + GFS)";
+          stripSectionHtml = `
+            <div>
+              <div class="day-strip-head">
+                <span>${extTitle}</span>
+                <span class="num" style="font-size:11px;">${l14}: ${fmtSnow(sum14)}</span>
+              </div>
+              <div class="day-strip thin-scroll">${extCards}</div>
+            </div>
+          `;
+        }
+      }
 
       const mTotals = r.totals_7d_by_model || {};
       const indivKeys = ["jma", "ecmwf", "gfs", "metno"];
@@ -5537,20 +6140,19 @@
 
           <div>
             <div class="chart-header">
-              <div class="seg-group">
-                <button type="button" data-chart-mode="snowfall" class="seg-btn ${state.detailChartMode === "snowfall" ? "active" : ""}" style="padding:4px 10px;">
+              <div class="seg-group chart-seg-wrap">
+                <button type="button" data-chart-mode="snowfall" class="seg-btn ${activeChartMode === "snowfall" ? "active" : ""}" style="padding:4px 9px;">
                   ${t("snowfallTimeline")}
                 </button>
-                <button type="button" data-chart-mode="snowpack" class="seg-btn ${state.detailChartMode === "snowpack" ? "active" : ""}" style="padding:4px 10px;">
+                <button type="button" data-chart-mode="snowpack" class="seg-btn ${activeChartMode === "snowpack" ? "active" : ""}" style="padding:4px 9px;">
                   ${t("snowpackDepth")}
                 </button>
+                ${trialTabsHtml}
               </div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-bar" style="background:var(--past);"></span>${t("tfPast72")}</span>
-                <span class="legend-item"><span class="legend-bar" style="background:${state.detailChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>${legend7dLbl}</span>
-              </div>
+              <div class="chart-legend">${chartLegendHtml}</div>
             </div>
             <div class="chart-box">${chartSvg}</div>
+            ${chartSubHtml}
           </div>
 
           <!-- Multi-Source 7-Day Weather Model Comparison -->
@@ -5564,13 +6166,7 @@
 
           ${jmaDetailHtml}
 
-          <div>
-            <div class="day-strip-head">
-              <span>${dayStripTitle}</span>
-              <span class="num" style="font-size:11px;">${total10dLbl}</span>
-            </div>
-            <div class="day-strip thin-scroll">${dayCards}</div>
-          </div>
+          ${stripSectionHtml}
         </div>
       `;
     }
@@ -5583,8 +6179,30 @@
 
       document.querySelectorAll("[data-chart-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.detailChartMode = btn.getAttribute("data-chart-mode");
+          const mode = btn.getAttribute("data-chart-mode");
+          state.detailChartMode = mode;
+          if ((mode === "hourly72" || mode === "extended14") && isTrialResort(r)) {
+            const cur = state.trialData[r.id];
+            if (!cur || cur.status === "error") {
+              ensureTrialForecastData(r);
+              return;
+            }
+          }
           renderDetailPanels();
+        });
+      });
+
+      document.querySelectorAll("[data-hourly-day]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.hourlyDayIdx = Number(btn.getAttribute("data-hourly-day")) || 0;
+          renderDetailPanels();
+        });
+      });
+
+      document.querySelectorAll("[data-retry-trial]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          delete state.trialData[r.id];
+          ensureTrialForecastData(r);
         });
       });
 
