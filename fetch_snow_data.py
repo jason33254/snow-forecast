@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 7-day snow forecasts
-for 68 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+for 83 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -71,19 +71,34 @@ RESORTS = [
     {"id": "grandeco", "name_ja": "グランデコスノーリゾート", "name_en": "Grandeco Snow Resort", "region": "Tohoku", "region_ja": "東北", "pref": "Fukushima", "pref_ja": "福島県", "lat": 37.7088, "lon": 140.1255, "base_m": 1010, "summit_m": 1590, "forecast_elev_m": 1420},
 
     # =========================================================================
-    # NIIGATA / MYOKO 新潟・妙高 (11 resorts)
+    # NIIGATA / MYOKO 新潟・妙高 (26 resorts)
     # =========================================================================
     {"id": "myoko_suginohara", "name_ja": "妙高杉ノ原スキー場", "name_en": "Myoko Suginohara", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8633, "lon": 138.1357, "base_m": 731, "summit_m": 1855, "forecast_elev_m": 1550},
-    {"id": "akakura", "name_ja": "赤倉観光・温泉", "name_en": "Akakura Kanko / Onsen", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8903, "lon": 138.1604, "base_m": 740, "summit_m": 1500, "forecast_elev_m": 1300},
-    {"id": "lotte_arai", "name_ja": "ロッテアライリゾート", "name_en": "Lotte Arai Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9875, "lon": 138.1728, "base_m": 329, "summit_m": 1280, "forecast_elev_m": 1100},
+    {"id": "ikenotaira", "name_ja": "池の平温泉アルペンブリックスキー場", "name_en": "Ikenotaira Onsen Alpen Blick", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8733, "lon": 138.1584, "base_m": 760, "summit_m": 1500, "forecast_elev_m": 1300},
+    {"id": "akakura", "name_ja": "赤倉観光リゾートスキー場", "name_en": "Akakura Kanko Resort (AKAKAN)", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8903, "lon": 138.1604, "base_m": 740, "summit_m": 1500, "forecast_elev_m": 1300},
+    {"id": "akakura_onsen", "name_ja": "赤倉温泉スキー場", "name_en": "Akakura Onsen Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8964, "lon": 138.1674, "base_m": 670, "summit_m": 1220, "forecast_elev_m": 1100},
     {"id": "seki_onsen", "name_ja": "関温泉スキー場", "name_en": "Seki Onsen", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9050, "lon": 138.1569, "base_m": 900, "summit_m": 1200, "forecast_elev_m": 1120},
+    {"id": "kyukamura_myoko", "name_ja": "休暇村妙高 ルンルンスキー場", "name_en": "Kyukamura Myoko RunRun", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9094, "lon": 138.1681, "base_m": 760, "summit_m": 890, "forecast_elev_m": 850},
+    {"id": "lotte_arai", "name_ja": "アライマウンテンリゾート", "name_en": "Arai Mountain Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9875, "lon": 138.1728, "base_m": 329, "summit_m": 1280, "forecast_elev_m": 1100},
     {"id": "charmant_hiuchi", "name_ja": "シャルマン火打スキー場", "name_en": "Charmant Hiuchi", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9984, "lon": 138.0702, "base_m": 508, "summit_m": 1009, "forecast_elev_m": 920},
-    {"id": "kagura", "name_ja": "かぐらスキー場", "name_en": "Kagura", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8476, "lon": 138.7461, "base_m": 620, "summit_m": 1845, "forecast_elev_m": 1600},
-    {"id": "naeba", "name_ja": "苗場スキー場", "name_en": "Naeba", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.7950, "lon": 138.7788, "base_m": 900, "summit_m": 1789, "forecast_elev_m": 1500},
-    {"id": "gala_yuzawa", "name_ja": "GALA湯沢スキー場", "name_en": "GALA Yuzawa", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9510, "lon": 138.7905, "base_m": 358, "summit_m": 1181, "forecast_elev_m": 1000},
+    {"id": "kagura", "name_ja": "かぐらスキー場", "name_en": "Kagura Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.8476, "lon": 138.7461, "base_m": 620, "summit_m": 1845, "forecast_elev_m": 1600},
+    {"id": "naeba", "name_ja": "苗場スキー場", "name_en": "Naeba Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.7950, "lon": 138.7788, "base_m": 900, "summit_m": 1789, "forecast_elev_m": 1500},
+    {"id": "gala_yuzawa", "name_ja": "GALA湯沢スキー場", "name_en": "GALA Yuzawa Snow Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9510, "lon": 138.7905, "base_m": 358, "summit_m": 1181, "forecast_elev_m": 1000},
+    {"id": "yuzawa_kogen", "name_ja": "湯沢高原スキー場", "name_en": "Yuzawa Kogen Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9330, "lon": 138.7886, "base_m": 350, "summit_m": 1170, "forecast_elev_m": 1000},
+    {"id": "kandatsu", "name_ja": "神立スノーリゾート", "name_en": "Kandatsu Snow Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9030, "lon": 138.8095, "base_m": 460, "summit_m": 1000, "forecast_elev_m": 880},
+    {"id": "iwappara", "name_ja": "岩原スキー場", "name_en": "Iwappara Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9457, "lon": 138.8422, "base_m": 410, "summit_m": 985, "forecast_elev_m": 860},
+    {"id": "yuzawa_nakazato", "name_ja": "湯沢中里スノーリゾート", "name_en": "Yuzawa Nakazato Snow Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9122, "lon": 138.8543, "base_m": 458, "summit_m": 702, "forecast_elev_m": 650},
+    {"id": "nakazato_snow_wood", "name_ja": "中里スノーウッドスキー場", "name_en": "Nakazato Snow Wood", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9039, "lon": 138.8522, "base_m": 487, "summit_m": 650, "forecast_elev_m": 600},
+    {"id": "yuzawa_park", "name_ja": "湯沢パークスキー場", "name_en": "Yuzawa Park Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9241, "lon": 138.8585, "base_m": 440, "summit_m": 650, "forecast_elev_m": 600},
+    {"id": "ipponsugi", "name_ja": "一本杉スノーパーク", "name_en": "Ipponsugi Snow Park", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9355, "lon": 138.8059, "base_m": 370, "summit_m": 420, "forecast_elev_m": 410},
+    {"id": "naspa", "name_ja": "NASPAスキーガーデン", "name_en": "NASPA Ski Garden (Ski-Only)", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9242, "lon": 138.8049, "base_m": 430, "summit_m": 690, "forecast_elev_m": 640},
     {"id": "ishiuchi_maruyama", "name_ja": "石打丸山スキー場", "name_en": "Ishiuchi Maruyama", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9706, "lon": 138.7921, "base_m": 256, "summit_m": 920, "forecast_elev_m": 780},
     {"id": "maiko", "name_ja": "舞子スノーリゾート", "name_en": "Maiko Snow Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 36.9743, "lon": 138.8356, "base_m": 260, "summit_m": 920, "forecast_elev_m": 780},
     {"id": "joetsu_kokusai", "name_ja": "上越国際スキー場", "name_en": "Joetsu Kokusai", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.0322, "lon": 138.8219, "base_m": 210, "summit_m": 1017, "forecast_elev_m": 820},
+    {"id": "muica", "name_ja": "ムイカスノーリゾート", "name_en": "Muica Snow Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.0740, "lon": 138.8365, "base_m": 337, "summit_m": 743, "forecast_elev_m": 660},
+    {"id": "chateau_shiozawa", "name_ja": "シャトー塩沢スキー場", "name_en": "Château Shiozawa Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.0532, "lon": 138.8297, "base_m": 210, "summit_m": 579, "forecast_elev_m": 500},
+    {"id": "hakkaisan", "name_ja": "六日町八海山スキー場", "name_en": "Muikamachi Hakkaisan", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.1165, "lon": 138.9861, "base_m": 376, "summit_m": 1181, "forecast_elev_m": 1050},
+    {"id": "hakkaisanroku", "name_ja": "八海山麓スキー場", "name_en": "Hakkaisanroku Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.1597, "lon": 138.9763, "base_m": 260, "summit_m": 500, "forecast_elev_m": 450},
 
     # =========================================================================
     # NAGANO / HAKUBA 長野・白馬 (11 resorts)

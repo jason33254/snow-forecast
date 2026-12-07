@@ -1,6 +1,6 @@
 # Japan Ski Resorts — Multi-Source Past 72h & 7-Day Snow Forecast
 
-Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, 7-day forecast, and snowpack depth tracker across **68 ski resorts in 20 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
+Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, 7-day forecast, and snowpack depth tracker across **83 ski resorts in 20 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
 
 **Live Site**: https://jason33254.github.io/snow-forecast/
 
@@ -15,11 +15,11 @@ Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan pref
 3. **Japan Meteorological Agency Official Public Forecast** (`www.jma.go.jp/bosai/forecast`) — Live official Japanese weather bulletins from 20 local JMA meteorological offices
 4. **Multi-Source Consensus (`Consensus 統合`)** — Blended mean across JMA, ECMWF, NOAA GFS, and MET Norway with per-resort model spread comparison
 
-## Coverage — 68 Resorts Across 20 Prefectures
+## Coverage — 83 Resorts Across 20 Prefectures
 
 - **Hokkaido 北海道 (13)**: Niseko United, Niseko Moiwa, Rusutsu, Kiroro, Sapporo Kokusai, Sapporo Teine, Furano, Asahidake, Kurodake, Kamui Ski Links, Hoshino Tomamu, Sahoro, Hakodate Nanae
 - **Tohoku 東北 (16 — Aomori, Iwate, Akita, Yamagata, Miyagi, Fukushima)**: Hakkoda, Mt. Iwaki / Aomori Spring, APPI Kogen Ski Resort, Hachimantai Resort Panorama, Hachimantai Resort Shimokura, Amihari Onsen Ski Resort, Iwate Kogen Snow Park, Shizukuishi Ski Resort, Geto Kogen, Ani, Nyuto / Tazawako, Gassan, Zao Onsen, Miyagi Zao Eboshi, Nekoma Mountain, Grandeco
-- **Niigata / Myoko 新潟・妙高 (11)**: Myoko Suginohara, Akakura Kanko/Onsen, Lotte Arai, Seki Onsen, Charmant Hiuchi, Kagura, Naeba, GALA Yuzawa, Ishiuchi Maruyama, Maiko, Joetsu Kokusai
+- **Niigata / Myoko 新潟・妙高 (26)**: Myoko Suginohara, Ikenotaira Onsen Alpen Blick, Akakura Kanko Resort (AKAKAN), Akakura Onsen, Seki Onsen, Kyukamura Myoko RunRun, Arai Mountain Resort, Charmant Hiuchi, Kagura, Naeba, GALA Yuzawa, Yuzawa Kogen, Kandatsu, Iwappara, Yuzawa Nakazato, Nakazato Snow Wood, Yuzawa Park, Ipponsugi Snow Park, NASPA Ski Garden, Ishiuchi Maruyama, Maiko, Joetsu Kokusai, Muica, Château Shiozawa, Muikamachi Hakkaisan, Hakkaisanroku
 - **Nagano / Hakuba 長野・白馬 (11)**: Hakuba Norikura/Cortina, Tsugaike, Iwatake, Happo-One, Goryu & 47, Nozawa Onsen, Madarao, Ryuoo Ski Park, Shiga Kogen, Sugadaira, Karuizawa Prince
 - **Kanto / Hokuriku / Chubu 関東・北陸・中部 (12 — Gunma, Tochigi, Yamanashi, Toyama, Ishikawa, Fukui, Gifu)**: Tenjindaira, Kawaba, Marunuma Kogen, Kusatsu Onsen, Hunter Mountain Shiobara, Fujiten, Tateyama Sanroku, Hakusan Ichirino, Ski Jam Katsuyama, Takasu Snow Park, Dynaland, Washigatake
 - **Kansai / Western Japan 関西・中国 (5 — Shiga, Hyogo, Tottori, Hiroshima)**: Gransnow Okuibuki, Biwako Valley, Hachi / Hachikita Kogen, Daisen White Resort, Osorakan Snow Park
