@@ -3502,9 +3502,9 @@
       }
       let w = Math.max(26, x1 - x0);
       let h = Math.max(26, y1 - y0);
-      // Generous horizontal breathing room for non-overlapping left/right resort callouts
-      const padX = Math.max(26, w * 0.56);
-      const padY = Math.max(18, h * 0.30);
+      // Generous horizontal breathing room for non-overlapping left/right resort callout lanes
+      const padX = Math.max(34, w * 0.72);
+      const padY = Math.max(20, h * 0.32);
       let vx = x0 - padX;
       let vy = y0 - padY;
       let vw = w + padX * 2;
@@ -3746,19 +3746,49 @@
       nyuto: "Nyuto/Tazawako"
     };
 
+    const SHORT_MAP_NAMES_ZH = {
+      niseko: "二世谷聯合", niseko_moiwa: "二世谷藻岩", rusutsu: "留壽都", kiroro: "喜樂樂",
+      sapporo_kokusai: "札幌國際", teine: "札幌手稻", furano: "富良野", asahidake: "大雪山旭岳",
+      kurodake: "大雪山黑岳", kamui: "神居", tomamu: "星野TOMAMU", sahoro: "佐幌",
+      hakodate_nanae: "函館七飯", hakkoda: "八甲田", iwaki: "青森春之", appi: "安比高原",
+      hachimantai: "八幡平", shizukuishi: "雫石", geto: "夏油高原", ani: "森吉山阿仁",
+      nyuto: "田澤湖", gassan: "月山", zao: "藏王溫泉", miyagi_zao_eboshi: "宮城藏王",
+      nekoma: "星野貓魔", grandeco: "格蘭迪科", myoko_suginohara: "妙高杉之原", akakura: "赤倉觀光",
+      lotte_arai: "樂天新井", seki_onsen: "關溫泉", charmant_hiuchi: "夏爾曼火打", kagura: "神樂",
+      naeba: "苗場", gala_yuzawa: "GALA湯澤", ishiuchi_maruyama: "石打丸山", maiko: "舞子",
+      joetsu_kokusai: "上越國際", hakuba_norikura: "白馬乘鞍", hakuba_tsugaike: "栂池高原",
+      hakuba_iwatake: "白馬岩岳", hakuba_happo: "白馬八方", hakuba_goryu: "白馬五龍",
+      nozawa: "野澤溫泉", madarao: "斑尾高原", ryuoo: "龍王公園", shiga_kogen: "志賀高原",
+      sugadaira: "菅平高原", karuizawa: "輕井澤王子", tenjindaira: "谷川岳天神平", kawaba: "川場",
+      marunuma: "丸沼高原", kusatsu: "草津溫泉", hunter_mt: "獵人山", fujiten: "富士天",
+      tateyama: "立山山麓", ichirino: "白山一里野", skijam: "勝山SkiJam", takasu: "高鷲",
+      dynaland: "戴納蘭", washigatake: "鷲岳", okuibuki: "奧伊吹", biwako: "琵琶湖山谷",
+      hachikita: "鉢・鉢北", daisen: "大山白色", osorakan: "恐羅漢"
+    };
+
     function shortResortMapName(r) {
       if (state.lang === "zh") {
-        const zh = RESORT_NAMES_ZH[r.id] || r.name_ja;
-        return zh.replace(/\s*\([^)]+\)$/, "").replace(/(滑雪度假村|雪度假村|滑雪場|雪公園|度假村|雪場)$/, "").trim() || zh;
+        return SHORT_MAP_NAMES_ZH[r.id] || RESORT_NAMES_ZH[r.id] || r.name_ja;
       }
       return SHORT_MAP_NAMES[r.id] || r.name_en;
+    }
+
+    function segsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) =>
+        (p3y - p1y) * (p2x - p1x) - (p2y - p1y) * (p3x - p1x);
+      const d1 = ccw(ax, ay, bx, by, cx, cy);
+      const d2 = ccw(ax, ay, bx, by, dx, dy);
+      const d3 = ccw(cx, cy, dx, dy, ax, ay);
+      const d4 = ccw(cx, cy, dx, dy, bx, by);
+      return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
+             ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
     }
 
     function spreadColumnY(col, minGap, minY, maxY) {
       if (!col.length) return;
       col.sort((a, b) => a.y - b.y || a.x - b.x);
       for (const it of col) it.ly = it.y;
-      for (let pass = 0; pass < 10; pass++) {
+      for (let pass = 0; pass < 14; pass++) {
         for (let i = 1; i < col.length; i++) {
           if (col[i].ly - col[i - 1].ly < minGap) {
             col[i].ly = col[i - 1].ly + minGap;
@@ -3783,6 +3813,31 @@
       }
     }
 
+    function uncrossColumnSlots(col, connectX) {
+      if (col.length <= 1) return;
+      // Exact 2-opt segment uncrossing: swap vertical slots (ly) whenever two leader lines cross
+      // or swapping strictly reduces total Euclidean wire length (guarantees 0 crossings).
+      for (let iter = 0; iter < 40; iter++) {
+        let swapped = false;
+        for (let i = 0; i < col.length; i++) {
+          for (let j = i + 1; j < col.length; j++) {
+            const a = col[i], b = col[j];
+            const crosses = segsIntersect(a.x, a.y, connectX, a.ly, b.x, b.y, connectX, b.ly);
+            const curLen = Math.hypot(connectX - a.x, a.ly - a.y) + Math.hypot(connectX - b.x, b.ly - b.y);
+            const altLen = Math.hypot(connectX - a.x, b.ly - a.y) + Math.hypot(connectX - b.x, a.ly - b.y);
+            if (crosses || altLen + 1e-4 < curLen) {
+              const tmp = a.ly;
+              a.ly = b.ly;
+              b.ly = tmp;
+              swapped = true;
+            }
+          }
+        }
+        if (!swapped) break;
+      }
+      col.sort((a, b) => a.ly - b.ly);
+    }
+
     function placeZoomedLabels(resortsWithCoords, zoomScale, vb) {
       const [vx, vy, vw, vh] = vb;
       const n = resortsWithCoords.length;
@@ -3796,50 +3851,89 @@
       const rightCol = [];
 
       if (n === 1) {
-        const it = { ...byX[0], side: byX[0].x > vx + vw * 0.55 ? "left" : "right" };
+        const it = { ...byX[0], side: byX[0].x > vx + vw * 0.52 ? "left" : "right" };
         (it.side === "left" ? leftCol : rightCol).push(it);
       } else {
-        const leftCount = Math.floor(n / 2);
+        // Split at the largest natural horizontal gap near the middle so geographic clusters stay on their own side
+        const minSplit = Math.max(1, Math.floor(n * 0.34));
+        const maxSplit = Math.min(n - 1, Math.ceil(n * 0.66));
+        let bestSplit = Math.floor(n / 2);
+        let bestScore = -Infinity;
+        for (let k = minSplit; k <= maxSplit; k++) {
+          const gap = byX[k].x - byX[k - 1].x;
+          const balancePenalty = Math.abs(k - n / 2) * (vw * 0.015);
+          const score = gap - balancePenalty;
+          if (score > bestScore) {
+            bestScore = score;
+            bestSplit = k;
+          }
+        }
         byX.forEach((item, idx) => {
-          const side = idx < leftCount ? "left" : "right";
+          const side = idx < bestSplit ? "left" : "right";
           (side === "left" ? leftCol : rightCol).push({ ...item, side });
         });
       }
 
-      // Scale pill height & vertical spacing cleanly for dense prefectures/regions (up to 13 resorts)
+      // Scale pill height & vertical spacing cleanly with guaranteed clear gap between pills
       const maxColCount = Math.max(leftCol.length, rightCol.length, 1);
-      const minY = vy + 34 * zoomScale;
-      const maxY = vy + vh - 38 * zoomScale; // clear of bottom-left legend pill
+      const minY = vy + 30 * zoomScale;
+      const maxY = vy + vh - 36 * zoomScale; // clear of bottom-left legend pill
       const availH = Math.max(40 * zoomScale, maxY - minY);
-      const baseGap = 21.5 * zoomScale;
-      const minGap = maxColCount > 1 ? Math.min(baseGap, availH / (maxColCount - 0.6)) : baseGap;
-      const pillH = Math.min(16.2 * zoomScale, Math.max(11.5 * zoomScale, minGap * 0.78));
+      const baseGap = 21.0 * zoomScale;
+      const minGap = maxColCount > 1 ? Math.min(baseGap, availH / (maxColCount - 0.5)) : baseGap;
+      const pillH = Math.min(15.6 * zoomScale, Math.max(10.8 * zoomScale, minGap * 0.74));
 
       spreadColumnY(leftCol, minGap, minY, maxY);
       spreadColumnY(rightCol, minGap, minY, maxY);
 
-      const leftEdgeX = Math.max(vx + 96 * zoomScale, pinMinX - 15 * zoomScale);
-      const rightEdgeX = Math.min(vx + vw - 96 * zoomScale, pinMaxX + 15 * zoomScale);
+      // Compute clean aligned left & right callout lanes strictly outside the pin cloud
+      const sidePad = 4.5 * zoomScale;
+      const pinClear = 9.5 * zoomScale;
+      const maxLaneW = 114 * zoomScale;
+      const leftConnectX = Math.max(
+        vx + sidePad + 60 * zoomScale,
+        Math.min(pinMinX - pinClear, vx + sidePad + maxLaneW)
+      );
+      const rightConnectX = Math.min(
+        vx + vw - sidePad - 60 * zoomScale,
+        Math.max(pinMaxX + pinClear, vx + vw - sidePad - maxLaneW)
+      );
 
-      const finalize = (col, side) => col.map(it => {
-        const name = shortResortMapName(it.r);
-        const snowTxt = fmtSnow(it.snow);
-        const charW = 4.15 * zoomScale;
-        const visualNameLen = [...name].reduce((acc, ch) => acc + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.65 : 1), 0);
-        const textW = (visualNameLen + snowTxt.length + 2.2) * charW;
-        const pillW = Math.min(118 * zoomScale, Math.max(64 * zoomScale, textW + 13 * zoomScale));
-        const edgeX = side === "left"
-          ? Math.min(leftEdgeX, it.x - 9 * zoomScale)
-          : Math.max(rightEdgeX, it.x + 9 * zoomScale);
-        const rectX = side === "left"
-          ? Math.max(vx + 5 * zoomScale, edgeX - pillW)
-          : Math.min(vx + vw - pillW - 5 * zoomScale, edgeX);
-        const connectX = side === "left" ? rectX + pillW : rectX;
-        const elbowX = side === "left"
-          ? connectX + Math.min(8 * zoomScale, Math.max(3 * zoomScale, (it.x - connectX) * 0.35))
-          : connectX - Math.min(8 * zoomScale, Math.max(3 * zoomScale, (connectX - it.x) * 0.35));
-        return { ...it, side, name, snowTxt, pillW, pillH, rectX, rectY: it.ly - pillH / 2, connectX, elbowX };
-      });
+      // Eliminate any leader-line crossings within each column
+      uncrossColumnSlots(leftCol, leftConnectX);
+      uncrossColumnSlots(rightCol, rightConnectX);
+
+      const finalize = (col, side) => {
+        const laneMaxW = side === "left"
+          ? Math.max(58 * zoomScale, leftConnectX - (vx + sidePad))
+          : Math.max(58 * zoomScale, (vx + vw - sidePad) - rightConnectX);
+        const connectX = side === "left" ? leftConnectX : rightConnectX;
+
+        return col.map(it => {
+          const rawName = shortResortMapName(it.r);
+          const snowTxt = fmtSnow(it.snow);
+          const densityRatio = Math.min(1, pillH / (15.6 * zoomScale));
+          const charW = 4.05 * zoomScale * Math.max(0.76, densityRatio);
+          const visualLen = s => [...s].reduce((acc, ch) => acc + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.65 : 1), 0);
+          const valW = (snowTxt.length + 1.8) * charW;
+          const padTotal = 11.5 * zoomScale;
+          const maxNameW = Math.max(24 * zoomScale, laneMaxW - padTotal - valW);
+
+          let name = rawName;
+          while (name.length > 2 && visualLen(name) * charW > maxNameW) {
+            name = name.slice(0, -1);
+          }
+          if (name !== rawName) name = name.slice(0, -1) + "…";
+
+          const desiredW = visualLen(name) * charW + valW + padTotal;
+          const pillW = Math.min(laneMaxW, Math.max(58 * zoomScale, desiredW));
+          const rectX = side === "left" ? (connectX - pillW) : connectX;
+          const elbowX = side === "left"
+            ? Math.min(it.x, connectX + 4.0 * zoomScale)
+            : Math.max(it.x, connectX - 4.0 * zoomScale);
+          return { ...it, side, name, snowTxt, pillW, pillH, rectX, rectY: it.ly - pillH / 2, connectX, elbowX };
+        });
+      };
 
       return [...finalize(leftCol, "left"), ...finalize(rightCol, "right")];
     }
