@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 PAST_DAYS = 3
-FORECAST_DAYS = 7
+FORECAST_DAYS = 14
 USER_AGENT = "JapanSnowForecast/3.0 (https://github.com/jason33254/snow-forecast)"
 JST = timezone(timedelta(hours=9))
 
@@ -636,13 +636,22 @@ def main():
             valid = [v for v in seq if v is not None]
             return round(sum(valid), 1) if valid else None
 
+        fcst_7_end = min(n_days, past_days + 7)
         past_snow = consensus_snow[:past_days]
-        fcst_snow = consensus_snow[past_days:]
-        fcst_depth = all_depth_cm[past_days:]
+        fcst_snow_7d = consensus_snow[past_days:fcst_7_end]
+        fcst_snow_14d = consensus_snow[past_days:]
+        fcst_depth = all_depth_cm[past_days:fcst_7_end]
         depth_7d_max = max([base_depth_cm] + fcst_depth) if fcst_depth else base_depth_cm
 
         totals_by_model = {
-            "consensus": sum_optional(fcst_snow),
+            "consensus": sum_optional(fcst_snow_7d),
+            "jma": sum_optional(jma_snow[past_days:fcst_7_end]),
+            "ecmwf": sum_optional(ecmwf_snow[past_days:fcst_7_end]),
+            "gfs": sum_optional(gfs_snow[past_days:fcst_7_end]),
+            "metno": sum_optional(metno_snow[past_days:fcst_7_end]),
+        }
+        totals_14d_by_model = {
+            "consensus": sum_optional(fcst_snow_14d),
             "jma": sum_optional(jma_snow[past_days:]),
             "ecmwf": sum_optional(ecmwf_snow[past_days:]),
             "gfs": sum_optional(gfs_snow[past_days:]),
@@ -659,8 +668,10 @@ def main():
                 "metno": metno_snow,
             },
             "totals_7d_by_model": totals_by_model,
+            "totals_14d_by_model": totals_14d_by_model,
             "past_72h_cm": sum_optional(past_snow) or 0.0,
             "total_7d_cm": totals_by_model["consensus"] or 0.0,
+            "total_14d_cm": totals_14d_by_model["consensus"] or 0.0,
             "base_depth_cm": base_depth_cm,
             "all_daily_depth_cm": all_depth_cm,
             "depth_7d_max_cm": depth_7d_max,

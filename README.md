@@ -1,6 +1,6 @@
-# Japan Ski Resorts — Multi-Source Past 72h & 7-Day Snow Forecast
+# Japan Ski Resorts — Multi-Source Past 72h, 72h Hourly & 7/14-Day Snow Forecast
 
-Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, 7-day forecast, and snowpack depth tracker across **210 ski resorts in 20 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
+Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, **72-hour hourly**, **7-day & 14-day forecast**, and snowpack depth tracker across **210 ski resorts in 20 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
 
 **Live Site**: https://jason33254.github.io/snow-forecast/
 
