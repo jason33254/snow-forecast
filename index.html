@@ -7848,6 +7848,8 @@
       const pDays = state.pastDays;
       const pastTag = state.lang === "zh" ? "實績" : state.lang === "ja" ? "実績" : "Past";
       const todayTag = state.lang === "zh" ? "今日" : state.lang === "ja" ? "今日" : "Today";
+      const fmtDayNumTag = (dayNum) =>
+        state.lang === "zh" ? `第${dayNum}天` : state.lang === "ja" ? `${dayNum}日目` : `Day ${dayNum}`;
 
       const extendedTabsHtml = `
         <button type="button" data-chart-mode="hourly72" class="seg-btn ${activeChartMode === "hourly72" ? "active" : ""}" style="padding:4px 9px;">
@@ -7881,7 +7883,7 @@
           const isToday = i === pDays;
           const snow = r.all_daily_snow_cm[i];
           const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
-          const fcstTagTxt = state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow;
+          const fcstTagTxt = fmtDayNumTag((i - pDays) + 1);
           const tagHtml = isPast
             ? `<span class="day-tag past">${pastTag}</span>`
             : isToday
@@ -8045,7 +8047,7 @@
           const allIdx = pDays + i;
           const tagHtml = i === 0
             ? `<span class="day-tag today">${todayTag}</span>`
-            : `<span class="day-tag fcst"${i >= 9 ? ' style="color:var(--combined);"' : ""}>${state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow}</span>`;
+            : `<span class="day-tag fcst"${i >= 9 ? ' style="color:var(--combined);"' : ""}>${fmtDayNumTag(i + 1)}</span>`;
           return `
             <div class="day-card ${isPeak ? "is-peak" : ""}" ${!hasV ? 'style="opacity:0.55;"' : ""}>
               ${tagHtml}
