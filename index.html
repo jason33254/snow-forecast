@@ -660,9 +660,33 @@
     @media (max-width: 640px) { .map-stage { min-height: 320px; } }
 
     #japan-map-svg {
+      position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
       max-height: 500px;
+      display: block;
+      user-select: none;
+    }
+    .map-windy-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+      display: block;
+    }
+    .japan-map-pins-svg {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 100%;
+      max-height: 500px;
+      z-index: 6;
+      pointer-events: none;
       display: block;
       user-select: none;
     }
@@ -682,6 +706,7 @@
     }
     .map-pin {
       cursor: pointer;
+      pointer-events: auto;
     }
     .map-pin-circle {
       transition: r 150ms ease, opacity 150ms ease;
@@ -691,6 +716,7 @@
     }
     .map-label-group {
       cursor: pointer;
+      pointer-events: auto;
     }
 
     /* Floating Map Overlay Controls */
@@ -752,6 +778,13 @@
       width: 12px;
       height: 8px;
       border-radius: 2px;
+    }
+    .windy-legend-bar {
+      display: inline-block;
+      width: 84px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--border-strong) 70%, transparent);
     }
 
     /* Floating Top-Right Playback HUD */
@@ -1060,6 +1093,45 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+    .hud-subtime {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-left: 4px;
+      opacity: 0.92;
+    }
+    .anim-windy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .anim-windy-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .anim-windy-btn.active {
+      background: color-mix(in srgb, #38bdf8 18%, var(--surface));
+      color: #38bdf8;
+      border-color: color-mix(in srgb, #38bdf8 55%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, #38bdf8 22%, transparent);
+    }
+    [data-theme="light"] .anim-windy-btn.active {
+      background: color-mix(in srgb, #0284c7 14%, var(--surface));
+      color: #0369a1;
+      border-color: color-mix(in srgb, #0284c7 48%, transparent);
     }
     .anim-speed-btn {
       height: 28px;
@@ -2608,7 +2680,7 @@
             </div>
           </div>
 
-          <!-- SVG Map Canvas -->
+          <!-- SVG Map Canvas + Live Snow-Windy Atmospheric Layer -->
           <div class="map-stage" id="map-stage">
             <div class="map-overlay-top-left" id="map-back-wrap"></div>
 
@@ -2616,6 +2688,8 @@
             <div id="map-anim-hud" class="map-anim-hud hidden" aria-live="polite"></div>
 
             <svg id="japan-map-svg" viewBox="0 0 600 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive prefecture map of Japan ski resorts"></svg>
+            <canvas id="map-windy-canvas" class="map-windy-canvas hidden" aria-hidden="true"></canvas>
+            <svg id="japan-map-pins-svg" class="japan-map-pins-svg" viewBox="0 0 600 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
 
             <!-- Compact Legend -->
             <div class="map-legend-overlay" id="map-legend">
@@ -2655,6 +2729,10 @@
                 <button type="button" data-anim-mode="cum" class="seg-btn" data-i18n="animCum">Accum</button>
                 <button type="button" data-anim-mode="depth" class="seg-btn" data-i18n="animDepth">Depth</button>
               </div>
+              <button type="button" id="map-anim-windy" class="anim-windy-btn" aria-pressed="false" title="Windy-style snow radar & flowing wind streamlines">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+                <span data-i18n="animWindy">Windy</span>
+              </button>
               <button type="button" id="map-anim-speed" class="anim-speed-btn num" title="Playback speed">1×</button>
               <button type="button" id="map-anim-exit" class="anim-exit-btn hidden" title="Exit playback" aria-label="Exit playback">×</button>
             </div>
@@ -3928,7 +4006,9 @@
       mapAnim: {
         active: false,
         playing: false,
+        windy: true,
         frameIdx: SNAPSHOT_META.past_days || 3,
+        frameFloat: SNAPSHOT_META.past_days || 3,
         mode: "daily",             // "daily" | "cum" | "depth"
         speedIdx: 1,               // 0: 0.5x | 1: 1x | 2: 2x
         timerId: null
@@ -3982,6 +4062,7 @@
         animExit: "Exit playback",
         animNoData: "No data",
         animPeak: "Top",
+        animWindy: "Windy",
         rankingTitle: "Snowfall Ranking & Daily Matrix",
         rankingSub: "Resort Snowfall Breakdown",
         searchPlaceholder: "Search resort or prefecture...",
@@ -4099,6 +4180,7 @@
         animExit: "再生終了",
         animNoData: "データなし",
         animPeak: "最多",
+        animWindy: "風雪流",
         rankingTitle: "降雪ランキング・日別マトリクス",
         rankingSub: "スキー場別 日別降雪量一覧",
         searchPlaceholder: "スキー場・都道府県を検索...",
@@ -4216,6 +4298,7 @@
         animExit: "結束動態",
         animNoData: "無資料",
         animPeak: "最多",
+        animWindy: "風雪流",
         rankingTitle: "降雪排行榜與每日矩陣",
         rankingSub: "各雪場每日降雪明細",
         searchPlaceholder: "搜尋滑雪場或都道府縣...",
@@ -4676,6 +4759,7 @@
 
     function animateViewBox(targetVb) {
       const svg = document.getElementById("japan-map-svg");
+      const pinsSvg = document.getElementById("japan-map-pins-svg");
       if (!svg) return;
       if (state.zoomAnimId) cancelAnimationFrame(state.zoomAnimId);
 
@@ -4689,7 +4773,10 @@
         const e = 1 - Math.pow(1 - t, 3);
         const cur = startVb.map((v, i) => v + (targetVb[i] - v) * e);
         state.currentViewBox = cur;
-        svg.setAttribute("viewBox", cur.map(n => n.toFixed(2)).join(" "));
+        const vbStr = cur.map(n => n.toFixed(2)).join(" ");
+        svg.setAttribute("viewBox", vbStr);
+        if (pinsSvg) pinsSvg.setAttribute("viewBox", vbStr);
+        if (state.mapAnim.active && state.mapAnim.windy) markWindyDirty(true);
         if (t < 1) {
           state.zoomAnimId = requestAnimationFrame(step);
         } else {
@@ -5499,12 +5586,12 @@
     }
 
     // =========================================================================
-    // 8B. 17-DAY INTERACTIVE SNOW MAP PLAYBACK ENGINE
+    // 8B. 17-DAY SNOW-WINDY ATMOSPHERIC MAP & SMOOTH PLAYBACK ENGINE
     // =========================================================================
     const MAP_ANIM_SPEEDS = [
-      { label: "0.5×", ms: 1400 },
-      { label: "1×", ms: 850 },
-      { label: "2×", ms: 450 }
+      { label: "0.5×", daysPerSec: 0.45 },
+      { label: "1×",   daysPerSec: 0.85 },
+      { label: "2×",   daysPerSec: 1.70 }
     ];
 
     function getDefaultAnimStartIdx() {
@@ -5556,6 +5643,40 @@
       }
       const arr = r.all_daily_snow_17d_cm || [];
       return idx < arr.length ? Number(arr[idx]) || 0 : 0;
+    }
+
+    function getMapResortValInterp(r, frameFloat, mode) {
+      const total = Math.max(1, state.allDates.length);
+      const clamped = Math.max(0, Math.min(total - 1, frameFloat));
+      const i0 = Math.floor(clamped);
+      const i1 = Math.min(total - 1, i0 + 1);
+      const frac = clamped - i0;
+      const v0 = getMapResortVal(r, i0, mode);
+      if (i0 === i1 || frac < 0.001) return v0;
+      const v1 = getMapResortVal(r, i1, mode);
+      if (v0 === null && v1 === null) return null;
+      if (v0 === null) return v1 * frac;
+      if (v1 === null) return v0 * (1 - frac);
+      // In Accum mode crossing Past->Today boundary, avoid artificial drop fade
+      if (mode === "cum" && i0 === state.pastDays - 1 && i1 === state.pastDays) {
+        return frac < 0.5 ? v0 : v1;
+      }
+      return v0 * (1 - frac) + v1 * frac;
+    }
+
+    function getMapResortWindInterp(r, frameFloat) {
+      const arr = r.all_wind_kmh || [];
+      if (!arr.length) return 18;
+      const maxIdx = arr.length - 1;
+      const clamped = Math.max(0, Math.min(maxIdx, frameFloat));
+      const i0 = Math.floor(clamped);
+      const i1 = Math.min(maxIdx, i0 + 1);
+      const frac = clamped - i0;
+      const w0 = Number(arr[i0]);
+      const w1 = Number(arr[i1]);
+      const a = Number.isFinite(w0) ? w0 : 18;
+      const b = Number.isFinite(w1) ? w1 : a;
+      return a * (1 - frac) + b * frac;
     }
 
     function getMapResortNum(r) {
@@ -5642,32 +5763,521 @@
       return `${modeLbl} · ${info.short}`;
     }
 
-    function restartMapAnimTimer() {
+    // -------------------------------------------------------------------------
+    // Windy-Style Continuous Color Ramps & 60 FPS Atmospheric Canvas Engine
+    // -------------------------------------------------------------------------
+    const WINDY_RAMPS = {
+      daily: [
+        [0.00, 125, 211, 252, 0.00],
+        [0.06, 125, 211, 252, 0.24],
+        [0.20,  56, 189, 248, 0.48],
+        [0.42,  37,  99, 235, 0.64],
+        [0.68, 124,  58, 237, 0.74],
+        [0.88, 217,  70, 239, 0.80],
+        [1.00, 248, 224, 255, 0.85]
+      ],
+      cum: [
+        [0.00, 103, 232, 249, 0.00],
+        [0.06, 103, 232, 249, 0.24],
+        [0.22,  14, 165, 233, 0.48],
+        [0.46,  79,  70, 229, 0.64],
+        [0.72, 168,  85, 247, 0.74],
+        [0.92, 236,  72, 153, 0.80],
+        [1.00, 253, 230, 250, 0.86]
+      ],
+      depth: [
+        [0.00, 110, 231, 183, 0.00],
+        [0.08,  52, 211, 153, 0.24],
+        [0.26,  20, 184, 166, 0.46],
+        [0.52,   2, 132, 199, 0.62],
+        [0.78,  99, 102, 241, 0.72],
+        [1.00, 224, 242, 254, 0.82]
+      ]
+    };
+
+    const WINDY_LUTS = {};
+    function getWindyLut(mode) {
+      const key = WINDY_RAMPS[mode] ? mode : "daily";
+      if (WINDY_LUTS[key]) return WINDY_LUTS[key];
+      const stops = WINDY_RAMPS[key];
+      const lut = new Uint8ClampedArray(256 * 4);
+      for (let i = 0; i < 256; i++) {
+        const tVal = i / 255;
+        let s0 = stops[0], s1 = stops[stops.length - 1];
+        for (let k = 0; k < stops.length - 1; k++) {
+          if (tVal >= stops[k][0] && tVal <= stops[k + 1][0]) {
+            s0 = stops[k];
+            s1 = stops[k + 1];
+            break;
+          }
+        }
+        const span = Math.max(1e-6, s1[0] - s0[0]);
+        const f = Math.max(0, Math.min(1, (tVal - s0[0]) / span));
+        lut[i * 4]     = Math.round(s0[1] + (s1[1] - s0[1]) * f);
+        lut[i * 4 + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * f);
+        lut[i * 4 + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * f);
+        lut[i * 4 + 3] = Math.round((s0[4] + (s1[4] - s0[4]) * f) * 255);
+      }
+      WINDY_LUTS[key] = lut;
+      return lut;
+    }
+
+    function getWindyLegendGradient(mode) {
+      if (mode === "cum") {
+        return "linear-gradient(90deg, rgba(103,232,249,0.28) 0%, #0ea5e9 28%, #4f46e5 56%, #a855f7 80%, #ec4899 100%)";
+      }
+      if (mode === "depth") {
+        return "linear-gradient(90deg, rgba(52,211,153,0.28) 0%, #14b8a6 30%, #0284c7 62%, #6366f1 84%, #e0f2fe 100%)";
+      }
+      return "linear-gradient(90deg, rgba(125,211,252,0.28) 0%, #38bdf8 24%, #2563eb 50%, #7c3aed 76%, #d946ef 94%, #fdf4ff 100%)";
+    }
+
+    const WINDY_GRID_W = 140;
+    const WINDY_GRID_H = 126;
+
+    const windyCtrl = {
+      rafId: null,
+      lastTs: 0,
+      lastFieldTs: 0,
+      dirtyField: true,
+      width: 0,
+      height: 0,
+      dpr: 1,
+      snowGrid: new Float32Array(WINDY_GRID_W * WINDY_GRID_H),
+      windGrid: new Float32Array(WINDY_GRID_W * WINDY_GRID_H),
+      heatCanvas: null,
+      heatCtx: null,
+      heatImg: null,
+      trailCanvas: null,
+      trailCtx: null,
+      particles: [],
+      flakes: [],
+      resortSvgCoords: null,
+      lastProj: null
+    };
+
+    function ensureWindyResortCoords() {
+      if (windyCtrl.resortSvgCoords && windyCtrl.resortSvgCoords.length === state.resorts.length) {
+        return windyCtrl.resortSvgCoords;
+      }
+      windyCtrl.resortSvgCoords = state.resorts.map(r => projectLonLat(r.lon, r.lat));
+      return windyCtrl.resortSvgCoords;
+    }
+
+    function markWindyDirty(clearTrails = false) {
+      windyCtrl.dirtyField = true;
+      if (clearTrails && windyCtrl.trailCtx && windyCtrl.trailCanvas) {
+        windyCtrl.trailCtx.clearRect(0, 0, windyCtrl.trailCanvas.width, windyCtrl.trailCanvas.height);
+      }
+    }
+
+    function computeMapCanvasProjection(stage, svg, w, h) {
+      const stRect = stage.getBoundingClientRect();
+      const svgRect = svg.getBoundingClientRect();
+      const offX = svgRect.left - stRect.left;
+      const offY = svgRect.top - stRect.top;
+      const sw = svgRect.width || w;
+      const sh = svgRect.height || h;
+      const [vx, vy, vw, vh] = state.currentViewBox;
+      const scale = Math.min(sw / Math.max(1, vw), sh / Math.max(1, vh));
+      const padX = offX + (sw - vw * scale) / 2;
+      const padY = offY + (sh - vh * scale) / 2;
+      return { vx, vy, vw, vh, scale, padX, padY };
+    }
+
+    function initWindyParticles(w, h) {
+      const targetCount = w < 460 ? 220 : 380;
+      windyCtrl.particles = Array.from({ length: targetCount }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        age: Math.floor(Math.random() * 68),
+        maxAge: 42 + Math.floor(Math.random() * 44)
+      }));
+      const flakeCount = w < 460 ? 45 : 85;
+      windyCtrl.flakes = Array.from({ length: flakeCount }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.9 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function rebuildWindyField(w, h, proj) {
+      const gw = WINDY_GRID_W;
+      const gh = WINDY_GRID_H;
+      const size = gw * gh;
+      const sumSnow = new Float32Array(size);
+      const sumWind = new Float32Array(size);
+      const sumW = new Float32Array(size);
+      const maxInfluence = new Float32Array(size);
+
+      const coords = ensureWindyResortCoords();
+      const frameF = state.mapAnim.playing ? state.mapAnim.frameFloat : getMapAnimFrameIdx();
+      const mode = state.mapAnim.mode || "daily";
+      const globalMax = Math.max(1, getMapScaleMax());
+      const scaleInv = 1 / globalMax;
+
+      // Radius scales gracefully with zoom so storm bands stay smooth whether All Japan or zoomed Prefecture
+      const zoomFactor = Math.max(0.22, Math.min(1.0, proj.vw / 435));
+      const radPx = Math.max(24, Math.min(62, (36 / Math.pow(zoomFactor, 0.25)) * (w / 620)));
+      const radGX = Math.max(5, Math.ceil((radPx / Math.max(1, w)) * gw));
+      const radGY = Math.max(5, Math.ceil((radPx / Math.max(1, h)) * gh));
+      const inv2SigX = 1 / (2 * Math.pow(radGX * 0.48, 2));
+      const inv2SigY = 1 / (2 * Math.pow(radGY * 0.48, 2));
+
+      const pxToGx = gw / Math.max(1, w);
+      const pyToGy = gh / Math.max(1, h);
+
+      for (let i = 0; i < state.resorts.length; i++) {
+        const r = state.resorts[i];
+        const [sx, sy] = coords[i];
+        const px = proj.padX + (sx - proj.vx) * proj.scale;
+        const py = proj.padY + (sy - proj.vy) * proj.scale;
+        if (px < -radPx * 1.4 || px > w + radPx * 1.4 || py < -radPx * 1.4 || py > h + radPx * 1.4) {
+          continue;
+        }
+        const rawV = getMapResortValInterp(r, frameF, mode);
+        const normSnow = rawV === null ? 0 : Math.min(1, Math.max(0, rawV * scaleInv));
+        const windKmh = getMapResortWindInterp(r, frameF);
+        const normWind = Math.min(1.5, Math.max(0.35, windKmh / 24));
+
+        const gcx = px * pxToGx;
+        const gcy = py * pyToGy;
+        const x0 = Math.max(0, Math.floor(gcx - radGX));
+        const x1 = Math.min(gw - 1, Math.ceil(gcx + radGX));
+        const y0 = Math.max(0, Math.floor(gcy - radGY));
+        const y1 = Math.min(gh - 1, Math.ceil(gcy + radGY));
+
+        for (let gy = y0; gy <= y1; gy++) {
+          const dy = gy - gcy;
+          const rowOff = gy * gw;
+          for (let gx = x0; gx <= x1; gx++) {
+            const dx = gx - gcx;
+            // Slight WNW->ESE monsoon elongation so coastal snowbands blend seamlessly
+            const u = dx * 0.90 + dy * 0.43;
+            const v = -dx * 0.43 + dy * 0.90;
+            const d2 = (u * u) * (inv2SigX * 0.78) + (v * v) * (inv2SigY * 1.25);
+            if (d2 > 4.2) continue;
+            const wt = Math.exp(-d2);
+            const idx = rowOff + gx;
+            sumSnow[idx] += normSnow * wt;
+            sumWind[idx] += normWind * wt;
+            sumW[idx] += wt;
+            if (wt > maxInfluence[idx]) maxInfluence[idx] = wt;
+          }
+        }
+      }
+
+      if (!windyCtrl.heatCanvas) {
+        windyCtrl.heatCanvas = document.createElement("canvas");
+        windyCtrl.heatCanvas.width = gw;
+        windyCtrl.heatCanvas.height = gh;
+        windyCtrl.heatCtx = windyCtrl.heatCanvas.getContext("2d");
+        windyCtrl.heatImg = windyCtrl.heatCtx.createImageData(gw, gh);
+      }
+
+      const lut = getWindyLut(mode);
+      const data = windyCtrl.heatImg.data;
+      const isLight = state.theme === "light";
+      const alphaScale = isLight ? 0.96 : 0.86;
+
+      for (let i = 0; i < size; i++) {
+        const wSum = sumW[i];
+        if (wSum > 0.02) {
+          const avgSnow = sumSnow[i] / wSum;
+          const env = Math.min(1, maxInfluence[i] * 1.45);
+          // Perceptual gamma lift so light-to-moderate snowfall (2-6cm) reads clearly like Windy
+          const intensity = Math.pow(Math.min(1, avgSnow), 0.74) * env;
+          windyCtrl.snowGrid[i] = intensity;
+          windyCtrl.windGrid[i] = sumWind[i] / wSum;
+
+          const lutIdx = Math.min(255, Math.max(0, Math.round(intensity * 255))) * 4;
+          data[i * 4]     = lut[lutIdx];
+          data[i * 4 + 1] = lut[lutIdx + 1];
+          data[i * 4 + 2] = lut[lutIdx + 2];
+          data[i * 4 + 3] = Math.round(lut[lutIdx + 3] * alphaScale);
+        } else {
+          windyCtrl.snowGrid[i] = 0;
+          windyCtrl.windGrid[i] = 0.65;
+          data[i * 4 + 3] = 0;
+        }
+      }
+
+      windyCtrl.heatCtx.putImageData(windyCtrl.heatImg, 0, 0);
+      windyCtrl.dirtyField = false;
+    }
+
+    function sampleWindyField(px, py, w, h, timeSec) {
+      const gx = Math.max(0, Math.min(WINDY_GRID_W - 1, Math.floor((px / Math.max(1, w)) * WINDY_GRID_W)));
+      const gy = Math.max(0, Math.min(WINDY_GRID_H - 1, Math.floor((py / Math.max(1, h)) * WINDY_GRID_H)));
+      const idx = gy * WINDY_GRID_W + gx;
+      const snow = windyCtrl.snowGrid[idx] || 0;
+      const wind = windyCtrl.windGrid[idx] || 0.65;
+
+      // Synoptic Japan Winter Monsoon flow (WNW -> ESE) with organic atmospheric wave curvature
+      const nx = px / Math.max(1, w);
+      const ny = py / Math.max(1, h);
+      const wave = 0.24 * Math.sin(ny * 4.8 + nx * 2.1 - timeSec * 0.35)
+                 + 0.14 * Math.cos(nx * 5.2 - ny * 1.8 + timeSec * 0.22);
+      const angle = 0.42 + wave; // ~24 deg south-of-east (classic Siberian Sea-of-Japan winter flow)
+      const speed = (0.95 + wind * 1.25) * (0.88 + snow * 0.52);
+      return {
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        snow,
+        wind
+      };
+    }
+
+    function updateHudSubTime(frameFloat) {
+      const hudTimeEl = document.getElementById("hud-subtime");
+      if (!hudTimeEl) return;
+      const frac = Math.max(0, Math.min(0.99, frameFloat - Math.floor(frameFloat)));
+      const hh = Math.floor(frac * 4) * 6;
+      hudTimeEl.textContent = `${String(hh).padStart(2, "0")}:00`;
+    }
+
+    function windyAnimationTick(ts) {
+      const windyShouldRun = Boolean(state.mapAnim.active && state.mapAnim.windy && state.view === "explorer" && !document.hidden);
+      const canvas = document.getElementById("map-windy-canvas");
+      const stage = document.getElementById("map-stage");
+      const svg = document.getElementById("japan-map-svg");
+
+      if (!windyShouldRun || !canvas || !stage || !svg) {
+        windyCtrl.rafId = null;
+        return;
+      }
+
+      const dtSec = windyCtrl.lastTs ? Math.min(0.08, (ts - windyCtrl.lastTs) / 1000) : 0.016;
+      windyCtrl.lastTs = ts;
+
+      // Smooth continuous timeline progression when playing
+      if (state.mapAnim.playing) {
+        const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
+        const total = Math.max(1, state.allDates.length);
+        let nextF = (state.mapAnim.frameFloat || 0) + dtSec * spd.daysPerSec;
+        if (nextF >= total) nextF -= total;
+        state.mapAnim.frameFloat = nextF;
+        const nextDay = Math.min(total - 1, Math.floor(nextF));
+        if (nextDay !== state.mapAnim.frameIdx) {
+          state.mapAnim.frameIdx = nextDay;
+          renderJapanMap(false);
+        } else {
+          updateHudSubTime(nextF);
+        }
+        // Refresh continuous interpolated snowfield smoothly at ~20 Hz
+        if (ts - windyCtrl.lastFieldTs > 48) {
+          windyCtrl.dirtyField = true;
+          windyCtrl.lastFieldTs = ts;
+        }
+      }
+
+      // Sync canvas backing dimensions cleanly
+      const w = Math.round(stage.clientWidth);
+      const h = Math.round(stage.clientHeight);
+      if (w < 20 || h < 20) {
+        windyCtrl.rafId = requestAnimationFrame(windyAnimationTick);
+        return;
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (windyCtrl.width !== w || windyCtrl.height !== h || windyCtrl.dpr !== dpr) {
+        windyCtrl.width = w;
+        windyCtrl.height = h;
+        windyCtrl.dpr = dpr;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        if (!windyCtrl.trailCanvas) {
+          windyCtrl.trailCanvas = document.createElement("canvas");
+          windyCtrl.trailCtx = windyCtrl.trailCanvas.getContext("2d");
+        }
+        windyCtrl.trailCanvas.width = canvas.width;
+        windyCtrl.trailCanvas.height = canvas.height;
+        initWindyParticles(w, h);
+        windyCtrl.dirtyField = true;
+      }
+
+      const proj = computeMapCanvasProjection(stage, svg, w, h);
+      if (windyCtrl.dirtyField || !windyCtrl.lastProj ||
+          Math.abs(proj.vx - windyCtrl.lastProj.vx) > 0.05 ||
+          Math.abs(proj.vw - windyCtrl.lastProj.vw) > 0.05) {
+        rebuildWindyField(w, h, proj);
+        windyCtrl.lastProj = proj;
+      }
+
+      const ctx = canvas.getContext("2d");
+      const tCtx = windyCtrl.trailCtx;
+      const isLight = state.theme === "light";
+      const timeSec = ts * 0.001;
+
+      // 1) Fade previous streamline trails on offscreen trailCanvas for silky Windy comet tails
+      tCtx.save();
+      tCtx.setTransform(1, 0, 0, 1, 0, 0);
+      tCtx.globalCompositeOperation = "destination-in";
+      tCtx.fillStyle = "rgba(0, 0, 0, 0.89)";
+      tCtx.fillRect(0, 0, windyCtrl.trailCanvas.width, windyCtrl.trailCanvas.height);
+      tCtx.restore();
+
+      // 2) Step & stroke flowing winter-monsoon wind/snow streamlines
+      tCtx.save();
+      tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tCtx.globalCompositeOperation = "source-over";
+      tCtx.lineCap = "round";
+
+      for (let i = 0; i < windyCtrl.particles.length; i++) {
+        const p = windyCtrl.particles[i];
+        const f = sampleWindyField(p.x, p.y, w, h, timeSec);
+        const nx = p.x + f.vx;
+        const ny = p.y + f.vy;
+        p.age++;
+
+        if (p.age > p.maxAge || nx < -6 || nx > w + 6 || ny < -6 || ny > h + 6) {
+          p.x = Math.random() * w;
+          p.y = Math.random() * h;
+          p.age = 0;
+          continue;
+        }
+
+        // Smooth fade-in and fade-out at particle lifecycle ends
+        const lifeRatio = p.age / p.maxAge;
+        const lifeAlpha = Math.sin(lifeRatio * Math.PI);
+
+        if (f.snow >= 0.36) {
+          tCtx.strokeStyle = `rgba(255, 255, 255, ${(0.88 * lifeAlpha).toFixed(3)})`;
+          tCtx.lineWidth = 1.75;
+        } else if (f.snow >= 0.10) {
+          tCtx.strokeStyle = isLight
+            ? `rgba(240, 250, 255, ${(0.78 * lifeAlpha).toFixed(3)})`
+            : `rgba(205, 240, 255, ${(0.74 * lifeAlpha).toFixed(3)})`;
+          tCtx.lineWidth = 1.35;
+        } else {
+          tCtx.strokeStyle = isLight
+            ? `rgba(30, 64, 115, ${(0.22 * lifeAlpha).toFixed(3)})`
+            : `rgba(186, 224, 255, ${(0.28 * lifeAlpha).toFixed(3)})`;
+          tCtx.lineWidth = 0.95;
+        }
+
+        tCtx.beginPath();
+        tCtx.moveTo(p.x, p.y);
+        tCtx.lineTo(nx, ny);
+        tCtx.stroke();
+
+        p.x = nx;
+        p.y = ny;
+      }
+      tCtx.restore();
+
+      // 3) Composite onto visible #map-windy-canvas: smooth snow heatmap + drifting flurries + trails
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw smooth meteorological snowfield
+      if (windyCtrl.heatCanvas) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        if ("filter" in ctx) ctx.filter = "blur(4px)";
+        ctx.drawImage(windyCtrl.heatCanvas, 0, 0, canvas.width, canvas.height);
+        if ("filter" in ctx) ctx.filter = "none";
+      }
+
+      // Draw silky Windy wind & snow streamlines
+      ctx.drawImage(windyCtrl.trailCanvas, 0, 0);
+
+      // Draw subtle sparkling snow flurries strictly inside active snowbands
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (let i = 0; i < windyCtrl.flakes.length; i++) {
+        const fl = windyCtrl.flakes[i];
+        const f = sampleWindyField(fl.x, fl.y, w, h, timeSec);
+        fl.x += f.vx * 0.65;
+        fl.y += f.vy * 0.65 + 0.35;
+        if (fl.x > w + 4 || fl.y > h + 4 || fl.x < -4) {
+          fl.x = Math.random() * w;
+          fl.y = Math.random() * h;
+        }
+        if (f.snow > 0.16) {
+          const twinkle = 0.55 + 0.45 * Math.sin(timeSec * 4.5 + fl.phase);
+          const a = Math.min(0.92, f.snow * 1.15 * twinkle);
+          ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(fl.x, fl.y, fl.r * (0.85 + f.snow * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      windyCtrl.rafId = requestAnimationFrame(windyAnimationTick);
+    }
+
+    function syncWindyCanvasState() {
+      const canvas = document.getElementById("map-windy-canvas");
+      if (!canvas) return;
+      const shouldShow = Boolean(state.mapAnim.active && state.mapAnim.windy);
+      canvas.classList.toggle("hidden", !shouldShow);
+
+      if (shouldShow) {
+        markWindyDirty(false);
+        if (!windyCtrl.rafId) {
+          windyCtrl.lastTs = 0;
+          windyCtrl.rafId = requestAnimationFrame(windyAnimationTick);
+        }
+      } else {
+        if (windyCtrl.rafId) {
+          cancelAnimationFrame(windyCtrl.rafId);
+          windyCtrl.rafId = null;
+        }
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (windyCtrl.trailCtx && windyCtrl.trailCanvas) {
+          windyCtrl.trailCtx.clearRect(0, 0, windyCtrl.trailCanvas.width, windyCtrl.trailCanvas.height);
+        }
+      }
+    }
+
+    // Fallback discrete timer only when playing with Windy canvas explicitly toggled OFF
+    function restartFallbackAnimTimer() {
       if (state.mapAnim.timerId) {
         clearInterval(state.mapAnim.timerId);
         state.mapAnim.timerId = null;
       }
+      if (!state.mapAnim.playing || state.mapAnim.windy) return;
       const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
+      const intervalMs = Math.round(1000 / spd.daysPerSec);
       state.mapAnim.timerId = setInterval(() => {
-        if (!state.mapAnim.playing) return;
+        if (!state.mapAnim.playing || state.mapAnim.windy) {
+          clearInterval(state.mapAnim.timerId);
+          state.mapAnim.timerId = null;
+          return;
+        }
         const total = state.allDates.length || 1;
         state.mapAnim.frameIdx = (getMapAnimFrameIdx() + 1) % total;
+        state.mapAnim.frameFloat = state.mapAnim.frameIdx;
         renderJapanMap(false);
-      }, spd.ms);
+      }, intervalMs);
     }
 
     function startMapAnim() {
       if (!state.mapAnim.active) {
         state.mapAnim.active = true;
-        state.mapAnim.frameIdx = getDefaultAnimStartIdx();
+        const startIdx = getDefaultAnimStartIdx();
+        state.mapAnim.frameIdx = startIdx;
+        state.mapAnim.frameFloat = startIdx;
       }
       state.mapAnim.playing = true;
-      restartMapAnimTimer();
+      if (state.mapAnim.windy) {
+        if (state.mapAnim.timerId) {
+          clearInterval(state.mapAnim.timerId);
+          state.mapAnim.timerId = null;
+        }
+      } else {
+        restartFallbackAnimTimer();
+      }
+      markWindyDirty(false);
       renderJapanMap(false);
     }
 
     function pauseMapAnim() {
       state.mapAnim.playing = false;
+      state.mapAnim.frameFloat = getMapAnimFrameIdx();
       if (state.mapAnim.timerId) {
         clearInterval(state.mapAnim.timerId);
         state.mapAnim.timerId = null;
@@ -5677,6 +6287,7 @@
     function toggleMapAnimPlay() {
       if (state.mapAnim.playing) {
         pauseMapAnim();
+        markWindyDirty(false);
         renderMapAnimControls();
       } else {
         startMapAnim();
@@ -5686,6 +6297,7 @@
     function stopMapAnim(exitActive = true, rerender = true) {
       pauseMapAnim();
       if (exitActive) state.mapAnim.active = false;
+      syncWindyCanvasState();
       if (rerender) renderJapanMap(false);
     }
 
@@ -5694,10 +6306,15 @@
       pauseMapAnim();
       if (!state.mapAnim.active) {
         state.mapAnim.active = true;
-        state.mapAnim.frameIdx = getDefaultAnimStartIdx();
+        const startIdx = getDefaultAnimStartIdx();
+        state.mapAnim.frameIdx = startIdx;
+        state.mapAnim.frameFloat = startIdx;
       } else {
-        state.mapAnim.frameIdx = (getMapAnimFrameIdx() + delta + total) % total;
+        const nextIdx = (getMapAnimFrameIdx() + delta + total) % total;
+        state.mapAnim.frameIdx = nextIdx;
+        state.mapAnim.frameFloat = nextIdx;
       }
+      markWindyDirty(true);
       renderJapanMap(false);
     }
 
@@ -5708,6 +6325,7 @@
       const slider = document.getElementById("map-anim-slider");
       const sparkEl = document.getElementById("map-anim-sparkline");
       const statusEl = document.getElementById("map-anim-status");
+      const windyBtn = document.getElementById("map-anim-windy");
       const speedBtn = document.getElementById("map-anim-speed");
       const exitBtn = document.getElementById("map-anim-exit");
       if (!bar || !hud || !playBtn || !slider || !sparkEl) return;
@@ -5717,6 +6335,7 @@
       const pDays = state.pastDays || 3;
       const isActive = state.mapAnim.active;
       const isPlaying = state.mapAnim.playing;
+      const windyOn = Boolean(isActive && state.mapAnim.windy);
       const mode = state.mapAnim.mode || "daily";
       const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
 
@@ -5730,6 +6349,12 @@
       playBtn.innerHTML = `${playIcon}<span>${isPlaying ? t("animPause") : t("animPlay")}</span>`;
       playBtn.classList.toggle("playing", isPlaying);
       playBtn.setAttribute("aria-pressed", String(isPlaying));
+
+      // Windy flow toggle button
+      if (windyBtn) {
+        windyBtn.classList.toggle("active", windyOn);
+        windyBtn.setAttribute("aria-pressed", String(windyOn));
+      }
 
       // Slider range & value
       slider.min = "0";
@@ -5761,6 +6386,7 @@
         if (best !== null && best > sparkMax) sparkMax = best;
       }
 
+      sparkEl.style.gridTemplateColumns = `repeat(${total}, minmax(0, 1fr))`;
       sparkEl.innerHTML = dayPeaks.map((v, dIdx) => {
         const isPast = dIdx < pDays;
         const isToday = dIdx === pDays;
@@ -5789,6 +6415,8 @@
             pauseMapAnim();
             state.mapAnim.active = true;
             state.mapAnim.frameIdx = targetIdx;
+            state.mapAnim.frameFloat = targetIdx;
+            markWindyDirty(true);
             renderJapanMap(false);
           }
         });
@@ -5855,6 +6483,10 @@
         ? `<div class="hud-peak"><span>${t("animPeak")}: ${shortResortMapName(topR)}</span> <strong class="num" style="color:${tone};">${fmtMapVal(topVal)}</strong></div>`
         : "";
 
+      const subTimeHtml = (isPlaying && windyOn)
+        ? `<span id="hud-subtime" class="hud-subtime num">00:00</span>`
+        : "";
+
       hud.innerHTML = `
         <div class="hud-top">
           <span class="hud-dot ${isPlaying ? "pulsing" : ""}" style="background:${tone};"></span>
@@ -5862,7 +6494,7 @@
           ${covHtml}
         </div>
         <div class="hud-date-row">
-          <span class="hud-date num">${curInfo.short} (${getDowLabel(curInfo)})</span>
+          <span class="hud-date num">${curInfo.short} (${getDowLabel(curInfo)}) ${subTimeHtml}</span>
           <span class="hud-mode-tag">${modeLbl}</span>
         </div>
         ${peakLine}
@@ -5871,10 +6503,13 @@
 
     function renderJapanMap(applyViewBoxDirectly = true) {
       const svg = document.getElementById("japan-map-svg");
+      const pinsSvg = document.getElementById("japan-map-pins-svg");
       const vb = state.targetViewBox;
       if (applyViewBoxDirectly) {
         state.currentViewBox = [...vb];
-        svg.setAttribute("viewBox", vb.map(n => n.toFixed(2)).join(" "));
+        const vbStr = vb.map(n => n.toFixed(2)).join(" ");
+        svg.setAttribute("viewBox", vbStr);
+        if (pinsSvg) pinsSvg.setAttribute("viewBox", vbStr);
       }
 
       const activeScope = getActiveMapScope();
@@ -5886,6 +6521,7 @@
       const globalMax = getMapScaleMax();
       const tone = getMapActiveTone();
       const activeTitle = getMapActiveTitle();
+      const windyOn = Boolean(state.mapAnim.active && state.mapAnim.windy);
 
       const getPrefTopVal = resorts => {
         let best = null;
@@ -6053,12 +6689,18 @@
         });
       }
 
-      // Update Legend Overlay
+      // Update Legend Overlay (Windy continuous meteorological gradient bar when Windy mode is active)
       document.getElementById("map-legend-title").textContent = activeTitle;
       document.getElementById("map-legend-max").textContent = fmtMapVal(globalMax);
-      document.getElementById("map-legend-swatches").innerHTML = [16, 30, 48, 66].map(p =>
-        `<span class="legend-swatch" style="background:color-mix(in srgb, ${tone} ${p}%, var(--map-land));"></span>`
-      ).join("");
+      const swatchWrap = document.getElementById("map-legend-swatches");
+      if (windyOn) {
+        const grad = getWindyLegendGradient(state.mapAnim.mode);
+        swatchWrap.innerHTML = `<span class="windy-legend-bar" style="background:${grad};"></span>`;
+      } else {
+        swatchWrap.innerHTML = [16, 30, 48, 66].map(p =>
+          `<span class="legend-swatch" style="background:color-mix(in srgb, ${tone} ${p}%, var(--map-land));"></span>`
+        ).join("");
+      }
 
       // 1) Draw all 46 Prefecture Polygons
       const strokeW = (0.9 * zoomScale).toFixed(2);
@@ -6082,12 +6724,19 @@
 
         if (hasResorts) {
           const prefMax = getPrefTopVal(sp.resorts);
-          fill = getPrefChoroplethFill(prefMax, globalMax, isSel);
+          // When Windy atmospheric heatmap is active, keep terrain base subtle so glowing snowbands stand out cleanly
+          if (windyOn) {
+            fill = isSel
+              ? `color-mix(in srgb, ${tone} 16%, var(--map-land))`
+              : `color-mix(in srgb, ${tone} 8%, var(--map-land))`;
+          } else {
+            fill = getPrefChoroplethFill(prefMax, globalMax, isSel);
+          }
           if (isSel) {
             stroke = tone;
             sw = activeStrokeW;
           } else {
-            stroke = `color-mix(in srgb, ${tone} 35%, var(--map-land-stroke))`;
+            stroke = `color-mix(in srgb, ${tone} ${windyOn ? 42 : 35}%, var(--map-land-stroke))`;
           }
         }
 
@@ -6320,8 +6969,16 @@
         }
       }
 
-      // Layer order: prefectures -> watermarks -> leader lines -> pins (always clickable!) -> margin pills
-      svg.innerHTML = prefsHtml + prefLabelsHtml + leadersHtml + pinsHtml + labelsHtml;
+      // 3-layer stack:
+      // 1) Base SVG (#japan-map-svg): clickable prefectures + watermarks
+      // 2) Middle Canvas (#map-windy-canvas): live 60 FPS Windy snow heatmap + flowing streamlines
+      // 3) Top SVG (#japan-map-pins-svg): crisp leader lines, pins, and callout badges above the radar!
+      if (pinsSvg) {
+        svg.innerHTML = prefsHtml + prefLabelsHtml;
+        pinsSvg.innerHTML = leadersHtml + pinsHtml + labelsHtml;
+      } else {
+        svg.innerHTML = prefsHtml + prefLabelsHtml + leadersHtml + pinsHtml + labelsHtml;
+      }
 
       // Wire Prefecture hover & click
       const tooltip = document.getElementById("map-tooltip");
@@ -6375,8 +7032,9 @@
         });
       });
 
-      // Wire Resort Pin & Label hover & click
-      svg.querySelectorAll("[data-map-id]").forEach(el => {
+      // Wire Resort Pin & Label hover & click on the top overlay SVG
+      const pinRoot = pinsSvg || svg;
+      pinRoot.querySelectorAll("[data-map-id]").forEach(el => {
         const rid = el.getAttribute("data-map-id");
         const r = state.resorts.find(x => x.id === rid);
         if (!r) return;
@@ -6419,8 +7077,9 @@
         });
       });
 
-      // Keep Playback Bar & Floating HUD synced with active scope, model, language, and frame
+      // Keep Playback Bar, Floating HUD & Windy Snow Atmospheric Canvas synced
       renderMapAnimControls();
+      syncWindyCanvasState();
 
       // Build crisp 46-prefecture silhouette on Poster card once
       const posterSvg = document.getElementById("poster-bg-map");
@@ -8357,6 +9016,9 @@
         icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
       }
       try { localStorage.setItem("japan-snow-theme", theme); } catch (_) {}
+      if (typeof markWindyDirty === "function" && state.mapAnim && state.mapAnim.active && state.mapAnim.windy) {
+        markWindyDirty(true);
+      }
     }
 
     function selectResort(id, openModalOnMobile = false) {
@@ -8391,6 +9053,7 @@
       } else if (trailMapCtrl.map) {
         setTimeout(() => trailMapCtrl.map.invalidateSize(), 60);
       }
+      if (typeof syncWindyCanvasState === "function") syncWindyCanvasState();
     }
 
     function syncHeaderMeta() {
@@ -8478,7 +9141,10 @@
       if (!isNaN(idx)) {
         pauseMapAnim();
         state.mapAnim.active = true;
-        state.mapAnim.frameIdx = Math.max(0, Math.min(state.allDates.length - 1, idx));
+        const clamped = Math.max(0, Math.min(state.allDates.length - 1, idx));
+        state.mapAnim.frameIdx = clamped;
+        state.mapAnim.frameFloat = clamped;
+        markWindyDirty(true);
         renderJapanMap(false);
       }
     });
@@ -8489,22 +9155,44 @@
         state.mapAnim.mode = nextMode;
         if (!state.mapAnim.active) {
           state.mapAnim.active = true;
-          state.mapAnim.frameIdx = getDefaultAnimStartIdx();
+          const startIdx = getDefaultAnimStartIdx();
+          state.mapAnim.frameIdx = startIdx;
+          state.mapAnim.frameFloat = startIdx;
         }
+        markWindyDirty(true);
         renderJapanMap(false);
       });
     });
 
+    document.getElementById("map-anim-windy").addEventListener("click", () => {
+      if (!state.mapAnim.active) {
+        state.mapAnim.active = true;
+        state.mapAnim.windy = true;
+        const startIdx = getDefaultAnimStartIdx();
+        state.mapAnim.frameIdx = startIdx;
+        state.mapAnim.frameFloat = startIdx;
+        markWindyDirty(true);
+        renderJapanMap(false);
+      } else {
+        state.mapAnim.windy = !state.mapAnim.windy;
+        markWindyDirty(true);
+        renderJapanMap(false);
+      }
+    });
+
     document.getElementById("map-anim-speed").addEventListener("click", () => {
       state.mapAnim.speedIdx = (state.mapAnim.speedIdx + 1) % MAP_ANIM_SPEEDS.length;
-      if (state.mapAnim.playing) {
-        restartMapAnimTimer();
-      }
       renderMapAnimControls();
     });
 
     document.getElementById("map-anim-exit").addEventListener("click", () => {
       stopMapAnim(true, true);
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.mapAnim.active && state.mapAnim.windy) {
+        markWindyDirty(true);
+      }
     });
 
     document.getElementById("unit-metric").addEventListener("click", () => {
