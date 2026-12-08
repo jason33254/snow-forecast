@@ -1234,30 +1234,88 @@
     .pref-resort-tray {
       border-top: 1px solid var(--border);
       background: var(--surface-elevated);
-      padding: 12px 16px;
+      padding: 11px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+    }
+    .pref-resort-tray.is-folded {
+      padding: 10px 14px;
+      gap: 8px;
     }
     .tray-header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       font-size: 12px;
     }
     .tray-title {
       font-weight: 700;
       color: var(--text);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px 8px;
+      min-width: 0;
+    }
+    .tray-meta-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .tray-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .tray-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .tray-toggle-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-0.5px);
+    }
+    .tray-toggle-btn.is-open {
+      color: var(--text);
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+    .tray-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
     .tray-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
+    }
+    .tray-pills.is-expanded {
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
     .pref-resort-chip {
       display: inline-flex;
@@ -1292,6 +1350,15 @@
       border-radius: 6px;
       background: var(--bg-subtle);
       color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .pref-resort-tray { padding: 10px 12px; }
+      .tray-meta-pill { display: none; }
+      .tray-pills .pref-resort-chip { width: 100%; justify-content: space-between; }
+      .tray-pills.is-expanded { max-height: 280px; }
+      .region-pref-substrip { flex-wrap: nowrap !important; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
     }
 
     /* Quick Ski Prefecture Chips when viewing All Japan */
@@ -4000,6 +4067,10 @@
       mapTopN: 10,                 // default Top 10 resorts shown on map (draggable 5..N)
       mapShowAll: false,           // true when showing all resorts in current map scope
       mapRankBy: "snow",           // "snow" (snowfall amount) | "size" (vertical drop / resort size)
+      trayExpanded: false,         // folded by default (only selected resort shown)
+      trayRankBy: "snow",          // "snow" | "size" for unfolded resort tray
+      trayTopN: 10,                // default Top 10 in unfolded tray (draggable 5..N)
+      trayShowAll: false,          // true when showing all resorts in unfolded tray
       currentViewBox: [...ZOOM_PRESETS.all],
       targetViewBox: [...ZOOM_PRESETS.all],
       zoomAnimId: null,
@@ -6567,7 +6638,24 @@
       const hintEl = document.getElementById("map-hint-text");
 
       if (activeScope) {
-        const scopeResorts = [...activeScope.resorts].sort((a, b) => getMapResortNum(b) - getMapResortNum(a));
+        const getTrayVert = r => Math.max(0, (r.summit_m || 0) - (r.base_m || 0));
+        const sortTrayResorts = list => [...list].sort((a, b) => {
+          if (state.trayRankBy === "size") {
+            const dv = getTrayVert(b) - getTrayVert(a);
+            if (dv !== 0) return dv;
+            const ds = (b.summit_m || 0) - (a.summit_m || 0);
+            if (ds !== 0) return ds;
+            return getMapResortNum(b) - getMapResortNum(a);
+          }
+          const dw = getMapResortNum(b) - getMapResortNum(a);
+          if (dw !== 0) return dw;
+          const dd = (b.depth_7d_max_cm || 0) - (a.depth_7d_max_cm || 0);
+          if (dd !== 0) return dd;
+          return getTrayVert(b) - getTrayVert(a);
+        });
+
+        const scopeResorts = sortTrayResorts(activeScope.resorts);
+        const scopeCount = scopeResorts.length;
         const jmaB = activeScope.kind === "pref" ? state.jmaBulletins[activeScope.id] : null;
         const scopeTitle = state.lang === "en"
           ? activeScope.label
@@ -6576,7 +6664,7 @@
         crumb.innerHTML = `
           <button type="button" id="crumb-all-btn" class="crumb-link">${t("allJapan")}</button>
           <span style="color:var(--text-muted);">›</span>
-          <span class="crumb-active-pref">${scopeTitle} · ${scopeResorts.length} ${t("resortsUnit")}</span>
+          <span class="crumb-active-pref">${scopeTitle} · ${scopeCount} ${t("resortsUnit")}</span>
         `;
         document.getElementById("crumb-all-btn").addEventListener("click", () => selectPrefecture(null));
 
@@ -6599,7 +6687,7 @@
         // When viewing a multi-prefecture region, show quick prefecture drill-down chips inside the tray
         const drillLabel = state.lang === "zh" ? "縮放都道府縣：" : state.lang === "ja" ? "県別ズーム:" : "Zoom Prefecture:";
         const regionPrefChipsHtml = activeScope.kind === "region" ? `
-          <div class="region-pref-substrip">
+          <div class="region-pref-substrip thin-scroll">
             <span class="pref-quick-label" style="margin-right:2px;">${drillLabel}</span>
             ${activeScope.prefNames.map(pEn => {
               const sp = skiPrefMap.get(pEn);
@@ -6618,40 +6706,187 @@
           </div>
         ` : "";
 
+        const isExpanded = Boolean(state.trayExpanded);
+        const canFold = scopeCount > 1;
+        const toggleLbl = isExpanded
+          ? (state.lang === "zh" ? "收合" : state.lang === "ja" ? "折りたたむ" : "Fold")
+          : (state.lang === "zh" ? `展開 (${scopeCount})` : state.lang === "ja" ? `展開 (${scopeCount})` : `Unfold (${scopeCount})`);
+        const toggleChev = isExpanded
+          ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`
+          : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+        const computeTrayVisible = () => {
+          if (!state.trayExpanded) {
+            const selR = scopeResorts.find(r => r.id === state.selectedId) || scopeResorts[0];
+            return selR ? [selR] : [];
+          }
+          const lim = (scopeCount <= 5 || state.trayShowAll)
+            ? scopeCount
+            : Math.min(Math.max(5, state.trayTopN), scopeCount);
+          let vis = scopeResorts.slice(0, lim);
+          if (lim < scopeCount) {
+            const selR = scopeResorts.find(r => r.id === state.selectedId);
+            if (selR && !vis.some(r => r.id === selR.id)) {
+              vis = [selR, ...vis];
+            }
+          }
+          return vis;
+        };
+
+        const renderTrayPillsHtml = list => list.map(r => {
+          const active = r.id === state.selectedId;
+          const val = getMapResortVal(r);
+          const vert = getTrayVert(r);
+          const metricSub = state.trayRankBy === "size" && state.trayExpanded
+            ? `${getResortSubName(r)} · Δ${fmtElev(vert)} (${fmtElev(r.summit_m)})`
+            : `${getResortSubName(r)} · ${fmtElev(r.summit_m)}`;
+          return `
+            <button type="button" data-tray-resort="${r.id}" class="pref-resort-chip ${active ? "active" : ""}">
+              <div>
+                <div class="chip-name">${getResortTitle(r)}</div>
+                <div class="chip-en">${metricSub}</div>
+              </div>
+              <span class="chip-val" style="${val !== null && val > 0 ? `color:${tone};` : ""}">${fmtMapVal(val)}</span>
+            </button>
+          `;
+        }).join("");
+
+        const effectiveTrayLimit = (scopeCount <= 5 || state.trayShowAll)
+          ? scopeCount
+          : Math.min(Math.max(5, state.trayTopN), scopeCount);
+        const isTrayAll = effectiveTrayLimit >= scopeCount;
+        const trayBadgeTxt = isTrayAll
+          ? (state.lang === "zh" ? `全部 ${scopeCount}` : state.lang === "ja" ? `全 ${scopeCount}` : `All ${scopeCount}`)
+          : (state.lang === "zh" ? `前 ${effectiveTrayLimit} / ${scopeCount}` : state.lang === "ja" ? `上位 ${effectiveTrayLimit} / ${scopeCount}` : `Top ${effectiveTrayLimit} / ${scopeCount}`);
+        const trayAllTxt = isTrayAll
+          ? (state.lang === "zh" ? "前 10" : state.lang === "ja" ? "上位10" : "Top 10")
+          : t("mapAllBtn");
+        const traySortLbl = state.lang === "zh" ? "顯示雪場" : state.lang === "ja" ? "表示順" : "Display";
+
+        const trayFilterBarHtml = (isExpanded && canFold) ? `
+          <div class="tray-filter-bar" id="tray-filter-bar">
+            <div class="map-filter-left">
+              <span class="map-filter-label">${traySortLbl}</span>
+              <div class="segmented" id="tray-rank-switcher" style="padding:2px;">
+                <button type="button" data-tray-rank="snow" class="seg-btn ${state.trayRankBy === "snow" ? "active-subtle" : ""}">${t("mapRankSnow")}</button>
+                <button type="button" data-tray-rank="size" class="seg-btn ${state.trayRankBy === "size" ? "active-subtle" : ""}">${t("mapRankSize")}</button>
+              </div>
+            </div>
+            ${scopeCount > 5 ? `
+              <div class="map-filter-slider-wrap">
+                <span id="tray-topn-badge" class="map-topn-badge num">${trayBadgeTxt}</span>
+                <input type="range" id="tray-topn-slider" class="map-topn-slider" min="5" max="${scopeCount}" value="${effectiveTrayLimit}" step="1" aria-label="Number of ski resorts shown in tray" />
+                <button type="button" id="tray-topn-all-btn" class="map-all-chip ${isTrayAll ? "active" : ""}">${trayAllTxt}</button>
+              </div>
+            ` : ""}
+          </div>
+        ` : "";
+
+        const visibleTrayResorts = computeTrayVisible();
+
         quickStrip.classList.add("hidden");
         resortTray.classList.remove("hidden");
+        resortTray.classList.toggle("is-folded", !isExpanded);
         resortTray.innerHTML = `
           <div class="tray-header">
             <div class="tray-title">
               <span>${scopeTitle}</span>
-              <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeResorts.length} ${t("resortsUnit")}</span>
+              <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeCount} ${t("resortsUnit")}</span>
+              <span class="tray-meta-pill">${getSourceShort(state.weatherSource)} · ${activeTitle}</span>
             </div>
-            <span style="font-size:11.5px; color:var(--text-muted);">${getSourceShort(state.weatherSource)} · ${activeTitle}</span>
+            <div class="tray-header-right">
+              ${canFold ? `
+                <button type="button" id="btn-tray-toggle" class="tray-toggle-btn ${isExpanded ? "is-open" : ""}" aria-expanded="${isExpanded}">
+                  <span>${toggleLbl}</span>
+                  ${toggleChev}
+                </button>
+              ` : ""}
+            </div>
           </div>
           ${jmaHtml}
           ${regionPrefChipsHtml}
-          <div class="tray-pills">
-            ${scopeResorts.map(r => {
-              const active = r.id === state.selectedId;
-              const val = getMapResortVal(r);
-              return `
-                <button type="button" data-tray-resort="${r.id}" class="pref-resort-chip ${active ? "active" : ""}">
-                  <div>
-                    <div class="chip-name">${getResortTitle(r)}</div>
-                    <div class="chip-en">${getResortSubName(r)} · ${fmtElev(r.summit_m)}</div>
-                  </div>
-                  <span class="chip-val" style="${val !== null && val > 0 ? `color:${tone};` : ""}">${fmtMapVal(val)}</span>
-                </button>
-              `;
-            }).join("")}
+          ${trayFilterBarHtml}
+          <div id="tray-pills-wrap" class="tray-pills ${isExpanded ? "is-expanded thin-scroll" : "is-folded"}">
+            ${renderTrayPillsHtml(visibleTrayResorts)}
           </div>
         `;
-        resortTray.querySelectorAll("[data-tray-resort]").forEach(btn => {
-          btn.addEventListener("click", () => selectResort(btn.getAttribute("data-tray-resort"), window.innerWidth <= 1080));
-        });
+
+        const bindTrayChips = () => {
+          resortTray.querySelectorAll("[data-tray-resort]").forEach(btn => {
+            btn.addEventListener("click", () => selectResort(btn.getAttribute("data-tray-resort"), window.innerWidth <= 1080));
+          });
+        };
+        bindTrayChips();
+
         resortTray.querySelectorAll("[data-drill-pref]").forEach(btn => {
           btn.addEventListener("click", () => selectPrefecture(btn.getAttribute("data-drill-pref")));
         });
+
+        const toggleBtn = document.getElementById("btn-tray-toggle");
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", () => {
+            state.trayExpanded = !state.trayExpanded;
+            renderJapanMap(false);
+          });
+        }
+
+        resortTray.querySelectorAll("#tray-rank-switcher button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.trayRankBy = btn.getAttribute("data-tray-rank") || "snow";
+            renderJapanMap(false);
+          });
+        });
+
+        const traySlider = document.getElementById("tray-topn-slider");
+        if (traySlider) {
+          traySlider.addEventListener("input", e => {
+            const val = parseInt(e.target.value, 10);
+            const maxVal = parseInt(e.target.max, 10);
+            if (!isNaN(val)) {
+              if (val >= maxVal) {
+                state.trayShowAll = true;
+                state.trayTopN = val;
+              } else {
+                state.trayShowAll = false;
+                state.trayTopN = Math.max(5, val);
+              }
+              // Smoothly update pills & badge in place without breaking slider drag capture
+              const lim = state.trayShowAll ? scopeCount : Math.min(Math.max(5, state.trayTopN), scopeCount);
+              const isAllNow = lim >= scopeCount;
+              const badge = document.getElementById("tray-topn-badge");
+              const allBtn = document.getElementById("tray-topn-all-btn");
+              const pillsWrap = document.getElementById("tray-pills-wrap");
+              if (badge) {
+                badge.textContent = isAllNow
+                  ? (state.lang === "zh" ? `全部 ${scopeCount}` : state.lang === "ja" ? `全 ${scopeCount}` : `All ${scopeCount}`)
+                  : (state.lang === "zh" ? `前 ${lim} / ${scopeCount}` : state.lang === "ja" ? `上位 ${lim} / ${scopeCount}` : `Top ${lim} / ${scopeCount}`);
+              }
+              if (allBtn) {
+                allBtn.classList.toggle("active", isAllNow);
+                allBtn.textContent = isAllNow
+                  ? (state.lang === "zh" ? "前 10" : state.lang === "ja" ? "上位10" : "Top 10")
+                  : t("mapAllBtn");
+              }
+              if (pillsWrap) {
+                pillsWrap.innerHTML = renderTrayPillsHtml(computeTrayVisible());
+                bindTrayChips();
+              }
+            }
+          });
+        }
+
+        const trayAllBtn = document.getElementById("tray-topn-all-btn");
+        if (trayAllBtn) {
+          trayAllBtn.addEventListener("click", () => {
+            if (state.trayShowAll) {
+              state.trayShowAll = false;
+              state.trayTopN = 10;
+            } else {
+              state.trayShowAll = true;
+            }
+            renderJapanMap(false);
+          });
+        }
       } else {
         const allJapanCrumb = state.lang === "zh"
           ? `全日本 (${skiPrefs.length} 個滑雪都道府縣 · ${state.resorts.length} 座雪場)`
