@@ -2393,6 +2393,20 @@
       #timeframe-switcher, #source-switcher, #trail-layer-switcher, #map-zoom-controls {
         width: 100%;
       }
+      #primary-view-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      #primary-view-tabs .seg-btn {
+        padding: 6px 4px;
+        font-size: 11px;
+        text-align: center;
+        justify-content: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       #timeframe-switcher .seg-btn,
       #source-switcher .seg-btn,
       #trail-layer-switcher .seg-btn,
@@ -2618,9 +2632,10 @@
 
         <div class="masthead-actions">
           <!-- Primary View Switcher -->
-          <div class="seg-group" role="tablist" aria-label="Primary view">
+          <div class="seg-group" id="primary-view-tabs" role="tablist" aria-label="Primary view">
             <button id="tab-explorer" class="seg-btn active" role="tab" aria-selected="true" data-i18n="tabExplorer">Map &amp; Explorer</button>
             <button id="tab-poster" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabPoster">Top 10 Ranking</button>
+            <button id="tab-matrix" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabMatrix">Snowfall Matrix</button>
           </div>
 
           <!-- Language Selector -->
@@ -2816,65 +2831,7 @@
         <aside id="detail-panel-desktop" class="card" aria-label="Selected ski resort details"></aside>
       </div>
 
-      <!-- TIER 2: FULL-WIDTH RANKING & DAILY MATRIX -->
-      <section class="card" aria-label="Snowfall ranking and daily matrix">
-        <div class="table-controls">
-          <div class="controls-row">
-            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-              <h2 class="card-title" data-i18n="rankingTitle">Snowfall Ranking &amp; Daily Matrix</h2>
-              <span class="card-title-ja" data-i18n="rankingSub">Resort Snowfall Breakdown</span>
-              <span id="active-pref-table-chip" class="hidden"></span>
-            </div>
-            <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">272 resorts</span>
-          </div>
-
-          <!-- Region Tabs -->
-          <div id="region-tabs" class="pill-strip thin-scroll" role="tablist" aria-label="Filter by region"></div>
-
-          <!-- Window Sub-Pills + Search + Sort -->
-          <div class="controls-row" style="padding-top:8px; border-top:1px solid var(--border);">
-            <div id="window-pills" class="pill-strip thin-scroll" aria-label="Window filter"></div>
-
-            <div class="search-sort-group">
-              <div class="search-wrap">
-                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <input id="search-input" class="search-input" type="search" placeholder="Search resort or prefecture..." data-i18n-placeholder="searchPlaceholder" />
-              </div>
-
-              <label class="sort-label">
-                <span data-i18n="sortLabel">Sort:</span>
-                <select id="sort-select" class="sort-select">
-                  <option value="active_window" data-i18n="sortActive">Active Window Snowfall</option>
-                  <option value="forecast_7d" data-i18n="sort7d">7-Day Forecast Total</option>
-                  <option value="past_72h" data-i18n="sortPast72">Past 72h Actuals</option>
-                  <option value="peak_day" data-i18n="sortPeak">Biggest Single Day</option>
-                  <option value="snowpack" data-i18n="sortSnowpack">Projected Snowpack</option>
-                  <option value="depth_gain" data-i18n="sortGain">7-Day Snowpack Gain</option>
-                </select>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-scroll thin-scroll">
-          <table class="snow-table" id="resort-table">
-            <thead>
-              <tr id="table-main-head"></tr>
-              <tr id="day-subheader-row"></tr>
-            </thead>
-            <tbody id="resort-tbody"></tbody>
-          </table>
-        </div>
-
-        <div class="table-footer">
-          <span data-i18n="tableFooterHint">Click any row to inspect charts &amp; load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
-          <div style="display:flex; align-items:center; gap:10px;" id="table-intensity-legend"></div>
-        </div>
-      </section>
-
-      <!-- TIER 3: LIVE SKI RESORT PISTE & TERRAIN MAP (loads selected resort automatically) -->
+      <!-- TIER 2: LIVE SKI RESORT PISTE & TERRAIN MAP (loads selected resort automatically) -->
       <section class="resort-trail-card" id="resort-trail-section" aria-label="Selected Ski Resort Trail & Piste Map">
         <div class="card-header">
           <div class="card-title-wrap">
@@ -2950,7 +2907,69 @@
     </main>
 
     <!-- =====================================================================
-         VIEW 2: TOP 10 POWDER RANKING CARD
+         VIEW 2: SNOWFALL RANKING & DAILY MATRIX (OPENED ON DEMAND VIA TAB)
+         ===================================================================== -->
+    <section id="view-matrix" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Snowfall ranking and daily matrix">
+      <section class="card" aria-label="Snowfall ranking and daily matrix">
+        <div class="table-controls">
+          <div class="controls-row">
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h2 class="card-title" data-i18n="rankingTitle">Snowfall Ranking &amp; Daily Matrix</h2>
+              <span class="card-title-ja" data-i18n="rankingSub">Resort Snowfall Breakdown</span>
+              <span id="active-pref-table-chip" class="hidden"></span>
+            </div>
+            <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">272 resorts</span>
+          </div>
+
+          <!-- Region Tabs -->
+          <div id="region-tabs" class="pill-strip thin-scroll" role="tablist" aria-label="Filter by region"></div>
+
+          <!-- Window Sub-Pills + Search + Sort -->
+          <div class="controls-row" style="padding-top:8px; border-top:1px solid var(--border);">
+            <div id="window-pills" class="pill-strip thin-scroll" aria-label="Window filter"></div>
+
+            <div class="search-sort-group">
+              <div class="search-wrap">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input id="search-input" class="search-input" type="search" placeholder="Search resort or prefecture..." data-i18n-placeholder="searchPlaceholder" />
+              </div>
+
+              <label class="sort-label">
+                <span data-i18n="sortLabel">Sort:</span>
+                <select id="sort-select" class="sort-select">
+                  <option value="active_window" data-i18n="sortActive">Active Window Snowfall</option>
+                  <option value="forecast_7d" data-i18n="sort7d">7-Day Forecast Total</option>
+                  <option value="past_72h" data-i18n="sortPast72">Past 72h Actuals</option>
+                  <option value="peak_day" data-i18n="sortPeak">Biggest Single Day</option>
+                  <option value="snowpack" data-i18n="sortSnowpack">Projected Snowpack</option>
+                  <option value="depth_gain" data-i18n="sortGain">7-Day Snowpack Gain</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll thin-scroll">
+          <table class="snow-table" id="resort-table">
+            <thead>
+              <tr id="table-main-head"></tr>
+              <tr id="day-subheader-row"></tr>
+            </thead>
+            <tbody id="resort-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span data-i18n="tableFooterHint">Click any row to inspect charts &amp; load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
+          <div style="display:flex; align-items:center; gap:10px;" id="table-intensity-legend"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: TOP 10 POWDER RANKING CARD
          ===================================================================== -->
     <section id="view-poster" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Top 10 Powder Snow Ranking">
       <div class="poster-controls">
@@ -4094,6 +4113,7 @@
         brandSub: "Click any of 20 ski prefectures on the Japan map to zoom in & compare JMA, ECMWF, NOAA GFS, and MET Norway across 272 resorts.",
         tabExplorer: "Map & Explorer",
         tabPoster: "Top 10 Ranking",
+        tabMatrix: "Snowfall Matrix",
         themeLight: "Light",
         themeDark: "Dark",
         refreshLive: "Refresh Live",
@@ -4212,6 +4232,7 @@
         brandSub: "全国20道府県のスキーエリアをクリックして拡大。気象庁・ECMWF・NOAA GFS・MET Norwayを272スキー場で比較。",
         tabExplorer: "マップ＆一覧",
         tabPoster: "トップ10ランキング",
+        tabMatrix: "降雪マトリクス",
         themeLight: "ライト",
         themeDark: "ダーク",
         refreshLive: "最新データ更新",
@@ -4330,6 +4351,7 @@
         brandSub: "點擊日本地圖上任一滑雪都道府縣即可縮放，同步比較日本氣象廳 JMA、ECMWF、NOAA GFS 與 MET Norway 共 272 座雪場。",
         tabExplorer: "地圖與雪場總覽",
         tabPoster: "Top 10 排行榜",
+        tabMatrix: "降雪矩陣",
         themeLight: "淺色",
         themeDark: "深色",
         refreshLive: "即時更新",
@@ -8453,13 +8475,23 @@
 
       document.querySelectorAll("#resort-tbody tr[data-resort-id]").forEach(tr => {
         tr.addEventListener("click", () => {
-          selectResort(tr.getAttribute("data-resort-id"), window.innerWidth <= 1080);
+          const rid = tr.getAttribute("data-resort-id");
+          if (window.innerWidth <= 1080) {
+            selectResort(rid, true);
+          } else {
+            state.view = "explorer";
+            syncViewTabs();
+            selectResort(rid, false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         });
       });
 
       document.querySelectorAll("[data-row-pref]").forEach(btn => {
         btn.addEventListener("click", ev => {
           ev.stopPropagation();
+          state.view = "explorer";
+          syncViewTabs();
           selectPrefecture(btn.getAttribute("data-row-pref"));
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
@@ -9274,17 +9306,28 @@
 
     function syncViewTabs() {
       const isExp = state.view === "explorer";
+      const isPos = state.view === "poster";
+      const isMat = state.view === "matrix";
       document.getElementById("view-explorer").classList.toggle("hidden", !isExp);
-      document.getElementById("view-poster").classList.toggle("hidden", isExp);
+      document.getElementById("view-poster").classList.toggle("hidden", !isPos);
+      const vMat = document.getElementById("view-matrix");
+      if (vMat) vMat.classList.toggle("hidden", !isMat);
 
       const tExp = document.getElementById("tab-explorer");
       const tPos = document.getElementById("tab-poster");
+      const tMat = document.getElementById("tab-matrix");
       tExp.setAttribute("aria-selected", String(isExp));
-      tPos.setAttribute("aria-selected", String(!isExp));
+      tPos.setAttribute("aria-selected", String(isPos));
+      if (tMat) tMat.setAttribute("aria-selected", String(isMat));
       tExp.className = isExp ? "seg-btn active" : "seg-btn";
-      tPos.className = !isExp ? "seg-btn active" : "seg-btn";
-      if (!isExp) {
+      tPos.className = isPos ? "seg-btn active" : "seg-btn";
+      if (tMat) tMat.className = isMat ? "seg-btn active" : "seg-btn";
+
+      if (isPos) {
         renderPosterCard();
+      } else if (isMat) {
+        renderControls();
+        renderTable();
       } else if (trailMapCtrl.map) {
         setTimeout(() => trailMapCtrl.map.invalidateSize(), 60);
       }
@@ -9323,6 +9366,7 @@
     // Bind Event Listeners
     document.getElementById("tab-explorer").addEventListener("click", () => { state.view = "explorer"; syncViewTabs(); });
     document.getElementById("tab-poster").addEventListener("click", () => { state.view = "poster"; syncViewTabs(); });
+    document.getElementById("tab-matrix").addEventListener("click", () => { state.view = "matrix"; syncViewTabs(); });
 
     document.querySelectorAll("#source-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
