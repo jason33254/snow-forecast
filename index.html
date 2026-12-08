@@ -7825,8 +7825,11 @@
     // 12B. INTERACTIVE SKI RESORT TRAIL & PISTE MAP (LEAFLET + OPENSNOWMAP)
     // =========================================================================
     // OFFICIAL GERENDE MAP DIRECTORY (LOADED FROM data/course_maps.json)
-    // Priority: Direct PDF/IMG map first (zh -> en -> ja for 繁中; en -> ja -> zh for EN; ja -> en -> zh for JA),
-    // falling back to official course webpage only if no direct map file exists in any language.
+    // Priority:
+    // - Japanese (ja): Japanese only (ja)
+    // - English (en):  English > Japanese (en -> ja)
+    // - 繁中 (zh):     Chinese > English > Japanese (zh -> en -> ja)
+    // Within the allowed language chain, direct PDF/IMG files are preferred over webpages.
     // =========================================================================
     let GERENDE_MAPS = {};
 
@@ -7834,11 +7837,11 @@
       const entry = GERENDE_MAPS[resortId];
       if (!entry) return null;
 
-      const order = lang === "zh"
-        ? ["zh", "en", "ja"]
-        : lang === "ja"
-        ? ["ja", "en", "zh"]
-        : ["en", "ja", "zh"];
+      const order = lang === "ja"
+        ? ["ja"]
+        : lang === "en"
+        ? ["en", "ja"]
+        : ["zh", "en", "ja"];
 
       // Pass 1: Always prefer a direct course map file (PDF or high-res image) over a resort webpage
       let pickedLang = null;

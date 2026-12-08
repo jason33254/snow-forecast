@@ -3,20 +3,17 @@
   "updated_at": "2026-12-08",
   "notes": "Official Japan ski resort course maps keyed by resort ID. Update URLs here for the 2027-2028 season (entries with seasonal_url: true have year-stamped PDF/image URLs). index.html loads this file directly at runtime.",
   "fallback_order": {
-    "zh": [
-      "zh",
-      "en",
+    "ja": [
       "ja"
     ],
     "en": [
       "en",
-      "ja",
-      "zh"
+      "ja"
     ],
-    "ja": [
-      "ja",
+    "zh": [
+      "zh",
       "en",
-      "zh"
+      "ja"
     ]
   },
   "stats": {
@@ -475,6 +472,7 @@
         "page": "https://hakodate-nanae.jp/"
       },
       "ja": {
+        "img": "https://hakodate-nanae.jp/img/2027/top/gelande_map.jpg",
         "page": "https://hakodate-nanae.jp/"
       },
       "seasonal_url": true
