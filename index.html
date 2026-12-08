@@ -4142,6 +4142,8 @@
       sortBy: "active_window",
       search: "",
       selectedId: "kiroro",
+      detailReturnTarget: "map",   // "map" | "matrix" (origin of current detail view)
+      matrixScrollY: 0,            // saved scroll position when jumping from Snowfall Matrix
       detailChartMode: "snowfall", // "snowfall" | "snowpack" | "hourly72" | "extended14"
       hourlyDayIdx: 0,             // 0 | 1 | 2 for 72h hourly day selector
       trialData: {},               // On-demand cache for Kiroro trial (hourly + 14d)
@@ -4945,6 +4947,7 @@
 
     function selectPrefecture(prefEn, autoSelectTopResort = true) {
       state.selectedPref = prefEn;
+      state.detailReturnTarget = "map";
       if (prefEn) {
         state.region = REGION_BY_SINGLE_PREF[prefEn] || "All";
         state.mapZoomPreset = prefEn === "Hokkaido" ? "hokkaido" : "pref";
@@ -8150,8 +8153,16 @@
         ? "マルチ気象モデル 7日間比較"
         : "Multi-Source 7-Day Comparison";
 
-      const returnMapShort = state.lang === "zh" ? "返回地圖" : state.lang === "ja" ? "地図へ戻る" : "Back to Map";
-      const returnMapLong = state.lang === "zh" ? "返回地圖" : state.lang === "ja" ? "地図へ戻る" : "Back to Map";
+      const isFromMatrix = state.detailReturnTarget === "matrix";
+      const returnBtnLabel = isFromMatrix
+        ? (state.lang === "zh" ? "返回矩陣" : state.lang === "ja" ? "マトリクスへ戻る" : "Back to Matrix")
+        : (state.lang === "zh" ? "返回地圖" : state.lang === "ja" ? "地図へ戻る" : "Back to Map");
+      const returnBtnIconSm = isFromMatrix
+        ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`
+        : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`;
+      const returnBtnIconMd = isFromMatrix
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`
+        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`;
 
       return `
         <div class="card-header">
@@ -8160,9 +8171,9 @@
             <span class="card-title-ja">${getSourceLabel(state.weatherSource)}</span>
           </div>
           <div class="detail-header-right">
-            <button type="button" class="return-map-btn" data-return-map title="${returnMapLong}">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-              <span>${returnMapShort}</span>
+            <button type="button" class="return-map-btn" data-return-map title="${returnBtnLabel}">
+              ${returnBtnIconSm}
+              <span>${returnBtnLabel}</span>
             </button>
             <span class="quality-badge ${qual.cls}">${qual.label}</span>
           </div>
@@ -8241,8 +8252,8 @@
 
           <div class="detail-return-footer">
             <button type="button" class="return-map-footer-btn" data-return-map>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-              <span>${returnMapLong}</span>
+              ${returnBtnIconMd}
+              <span>${returnBtnLabel}</span>
             </button>
           </div>
         </div>
@@ -8312,6 +8323,22 @@
 
       document.querySelectorAll("[data-return-map]").forEach(btn => {
         btn.addEventListener("click", () => {
+          if (state.detailReturnTarget === "matrix") {
+            state.view = "matrix";
+            syncViewTabs();
+            const targetY = state.matrixScrollY;
+            if (targetY > 0) {
+              window.scrollTo({ top: targetY, behavior: "smooth" });
+            } else {
+              const matSec = document.getElementById("view-matrix");
+              if (matSec) {
+                matSec.scrollIntoView({ behavior: "smooth", block: "start" });
+              } else {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }
+            return;
+          }
           if (state.view !== "explorer") {
             state.view = "explorer";
             syncViewTabs();
@@ -8576,12 +8603,13 @@
       document.querySelectorAll("#resort-tbody tr[data-resort-id]").forEach(tr => {
         tr.addEventListener("click", () => {
           const rid = tr.getAttribute("data-resort-id");
+          state.matrixScrollY = window.scrollY || 0;
           state.view = "explorer";
           syncViewTabs();
           if (window.innerWidth <= 1080) {
-            selectResort(rid, true);
+            selectResort(rid, true, "matrix");
           } else {
-            selectResort(rid, false);
+            selectResort(rid, false, "matrix");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
         });
@@ -9388,8 +9416,9 @@
       }
     }
 
-    function selectResort(id, scrollToDetailOnMobile = false) {
+    function selectResort(id, scrollToDetailOnMobile = false, returnTarget = "map") {
       state.selectedId = id;
+      state.detailReturnTarget = returnTarget === "matrix" ? "matrix" : "map";
       if (scrollToDetailOnMobile && state.view !== "explorer") {
         state.view = "explorer";
         syncViewTabs();
@@ -9476,7 +9505,12 @@
     }
 
     // Bind Event Listeners
-    document.getElementById("tab-explorer").addEventListener("click", () => { state.view = "explorer"; syncViewTabs(); });
+    document.getElementById("tab-explorer").addEventListener("click", () => {
+      state.detailReturnTarget = "map";
+      state.view = "explorer";
+      syncViewTabs();
+      renderDetailPanels();
+    });
     document.getElementById("tab-poster").addEventListener("click", () => { state.view = "poster"; syncViewTabs(); });
     document.getElementById("tab-matrix").addEventListener("click", () => { state.view = "matrix"; syncViewTabs(); });
 
