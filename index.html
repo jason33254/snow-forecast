@@ -6608,18 +6608,13 @@
       const ph = getAnimPhaseMeta(idx);
       const tone = getMapActiveTone();
 
-      // Model coverage badge (e.g. 4M / 2M on consensus Days 10-14, or No Data on JMA/MET)
+      // Active source / coverage badge on the animation HUD
       let covHtml = "";
       const sampleR = pool[0] || state.resorts[0];
       const rawSample = sampleR && sampleR.raw_all_17d_cm ? sampleR.raw_all_17d_cm[idx] : 0;
       const isNoData = mode === "daily" && rawSample === null;
       if (isNoData) {
         covHtml = `<span class="hud-cov-pill is-warn">${t("animNoData")}</span>`;
-      } else if (state.weatherSource === "consensus" && idx >= pDays && sampleR && sampleR.model_counts_14d) {
-        const mc = sampleR.model_counts_14d[idx - pDays];
-        if (mc) {
-          covHtml = `<span class="hud-cov-pill ${mc < 4 ? "is-dim" : ""}">${mc}M</span>`;
-        }
       } else {
         covHtml = `<span class="hud-cov-pill">${getSourceShort(state.weatherSource)}</span>`;
       }
@@ -7780,7 +7775,7 @@
       const splitIdx = Math.min(9, n);
       const splitX = padL + splitIdx * stepW;
       const zone1Lbl = state.lang === "zh" ? "第 1–9 天 (4模型)" : state.lang === "ja" ? "1〜9日目 (4モデル)" : "DAYS 1–9 (4 MODELS)";
-      const zone2Lbl = state.lang === "zh" ? "第 10–14 天 (2模型)" : state.lang === "ja" ? "10〜14日目 (2モデル)" : "DAYS 10–14 (2M)";
+      const zone2Lbl = state.lang === "zh" ? "第 10–14 天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日目 (ECMWF+GFS)" : "DAYS 10–14 (ECMWF+GFS)";
       const zoneBg = splitIdx < n ? `
         <rect x="${splitX.toFixed(1)}" y="${padT}" width="${(w - padR - splitX).toFixed(1)}" height="${plotH}" fill="var(--combined)" opacity="0.06" rx="4" />
         <line x1="${splitX.toFixed(1)}" y1="${padT - 4}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65" />
@@ -8009,8 +8004,8 @@
           `;
         }
       } else if (activeChartMode === "extended14") {
-        const d19Lbl = state.lang === "zh" ? "1–9天 (4模型)" : state.lang === "ja" ? "1〜9日 (4モデル)" : "Days 1–9 (4M)";
-        const d1014Lbl = state.lang === "zh" ? "10–14天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日 (ECMWF+GFS)" : "Days 10–14 (2M)";
+        const d19Lbl = state.lang === "zh" ? "1–9天" : state.lang === "ja" ? "1〜9日" : "Days 1–9";
+        const d1014Lbl = state.lang === "zh" ? "10–14天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日 (ECMWF+GFS)" : "Days 10–14 (ECMWF+GFS)";
         chartLegendHtml = `
           <span class="legend-item"><span class="legend-bar" style="background:var(--accent);"></span>${d19Lbl}</span>
           <span class="legend-item"><span class="legend-bar" style="background:var(--combined);"></span>${d1014Lbl}</span>
@@ -8047,13 +8042,10 @@
           const hasV = rawV !== null && rawV !== undefined && Number.isFinite(Number(rawV));
           const sn = hasV ? Number(rawV) : 0;
           const isPeak = hasV && sn > 0 && i === peak14;
-          const mCnt = (r.model_counts_14d && r.model_counts_14d[i]) || 2;
           const allIdx = pDays + i;
           const tagHtml = i === 0
             ? `<span class="day-tag today">${todayTag}</span>`
-            : i >= 9
-            ? `<span class="day-tag fcst" style="color:var(--combined);">${mCnt}M</span>`
-            : `<span class="day-tag fcst">${state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow}</span>`;
+            : `<span class="day-tag fcst"${i >= 9 ? ' style="color:var(--combined);"' : ""}>${state.lang === "zh" ? `週${ZH_DAYS[info.dow]}` : state.lang === "ja" ? `${info.jpDow}曜` : info.enDow}</span>`;
           return `
             <div class="day-card ${isPeak ? "is-peak" : ""}" ${!hasV ? 'style="opacity:0.55;"' : ""}>
               ${tagHtml}
