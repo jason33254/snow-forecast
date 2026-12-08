@@ -1408,6 +1408,69 @@
     /* =========================================================================
        DETAIL PANEL (SIDE-BY-SIDE WITH MAP ON DESKTOP)
        ========================================================================= */
+    #weather-map-section, #detail-panel-desktop {
+      scroll-margin-top: 10px;
+    }
+    .detail-focus-pulse {
+      animation: detailFocusPulse 900ms ease-out;
+    }
+    @keyframes detailFocusPulse {
+      0% { box-shadow: 0 0 0 2px var(--accent), var(--shadow-md); }
+      100% { box-shadow: var(--shadow-sm); }
+    }
+    .detail-header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .return-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 140ms ease, transform 120ms ease;
+    }
+    .return-map-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-0.5px);
+    }
+    .detail-return-footer {
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+    }
+    .return-map-footer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      cursor: pointer;
+      transition: filter 140ms ease, transform 120ms ease;
+    }
+    .return-map-footer-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
     .detail-body {
       padding: 16px 18px;
       display: flex;
@@ -2717,7 +2780,7 @@
       <div class="hero-grid">
 
         <!-- Interactive Japan Prefecture Snow Map -->
-        <section class="card" aria-label="Interactive Japan Prefecture Snow Map">
+        <section id="weather-map-section" class="card" aria-label="Interactive Japan Prefecture Snow Map">
           <div class="card-header">
             <div class="card-title-wrap">
               <h2 class="card-title" data-i18n="mapTitle">Japan Prefecture Snow Map</h2>
@@ -5019,7 +5082,7 @@
       `).join("");
 
       document.querySelectorAll("[data-kpi-resort]").forEach(btn => {
-        btn.addEventListener("click", () => selectResort(btn.getAttribute("data-kpi-resort"), false));
+        btn.addEventListener("click", () => selectResort(btn.getAttribute("data-kpi-resort"), window.innerWidth <= 1080));
       });
     }
 
@@ -8087,13 +8150,22 @@
         ? "マルチ気象モデル 7日間比較"
         : "Multi-Source 7-Day Comparison";
 
+      const returnMapShort = state.lang === "zh" ? "返回地圖" : state.lang === "ja" ? "地図へ戻る" : "Return to Map";
+      const returnMapLong = state.lang === "zh" ? "返回日本降雪天氣地圖" : state.lang === "ja" ? "天気マップへ戻る" : "Return to Weather Map";
+
       return `
         <div class="card-header">
           <div class="card-title-wrap">
             <h2 class="card-title">${t("selectedResort")}</h2>
             <span class="card-title-ja">${getSourceLabel(state.weatherSource)}</span>
           </div>
-          <span class="quality-badge ${qual.cls}">${qual.label}</span>
+          <div class="detail-header-right">
+            <button type="button" class="return-map-btn" data-return-map title="${returnMapLong}">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              <span>${returnMapShort}</span>
+            </button>
+            <span class="quality-badge ${qual.cls}">${qual.label}</span>
+          </div>
         </div>
 
         <div class="detail-body">
@@ -8166,6 +8238,13 @@
           ${jmaDetailHtml}
 
           ${stripSectionHtml}
+
+          <div class="detail-return-footer">
+            <button type="button" class="return-map-footer-btn" data-return-map>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              <span>${returnMapLong}</span>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -8174,7 +8253,8 @@
       const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
       const html = buildDetailHtml(r);
       document.getElementById("detail-panel-desktop").innerHTML = html;
-      document.getElementById("detail-panel-mobile").innerHTML = html;
+      const mobDetail = document.getElementById("detail-panel-mobile");
+      if (mobDetail) mobDetail.innerHTML = html;
 
       document.querySelectorAll("[data-chart-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -8208,6 +8288,10 @@
       document.querySelectorAll("[data-zoom-to-pref]").forEach(btn => {
         btn.addEventListener("click", () => {
           selectPrefecture(btn.getAttribute("data-zoom-to-pref"), false);
+          const mapSec = document.getElementById("weather-map-section");
+          if (mapSec && window.innerWidth <= 1080) {
+            mapSec.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         });
       });
 
@@ -8219,9 +8303,25 @@
 
       document.querySelectorAll("[data-scroll-trail-map]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.getElementById("mobile-modal").classList.add("hidden");
+          const modal = document.getElementById("mobile-modal");
+          if (modal) modal.classList.add("hidden");
           const sec = document.getElementById("resort-trail-section");
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      document.querySelectorAll("[data-return-map]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.view !== "explorer") {
+            state.view = "explorer";
+            syncViewTabs();
+          }
+          const mapSec = document.getElementById("weather-map-section");
+          if (mapSec) {
+            mapSec.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         });
       });
     }
@@ -8476,11 +8576,11 @@
       document.querySelectorAll("#resort-tbody tr[data-resort-id]").forEach(tr => {
         tr.addEventListener("click", () => {
           const rid = tr.getAttribute("data-resort-id");
+          state.view = "explorer";
+          syncViewTabs();
           if (window.innerWidth <= 1080) {
             selectResort(rid, true);
           } else {
-            state.view = "explorer";
-            syncViewTabs();
             selectResort(rid, false);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
@@ -9288,8 +9388,12 @@
       }
     }
 
-    function selectResort(id, openModalOnMobile = false) {
+    function selectResort(id, scrollToDetailOnMobile = false) {
       state.selectedId = id;
+      if (scrollToDetailOnMobile && state.view !== "explorer") {
+        state.view = "explorer";
+        syncViewTabs();
+      }
       renderTable();
       renderJapanMap(false);
       renderDetailPanels();
@@ -9299,8 +9403,16 @@
         const selR = state.resorts.find(x => x.id === id);
         if (selR) ensureHourlyForecastData(selR);
       }
-      if (openModalOnMobile) {
-        document.getElementById("mobile-modal").classList.remove("hidden");
+      const modal = document.getElementById("mobile-modal");
+      if (modal) modal.classList.add("hidden");
+      if (scrollToDetailOnMobile) {
+        const detailEl = document.getElementById("detail-panel-desktop");
+        if (detailEl) {
+          detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          detailEl.classList.remove("detail-focus-pulse");
+          void detailEl.offsetWidth;
+          detailEl.classList.add("detail-focus-pulse");
+        }
       }
     }
 
