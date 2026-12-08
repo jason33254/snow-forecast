@@ -754,6 +754,376 @@
       border-radius: 2px;
     }
 
+    /* Floating Top-Right Playback HUD */
+    .map-anim-hud {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 11;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 7px 11px;
+      box-shadow: var(--shadow-md);
+      min-width: 162px;
+      max-width: 235px;
+      pointer-events: none;
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .hud-dot.pulsing {
+      animation: hudPulse 1.2s ease-in-out infinite;
+    }
+    @keyframes hudPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .hud-phase {
+      white-space: nowrap;
+    }
+    .hud-cov-pill {
+      margin-left: auto;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      text-transform: none;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .hud-cov-pill.is-dim {
+      color: var(--peak);
+      border-color: color-mix(in srgb, var(--peak) 40%, transparent);
+    }
+    .hud-cov-pill.is-warn {
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+    .hud-date-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 3px;
+    }
+    .hud-date {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .hud-mode-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .hud-peak {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.25;
+    }
+    .hud-peak > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hud-peak.is-muted {
+      opacity: 0.8;
+      font-style: italic;
+    }
+
+    /* 17-Day Interactive Map Playback Bar */
+    .map-anim-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      padding: 8px 14px;
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .map-anim-bar.is-active {
+      background: color-mix(in srgb, var(--accent) 5%, var(--surface-elevated));
+      border-top-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+    }
+    .map-anim-transport {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .anim-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      transition: filter 140ms ease, transform 120ms ease, background-color 140ms ease;
+    }
+    .anim-play-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-0.5px);
+    }
+    .anim-play-btn.playing {
+      background: var(--peak);
+      color: #0b1120;
+    }
+    .anim-step-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .anim-step-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .map-anim-timeline {
+      flex: 1 1 220px;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .map-anim-sparkline {
+      display: grid;
+      grid-template-columns: repeat(17, minmax(0, 1fr));
+      align-items: end;
+      gap: 2px;
+      height: 22px;
+      padding: 0 4px;
+    }
+    .anim-spark-bar {
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .anim-spark-bar > span {
+      display: block;
+      width: 100%;
+      border-radius: 2px 2px 1px 1px;
+      background: color-mix(in srgb, var(--accent) 42%, var(--border));
+      transition: background-color 140ms ease, opacity 140ms ease, transform 120ms ease;
+    }
+    .anim-spark-bar.is-past > span {
+      background: color-mix(in srgb, var(--past) 52%, var(--border));
+    }
+    .anim-spark-bar.is-cum > span {
+      background: color-mix(in srgb, var(--combined) 52%, var(--border));
+    }
+    .anim-spark-bar.is-depth > span {
+      background: color-mix(in srgb, var(--success) 52%, var(--border));
+    }
+    .anim-spark-bar.is-null > span {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      opacity: 0.6;
+    }
+    .anim-spark-bar.is-today::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--peak);
+    }
+    .anim-spark-bar:hover > span {
+      filter: brightness(1.22);
+    }
+    .anim-spark-bar.is-current > span {
+      background: var(--peak) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--peak) 50%, transparent);
+    }
+
+    .map-anim-slider {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      margin: 2px 0;
+      accent-color: var(--accent);
+    }
+    .map-anim-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      transition: transform 120ms ease, background-color 140ms ease;
+    }
+    .map-anim-bar.is-active .map-anim-slider::-webkit-slider-thumb {
+      background: var(--peak);
+    }
+    .map-anim-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.18);
+    }
+    .map-anim-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+    }
+    .map-anim-bar.is-active .map-anim-slider::-moz-range-thumb {
+      background: var(--peak);
+    }
+
+    .map-anim-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      padding: 0 2px;
+    }
+    .anim-status-cur, .anim-status-idle {
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+    .anim-status-cur {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .map-anim-options {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .anim-speed-btn {
+      height: 28px;
+      min-width: 38px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .anim-speed-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .anim-exit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .anim-exit-btn:hover {
+      background: color-mix(in srgb, var(--danger) 16%, var(--surface));
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    }
+
+    @media (max-width: 640px) {
+      .map-anim-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .map-anim-timeline {
+        order: 3;
+        flex: 1 1 100%;
+      }
+      .map-anim-options {
+        margin-left: auto;
+      }
+      .map-anim-hud {
+        top: 8px;
+        right: 8px;
+        padding: 5px 8px;
+        min-width: 138px;
+        max-width: 185px;
+      }
+      .hud-date { font-size: 12px; }
+      .hud-peak { font-size: 10px; }
+    }
+
     /* Floating Map Tooltip */
     .map-tooltip {
       position: absolute;
@@ -2242,6 +2612,9 @@
           <div class="map-stage" id="map-stage">
             <div class="map-overlay-top-left" id="map-back-wrap"></div>
 
+            <!-- Floating Live Playback HUD (Top-Right, shown only during playback/scrubbing) -->
+            <div id="map-anim-hud" class="map-anim-hud hidden" aria-live="polite"></div>
+
             <svg id="japan-map-svg" viewBox="0 0 600 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive prefecture map of Japan ski resorts"></svg>
 
             <!-- Compact Legend -->
@@ -2253,6 +2626,38 @@
 
             <!-- Floating Hover Tooltip -->
             <div id="map-tooltip" class="map-tooltip hidden"></div>
+          </div>
+
+          <!-- 17-Day Interactive Snow Map Playback Bar -->
+          <div class="map-anim-bar" id="map-anim-bar" role="region" aria-label="17-Day Map Playback Controls">
+            <div class="map-anim-transport">
+              <button type="button" id="map-anim-play" class="anim-play-btn" aria-pressed="false">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                <span data-i18n="animPlay">Play</span>
+              </button>
+              <button type="button" id="map-anim-prev" class="anim-step-btn" title="Previous day" aria-label="Previous day">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" id="map-anim-next" class="anim-step-btn" title="Next day" aria-label="Next day">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+
+            <div class="map-anim-timeline">
+              <div id="map-anim-sparkline" class="map-anim-sparkline" role="group" aria-label="17-day snowfall intensity bars"></div>
+              <input type="range" id="map-anim-slider" class="map-anim-slider" min="0" max="16" value="3" step="1" aria-label="17-day map timeline scrubber" />
+              <div id="map-anim-status" class="map-anim-status"></div>
+            </div>
+
+            <div class="map-anim-options">
+              <div class="segmented" id="map-anim-mode-switcher" style="padding:2px;">
+                <button type="button" data-anim-mode="daily" class="seg-btn active-subtle" data-i18n="animDaily">Daily</button>
+                <button type="button" data-anim-mode="cum" class="seg-btn" data-i18n="animCum">Accum</button>
+                <button type="button" data-anim-mode="depth" class="seg-btn" data-i18n="animDepth">Depth</button>
+              </div>
+              <button type="button" id="map-anim-speed" class="anim-speed-btn num" title="Playback speed">1×</button>
+              <button type="button" id="map-anim-exit" class="anim-exit-btn hidden" title="Exit playback" aria-label="Exit playback">×</button>
+            </div>
           </div>
 
           <!-- When viewing All Japan: Quick Prefecture Jump Chips -->
@@ -3404,6 +3809,8 @@
       resort.peak_14d_date = fcst14Dates[peak14Idx] || fcstDates[peakIdx] || allDates[0];
       resort.peak_14d_cm = fcstSnow14[peak14Idx] || 0;
       resort.all_daily_snow_cm = allSnow10;
+      resort.all_daily_snow_17d_cm = allSnowFull;
+      resort.raw_all_17d_cm = rawAll;
       resort.all_cumulative_snow_cm = cumAll;
       resort.total_10d_cm = total10d;
       resort.peak_day_idx = peakIdx;
@@ -3518,6 +3925,14 @@
       currentViewBox: [...ZOOM_PRESETS.all],
       targetViewBox: [...ZOOM_PRESETS.all],
       zoomAnimId: null,
+      mapAnim: {
+        active: false,
+        playing: false,
+        frameIdx: SNAPSHOT_META.past_days || 3,
+        mode: "daily",             // "daily" | "cum" | "depth"
+        speedIdx: 1,               // 0: 0.5x | 1: 1x | 2: 2x
+        timerId: null
+      },
       posterMode: "weekday"        // "weekday" | "7day" | "past72" | "peak" | "snowpack"
     };
 
@@ -3555,6 +3970,18 @@
         mapRankSnow: "Snowfall",
         mapRankSize: "Resort Size",
         mapAllBtn: "All",
+        animPlay: "Play",
+        animPause: "Pause",
+        animTitle: "17-Day Map Playback · Press Play or drag",
+        animDaily: "Daily",
+        animCum: "Accum",
+        animDepth: "Depth",
+        animPast: "Past",
+        animToday: "Today",
+        animForecast: "Forecast",
+        animExit: "Exit playback",
+        animNoData: "No data",
+        animPeak: "Top",
         rankingTitle: "Snowfall Ranking & Daily Matrix",
         rankingSub: "Resort Snowfall Breakdown",
         searchPlaceholder: "Search resort or prefecture...",
@@ -3660,6 +4087,18 @@
         mapRankSnow: "降雪量",
         mapRankSize: "規模",
         mapAllBtn: "すべて",
+        animPlay: "再生",
+        animPause: "一時停止",
+        animTitle: "17日間 降雪マップ再生 · 再生またはドラッグ",
+        animDaily: "日別",
+        animCum: "累積",
+        animDepth: "積雪深",
+        animPast: "過去",
+        animToday: "今日",
+        animForecast: "予報",
+        animExit: "再生終了",
+        animNoData: "データなし",
+        animPeak: "最多",
         rankingTitle: "降雪ランキング・日別マトリクス",
         rankingSub: "スキー場別 日別降雪量一覧",
         searchPlaceholder: "スキー場・都道府県を検索...",
@@ -3765,6 +4204,18 @@
         mapRankSnow: "降雪量",
         mapRankSize: "雪場規模",
         mapAllBtn: "全部",
+        animPlay: "播放",
+        animPause: "暫停",
+        animTitle: "17 天降雪動態回放 · 按播放或拖曳時間軸",
+        animDaily: "單日",
+        animCum: "累積",
+        animDepth: "積雪深",
+        animPast: "過去",
+        animToday: "今日",
+        animForecast: "預報",
+        animExit: "結束動態",
+        animNoData: "無資料",
+        animPeak: "最多",
         rankingTitle: "降雪排行榜與每日矩陣",
         rankingSub: "各雪場每日降雪明細",
         searchPlaceholder: "搜尋滑雪場或都道府縣...",
@@ -4396,15 +4847,24 @@
     // 8. RENDER INTERACTIVE JAPAN PREFECTURE SNOW MAP + RESORT TRAY
     // =========================================================================
     function getPrefChoroplethFill(maxSnowInPref, globalMax, isSelected) {
-      const tone = activeToneVar();
+      const tone = getMapActiveTone();
+      if (maxSnowInPref === null || maxSnowInPref === undefined) {
+        return isSelected ? "color-mix(in srgb, var(--text-muted) 16%, var(--map-land))" : "var(--map-land)";
+      }
+      const ratio = Math.min(1, Math.max(0, maxSnowInPref) / Math.max(1, globalMax));
       if (isSelected) {
+        if (state.mapAnim.active) {
+          const pct = maxSnowInPref <= 0 ? 12 : Math.round(18 + ratio * 46);
+          return `color-mix(in srgb, ${tone} ${pct}%, var(--map-land))`;
+        }
         return `color-mix(in srgb, ${tone} 34%, var(--map-land))`;
       }
       if (maxSnowInPref <= 0) {
-        return `color-mix(in srgb, ${tone} 11%, var(--map-land))`;
+        return state.mapAnim.active
+          ? `color-mix(in srgb, ${tone} 6%, var(--map-land))`
+          : `color-mix(in srgb, ${tone} 11%, var(--map-land))`;
       }
-      const ratio = Math.min(1, maxSnowInPref / Math.max(1, globalMax));
-      const pct = Math.round(16 + ratio * 48);
+      const pct = Math.round(16 + ratio * 52);
       return `color-mix(in srgb, ${tone} ${pct}%, var(--map-land))`;
     }
 
@@ -4941,9 +5401,10 @@
       const rightCol = [];
 
       // Left column clears the top-left Back button and bottom-left Forecast Legend pill.
+      // Right column clears the top-right Playback HUD pill when map animation is active.
       const leftMinY = vy + 66 * zoomScale;
       const leftMaxY = vy + vh - 72 * zoomScale;
-      const rightMinY = vy + 24 * zoomScale;
+      const rightMinY = vy + (state.mapAnim.active ? 94 : 24) * zoomScale;
       const rightMaxY = vy + vh - 24 * zoomScale;
       const leftAvailH = Math.max(40 * zoomScale, leftMaxY - leftMinY);
       const rightAvailH = Math.max(40 * zoomScale, rightMaxY - rightMinY);
@@ -5010,7 +5471,7 @@
 
         return col.map(it => {
           const rawName = shortResortMapName(it.r);
-          const snowTxt = fmtSnow(it.snow);
+          const snowTxt = fmtMapVal(it.snow);
           const densityRatio = Math.min(1, pillH / (18.5 * zoomScale));
           const charW = 4.65 * zoomScale * Math.max(0.42, densityRatio);
           const visualLen = s => [...s].reduce((acc, ch) => acc + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1.65 : 1), 0);
@@ -5037,6 +5498,377 @@
       return [...finalize(leftCol, "left"), ...finalize(rightCol, "right")];
     }
 
+    // =========================================================================
+    // 8B. 17-DAY INTERACTIVE SNOW MAP PLAYBACK ENGINE
+    // =========================================================================
+    const MAP_ANIM_SPEEDS = [
+      { label: "0.5×", ms: 1400 },
+      { label: "1×", ms: 850 },
+      { label: "2×", ms: 450 }
+    ];
+
+    function getDefaultAnimStartIdx() {
+      const total = Math.max(1, state.allDates.length);
+      if (state.timeframe === "past72" || state.timeframe === "combined") return 0;
+      return Math.min(total - 1, state.pastDays || 0);
+    }
+
+    function getMapAnimFrameIdx() {
+      const maxIdx = Math.max(0, state.allDates.length - 1);
+      return Math.max(0, Math.min(maxIdx, state.mapAnim.frameIdx || 0));
+    }
+
+    function getMapResortVal(r, frameIdxOverride = null, modeOverride = null) {
+      if (!state.mapAnim.active && frameIdxOverride === null) {
+        return getWindowSnow(r);
+      }
+      const idx = frameIdxOverride !== null ? frameIdxOverride : getMapAnimFrameIdx();
+      const mode = modeOverride || state.mapAnim.mode || "daily";
+      if (mode === "depth") {
+        const arr = r.all_daily_depth_cm || [];
+        const v = arr[idx];
+        return (v === null || v === undefined || !Number.isFinite(Number(v))) ? 0 : Number(v);
+      }
+      if (mode === "cum") {
+        const startIdx = idx < state.pastDays ? 0 : state.pastDays;
+        const rawArr = r.raw_all_17d_cm || r.all_daily_snow_17d_cm || [];
+        const numArr = r.all_daily_snow_17d_cm || [];
+        let sum = 0;
+        let hasAny = false;
+        for (let i = startIdx; i <= idx; i++) {
+          const rv = rawArr[i];
+          if (rv !== null && rv !== undefined && Number.isFinite(Number(rv))) {
+            hasAny = true;
+            sum += Number(rv);
+          } else if (numArr[i] !== undefined && rawArr.length === 0) {
+            hasAny = true;
+            sum += Number(numArr[i]) || 0;
+          }
+        }
+        return hasAny ? Math.round(sum * 10) / 10 : null;
+      }
+      // Daily snowfall mode (preserve null for JMA/MET Days 10-14)
+      const rawArr = r.raw_all_17d_cm;
+      if (rawArr && idx < rawArr.length) {
+        const rv = rawArr[idx];
+        if (rv === null || rv === undefined || !Number.isFinite(Number(rv))) return null;
+        return Number(rv);
+      }
+      const arr = r.all_daily_snow_17d_cm || [];
+      return idx < arr.length ? Number(arr[idx]) || 0 : 0;
+    }
+
+    function getMapResortNum(r) {
+      const v = getMapResortVal(r);
+      return v === null ? -1 : v;
+    }
+
+    function fmtMapVal(v, showUnit = true) {
+      if (v === null || v === undefined) return "—";
+      if (state.mapAnim.active && state.mapAnim.mode === "depth") {
+        return fmtDepth(v, showUnit);
+      }
+      return fmtSnow(v, showUnit);
+    }
+
+    function getMapScaleMax() {
+      if (!state.mapAnim.active) {
+        return Math.max(1, ...state.resorts.map(r => getWindowSnow(r)));
+      }
+      const mode = state.mapAnim.mode || "daily";
+      if (mode === "depth") {
+        let mx = 20;
+        for (const r of state.resorts) {
+          for (const v of (r.all_daily_depth_cm || [])) {
+            if (v > mx) mx = v;
+          }
+        }
+        return mx;
+      }
+      if (mode === "cum") {
+        let mx = 5;
+        for (const r of state.resorts) {
+          const v = Math.max(r.total_14d_cm || 0, r.past_72h_cm || 0);
+          if (v > mx) mx = v;
+        }
+        return mx;
+      }
+      // Fixed single-day storm scale across all 17 days & all resorts
+      let mx = 4;
+      for (const r of state.resorts) {
+        for (const v of (r.all_daily_snow_17d_cm || [])) {
+          if (v > mx) mx = v;
+        }
+      }
+      return mx;
+    }
+
+    function getMapActiveTone() {
+      if (!state.mapAnim.active) return activeToneVar();
+      const idx = getMapAnimFrameIdx();
+      if (state.mapAnim.mode === "depth") return "var(--success)";
+      if (idx < state.pastDays) return "var(--past)";
+      if (state.mapAnim.mode === "cum") return "var(--combined)";
+      return "var(--accent)";
+    }
+
+    function getAnimPhaseMeta(idx) {
+      const pDays = state.pastDays || 3;
+      const delta = idx - pDays;
+      if (delta < 0) {
+        return { kind: "past", label: `${t("animPast")} ${delta}d`, tone: "var(--past)" };
+      }
+      if (delta === 0) {
+        return { kind: "today", label: t("animToday"), tone: "var(--peak)" };
+      }
+      return { kind: "forecast", label: `${t("animForecast")} +${delta}d`, tone: "var(--accent)" };
+    }
+
+    function getMapActiveTitle() {
+      if (!state.mapAnim.active) return getWindowTitleShort();
+      const idx = getMapAnimFrameIdx();
+      const d = state.allDates[idx];
+      const info = d ? parseDateInfo(d) : null;
+      const modeLbl = state.mapAnim.mode === "depth" ? t("animDepth")
+        : state.mapAnim.mode === "cum" ? t("animCum")
+        : t("animDaily");
+      if (!info) return modeLbl;
+      if (state.mapAnim.mode === "cum") {
+        const startIdx = idx < state.pastDays ? 0 : state.pastDays;
+        const startDate = state.allDates[startIdx];
+        const sInfo = startDate ? parseDateInfo(startDate) : null;
+        return sInfo && startIdx !== idx ? `${modeLbl} · ${sInfo.short}–${info.short}` : `${modeLbl} · ${info.short}`;
+      }
+      return `${modeLbl} · ${info.short}`;
+    }
+
+    function restartMapAnimTimer() {
+      if (state.mapAnim.timerId) {
+        clearInterval(state.mapAnim.timerId);
+        state.mapAnim.timerId = null;
+      }
+      const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
+      state.mapAnim.timerId = setInterval(() => {
+        if (!state.mapAnim.playing) return;
+        const total = state.allDates.length || 1;
+        state.mapAnim.frameIdx = (getMapAnimFrameIdx() + 1) % total;
+        renderJapanMap(false);
+      }, spd.ms);
+    }
+
+    function startMapAnim() {
+      if (!state.mapAnim.active) {
+        state.mapAnim.active = true;
+        state.mapAnim.frameIdx = getDefaultAnimStartIdx();
+      }
+      state.mapAnim.playing = true;
+      restartMapAnimTimer();
+      renderJapanMap(false);
+    }
+
+    function pauseMapAnim() {
+      state.mapAnim.playing = false;
+      if (state.mapAnim.timerId) {
+        clearInterval(state.mapAnim.timerId);
+        state.mapAnim.timerId = null;
+      }
+    }
+
+    function toggleMapAnimPlay() {
+      if (state.mapAnim.playing) {
+        pauseMapAnim();
+        renderMapAnimControls();
+      } else {
+        startMapAnim();
+      }
+    }
+
+    function stopMapAnim(exitActive = true, rerender = true) {
+      pauseMapAnim();
+      if (exitActive) state.mapAnim.active = false;
+      if (rerender) renderJapanMap(false);
+    }
+
+    function stepMapAnim(delta) {
+      const total = state.allDates.length || 1;
+      pauseMapAnim();
+      if (!state.mapAnim.active) {
+        state.mapAnim.active = true;
+        state.mapAnim.frameIdx = getDefaultAnimStartIdx();
+      } else {
+        state.mapAnim.frameIdx = (getMapAnimFrameIdx() + delta + total) % total;
+      }
+      renderJapanMap(false);
+    }
+
+    function renderMapAnimControls() {
+      const bar = document.getElementById("map-anim-bar");
+      const hud = document.getElementById("map-anim-hud");
+      const playBtn = document.getElementById("map-anim-play");
+      const slider = document.getElementById("map-anim-slider");
+      const sparkEl = document.getElementById("map-anim-sparkline");
+      const statusEl = document.getElementById("map-anim-status");
+      const speedBtn = document.getElementById("map-anim-speed");
+      const exitBtn = document.getElementById("map-anim-exit");
+      if (!bar || !hud || !playBtn || !slider || !sparkEl) return;
+
+      const total = state.allDates.length || 1;
+      const idx = getMapAnimFrameIdx();
+      const pDays = state.pastDays || 3;
+      const isActive = state.mapAnim.active;
+      const isPlaying = state.mapAnim.playing;
+      const mode = state.mapAnim.mode || "daily";
+      const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
+
+      bar.classList.toggle("is-active", isActive);
+      bar.classList.toggle("is-playing", isPlaying);
+
+      // Play / Pause button icon + text
+      const playIcon = isPlaying
+        ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+        : `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
+      playBtn.innerHTML = `${playIcon}<span>${isPlaying ? t("animPause") : t("animPlay")}</span>`;
+      playBtn.classList.toggle("playing", isPlaying);
+      playBtn.setAttribute("aria-pressed", String(isPlaying));
+
+      // Slider range & value
+      slider.min = "0";
+      slider.max = String(total - 1);
+      slider.value = String(isActive ? idx : getDefaultAnimStartIdx());
+
+      // Mode buttons
+      document.querySelectorAll("#map-anim-mode-switcher button").forEach(b => {
+        const active = b.getAttribute("data-anim-mode") === mode;
+        b.className = active ? "seg-btn active-subtle" : "seg-btn";
+      });
+
+      // Speed & Exit buttons
+      if (speedBtn) speedBtn.textContent = spd.label;
+      if (exitBtn) exitBtn.classList.toggle("hidden", !isActive);
+
+      // Compute 17-day storm intensity sparkline for active map scope
+      const scope = getActiveMapScope();
+      const pool = scope && scope.resorts.length ? scope.resorts : state.resorts;
+      const dayPeaks = [];
+      let sparkMax = mode === "depth" ? 20 : 2;
+      for (let dIdx = 0; dIdx < total; dIdx++) {
+        let best = null;
+        for (const r of pool) {
+          const v = getMapResortVal(r, dIdx, mode);
+          if (v !== null && (best === null || v > best)) best = v;
+        }
+        dayPeaks.push(best);
+        if (best !== null && best > sparkMax) sparkMax = best;
+      }
+
+      sparkEl.innerHTML = dayPeaks.map((v, dIdx) => {
+        const isPast = dIdx < pDays;
+        const isToday = dIdx === pDays;
+        const isCur = isActive && dIdx === idx;
+        const isNull = v === null;
+        const pct = isNull ? 18 : Math.max(12, Math.round((v / sparkMax) * 100));
+        const dStr = state.allDates[dIdx] || "";
+        const info = dStr ? parseDateInfo(dStr) : null;
+        const valTip = isNull ? t("animNoData") : (mode === "depth" ? fmtDepth(v) : fmtSnow(v));
+        const tip = info ? `${info.short} (${getDowLabel(info)}): ${valTip}` : valTip;
+        const cls = [
+          "anim-spark-bar",
+          isPast ? "is-past" : "is-fcst",
+          isToday ? "is-today" : "",
+          isCur ? "is-current" : "",
+          isNull ? "is-null" : "",
+          mode === "depth" ? "is-depth" : (mode === "cum" ? "is-cum" : "")
+        ].filter(Boolean).join(" ");
+        return `<button type="button" class="${cls}" data-spark-idx="${dIdx}" title="${tip}" aria-label="${tip}"><span style="height:${pct}%;"></span></button>`;
+      }).join("");
+
+      sparkEl.querySelectorAll("[data-spark-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetIdx = parseInt(btn.getAttribute("data-spark-idx"), 10);
+          if (!isNaN(targetIdx)) {
+            pauseMapAnim();
+            state.mapAnim.active = true;
+            state.mapAnim.frameIdx = targetIdx;
+            renderJapanMap(false);
+          }
+        });
+      });
+
+      // Status caption row (start date · active frame / idle hint · end date)
+      const firstInfo = state.allDates[0] ? parseDateInfo(state.allDates[0]) : null;
+      const lastInfo = state.allDates[total - 1] ? parseDateInfo(state.allDates[total - 1]) : null;
+      const curInfo = state.allDates[idx] ? parseDateInfo(state.allDates[idx]) : null;
+      if (statusEl) {
+        const startLbl = firstInfo ? firstInfo.short : "";
+        const endLbl = lastInfo ? lastInfo.short : "";
+        let centerHtml = "";
+        if (isActive && curInfo) {
+          const ph = getAnimPhaseMeta(idx);
+          centerHtml = `<span class="anim-status-cur"><strong style="color:${ph.tone};">${ph.label}</strong> · ${curInfo.short} (${getDowLabel(curInfo)})</span>`;
+        } else {
+          centerHtml = `<span class="anim-status-idle">${t("animTitle")}</span>`;
+        }
+        statusEl.innerHTML = `<span class="num">${startLbl}</span>${centerHtml}<span class="num">${endLbl}</span>`;
+      }
+
+      // Floating Top-Right Live HUD Pill (shown only when playback/scrubbing is active)
+      if (!isActive || !curInfo) {
+        hud.classList.add("hidden");
+        return;
+      }
+      hud.classList.remove("hidden");
+
+      const ph = getAnimPhaseMeta(idx);
+      const tone = getMapActiveTone();
+
+      // Model coverage badge (e.g. 4M / 2M on consensus Days 10-14, or No Data on JMA/MET)
+      let covHtml = "";
+      const sampleR = pool[0] || state.resorts[0];
+      const rawSample = sampleR && sampleR.raw_all_17d_cm ? sampleR.raw_all_17d_cm[idx] : 0;
+      const isNoData = mode === "daily" && rawSample === null;
+      if (isNoData) {
+        covHtml = `<span class="hud-cov-pill is-warn">${t("animNoData")}</span>`;
+      } else if (state.weatherSource === "consensus" && idx >= pDays && sampleR && sampleR.model_counts_14d) {
+        const mc = sampleR.model_counts_14d[idx - pDays];
+        if (mc) {
+          covHtml = `<span class="hud-cov-pill ${mc < 4 ? "is-dim" : ""}">${mc}M</span>`;
+        }
+      } else {
+        covHtml = `<span class="hud-cov-pill">${getSourceShort(state.weatherSource)}</span>`;
+      }
+
+      // Top resort in active scope for this exact frame
+      let topR = null;
+      let topVal = -1;
+      for (const r of pool) {
+        const v = getMapResortVal(r);
+        if (v !== null && v > topVal) {
+          topVal = v;
+          topR = r;
+        }
+      }
+
+      const modeLbl = mode === "depth" ? t("animDepth") : mode === "cum" ? t("animCum") : t("animDaily");
+      const peakLine = isNoData
+        ? `<div class="hud-peak is-muted">${getSourceShort(state.weatherSource)} · ${t("animNoData")}</div>`
+        : topR
+        ? `<div class="hud-peak"><span>${t("animPeak")}: ${shortResortMapName(topR)}</span> <strong class="num" style="color:${tone};">${fmtMapVal(topVal)}</strong></div>`
+        : "";
+
+      hud.innerHTML = `
+        <div class="hud-top">
+          <span class="hud-dot ${isPlaying ? "pulsing" : ""}" style="background:${tone};"></span>
+          <span class="hud-phase" style="color:${ph.tone};">${ph.label}</span>
+          ${covHtml}
+        </div>
+        <div class="hud-date-row">
+          <span class="hud-date num">${curInfo.short} (${getDowLabel(curInfo)})</span>
+          <span class="hud-mode-tag">${modeLbl}</span>
+        </div>
+        ${peakLine}
+      `;
+    }
+
     function renderJapanMap(applyViewBoxDirectly = true) {
       const svg = document.getElementById("japan-map-svg");
       const vb = state.targetViewBox;
@@ -5051,8 +5883,18 @@
       const skiPrefMap = new Map(skiPrefs.map(p => [p.en, p]));
       const filteredIds = new Set(getFilteredResorts().map(r => r.id));
 
-      const globalMax = Math.max(1, ...state.resorts.map(r => getWindowSnow(r)));
-      const tone = activeToneVar();
+      const globalMax = getMapScaleMax();
+      const tone = getMapActiveTone();
+      const activeTitle = getMapActiveTitle();
+
+      const getPrefTopVal = resorts => {
+        let best = null;
+        for (const r of resorts) {
+          const v = getMapResortVal(r);
+          if (v !== null && (best === null || v > best)) best = v;
+        }
+        return best;
+      };
 
       // Update Prefecture Dropdown
       const prefSelect = document.getElementById("pref-select");
@@ -5062,10 +5904,10 @@
         ? `すべての都道府県 (全国 ${skiPrefs.length}道県)`
         : `All Prefectures (${skiPrefs.length} Ski Areas)`;
       prefSelect.innerHTML = `<option value="">${allPrefOpt}</option>` + skiPrefs.map(sp => {
-        const topVal = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+        const topVal = getPrefTopVal(sp.resorts);
         const sel = state.selectedPref === sp.en ? "selected" : "";
         const prefLbl = state.lang === "en" ? sp.en : `${getPrefName(sp.en, sp.ja)} ${sp.en}`;
-        return `<option value="${sp.en}" ${sel}>${prefLbl} (${sp.resorts.length}) · ${fmtSnow(topVal)}</option>`;
+        return `<option value="${sp.en}" ${sel}>${prefLbl} (${sp.resorts.length}) · ${fmtMapVal(topVal)}</option>`;
       }).join("");
 
       // Update Zoom Preset Buttons
@@ -5089,7 +5931,7 @@
       const hintEl = document.getElementById("map-hint-text");
 
       if (activeScope) {
-        const scopeResorts = [...activeScope.resorts].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+        const scopeResorts = [...activeScope.resorts].sort((a, b) => getMapResortNum(b) - getMapResortNum(a));
         const jmaB = activeScope.kind === "pref" ? state.jmaBulletins[activeScope.id] : null;
         const scopeTitle = state.lang === "en"
           ? activeScope.label
@@ -5126,14 +5968,14 @@
             ${activeScope.prefNames.map(pEn => {
               const sp = skiPrefMap.get(pEn);
               if (!sp) return "";
-              const topV = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+              const topV = getPrefTopVal(sp.resorts);
               const prefPrimary = getPrefName(sp.en, sp.ja);
               const prefSec = state.lang === "en" ? "" : `<span style="opacity:0.75;">${sp.en}</span>`;
               return `
                 <button type="button" data-drill-pref="${pEn}" class="pref-chip-btn" style="padding:3px 9px; font-size:11.5px;">
                   <span>${prefPrimary}</span>
                   ${prefSec}
-                  <span class="pref-chip-count">${fmtSnow(topV, false)}</span>
+                  <span class="pref-chip-count">${fmtMapVal(topV, false)}</span>
                 </button>
               `;
             }).join("")}
@@ -5148,21 +5990,21 @@
               <span>${scopeTitle}</span>
               <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeResorts.length} ${t("resortsUnit")}</span>
             </div>
-            <span style="font-size:11.5px; color:var(--text-muted);">${getSourceShort(state.weatherSource)} · ${getWindowTitleShort()}</span>
+            <span style="font-size:11.5px; color:var(--text-muted);">${getSourceShort(state.weatherSource)} · ${activeTitle}</span>
           </div>
           ${jmaHtml}
           ${regionPrefChipsHtml}
           <div class="tray-pills">
             ${scopeResorts.map(r => {
               const active = r.id === state.selectedId;
-              const val = getWindowSnow(r);
+              const val = getMapResortVal(r);
               return `
                 <button type="button" data-tray-resort="${r.id}" class="pref-resort-chip ${active ? "active" : ""}">
                   <div>
                     <div class="chip-name">${getResortTitle(r)}</div>
                     <div class="chip-en">${getResortSubName(r)} · ${fmtElev(r.summit_m)}</div>
                   </div>
-                  <span class="chip-val" style="${val > 0 ? `color:${tone};` : ""}">${fmtSnow(val)}</span>
+                  <span class="chip-val" style="${val !== null && val > 0 ? `color:${tone};` : ""}">${fmtMapVal(val)}</span>
                 </button>
               `;
             }).join("")}
@@ -5195,14 +6037,14 @@
         quickStrip.classList.remove("hidden");
         const jumpLbl = state.lang === "zh" ? "快速選擇都道府縣：" : state.lang === "ja" ? "都道府県へ移動:" : "Jump to Prefecture:";
         quickStrip.innerHTML = `<span class="pref-quick-label">${jumpLbl}</span>` + skiPrefs.map(sp => {
-          const topVal = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+          const topVal = getPrefTopVal(sp.resorts);
           const prefPrimary = getPrefName(sp.en, sp.ja);
           const prefSec = state.lang === "en" ? "" : `<span style="opacity:0.78;">${sp.en}</span>`;
           return `
             <button type="button" data-quick-pref="${sp.en}" class="pref-chip-btn">
               <span>${prefPrimary}</span>
               ${prefSec}
-              <span class="pref-chip-count">${fmtSnow(topVal, false)}</span>
+              <span class="pref-chip-count">${fmtMapVal(topVal, false)}</span>
             </button>
           `;
         }).join("");
@@ -5212,8 +6054,8 @@
       }
 
       // Update Legend Overlay
-      document.getElementById("map-legend-title").textContent = getWindowTitleShort();
-      document.getElementById("map-legend-max").textContent = fmtSnow(globalMax);
+      document.getElementById("map-legend-title").textContent = activeTitle;
+      document.getElementById("map-legend-max").textContent = fmtMapVal(globalMax);
       document.getElementById("map-legend-swatches").innerHTML = [16, 30, 48, 66].map(p =>
         `<span class="legend-swatch" style="background:color-mix(in srgb, ${tone} ${p}%, var(--map-land));"></span>`
       ).join("");
@@ -5239,7 +6081,7 @@
         let opacity = activeScope ? (isSel ? 1 : 0.34) : 1;
 
         if (hasResorts) {
-          const prefMax = Math.max(...sp.resorts.map(r => getWindowSnow(r)));
+          const prefMax = getPrefTopVal(sp.resorts);
           fill = getPrefChoroplethFill(prefMax, globalMax, isSel);
           if (isSel) {
             stroke = tone;
@@ -5324,9 +6166,9 @@
           if (dv !== 0) return dv;
           const ds = (b.summit_m || 0) - (a.summit_m || 0);
           if (ds !== 0) return ds;
-          return getWindowSnow(b) - getWindowSnow(a);
+          return getMapResortNum(b) - getMapResortNum(a);
         }
-        const dw = getWindowSnow(b) - getWindowSnow(a);
+        const dw = getMapResortNum(b) - getMapResortNum(a);
         if (dw !== 0) return dw;
         const dd = (b.depth_7d_max_cm || 0) - (a.depth_7d_max_cm || 0);
         if (dd !== 0) return dd;
@@ -5377,15 +6219,16 @@
       const sortedPins = [...visibleResorts].sort((a, b) => {
         if (a.id === state.selectedId) return 1;
         if (b.id === state.selectedId) return -1;
-        return getWindowSnow(a) - getWindowSnow(b);
+        return getMapResortNum(a) - getMapResortNum(b);
       });
 
       const pinScale = activeScope ? Math.max(0.26, zoomScale * 0.85) : Math.max(0.45, Math.pow(zoomScale, 0.78));
       const pinItems = sortedPins.map(r => {
         const [x, y] = projectLonLat(r.lon, r.lat);
-        const snow = getWindowSnow(r);
-        const ratio = Math.min(1, snow / globalMax);
-        const baseR = snow <= 0 ? 3.8 : (4.8 + ratio * 5.6);
+        const snow = getMapResortVal(r);
+        const numSnow = snow === null ? 0 : snow;
+        const ratio = Math.min(1, numSnow / Math.max(1, globalMax));
+        const baseR = snow === null || numSnow <= 0 ? 3.5 : (4.8 + ratio * 5.8);
         const radius = baseR * pinScale;
         return { r, x, y, snow, ratio, radius };
       });
@@ -5393,8 +6236,9 @@
       const pinsHtml = pinItems.map(({ r, x, y, snow, ratio, radius }) => {
         const isSel = r.id === state.selectedId;
         const isVis = filteredIds.has(r.id);
-        const opacity = isSel ? 1 : (isVis ? 0.96 : 0.25);
-        const fill = snow <= 0
+        const isMuted = snow === null || snow <= 0;
+        const opacity = isSel ? 1 : (isVis ? (isMuted && state.mapAnim.active ? 0.55 : 0.96) : 0.25);
+        const fill = isMuted
           ? "var(--text-muted)"
           : ratio > 0.55
           ? tone
@@ -5449,7 +6293,7 @@
               <text x="${nameX}" y="${textY}" font-size="${nameSize}" font-weight="${isSel ? "800" : "700"}"
                 fill="${isSel ? "var(--peak)" : "var(--text)"}" text-anchor="start">${it.name}</text>
               <text x="${valX}" y="${textY}" font-size="${valSize}" font-weight="700"
-                fill="${it.snow > 0 ? tone : "var(--text-muted)"}" text-anchor="end">${it.snowTxt}</text>
+                fill="${it.snow !== null && it.snow > 0 ? tone : "var(--text-muted)"}" text-anchor="end">${it.snowTxt}</text>
             </g>
           `;
         }).join("");
@@ -5469,7 +6313,7 @@
                 <text x="${(sx + dx).toFixed(1)}" y="${(sy - 3 * zoomScale).toFixed(1)}" font-size="${fs}" font-weight="800"
                   fill="var(--text)" text-anchor="${anchor}" stroke="var(--map-halo)" stroke-width="${hw}" paint-order="stroke">${shortResortMapName(sel)}</text>
                 <text x="${(sx + dx).toFixed(1)}" y="${(sy + 9.5 * zoomScale).toFixed(1)}" font-size="${fs}" font-weight="700"
-                  fill="${tone}" text-anchor="${anchor}" stroke="var(--map-halo)" stroke-width="${hw}" paint-order="stroke">${fmtSnow(getWindowSnow(sel))}</text>
+                  fill="${tone}" text-anchor="${anchor}" stroke="var(--map-halo)" stroke-width="${hw}" paint-order="stroke">${fmtMapVal(getMapResortVal(sel))}</text>
               </g>
             `;
           }
@@ -5491,9 +6335,9 @@
         pathEl.addEventListener("mouseenter", ev => {
           const prefTitle = state.lang === "en" ? `${pObj.en} · ${pObj.ja}` : `${getPrefName(pObj.en, pObj.ja)} · ${pObj.en}`;
           if (sp) {
-            const topR = [...sp.resorts].sort((a, b) => getWindowSnow(b) - getWindowSnow(a))[0];
+            const topR = [...sp.resorts].sort((a, b) => getMapResortNum(b) - getMapResortNum(a))[0];
             const isSel = state.selectedPref === prefEn;
-            const topLbl = state.lang === "zh" ? `最多 (${getWindowTitleShort()})：` : state.lang === "ja" ? `最多 (${getWindowTitleShort()}):` : `Top (${getWindowTitleShort()}):`;
+            const topLbl = state.lang === "zh" ? `最多 (${activeTitle})：` : state.lang === "ja" ? `最多 (${activeTitle}):` : `Top (${activeTitle}):`;
             const leaderLbl = state.lang === "zh" ? "領先雪場：" : state.lang === "ja" ? "トップ:" : "Leader:";
             const ctaTxt = isSel
               ? (state.lang === "zh" ? "已選擇 · 點擊標記檢視預報" : state.lang === "ja" ? "選択中 · ピンをクリックして詳細表示" : "Selected · Click a pin to inspect")
@@ -5503,7 +6347,7 @@
               <div class="tt-sub">${sp.resorts.length} ${t("resortsUnit")}</div>
               <div class="tt-row">
                 <span class="tt-row-label">${topLbl}</span>
-                <span class="tt-row-val" style="color:${tone};">${fmtSnow(getWindowSnow(topR))}</span>
+                <span class="tt-row-val" style="color:${tone};">${fmtMapVal(getMapResortVal(topR))}</span>
               </div>
               <div class="tt-row">
                 <span class="tt-row-label">${leaderLbl}</span>
@@ -5539,9 +6383,16 @@
         el.addEventListener("mouseenter", ev => {
           ev.stopPropagation();
           const pinCta = state.lang === "zh" ? "點擊檢視雪場詳細預報" : state.lang === "ja" ? "クリックして詳細予報を表示" : "Click to inspect resort forecast";
+          const animRow = state.mapAnim.active ? `
+            <div class="tt-row">
+              <span class="tt-row-label">${activeTitle}:</span>
+              <span class="tt-row-val" style="color:${tone};">${fmtMapVal(getMapResortVal(r))}</span>
+            </div>
+          ` : "";
           tooltip.innerHTML = `
             <div class="tt-title">${getResortTitle(r)}</div>
             <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
+            ${animRow}
             <div class="tt-row">
               <span class="tt-row-label">${t("tfForecast")}:</span>
               <span class="tt-row-val" style="color:var(--accent);">${fmtSnow(r.total_7d_cm)}</span>
@@ -5567,6 +6418,9 @@
           selectResort(rid, window.innerWidth <= 1080);
         });
       });
+
+      // Keep Playback Bar & Floating HUD synced with active scope, model, language, and frame
+      renderMapAnimControls();
 
       // Build crisp 46-prefecture silhouette on Poster card once
       const posterSvg = document.getElementById("poster-bg-map");
@@ -9096,6 +9950,7 @@
 
     document.querySelectorAll("#timeframe-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (state.mapAnim.active) stopMapAnim(true, false);
         const nextTf = btn.getAttribute("data-tf");
         state.timeframe = nextTf;
         state.windowMode = "all_active";
@@ -9106,6 +9961,52 @@
         }
         renderAll(false);
       });
+    });
+
+    document.getElementById("map-anim-play").addEventListener("click", () => {
+      toggleMapAnimPlay();
+    });
+
+    document.getElementById("map-anim-prev").addEventListener("click", () => {
+      stepMapAnim(-1);
+    });
+
+    document.getElementById("map-anim-next").addEventListener("click", () => {
+      stepMapAnim(1);
+    });
+
+    document.getElementById("map-anim-slider").addEventListener("input", e => {
+      const idx = parseInt(e.target.value, 10);
+      if (!isNaN(idx)) {
+        pauseMapAnim();
+        state.mapAnim.active = true;
+        state.mapAnim.frameIdx = Math.max(0, Math.min(state.allDates.length - 1, idx));
+        renderJapanMap(false);
+      }
+    });
+
+    document.querySelectorAll("#map-anim-mode-switcher button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-anim-mode") || "daily";
+        state.mapAnim.mode = nextMode;
+        if (!state.mapAnim.active) {
+          state.mapAnim.active = true;
+          state.mapAnim.frameIdx = getDefaultAnimStartIdx();
+        }
+        renderJapanMap(false);
+      });
+    });
+
+    document.getElementById("map-anim-speed").addEventListener("click", () => {
+      state.mapAnim.speedIdx = (state.mapAnim.speedIdx + 1) % MAP_ANIM_SPEEDS.length;
+      if (state.mapAnim.playing) {
+        restartMapAnimTimer();
+      }
+      renderMapAnimControls();
+    });
+
+    document.getElementById("map-anim-exit").addEventListener("click", () => {
+      stopMapAnim(true, true);
     });
 
     document.getElementById("unit-metric").addEventListener("click", () => {
@@ -9223,14 +10124,29 @@
       document.getElementById("mobile-modal").classList.add("hidden");
     });
 
-    // Escape key zooms back out to All Japan or closes mobile modal
+    // Keyboard shortcuts: Escape closes modal / exits playback / zooms out; Space/Arrows control active map playback
     document.addEventListener("keydown", ev => {
+      const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+      const isFormEl = tag === "input" || tag === "textarea" || tag === "select" || tag === "button";
       if (ev.key === "Escape") {
         const modal = document.getElementById("mobile-modal");
         if (!modal.classList.contains("hidden")) {
           modal.classList.add("hidden");
+        } else if (state.mapAnim.active) {
+          stopMapAnim(true, true);
         } else if (state.selectedPref) {
           selectPrefecture(null);
+        }
+      } else if (state.mapAnim.active && !isFormEl) {
+        if (ev.key === " " || ev.code === "Space") {
+          ev.preventDefault();
+          toggleMapAnimPlay();
+        } else if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          stepMapAnim(-1);
+        } else if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          stepMapAnim(1);
         }
       }
     });
