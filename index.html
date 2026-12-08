@@ -7836,6 +7836,13 @@
       `;
     }
 
+    function getEffectiveDetailReturnTarget() {
+      // Desktop (>1080px) displays the map side-by-side with the resort details,
+      // so the default action returns to the Snowfall Matrix.
+      if (window.innerWidth > 1080) return "matrix";
+      return state.detailReturnTarget === "matrix" ? "matrix" : "map";
+    }
+
     function buildDetailHtml(r) {
       const qual = getPowderQuality(r);
       const activeChartMode = state.detailChartMode;
@@ -8153,7 +8160,7 @@
         ? "マルチ気象モデル 7日間比較"
         : "Multi-Source 7-Day Comparison";
 
-      const isFromMatrix = state.detailReturnTarget === "matrix";
+      const isFromMatrix = getEffectiveDetailReturnTarget() === "matrix";
       const returnBtnLabel = isFromMatrix
         ? (state.lang === "zh" ? "返回矩陣" : state.lang === "ja" ? "マトリクスへ戻る" : "Back to Matrix")
         : (state.lang === "zh" ? "返回地圖" : state.lang === "ja" ? "地図へ戻る" : "Back to Map");
@@ -8323,12 +8330,12 @@
 
       document.querySelectorAll("[data-return-map]").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (state.detailReturnTarget === "matrix") {
+          if (getEffectiveDetailReturnTarget() === "matrix") {
+            const restoreScroll = state.detailReturnTarget === "matrix" && state.matrixScrollY > 0;
             state.view = "matrix";
             syncViewTabs();
-            const targetY = state.matrixScrollY;
-            if (targetY > 0) {
-              window.scrollTo({ top: targetY, behavior: "smooth" });
+            if (restoreScroll) {
+              window.scrollTo({ top: state.matrixScrollY, behavior: "smooth" });
             } else {
               const matSec = document.getElementById("view-matrix");
               if (matSec) {
@@ -9513,6 +9520,12 @@
     });
     document.getElementById("tab-poster").addEventListener("click", () => { state.view = "poster"; syncViewTabs(); });
     document.getElementById("tab-matrix").addEventListener("click", () => { state.view = "matrix"; syncViewTabs(); });
+    if (window.matchMedia) {
+      const mobileMq = window.matchMedia("(max-width: 1080px)");
+      const onLayoutBpChange = () => renderDetailPanels();
+      if (mobileMq.addEventListener) mobileMq.addEventListener("change", onLayoutBpChange);
+      else if (mobileMq.addListener) mobileMq.addListener(onLayoutBpChange);
+    }
 
     document.querySelectorAll("#source-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
