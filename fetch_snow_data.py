@@ -22,10 +22,13 @@ Outputs:
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 
 PAST_DAYS = 3
 FORECAST_DAYS = 14
@@ -355,6 +358,51 @@ JMA_PREF_CONFIG = {
 }
 
 
+# Conservative pacing for weighted Open-Meteo free-tier requests.
+OPEN_METEO_REQUEST_GAP = 20  # seconds between successful HTTP requests
+OPEN_METEO_MAX_RETRIES = 4  # initial request + at most four retries
+OPEN_METEO_MAX_RETRY_WAIT = 900  # abort rather than ignore a longer Retry-After
+
+
+def open_meteo_retry_after(value):
+    """Parse Retry-After seconds or an HTTP-date; return 0 if unavailable."""
+    if not value:
+        return 0
+    try:
+        return max(0, int(value))
+    except (ValueError, TypeError):
+        try:
+            until = parsedate_to_datetime(value)
+            if until.tzinfo is None:
+                until = until.replace(tzinfo=timezone.utc)
+            return max(0, (until - datetime.now(timezone.utc)).total_seconds())
+        except (ValueError, TypeError, OverflowError):
+            return 0
+
+
+def open_meteo_json(req):
+    """Retry only rate-limited requests; do not repeat a successful batch request."""
+    for attempt in range(OPEN_METEO_MAX_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429:
+                raise
+            with exc:
+                retry_after = open_meteo_retry_after(exc.headers.get("Retry-After") if exc.headers else None)
+                reason = exc.read(500).decode("utf-8", errors="replace")
+            if attempt == OPEN_METEO_MAX_RETRIES:
+                print(f"Open-Meteo 429: retry limit reached; {reason}", flush=True)
+                raise
+            delay = max(60 * 2 ** attempt, retry_after)
+            if delay > OPEN_METEO_MAX_RETRY_WAIT:
+                print(f"Open-Meteo 429: requested wait {delay:.0f}s exceeds retry budget; {reason}", flush=True)
+                raise
+            print(f"Open-Meteo 429: retry {attempt + 1}/{OPEN_METEO_MAX_RETRIES} in {delay:.0f}s; {reason}", flush=True)
+            time.sleep(delay)
+
+
 def fetch_open_meteo_chunk(chunk):
     """Fetch 4 NWP models (best_match, JMA, ECMWF, GFS) + hourly snow depth in 2 small requests."""
     lats = ",".join(str(r["lat"]) for r in chunk)
@@ -374,10 +422,13 @@ def fetch_open_meteo_chunk(chunk):
     }
     url_multi = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_multi)
     req_a = urllib.request.Request(url_multi, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req_a, timeout=30) as resp:
-        raw_multi = json.loads(resp.read().decode("utf-8"))
+    raw_multi = open_meteo_json(req_a)
     if not isinstance(raw_multi, list):
         raw_multi = [raw_multi]
+
+    if len(raw_multi) != len(chunk) or any(not isinstance(r, dict) or not isinstance(r.get("daily"), dict) for r in raw_multi):
+        raise ValueError("Incomplete Open-Meteo multi-model batch; snapshot not updated")
+    time.sleep(OPEN_METEO_REQUEST_GAP)
 
     # Request B: Best-match daily weather/wind/precip + hourly snow_depth & freezing_level
     params_detail = {
@@ -392,10 +443,12 @@ def fetch_open_meteo_chunk(chunk):
     }
     url_detail = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_detail)
     req_b = urllib.request.Request(url_detail, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req_b, timeout=30) as resp:
-        raw_detail = json.loads(resp.read().decode("utf-8"))
+    raw_detail = open_meteo_json(req_b)
     if not isinstance(raw_detail, list):
         raw_detail = [raw_detail]
+
+    if len(raw_detail) != len(chunk) or any(not isinstance(r, dict) or not isinstance(r.get("daily"), dict) or not isinstance(r.get("hourly"), dict) for r in raw_detail):
+        raise ValueError("Incomplete Open-Meteo detail batch; snapshot not updated")
 
     return raw_multi, raw_detail
 
@@ -404,6 +457,9 @@ def fetch_open_meteo_all(resorts, chunk_size=22):
     all_multi, all_detail = [], []
     for i in range(0, len(resorts), chunk_size):
         chunk = resorts[i:i + chunk_size]
+        if i:
+            time.sleep(OPEN_METEO_REQUEST_GAP)
+        print(f"    Open-Meteo batch {i // chunk_size + 1}/{(len(resorts) + chunk_size - 1) // chunk_size}", flush=True)
         m, d = fetch_open_meteo_chunk(chunk)
         all_multi.extend(m)
         all_detail.extend(d)
