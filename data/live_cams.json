@@ -1,0 +1,1656 @@
+{
+  "season": "2026-2027",
+  "updated_at": "2026-12-08",
+  "notes": "Official Japan ski resort live cameras (YouTube embeds, live snapshot images, official camera portals) keyed by resort ID. Update URLs here for the 2027-2028 season. index.html loads this file directly at runtime.",
+  "stats": {
+    "configured_resorts": 102
+  },
+  "resorts": {
+    "niseko": {
+      "page": "https://www.niseko.ne.jp/en/livecamera/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "rohRIUyUQHU",
+          "en": "Grand Hirafu · Ace Hill",
+          "ja": "グラン・ヒラフ エースヒル",
+          "zh": "格蘭比羅夫 · Ace Hill"
+        },
+        {
+          "type": "yt",
+          "yt": "taDZzy8yMTw",
+          "en": "Grand Hirafu · Mountain Center",
+          "ja": "グラン・ヒラフ マウンテンセンター",
+          "zh": "格蘭比羅夫 · 山岳中心"
+        }
+      ]
+    },
+    "niseko_hanazono": {
+      "page": "https://hanazononiseko.com/en/winter/resort/live-camera",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "1ksmiy6EsDo",
+          "en": "Niseko Hanazono (4K)",
+          "ja": "ニセコ HANAZONO (4K)",
+          "zh": "二世谷花園 HANAZONO (4K)"
+        }
+      ]
+    },
+    "niseko_village": {
+      "page": "https://www.niseko.ne.jp/en/livecamera/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "w1BuUCVYdsQ",
+          "en": "Niseko Village · Gondola",
+          "ja": "ニセコビレッジ ゴンドラ",
+          "zh": "二世谷村 · 纜車站"
+        },
+        {
+          "type": "yt",
+          "yt": "WMAL8MGGnRg",
+          "en": "Niseko Village · Green Leaf",
+          "ja": "ニセコビレッジ グリーンリーフ",
+          "zh": "二世谷村 · Green Leaf"
+        }
+      ]
+    },
+    "niseko_annupuri": {
+      "page": "https://www.niseko.ne.jp/en/livecamera/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "z4xJYd7931A",
+          "en": "Niseko Annupuri (4K)",
+          "ja": "ニセコアンヌプリ国際 (4K)",
+          "zh": "二世谷安努普利國際 (4K)"
+        }
+      ]
+    },
+    "niseko_moiwa": {
+      "page": "https://niseko-moiwa.jp/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "SxplboqEXb4",
+          "en": "Niseko Moiwa · Live Camera 1",
+          "ja": "ニセコモイワ ライブカメラ 1",
+          "zh": "二世谷藻岩 · 即時影像 1"
+        },
+        {
+          "type": "yt",
+          "yt": "nZ0cCQpWPqk",
+          "en": "Niseko Moiwa · Live Camera 2",
+          "ja": "ニセコモイワ ライブカメラ 2",
+          "zh": "二世谷藻岩 · 即時影像 2"
+        }
+      ]
+    },
+    "rusutsu": {
+      "page": "https://rusutsu.com/live-mountain-cams/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://kamori.co.jp/rusutsu-sys/camera/steamB.jpg",
+          "link": "https://rusutsu.com/live-mountain-cams/",
+          "en": "Rusutsu Mountain Cam",
+          "ja": "ルスツ ゲレンデカメラ",
+          "zh": "留壽都雪道即時影像"
+        }
+      ]
+    },
+    "kiroro": {
+      "page": "https://www.kiroro.co.jp/livecamera/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "qtU23CdE7mU",
+          "en": "Asari Summit",
+          "ja": "朝里山頂",
+          "zh": "朝里山頂"
+        },
+        {
+          "type": "yt",
+          "yt": "RVblxnP4Ry8",
+          "en": "Nagamine Area",
+          "ja": "長峰エリア",
+          "zh": "長峰區域"
+        },
+        {
+          "type": "yt",
+          "yt": "q96NwhD6Lrw",
+          "en": "Base Area",
+          "ja": "キロロ ベースエリア",
+          "zh": "山麓基地區域"
+        },
+        {
+          "type": "yt",
+          "yt": "Y3bXHw8TA2o",
+          "en": "Snow Depth Gauge",
+          "ja": "積雪カメラ",
+          "zh": "積雪量觀測鏡頭"
+        }
+      ]
+    },
+    "sapporo_kokusai": {
+      "page": "https://www.youtube.com/channel/UCvEoZXnlnqxP8ruGuJc2Elg/streams",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.youtube.com/channel/UCvEoZXnlnqxP8ruGuJc2Elg/streams",
+          "en": "Official YouTube Live Streams (Summit, Base & 24h Snowfall)",
+          "ja": "公式YouTubeライブ配信（山頂・山麓・24h降雪）",
+          "zh": "官方 YouTube 即時直播（山頂・山麓・24小時降雪）"
+        }
+      ]
+    },
+    "teine": {
+      "page": "https://sapporo-teine.com/snow/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://sapporo-teine.com/snow/",
+          "en": "Official Sapporo Teine Live Conditions & Webcams",
+          "ja": "サッポロテイネ 公式運行・ライブカメラ",
+          "zh": "札幌手稻官方即時雪況與攝影機"
+        }
+      ]
+    },
+    "sapporo_bankei": {
+      "page": "https://www.youtube.com/channel/UCmBLsLsk3o-zACsfO8xvhpQ/streams",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.youtube.com/channel/UCmBLsLsk3o-zACsfO8xvhpQ/streams",
+          "en": "Official Sapporo Bankei YouTube Live Streams",
+          "ja": "さっぽろばんけい 公式YouTubeライブ配信",
+          "zh": "札幌盤溪官方 YouTube 即時直播"
+        }
+      ]
+    },
+    "sapporo_moiwa": {
+      "page": "https://sapporo-moiwa.jp/live/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "m8W5HGisjgU",
+          "en": "Sapporo Moiwa Snow Square · Live Cam",
+          "ja": "札幌藻岩山スキー場 ライブカメラ",
+          "zh": "札幌藻岩山滑雪場 · 即時影像"
+        }
+      ]
+    },
+    "nakayama_toge": {
+      "page": "https://nakayama-ski.com/live-camera",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://nakayama-ski.com/live-camera",
+          "en": "Official Nakayama Toge Live Camera",
+          "ja": "中山峠スキー場 公式ライブカメラ",
+          "zh": "中山峠滑雪場官方即時攝影機"
+        }
+      ]
+    },
+    "sanlaiva": {
+      "page": "https://sanlaiva.com/live-camera",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://sanlaiva.com/livecam/cam1/sanlaivaimg01_bk.jpg",
+          "link": "https://sanlaiva.com/live-camera",
+          "en": "Karurusu Onsen Sanlaiva · Slope Cam",
+          "ja": "カルルス温泉サンライバ ゲレンデカメラ",
+          "zh": "卡魯魯斯溫泉 Sanlaiva · 雪道即時影像"
+        }
+      ]
+    },
+    "pippu": {
+      "page": "https://pippu.ski/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://pippu.ski/",
+          "en": "Official Pippu Ski Resort Live Conditions & Cam",
+          "ja": "ぴっぷスキー場 公式ライブカメラ・気象情報",
+          "zh": "比布滑雪場官方即時影像與雪況"
+        }
+      ]
+    },
+    "canmore": {
+      "page": "https://skiday.app/livecam/canmore",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/canmore",
+          "en": "Canmore Ski Village · SKIDAY Base Live Cam",
+          "ja": "キャンモアスキービレッジ ライブカメラ (SKIDAY)",
+          "zh": "Canmore 滑雪村 · SKIDAY 即時影像"
+        }
+      ]
+    },
+    "santa_present_park": {
+      "page": "https://skiday.app/livecam/santa",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/santa",
+          "en": "Santa Present Park · SKIDAY Base Live Cam",
+          "ja": "サンタプレゼントパーク ライブカメラ (SKIDAY)",
+          "zh": "聖誕禮物公園 · SKIDAY 即時影像"
+        }
+      ]
+    },
+    "nayoro_piyashiri": {
+      "page": "https://www.nayoro.co.jp/piyashiri/livecam",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.nayoro.co.jp/piyashiri/livecam",
+          "en": "Official Nayoro Piyashiri Live Camera",
+          "ja": "名寄ピヤシリスキー場 公式ライブカメラ",
+          "zh": "名寄 Piyashiri 滑雪場官方即時攝影機"
+        }
+      ]
+    },
+    "greenpia_onuma": {
+      "page": "https://weathernews.jp/onebox/livecam/hokkaido/dounan/7CDDE907A6B7/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://weathernews.jp/onebox/livecam/hokkaido/dounan/7CDDE907A6B7/",
+          "en": "Greenpia Onuma · Weathernews Live Camera",
+          "ja": "グリーンピア大沼スキー場 ライブカメラ (Weathernews)",
+          "zh": "大沼綠色廣場滑雪場 · 即時氣象攝影機"
+        }
+      ]
+    },
+    "furano": {
+      "page": "https://www.princehotels.co.jp/ski/furano/livecamera/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://furano.panomax.com/",
+          "link": "https://furano.panomax.com/",
+          "badge": "360° LIVE",
+          "en": "Furano Ropeway Summit (360° Panorama)",
+          "ja": "富良野ロープウェー山頂 (360°)",
+          "zh": "富良野纜車山頂 (360° 全景)"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/qjjomrGpZ2icbbkYBQxh/869223040349118/embed",
+          "link": "https://www.princehotels.co.jp/ski/furano/livecamera/",
+          "en": "Furano Zone Live Cam",
+          "ja": "富良野ゾーン ライブカメラ",
+          "zh": "富良野區域即時影像"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/qjjomrGpZ2icbbkYBQxh/865036042047983/embed",
+          "link": "https://www.princehotels.co.jp/ski/furano/livecamera/",
+          "en": "Kitanomine Zone Live Cam",
+          "ja": "北の峰ゾーン ライブカメラ",
+          "zh": "北之峰區域即時影像"
+        }
+      ]
+    },
+    "asahidake": {
+      "page": "https://asahidake.hokkaido.jp/en/live_camera",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://webcam.wakasagroup.com/asahidake_webcam_now.jpg",
+          "link": "https://asahidake.hokkaido.jp/en/live_camera",
+          "en": "Asahidake Ropeway Live Cam",
+          "ja": "旭岳ロープウェイ ライブカメラ",
+          "zh": "大雪山旭岳纜車即時影像"
+        }
+      ]
+    },
+    "kurodake": {
+      "page": "https://www.rinyu.co.jp/kurodake/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "AZtMZlAMnKY",
+          "en": "Kurodake Live Camera 1",
+          "ja": "黒岳ライブカメラ 1",
+          "zh": "黑岳即時影像 1"
+        },
+        {
+          "type": "yt",
+          "yt": "4CudTiikBCQ",
+          "en": "Kurodake Live Camera 2",
+          "ja": "黒岳ライブカメラ 2",
+          "zh": "黑岳即時影像 2"
+        }
+      ]
+    },
+    "kamui": {
+      "page": "https://www.kamui-skilinks.com/today/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.kamui-skilinks.com/today/",
+          "en": "Official Kamui Ski Links Today & Live Cam",
+          "ja": "カムイスキーリンクス 本日のゲレンデ・ライブカメラ",
+          "zh": "神居滑雪場官方今日雪況與即時影像"
+        }
+      ]
+    },
+    "tomamu": {
+      "page": "https://skiday.app/livecam/tomamu",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/tomamu",
+          "en": "Tomamu Live Cameras (SKIDAY)",
+          "ja": "トマム ライブカメラ (SKIDAY)",
+          "zh": "星野 TOMAMU 即時影像 (SKIDAY)"
+        }
+      ]
+    },
+    "sahoro": {
+      "page": "https://sahoro-resort.com/winter/live-camera-24",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://sahoro-resort.com/livecam/glive.jpg",
+          "link": "https://sahoro-resort.com/winter/live-camera-24",
+          "en": "Sahoro Gondola & Slope Live Cam",
+          "ja": "サホロ ゲレンデライブカメラ",
+          "zh": "佐幌滑雪場雪道即時影像"
+        }
+      ]
+    },
+    "iwaki": {
+      "page": "https://aomorispring.com/ski/live-camera",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/hVhvxsWzO3GLp8Q1G7uR/869223047452956/embed",
+          "link": "https://aomorispring.com/ski/live-camera",
+          "en": "Aomori Spring Base & Slope Live Cam",
+          "ja": "青森スプリング ライブカメラ",
+          "zh": "青森春之滑雪場即時影像"
+        }
+      ]
+    },
+    "appi": {
+      "page": "https://www.appi.co.jp/live-camera/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://www.appi.co.jp/camera/img/maemoritop.jpg",
+          "link": "https://www.appi.co.jp/live-camera/",
+          "en": "Mt. Maemori Summit",
+          "ja": "前森山山頂",
+          "zh": "前森山山頂"
+        },
+        {
+          "type": "img",
+          "img": "https://www.appi.co.jp/camera/img/kxhcm1.jpg",
+          "link": "https://www.appi.co.jp/live-camera/",
+          "en": "Appi Central Slope & Base",
+          "ja": "セントラルゲレンデ・山麓",
+          "zh": "中央雪道與山麓"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/OHOe3A27diNSycUrxggs/869223046913016/embed",
+          "link": "https://www.appi.co.jp/live-camera/",
+          "en": "Appi Live Stream 1 (SKIDAY)",
+          "ja": "安比ライブ映像 1",
+          "zh": "安比高原即時影像 1"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/OHOe3A27diNSycUrxggs/869223040348888/embed",
+          "link": "https://www.appi.co.jp/live-camera/",
+          "en": "Appi Live Stream 2 (SKIDAY)",
+          "ja": "安比ライブ映像 2",
+          "zh": "安比高原即時影像 2"
+        }
+      ]
+    },
+    "hachimantai": {
+      "page": "https://www.hachimantai.co.jp/winter/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://www.youtube-nocookie.com/embed/live_stream?channel=UCIJILlnhQs_OpQeT2VK910A",
+          "link": "https://www.youtube.com/channel/UCIJILlnhQs_OpQeT2VK910A/live",
+          "en": "Hachimantai Panorama Live Camera (YouTube)",
+          "ja": "八幡平パノラマスキー場 ライブカメラ",
+          "zh": "八幡平全景滑雪場即時影像"
+        }
+      ]
+    },
+    "hachimantai_shimokura": {
+      "page": "https://www.hachimantai.co.jp/winter/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://www.youtube-nocookie.com/embed/live_stream?channel=UCK-174OXa-6JQCniHJvfdwA",
+          "link": "https://www.youtube.com/channel/UCK-174OXa-6JQCniHJvfdwA/live",
+          "en": "Hachimantai Shimokura Live Camera (YouTube)",
+          "ja": "八幡平下倉スキー場 ライブカメラ",
+          "zh": "八幡平下倉滑雪場即時影像"
+        }
+      ]
+    },
+    "shizukuishi": {
+      "page": "https://www.princehotels.co.jp/ski/shizukuishi/livecamera/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/9zrnwhEv0zRtnZ1j7sLg/869223040349530/embed",
+          "link": "https://www.princehotels.co.jp/ski/shizukuishi/livecamera/",
+          "en": "Shizukuishi Live Camera 1",
+          "ja": "雫石スキー場 ライブカメラ 1",
+          "zh": "雫石滑雪場 即時影像 1"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/9zrnwhEv0zRtnZ1j7sLg/869223040349050/embed",
+          "link": "https://www.princehotels.co.jp/ski/shizukuishi/livecamera/",
+          "en": "Shizukuishi Live Camera 2",
+          "ja": "雫石スキー場 ライブカメラ 2",
+          "zh": "雫石滑雪場 即時影像 2"
+        }
+      ]
+    },
+    "geto": {
+      "page": "https://www.youtube.com/@getokogen/streams",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.youtube.com/@getokogen/streams",
+          "en": "Geto Kogen Official YouTube Live Camera",
+          "ja": "夏油高原スキー場 公式YouTubeライブカメラ",
+          "zh": "夏油高原滑雪場官方 YouTube 即時直播"
+        }
+      ]
+    },
+    "ani": {
+      "page": "https://www.youtube.com/channel/UCGUDBjnhvBPvK1YXT7K59oA/streams",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.youtube.com/channel/UCGUDBjnhvBPvK1YXT7K59oA/streams",
+          "en": "Moriyoshi Ani Ski Resort Official YouTube Live",
+          "ja": "森吉山阿仁スキー場 公式ライブ配信",
+          "zh": "森吉山阿仁滑雪場官方即時直播"
+        }
+      ]
+    },
+    "gassan": {
+      "page": "https://www.gassankanko.jp/live-camera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/gassan",
+          "en": "Gassan Live Camera (SKIDAY)",
+          "ja": "月山スキー場 ライブカメラ (SKIDAY)",
+          "zh": "月山滑雪場即時影像 (SKIDAY)"
+        },
+        {
+          "type": "link",
+          "url": "https://www.gassankanko.jp/live-camera/",
+          "en": "Gassan Tourism Official Live Camera Info",
+          "ja": "月山観光協会 ライブカメラ案内",
+          "zh": "月山觀光協會官方即時影像頁面"
+        }
+      ]
+    },
+    "zao": {
+      "page": "https://zaomountainresort.com/live-camera-ski/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "416KwGEjTK4",
+          "en": "Chuo Slope Live Camera",
+          "ja": "中央ゲレンデ ライブカメラ",
+          "zh": "中央雪道即時影像"
+        },
+        {
+          "type": "yt",
+          "yt": "D4YiBKIsZVA",
+          "en": "Jupeer Slope Live Camera",
+          "ja": "JUPEER ゲレンデ ライブカメラ",
+          "zh": "JUPEER 雪道即時影像"
+        },
+        {
+          "type": "yt",
+          "yt": "G-wKM6Dw3kA",
+          "en": "Zao Sunrise Live Camera",
+          "ja": "蔵王サンライズ ライブカメラ",
+          "zh": "藏王日出即時影像"
+        },
+        {
+          "type": "yt",
+          "yt": "Rs4CcR79sWA",
+          "en": "Zao Ropeway Base Station",
+          "ja": "蔵王ロープウェイ 乗り場付近",
+          "zh": "藏王纜車站周邊"
+        }
+      ]
+    },
+    "miyagi_zao_eboshi": {
+      "page": "https://eboshi.co.jp/winter/condition/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://eboshi.co.jp/img_cam/img/live01.jpg",
+          "link": "https://eboshi.co.jp/winter/condition/",
+          "en": "Eboshi Live Camera 1",
+          "ja": "えぼし ライブカメラ 1",
+          "zh": "烏帽子即時影像 1"
+        },
+        {
+          "type": "img",
+          "img": "https://eboshi.co.jp/img_cam/img/live02.jpg",
+          "link": "https://eboshi.co.jp/winter/condition/",
+          "en": "Eboshi Live Camera 2 (Kogen Slope)",
+          "ja": "えぼし ライブカメラ 2（高原ゲレンデ）",
+          "zh": "烏帽子即時影像 2（高原雪道）"
+        },
+        {
+          "type": "img",
+          "img": "https://eboshi.co.jp/img_cam/img/live03.jpg",
+          "link": "https://eboshi.co.jp/winter/condition/",
+          "en": "Eboshi Live Camera 3 (Gondola Base)",
+          "ja": "えぼし ライブカメラ 3（ゴンドラ乗り場）",
+          "zh": "烏帽子即時影像 3（纜車站）"
+        }
+      ]
+    },
+    "grandeco": {
+      "page": "https://grandecoresort.co.jp/snow/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://camera.en-hotel.com/img/cam4.jpg",
+          "link": "https://grandecoresort.co.jp/snow/",
+          "en": "Grandeco Summit Live Camera",
+          "ja": "グランデコ 山頂ライブカメラ",
+          "zh": "格蘭迪科山頂即時影像"
+        }
+      ]
+    },
+    "inawashiro": {
+      "page": "https://www.inawashiro-ski.com/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.inawashiro-ski.com/livecamera/",
+          "en": "Inawashiro Ski Resort Official Live Cameras",
+          "ja": "絶景・猪苗代スキー場 公式ライブカメラ",
+          "zh": "豬苗代滑雪場官方即時影像"
+        }
+      ]
+    },
+    "inawashiro_minowa": {
+      "page": "https://www.youtube.com/@%E3%82%A4%E3%83%8A%E3%83%AF%E3%82%B7%E3%83%AD%E7%AE%95%E8%BC%AA%E3%82%B9%E3%82%AD%E3%83%BC%E5%A0%B4/streams",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.youtube.com/@%E3%82%A4%E3%83%8A%E3%83%AF%E3%82%B7%E3%83%AD%E7%AE%95%E8%BC%AA%E3%82%B9%E3%82%AD%E3%83%BC%E5%A0%B4/streams",
+          "en": "Inawashiro Minowa Official YouTube Live",
+          "ja": "イナワシロ箕輪スキー場 公式YouTubeライブ",
+          "zh": "豬苗代箕輪滑雪場官方 YouTube 直播"
+        }
+      ]
+    },
+    "urabandai": {
+      "page": "https://www.urabandai-ski.jp/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://www.urabandai-ski.jp/liveCam/live_camera.jpg",
+          "link": "https://www.urabandai-ski.jp/",
+          "en": "Urabandai Ski Resort Slope Live Cam",
+          "ja": "裏磐梯スキー場 ゲレンデライブカメラ",
+          "zh": "裏磐梯滑雪場雪道即時影像"
+        }
+      ]
+    },
+    "listel": {
+      "page": "https://www.listel-inawashiro.jp/snow_season/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://listel-hotels.com/live/liveimage2.jpg",
+          "link": "https://www.listel-inawashiro.jp/snow_season/",
+          "en": "Listel Ski Fantasia Live Camera",
+          "ja": "リステルスキーファンタジア ライブカメラ",
+          "zh": "利斯特滑雪夢幻樂園即時影像"
+        }
+      ]
+    },
+    "takatsue": {
+      "page": "https://skiday.app/livecam/takatsue",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/takatsue",
+          "en": "Aizu Kogen Takatsue Live Camera (SKIDAY)",
+          "ja": "会津高原たかつえ ライブカメラ (SKIDAY)",
+          "zh": "會津高原高杖即時影像 (SKIDAY)"
+        }
+      ]
+    },
+    "nango": {
+      "page": "https://www.nango-ski.com/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/PMRGCZSOn3MSjK9FYc7X/869223040349043/embed",
+          "link": "https://www.nango-ski.com/",
+          "en": "Aizu Kogen Nango Slope Live Camera",
+          "ja": "会津高原南郷スキー場 ライブカメラ",
+          "zh": "會津高原南鄉滑雪場即時影像"
+        }
+      ]
+    },
+    "takahata": {
+      "page": "https://www.takahata-ski.net/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://www.takahata-ski.net/mediacontent/live_camera.jpg",
+          "link": "https://www.takahata-ski.net/",
+          "en": "Kita-Nikko Takahata Slope Live Cam",
+          "ja": "北日光・高畑スキー場 ライブカメラ",
+          "zh": "北日光高畑滑雪場雪道即時影像"
+        }
+      ]
+    },
+    "myoko_suginohara": {
+      "page": "https://www.princehotels.co.jp/ski/myoko/livecamera/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/VRS5F9pI34lRb9HUzLBN/865036047360654/embed",
+          "link": "https://www.princehotels.co.jp/ski/myoko/livecamera/",
+          "en": "Myoko Suginohara Live Camera 1",
+          "ja": "妙高杉ノ原 ライブカメラ 1",
+          "zh": "妙高杉之原 即時影像 1"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/VRS5F9pI34lRb9HUzLBN/869223046915110/embed",
+          "link": "https://www.princehotels.co.jp/ski/myoko/livecamera/",
+          "en": "Myoko Suginohara Live Camera 2",
+          "ja": "妙高杉ノ原 ライブカメラ 2",
+          "zh": "妙高杉之原 即時影像 2"
+        }
+      ]
+    },
+    "ikenotaira": {
+      "page": "https://alpenblick-resort.com/livecam",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/wpye7B2O6U90oNsX2gGO/869223040349050/embed",
+          "link": "https://alpenblick-resort.com/livecam",
+          "en": "Alpen Blick Ikenotaira Live Camera",
+          "ja": "池の平温泉アルペンブリック ライブカメラ",
+          "zh": "池之平溫泉阿爾卑斯布里克即時影像"
+        }
+      ]
+    },
+    "akakura": {
+      "page": "https://www.city.myoko.niigata.jp/live-camera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.city.myoko.niigata.jp/live-camera/",
+          "en": "Myoko City & Akakura Kanko Resort Live Cameras",
+          "ja": "妙高市・赤倉観光リゾート ライブカメラ",
+          "zh": "妙高市・赤倉觀光度假村即時影像"
+        }
+      ]
+    },
+    "akakura_onsen": {
+      "page": "https://www.city.myoko.niigata.jp/live-camera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.city.myoko.niigata.jp/live-camera/",
+          "en": "Myoko City & Akakura Onsen Live Cameras",
+          "ja": "妙高市・赤倉温泉 ライブカメラ",
+          "zh": "妙高市・赤倉溫泉即時影像"
+        }
+      ]
+    },
+    "lotte_arai": {
+      "page": "https://www.lottehotel.com/arai-resort/ja/snow/slopes-guide",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "ZVyRpGjjjqc",
+          "en": "Arai Mountain Resort Official Live Cam",
+          "ja": "アライマウンテンリゾート 公式ライブ配信",
+          "zh": "新井山度假村官方即時影像"
+        }
+      ]
+    },
+    "charmant_hiuchi": {
+      "page": "https://charmant-hiuchi.jp/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "DqfAm-bWy7g",
+          "en": "Charmant Hiuchi Center House Live Cam",
+          "ja": "シャルマン火打 センターハウス前",
+          "zh": "夏爾曼火打中心木屋前即時影像"
+        }
+      ]
+    },
+    "kagura": {
+      "page": "https://www.princehotels.co.jp/ski/kagura/livecamera/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/i5tCGq5NoeXiz8wHgPQe/865036047347198/embed",
+          "link": "https://www.princehotels.co.jp/ski/kagura/livecamera/",
+          "en": "Kagura Area Live Camera",
+          "ja": "かぐらエリア ライブカメラ",
+          "zh": "神樂區域即時影像"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/i5tCGq5NoeXiz8wHgPQe/865036047347867/embed",
+          "link": "https://www.princehotels.co.jp/ski/kagura/livecamera/",
+          "en": "Mitsumata Area Live Camera",
+          "ja": "みつまたエリア ライブカメラ",
+          "zh": "三俁區域即時影像"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/i5tCGq5NoeXiz8wHgPQe/869223046913016/embed",
+          "link": "https://www.princehotels.co.jp/ski/kagura/livecamera/",
+          "en": "Tashiro Area Live Camera",
+          "ja": "田代エリア ライブカメラ",
+          "zh": "田代區域即時影像"
+        }
+      ]
+    },
+    "naeba": {
+      "page": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/gtLgnWYoaF5KF5zjtdec/865036045484357/embed",
+          "link": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
+          "en": "Naeba Prince Hotel Front",
+          "ja": "苗場 ホテル前ゲレンデ",
+          "zh": "苗場王子飯店前雪道"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/qNZn0zI8wvmOV2CZ3OFY/869223047442742/embed",
+          "link": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
+          "en": "Daishamen Slope",
+          "ja": "大斜面ゲレンデ",
+          "zh": "大斜面雪道"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/qNZn0zI8wvmOV2CZ3OFY/869223047452949/embed",
+          "link": "https://www.princehotels.co.jp/ski/naeba/livecamera/",
+          "en": "Takenokodaira Slope",
+          "ja": "筍平ゲレンデ",
+          "zh": "筍平雪道"
+        }
+      ]
+    },
+    "gala_yuzawa": {
+      "page": "https://gala.co.jp/summer/livecam/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://gala.co.jp/camera/cam1.jpg",
+          "link": "https://gala.co.jp/summer/livecam/",
+          "en": "GALA Central Area · Cam 1",
+          "ja": "GALA 中央エリア カメラ 1",
+          "zh": "GALA 中央區域 · 鏡頭 1"
+        },
+        {
+          "type": "img",
+          "img": "https://gala.co.jp/camera/cam2.jpg",
+          "link": "https://gala.co.jp/summer/livecam/",
+          "en": "GALA Central Area · Cam 2",
+          "ja": "GALA 中央エリア カメラ 2",
+          "zh": "GALA 中央區域 · 鏡頭 2"
+        },
+        {
+          "type": "img",
+          "img": "https://gala.co.jp/camera/cam3.jpg",
+          "link": "https://gala.co.jp/summer/livecam/",
+          "en": "GALA North Area · Cam 3",
+          "ja": "GALA 北エリア カメラ 3",
+          "zh": "GALA 北部區域 · 鏡頭 3"
+        }
+      ]
+    },
+    "yuzawa_kogen": {
+      "page": "https://www.yuzawakogen.com/live_camera/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://www.yuzawakogen.com/tips/livecam/yuzawakogenPS1.jpg",
+          "link": "https://www.yuzawakogen.com/live_camera/",
+          "en": "Yuzawa Kogen Panorama Station",
+          "ja": "湯沢高原 パノラマステーション",
+          "zh": "湯澤高原全景站"
+        },
+        {
+          "type": "img",
+          "img": "https://www.yuzawakogen.com/tips/livecam/nunobaEW1.jpg",
+          "link": "https://www.yuzawakogen.com/live_camera/",
+          "en": "Nunoba Family Slope",
+          "ja": "布場ファミリーゲレンデ",
+          "zh": "布場家庭雪道"
+        }
+      ]
+    },
+    "kandatsu": {
+      "page": "https://www.kandatsu.com/live/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/elPm2Y0xje6IJ6VdIF2W/865036047359763/embed",
+          "link": "https://www.kandatsu.com/live/",
+          "en": "Kandatsu C-Lift Summit",
+          "ja": "神立 Cリフト山頂",
+          "zh": "神立 C 纜車山頂"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/elPm2Y0xje6IJ6VdIF2W/860728064766665/embed",
+          "link": "https://www.kandatsu.com/live/",
+          "en": "Regulus Course",
+          "ja": "レグルス",
+          "zh": "Regulus 雪道"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/elPm2Y0xje6IJ6VdIF2W/869223040349647/embed",
+          "link": "https://www.kandatsu.com/live/",
+          "en": "Pollux Course",
+          "ja": "ポルックス",
+          "zh": "Pollux 雪道"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/elPm2Y0xje6IJ6VdIF2W/865036047347933/embed",
+          "link": "https://www.kandatsu.com/live/",
+          "en": "Polaris Lower Slope",
+          "ja": "ポラリス下部",
+          "zh": "Polaris 下段雪道"
+        }
+      ]
+    },
+    "iwappara": {
+      "page": "https://www.youtube.com/@iwapparachannel/streams",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://www.youtube-nocookie.com/embed/live_stream?channel=UC648T56M2poyBJWkCMDcvoA",
+          "link": "https://www.youtube.com/channel/UC648T56M2poyBJWkCMDcvoA/live",
+          "en": "Iwappara Official Live Camera (YouTube)",
+          "ja": "岩原スキー場 公式ライブカメラ",
+          "zh": "岩原滑雪場官方即時影像"
+        }
+      ]
+    },
+    "yuzawa_nakazato": {
+      "page": "https://skiday.app/livecam/yuzawa-nakazato",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/yuzawa-nakazato",
+          "en": "Yuzawa Nakazato Live Camera (SKIDAY)",
+          "ja": "湯沢中里スノーリゾート ライブカメラ (SKIDAY)",
+          "zh": "湯澤中里雪度假村即時影像 (SKIDAY)"
+        }
+      ]
+    },
+    "ishiuchi_maruyama": {
+      "page": "https://ishiuchi.or.jp/winter/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://ishiuchi.or.jp/winter/livecamera/",
+          "en": "Ishiuchi Maruyama Official Live Cameras",
+          "ja": "石打丸山スキー場 公式ライブカメラ",
+          "zh": "石打丸山滑雪場官方即時影像"
+        }
+      ]
+    },
+    "maiko": {
+      "page": "https://www.maiko-resort.com/winter/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/46R2YtTNP53wSN7IOLg5/869223046913016/embed",
+          "link": "https://www.maiko-resort.com/winter/",
+          "en": "Maiko Snow Resort Live Camera",
+          "ja": "舞子スノーリゾート ライブカメラ",
+          "zh": "舞子雪度假村即時影像"
+        }
+      ]
+    },
+    "muica": {
+      "page": "https://skiday.app/livecam/muica",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/muica",
+          "en": "Muica Snow Resort Live Camera (SKIDAY)",
+          "ja": "ムイカスノーリゾート ライブカメラ (SKIDAY)",
+          "zh": "六日町 Muica 滑雪場即時影像 (SKIDAY)"
+        }
+      ]
+    },
+    "hakkaisan": {
+      "page": "https://www.princehotels.co.jp/ski/hakkaisan/winter/access/live_camera/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "WMU0BXqXjuE",
+          "en": "Hakkaisan Ropeway Summit Station",
+          "ja": "八海山ロープウェー 山頂駅舎",
+          "zh": "八海山纜車山頂站"
+        },
+        {
+          "type": "yt",
+          "yt": "EvwdZ9YK7ZU",
+          "en": "Hakkaisan Ropeway Base Camp",
+          "ja": "八海山ロープウェー ベースキャンプ前",
+          "zh": "八海山纜車山麓基地"
+        }
+      ]
+    },
+    "hakuba_norikura": {
+      "page": "https://www.vill.otari.nagano.jp/soshiki/somu-kikakuzaisei/gyomu/3/2/223.html",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://livecam-web.vill.otari.nagano.jp/pics/recent/norikuraL.jpg",
+          "link": "https://www.vill.otari.nagano.jp/soshiki/somu-kikakuzaisei/gyomu/3/2/223.html",
+          "en": "Hakuba Norikura Onsen Live Cam",
+          "ja": "白馬乗鞍温泉スキー場",
+          "zh": "白馬乘鞍溫泉滑雪場"
+        }
+      ]
+    },
+    "hakuba_cortina": {
+      "page": "https://www.vill.otari.nagano.jp/soshiki/somu-kikakuzaisei/gyomu/3/2/223.html",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://livecam-web.vill.otari.nagano.jp/pics/recent/cortinaL.jpg",
+          "link": "https://www.vill.otari.nagano.jp/soshiki/somu-kikakuzaisei/gyomu/3/2/223.html",
+          "en": "Hakuba Cortina Live Cam",
+          "ja": "白馬コルチナスキー場",
+          "zh": "白馬科爾蒂納滑雪場"
+        }
+      ]
+    },
+    "hakuba_tsugaike": {
+      "page": "https://www.tsugaike.gr.jp/livecamera",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "2yuXHxRIBBY",
+          "en": "Tsugaike Live Stream (YouTube)",
+          "ja": "栂池ライブカメラ (YouTube)",
+          "zh": "栂池高原即時直播 (YouTube)"
+        },
+        {
+          "type": "embed",
+          "embed": "https://tsugaike.panomax.com/",
+          "link": "https://tsugaike.panomax.com/",
+          "badge": "360° LIVE",
+          "en": "Tsugaike 360° Panorama Cam",
+          "ja": "栂池 360° パノラマカメラ",
+          "zh": "栂池高原 360° 全景鏡頭"
+        },
+        {
+          "type": "img",
+          "img": "https://livecam-web.vill.otari.nagano.jp/pics/recent/tuganomori.jpg",
+          "link": "https://www.tsugaike.gr.jp/livecamera",
+          "en": "Tsuganomori Upper Slope",
+          "ja": "栂の森ゲレンデ（上部）",
+          "zh": "栂之森上部雪道"
+        },
+        {
+          "type": "img",
+          "img": "https://livecam-web.vill.otari.nagano.jp/pics/recent/tugaike2L.jpg",
+          "link": "https://www.tsugaike.gr.jp/livecamera",
+          "en": "Tsugaike Base & Gondola",
+          "ja": "栂池高原 ベース・ゴンドラ",
+          "zh": "栂池高原山麓纜車站"
+        }
+      ]
+    },
+    "hakuba_iwatake": {
+      "page": "https://iwatake.panomax.com/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://iwatake.panomax.com/",
+          "link": "https://iwatake.panomax.com/",
+          "badge": "360° LIVE",
+          "en": "Hakuba Iwatake Mountain Harbor (360°)",
+          "ja": "白馬岩岳 マウンテンハーバー (360°)",
+          "zh": "白馬岩岳山頂 360° 全景即時影像"
+        }
+      ]
+    },
+    "hakuba_happo": {
+      "page": "https://www.happo-one.jp/gelande/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.happo-one.jp/gelande/livecamera/",
+          "en": "Hakuba Happo-One Official Live Cameras",
+          "ja": "白馬八方尾根 公式ライブカメラ",
+          "zh": "白馬八方尾根官方即時影像"
+        },
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/happo-one",
+          "en": "Happo-One Slope Cams (SKIDAY)",
+          "ja": "八方尾根 ゲレンデカメラ (SKIDAY)",
+          "zh": "八方尾根雪道攝影機 (SKIDAY)"
+        }
+      ]
+    },
+    "hakuba_goryu": {
+      "page": "https://skiday.app/livecam/goryu",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/goryu",
+          "en": "ABLE Hakuba Goryu Live Cameras (SKIDAY)",
+          "ja": "エイブル白馬五竜 ライブカメラ (SKIDAY)",
+          "zh": "白馬五龍即時影像 (SKIDAY)"
+        },
+        {
+          "type": "link",
+          "url": "https://www.vill.hakuba.nagano.jp/livecamera/",
+          "en": "Hakuba Village Official Live Cameras",
+          "ja": "白馬村公式 ライブカメラ一覧",
+          "zh": "白馬村官方即時攝影機總覽"
+        }
+      ]
+    },
+    "hakuba47": {
+      "page": "https://www.vill.hakuba.nagano.jp/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.vill.hakuba.nagano.jp/livecamera/",
+          "en": "Hakuba47 Official Live Camera (Hakuba Village)",
+          "ja": "Hakuba47 公式ライブカメラ（白馬村）",
+          "zh": "白馬47 官方即時攝影機（白馬村）"
+        },
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/goryu",
+          "en": "Goryu & 47 Shared Slope Cams (SKIDAY)",
+          "ja": "白馬五竜・47 ゲレンデカメラ (SKIDAY)",
+          "zh": "白馬五龍・47 雪道攝影機 (SKIDAY)"
+        }
+      ]
+    },
+    "hakuba_sanosaka": {
+      "page": "https://www.vill.hakuba.nagano.jp/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.vill.hakuba.nagano.jp/livecamera/",
+          "en": "Hakuba Sanosaka Official Live Camera (Hakuba Village)",
+          "ja": "白馬さのさか 公式ライブカメラ（白馬村）",
+          "zh": "白馬佐野坂官方即時攝影機（白馬村）"
+        }
+      ]
+    },
+    "shiga_okushiga": {
+      "page": "https://shigakogen-ski.or.jp/livecam/okushiga.html",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://shigakogen-ski.or.jp/livecam/okushiga.html",
+          "en": "Okushiga Kogen Official Live Camera",
+          "ja": "奥志賀高原 公式積雪ライブカメラ",
+          "zh": "奧志賀高原官方積雪即時影像"
+        }
+      ]
+    },
+    "shiga_yakebitaiyama": {
+      "page": "https://www.princehotels.co.jp/ski/shiga/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.princehotels.co.jp/ski/shiga/livecamera/",
+          "en": "Yakebitaiyama Official Prince Live Cameras",
+          "ja": "志賀高原 焼額山 公式ライブカメラ",
+          "zh": "志賀高原燒額山官方即時攝影機"
+        }
+      ]
+    },
+    "shiga_central": {
+      "page": "https://shigakogen.co.jp/livecam/",
+      "cams": [
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/UKZMz0Pop9pt51YG3iTV/869223047446412/embed",
+          "link": "https://shigakogen.co.jp/livecam/",
+          "en": "Shiga Kogen Central · Live Cam 1",
+          "ja": "志賀高原 中央エリア ライブカメラ 1",
+          "zh": "志賀高原中央區域 · 即時影像 1"
+        },
+        {
+          "type": "embed",
+          "embed": "https://skiday.app/gtfVvpbNWiUs9VUsNS6n/865036045485586/embed",
+          "link": "https://shigakogen.co.jp/livecam/",
+          "en": "Shiga Kogen Higashitateyama · Live Cam 2",
+          "ja": "志賀高原 東館山 ライブカメラ 2",
+          "zh": "志賀高原東館山 · 即時影像 2"
+        }
+      ]
+    },
+    "shiga_kumanoyu": {
+      "page": "https://shigakogen-ski.or.jp/livecam/kumanoyu.html",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://shigakogen-ski.or.jp/livecam/kumanoyu.html",
+          "en": "Kumanoyu Official Live Camera",
+          "ja": "熊の湯スキー場 公式積雪ライブカメラ",
+          "zh": "熊之湯滑雪場官方即時影像"
+        }
+      ]
+    },
+    "shiga_kogen": {
+      "page": "https://yokoteyama2307.com/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "kD488IaJdEk",
+          "en": "Yokoteyama Summit (2,307 m) Live Cam",
+          "ja": "横手山山頂 (2,307m) ライブカメラ",
+          "zh": "橫手山山頂 (2,307 m) 即時直播"
+        }
+      ]
+    },
+    "shiga_shibutoge": {
+      "page": "https://yokoteyama2307.com/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "kD488IaJdEk",
+          "en": "Yokoteyama & Shibutoge Summit (2,307 m) Live Cam",
+          "ja": "横手山・渋峠山頂 (2,307m) ライブカメラ",
+          "zh": "橫手山・澀峠山頂 (2,307 m) 即時直播"
+        }
+      ]
+    },
+    "nozawa": {
+      "page": "https://nozawaski.com/winter/course/livecam_map/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://nozawaski.sakura.ne.jp/livecam/yamabiko-top.jpg",
+          "link": "https://nozawaski.com/winter/course/livecam_map/",
+          "en": "Yamabiko Summit (1,650 m)",
+          "ja": "やまびこ山頂 (1,650m)",
+          "zh": "山彥山頂 (1,650 m)"
+        },
+        {
+          "type": "img",
+          "img": "https://nozawaski.sakura.ne.jp/livecam/yamabiko.jpg",
+          "link": "https://nozawaski.com/winter/course/livecam_map/",
+          "en": "Yamabiko Slope",
+          "ja": "やまびこゲレンデ",
+          "zh": "山彥雪道"
+        },
+        {
+          "type": "img",
+          "img": "https://nozawaski.sakura.ne.jp/livecam/uenotaira.jpg",
+          "link": "https://nozawaski.com/winter/course/livecam_map/",
+          "en": "Uenotaira Slope",
+          "ja": "上の平ゲレンデ",
+          "zh": "上之平雪道"
+        },
+        {
+          "type": "img",
+          "img": "https://nozawaski.sakura.ne.jp/livecam/paradise.jpg",
+          "link": "https://nozawaski.com/winter/course/livecam_map/",
+          "en": "Paradise Slope",
+          "ja": "パラダイスゲレンデ",
+          "zh": "天堂雪道"
+        }
+      ]
+    },
+    "togari_onsen": {
+      "page": "https://togari.jp/winter/livecam/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://togari.jp/winter/livecam/",
+          "en": "Togari Onsen Official Live Camera",
+          "ja": "戸狩温泉スキー場 公式ライブカメラ",
+          "zh": "戶狩溫泉滑雪場官方即時攝影機"
+        }
+      ]
+    },
+    "madarao": {
+      "page": "https://www.madarao.jp/ski/live-camera",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://madarao.jp/livecam/upload/Live-18.jpg",
+          "link": "https://www.madarao.jp/ski/live-camera",
+          "en": "Madarao Base & Main Slope",
+          "ja": "斑尾高原 インフォメーション前",
+          "zh": "斑尾高原主雪道即時影像"
+        }
+      ]
+    },
+    "tangram": {
+      "page": "https://www.tangram.jp/ski/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.tangram.jp/ski/",
+          "en": "Tangram Ski Circus Official Live Camera",
+          "ja": "タングラムスキーサーカス 公式ライブカメラ",
+          "zh": "斑尾東急 Tangram 官方即時攝影機"
+        }
+      ]
+    },
+    "togakushi": {
+      "page": "https://www.togakusi.com/ski/?page_id=2601",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.togakusi.com/ski/?page_id=2601",
+          "en": "Togakushi Ski Resort Official Live Camera",
+          "ja": "戸隠スキー場 公式ライブカメラ",
+          "zh": "戶隱滑雪場官方即時攝影機"
+        }
+      ]
+    },
+    "sakae_club": {
+      "page": "http://www.vill.sakae.nagano.jp/docs/145.html",
+      "cams": [
+        {
+          "type": "link",
+          "url": "http://www.vill.sakae.nagano.jp/docs/145.html",
+          "en": "Sakae Club Official Village Live Camera",
+          "ja": "さかえ倶楽部スキー場 公式ライブカメラ（栄村）",
+          "zh": "榮俱樂部滑雪場官方即時攝影機"
+        }
+      ]
+    },
+    "ryuoo": {
+      "page": "https://skiday.app/livecam/ryuoo",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://skiday.app/livecam/ryuoo",
+          "en": "Ryuoo Ski Park & SORA terrace Live Cam",
+          "ja": "竜王スキーパーク ライブカメラ (SKIDAY)",
+          "zh": "龍王滑雪公園即時影像 (SKIDAY)"
+        }
+      ]
+    },
+    "sugadaira": {
+      "page": "https://sugadaira-snowresort.com/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "Pb4ITxXazSU",
+          "en": "Urataro Family Slope · Cam 1",
+          "ja": "裏太郎ファミリーゲレンデ Cam 1",
+          "zh": "裏太郎家庭雪道 · 鏡頭 1"
+        }
+      ]
+    },
+    "karuizawa": {
+      "page": "https://www.saj-karuizawa.com/live.html",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "fqgXBt2ZzpE",
+          "en": "Ski Center Front (YouTube Live)",
+          "ja": "スキーセンター前 (YouTube Live)",
+          "zh": "滑雪中心前 (YouTube 即時直播)"
+        },
+        {
+          "type": "img",
+          "img": "https://www.saj-karuizawa.com/images/live/livecam.jpg",
+          "link": "https://www.saj-karuizawa.com/live.html",
+          "en": "Prince Slope Live Cam 1",
+          "ja": "プリンスゲレンデ ライブカメラ 1",
+          "zh": "王子雪道即時影像 1"
+        },
+        {
+          "type": "img",
+          "img": "https://www.saj-karuizawa.com/images/live/livecam2.jpg",
+          "link": "https://www.saj-karuizawa.com/live.html",
+          "en": "Prince Slope Live Cam 2",
+          "ja": "プリンスゲレンデ ライブカメラ 2",
+          "zh": "王子雪道即時影像 2"
+        }
+      ]
+    },
+    "yachiho": {
+      "page": "https://weathernews.jp/onebox/livecam/chubu/nagano/7CDDE907C419/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://weathernews.jp/onebox/livecam/chubu/nagano/7CDDE907C419/",
+          "en": "Yachiho Kogen Slope Live Cam (Weathernews)",
+          "ja": "八千穂高原スキー場 ライブカメラ",
+          "zh": "八千穗高原滑雪場即時影像"
+        }
+      ]
+    },
+    "pilatus_tateshina": {
+      "page": "https://www.pilatus.jp/webcams/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.pilatus.jp/webcams/",
+          "en": "Pilatus Tateshina Ropeway & Summit Live Cams",
+          "ja": "ピラタス蓼科 ライブカメラ",
+          "zh": "皮拉圖斯蓼科即時影像"
+        }
+      ]
+    },
+    "shirakaba_kokusai": {
+      "page": "https://whitebirch.co.jp/winter-season/live-camera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://whitebirch.co.jp/winter-season/live-camera/",
+          "en": "Shirakaba Kogen International Live Cam",
+          "ja": "白樺高原国際 ライブカメラ",
+          "zh": "白樺高原國際即時影像"
+        }
+      ]
+    },
+    "shirakaba_2in1": {
+      "page": "https://whitebirch.co.jp/winter-season/live-camera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://whitebirch.co.jp/winter-season/live-camera/",
+          "en": "Shirakaba 2-in-1 Live Cam",
+          "ja": "しらかば2in1 ライブカメラ",
+          "zh": "白樺 2in1 即時影像"
+        }
+      ]
+    },
+    "fujimi_panorama": {
+      "page": "https://www.fujimipanorama.com/snow/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.fujimipanorama.com/snow/livecamera/",
+          "en": "Fujimi Panorama Summit & Base Live Cams",
+          "ja": "富士見パノラマリゾート ライブカメラ",
+          "zh": "富士見全景度假村即時影像"
+        }
+      ]
+    },
+    "jibuzaka": {
+      "page": "https://jibuzaka.co.jp/?page_id=1254",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "snIF69Zocr8",
+          "en": "Jibuzaka Kogen Slope Live Cam (YouTube)",
+          "ja": "治部坂高原スキー場 ライブカメラ (YouTube)",
+          "zh": "治部坂高原滑雪場即時影像 (YouTube)"
+        }
+      ]
+    },
+    "kawaba": {
+      "page": "https://www.kawaba.co.jp/live-camera/",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://livecam.kannet.ne.jp/kawaba-sky/kawaba-ch4.jpg",
+          "link": "https://www.kawaba.co.jp/live-camera/",
+          "en": "Kawaba Slope Cam 1",
+          "ja": "川場 ゲレンデカメラ 1",
+          "zh": "川場雪道即時影像 1"
+        },
+        {
+          "type": "img",
+          "img": "https://livecam.kannet.ne.jp/kawaba-sky/kawaba-ch3.jpg",
+          "link": "https://www.kawaba.co.jp/live-camera/",
+          "en": "Kawaba Slope Cam 2",
+          "ja": "川場 ゲレンデカメラ 2",
+          "zh": "川場雪道即時影像 2"
+        },
+        {
+          "type": "link",
+          "url": "https://www.youtube.com/@KawabaTV1/streams",
+          "en": "Kawaba Resort Official YouTube Live",
+          "ja": "川場スキー場 公式YouTubeライブ配信",
+          "zh": "川場滑雪場官方 YouTube 直播"
+        }
+      ]
+    },
+    "marunuma": {
+      "page": "https://www.marunuma.jp/winter/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "cqvEOhOzN2o",
+          "en": "Violet Course (1,500 m) Live Cam",
+          "ja": "バイオレットコース 標高1,500m",
+          "zh": "Violet 雪道 (海拔 1,500m) 即時直播"
+        }
+      ]
+    },
+    "kusatsu": {
+      "page": "https://www.932-onsen.com/common/live/?MSTA_NOTRANS",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "hN8mxz3-1pg",
+          "en": "Tenguyama Summit Area",
+          "ja": "天狗山山頂エリア",
+          "zh": "天狗山山頂區域"
+        },
+        {
+          "type": "yt",
+          "yt": "eX7vAL4Jtfk",
+          "en": "Tenguyama Base Area",
+          "ja": "天狗山山麓エリア",
+          "zh": "天狗山山麓區域"
+        },
+        {
+          "type": "yt",
+          "yt": "rHuoK_TWOnA",
+          "en": "Route 292 Entrance",
+          "ja": "国道292号 草津温泉入口",
+          "zh": "國道 292 號草津溫泉入口"
+        }
+      ]
+    },
+    "hunter_mt": {
+      "page": "https://www.hunter.co.jp/winter/gelande/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "IKh47o_FlwU",
+          "en": "Hunter Mountain Summit Live Cam",
+          "ja": "ハンターマウンテン 山頂ライブカメラ",
+          "zh": "鹽原獵人山山頂即時影像"
+        }
+      ]
+    },
+    "fujiten": {
+      "page": "https://www.fujiten.net/slopeguide/condition/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.fujiten.net/slopeguide/condition/",
+          "en": "Fujiten Snow Resort Official Live Camera & Conditions",
+          "ja": "ふじてんスノーリゾート 公式ライブカメラ・ゲレンデ情報",
+          "zh": "富士天滑雪度假村官方即時影像與雪況"
+        }
+      ]
+    },
+    "tateyama": {
+      "page": "https://www.tateyama36.co.jp/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "bX5G1lvOE2w",
+          "en": "Tateyama Sanroku Live Camera 1",
+          "ja": "立山山麓スキー場 ライブカメラ 1",
+          "zh": "立山山麓滑雪場 即時影像 1"
+        },
+        {
+          "type": "yt",
+          "yt": "OzDI-Eu53tU",
+          "en": "Tateyama Sanroku Live Camera 2",
+          "ja": "立山山麓スキー場 ライブカメラ 2",
+          "zh": "立山山麓滑雪場 即時影像 2"
+        }
+      ]
+    },
+    "skijam": {
+      "page": "https://jamresort.jp/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "7OIrfZo8kRA",
+          "en": "Fantasy Summit Camera",
+          "ja": "ファンタジー頂上カメラ",
+          "zh": "Fantasy 山頂攝影機"
+        },
+        {
+          "type": "yt",
+          "yt": "WLXLQ-TdVMc",
+          "en": "Variety Summit Camera",
+          "ja": "バラエティ山頂カメラ",
+          "zh": "Variety 山頂攝影機"
+        },
+        {
+          "type": "yt",
+          "yt": "xYGewTT0x8c",
+          "en": "Main Slope Camera",
+          "ja": "正面ゲレンデカメラ",
+          "zh": "正面雪道攝影機"
+        }
+      ]
+    },
+    "takasu": {
+      "page": "https://www.takasu.gr.jp/condition/#livecamera",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "Vf2IRm5JEWg",
+          "en": "Takasu Snow Park Official Live Cam",
+          "ja": "高鷲スノーパーク ライブカメラ",
+          "zh": "高鷲雪公園官方即時影像"
+        }
+      ]
+    },
+    "dynaland": {
+      "page": "https://www.dynaland.co.jp/condition/#livecamera",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "QWE3L8TqpqA",
+          "en": "Dynaland Main Live Camera",
+          "ja": "ダイナランド ライブカメラ",
+          "zh": "戴納蘭主雪道即時影像"
+        },
+        {
+          "type": "yt",
+          "yt": "ikfqLX7pPUc",
+          "en": "Downhill Course Mid-Slope",
+          "ja": "ゲレンデ中腹（ダウンヒルコース）",
+          "zh": "中段雪道（Downhill 滑道）"
+        }
+      ]
+    },
+    "washigatake": {
+      "page": "https://ski.washigatake.jp/",
+      "cams": [
+        {
+          "type": "yt",
+          "yt": "FHA6fb8yGoI",
+          "en": "Washigatake Slope Live Stream",
+          "ja": "鷲ヶ岳 ゲレンデライブ配信",
+          "zh": "鷲岳滑雪場雪道即時直播"
+        }
+      ]
+    },
+    "okuibuki": {
+      "page": "https://www.okuibuki.co.jp/live_camera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.okuibuki.co.jp/live_camera/",
+          "en": "Gransnow Okuibuki Official Live Cameras",
+          "ja": "グランスノー奥伊吹 公式ライブカメラ",
+          "zh": "奧伊吹滑雪場官方即時影像頁面"
+        }
+      ]
+    },
+    "biwako": {
+      "page": "https://www.biwako-valley.com/w_season/livecamera",
+      "cams": [
+        {
+          "type": "img",
+          "img": "https://www.biwako-valley.com/cameradata/livecamera01.jpg",
+          "link": "https://www.biwako-valley.com/w_season/livecamera",
+          "en": "Biwako Valley Summit Live Camera",
+          "ja": "びわ湖バレイ 山頂ライブカメラ",
+          "zh": "琵琶湖山谷山頂即時影像"
+        }
+      ]
+    },
+    "hachikita": {
+      "page": "https://www.hachi-hachikita.co.jp/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://www.hachi-hachikita.co.jp/livecamera/",
+          "en": "Hachi / Hachikita Official Live Cameras",
+          "ja": "ハチ・ハチ北高原 公式ライブカメラ",
+          "zh": "鉢・鉢北高原官方即時影像"
+        }
+      ]
+    },
+    "daisen": {
+      "page": "https://tourismdaisen.com/livecamera/",
+      "cams": [
+        {
+          "type": "link",
+          "url": "https://tourismdaisen.com/livecamera/",
+          "en": "Mt. Daisen & White Resort Live Cameras",
+          "ja": "大山・だいせんホワイトリゾート ライブカメラ",
+          "zh": "大山白色度假村官方即時影像"
+        }
+      ]
+    }
+  }
+}

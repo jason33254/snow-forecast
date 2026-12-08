@@ -1,0 +1,1771 @@
+{
+  "season": "2026-2027",
+  "updated_at": "2026-12-08",
+  "notes": "Official Japan ski resort course maps keyed by resort ID. Update URLs here for the 2027-2028 season (entries with seasonal_url: true have year-stamped PDF/image URLs). index.html loads this file directly at runtime.",
+  "fallback_order": {
+    "zh": [
+      "zh",
+      "en",
+      "ja"
+    ],
+    "en": [
+      "en",
+      "ja",
+      "zh"
+    ],
+    "ja": [
+      "ja",
+      "en",
+      "zh"
+    ]
+  },
+  "stats": {
+    "total_resorts": 272,
+    "direct_map_resorts": 86,
+    "seasonal_url_resorts": 49
+  },
+  "resorts": {
+    "niseko": {
+      "en": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_EN.pdf",
+        "page": "https://www.niseko.ne.jp/en/map/"
+      },
+      "ja": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_JA.pdf",
+        "page": "https://www.niseko.ne.jp/ja/map/"
+      },
+      "seasonal_url": true
+    },
+    "niseko_hanazono": {
+      "en": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_EN.pdf",
+        "page": "https://hanazononiseko.com/en/winter/resort/maps"
+      },
+      "ja": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_JA.pdf",
+        "page": "https://hanazononiseko.com/ja/winter/resort/maps"
+      },
+      "seasonal_url": true
+    },
+    "niseko_village": {
+      "en": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_EN.pdf",
+        "page": "https://www.niseko.ne.jp/en/map/"
+      },
+      "ja": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_JA.pdf",
+        "page": "https://www.niseko-village.com/ja/white/trail-maps/"
+      },
+      "seasonal_url": true
+    },
+    "niseko_annupuri": {
+      "en": {
+        "pdf": "https://www.niseko.ne.jp/ja/wp-content/uploads/2020/08/2026-27_NU_Trail-Map_EN.pdf",
+        "page": "https://annupuri.info/en/"
+      },
+      "ja": {
+        "img": "https://annupuri.info/gelande/img/gelande_map.webp",
+        "page": "https://annupuri.info/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "niseko_moiwa": {
+      "en": {
+        "pdf": "https://niseko-moiwa.jp/wp-content/themes/moiwa/images/slopemap.pdf",
+        "page": "https://niseko-moiwa.jp/slope/"
+      },
+      "ja": {
+        "pdf": "https://niseko-moiwa.jp/wp-content/themes/moiwa-ja/images/slopemap.pdf",
+        "page": "https://niseko-moiwa.jp/ja/slope/"
+      }
+    },
+    "rusutsu": {
+      "en": {
+        "pdf": "https://rusutsu.com/wp-content/uploads/trailmap_en-1.pdf",
+        "page": "https://rusutsu.com/en/trail-map/"
+      },
+      "ja": {
+        "img": "https://rusutsu.com/wp-content/uploads/trail-map-winter-1.jpg",
+        "page": "https://rusutsu.com/trail-map/"
+      }
+    },
+    "kiroro": {
+      "en": {
+        "img": "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_en-002.jpg",
+        "page": "https://www.kiroro.co.jp/guide_map/"
+      },
+      "ja": {
+        "img": "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_ja2.jpg",
+        "page": "https://www.kiroro.co.jp/ja/guide_map/"
+      },
+      "seasonal_url": true
+    },
+    "iwanai": {
+      "en": {
+        "page": "https://iwanairesort.com/"
+      },
+      "ja": {
+        "page": "https://iwanairesort.com/"
+      }
+    },
+    "kutchan_asahigaoka": {
+      "ja": {
+        "page": "https://h-sakudo.jp/facility/011/"
+      }
+    },
+    "consadole_niki": {
+      "ja": {
+        "page": "https://www.niki-kanko.jp/spot/ski/"
+      }
+    },
+    "teine": {
+      "ja": {
+        "pdf": "https://sapporo-teine.com/snow/wp-content/themes/teine-snow/files/course/course_map.pdf",
+        "page": "https://sapporo-teine.com/snow/course"
+      }
+    },
+    "sapporo_kokusai": {
+      "en": {
+        "page": "https://www.sapporo-kokusai.jp/en/"
+      },
+      "zh": {
+        "page": "https://www.sapporo-kokusai.jp/tw/"
+      },
+      "ja": {
+        "page": "https://www.sapporo-kokusai.jp/slopes/"
+      }
+    },
+    "sapporo_bankei": {
+      "en": {
+        "page": "https://www.bankei.co.jp/home-english/ski-en/"
+      },
+      "ja": {
+        "page": "https://www.bankei.co.jp/ski/"
+      }
+    },
+    "sapporo_moiwa": {
+      "ja": {
+        "page": "https://sapporo-moiwa.jp/skiareainformation/#course-guide"
+      }
+    },
+    "fus_snow": {
+      "ja": {
+        "page": "https://www.fujino-yagai-sports.jp/winter"
+      }
+    },
+    "takino": {
+      "ja": {
+        "page": "https://www.takinopark.com/snowworld/"
+      }
+    },
+    "asarigawa": {
+      "en": {
+        "img": "https://asari-ski.com/slopes/img/slope_map.webp",
+        "page": "https://asari-ski.com/en/"
+      },
+      "ja": {
+        "img": "https://asari-ski.com/slopes/img/slope_map.webp",
+        "page": "https://asari-ski.com/slopes/"
+      }
+    },
+    "otaru_tenguyama": {
+      "en": {
+        "page": "https://tenguyama.ckk.chuo-bus.co.jp/en/"
+      },
+      "ja": {
+        "page": "https://tenguyama.ckk.chuo-bus.co.jp/"
+      }
+    },
+    "snow_cruise_onze": {
+      "ja": {
+        "page": "https://onze.jp/course/"
+      }
+    },
+    "nakayama_toge": {
+      "ja": {
+        "page": "https://nakayama-ski.com/"
+      }
+    },
+    "dynasty": {
+      "ja": {
+        "page": "https://www.dynasty-resort.jp/course/"
+      }
+    },
+    "ishikari_heigen": {
+      "ja": {
+        "page": "https://www.ishikari-heigen-ski.net/coursemap"
+      }
+    },
+    "eniwa": {
+      "ja": {
+        "page": "https://h-sakudo.jp/facility/031/"
+      }
+    },
+    "mount_racey": {
+      "ja": {
+        "page": "https://www.city.yubari.lg.jp/site/kanko/1172.html"
+      }
+    },
+    "haginoyama": {
+      "ja": {
+        "page": "https://haginoyama.com/mountain.html"
+      }
+    },
+    "greenland_white_park": {
+      "ja": {
+        "page": "https://www.h-greenland.com/whitepark/"
+      }
+    },
+    "bibai": {
+      "ja": {
+        "page": "https://bibaiski.jp/skislopemap/"
+      }
+    },
+    "katsurazawa": {
+      "ja": {
+        "page": "https://www.city.mikasa.hokkaido.jp/hotnews/detail/00001053.html"
+      }
+    },
+    "kamoidake": {
+      "ja": {
+        "page": "https://www.kamoidake.co.jp/"
+      }
+    },
+    "kita_naganuma": {
+      "ja": {
+        "page": "https://www.kitanaga.com/"
+      }
+    },
+    "abira_anpeizan": {
+      "ja": {
+        "page": "https://h-sakudo.jp/facility/034/"
+      }
+    },
+    "sanlaiva": {
+      "ja": {
+        "img": "https://sanlaiva.com/wp-content/uploads/2016/09/gerende_map.jpg",
+        "page": "https://sanlaiva.com/"
+      }
+    },
+    "orofure": {
+      "ja": {
+        "page": "https://orofure.web.fc2.com/"
+      }
+    },
+    "danpara": {
+      "ja": {
+        "page": "https://www.city.muroran.lg.jp/content/?content=1605"
+      }
+    },
+    "hidaka_kokusai": {
+      "ja": {
+        "page": "https://www.town.hidaka.hokkaido.jp/culture/?content=1148"
+      }
+    },
+    "furano": {
+      "en": {
+        "pdf": "https://www.princehotels.com/en/ski/furano/mountain_map.pdf",
+        "page": "https://www.princehotels.com/en/ski/furano/"
+      },
+      "zh": {
+        "pdf": "https://www.princehotels.com/zh-hant/ski/furano/mountain_map.pdf",
+        "page": "https://www.princehotels.com/zh-hant/ski/furano/"
+      },
+      "ja": {
+        "pdf": "https://www.princehotels.co.jp/file.jsp?id=530420",
+        "page": "https://www.princehotels.co.jp/ski/furano/winter/coursemap/"
+      }
+    },
+    "kamui": {
+      "en": {
+        "pdf": "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf",
+        "page": "https://www.kamui-skilinks.com/en/courses/"
+      },
+      "zh": {
+        "pdf": "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf",
+        "page": "https://www.kamui-skilinks.com/ch_zh/courses/"
+      },
+      "ja": {
+        "pdf": "https://media.kamui-skilinks.com/2026/11/coursemap2024.pdf",
+        "page": "https://www.kamui-skilinks.com/courses/"
+      },
+      "seasonal_url": true
+    },
+    "pippu": {
+      "ja": {
+        "page": "https://pippu.ski/"
+      }
+    },
+    "canmore": {
+      "ja": {
+        "page": "https://www.canmore-ski.jp/"
+      }
+    },
+    "santa_present_park": {
+      "ja": {
+        "page": "https://www.asahikawasantapresentpark.com/"
+      }
+    },
+    "minamifurano": {
+      "ja": {
+        "page": "https://www.town.minamifurano.hokkaido.jp/all-facility/minamifuranoski/"
+      }
+    },
+    "kamifurano_hinode": {
+      "ja": {
+        "page": "https://www.kamifurano.jp/archives/facility_item/3812/"
+      }
+    },
+    "nakafurano_hokusei": {
+      "ja": {
+        "page": "https://nakafukanko.com/spot/spot-2676"
+      }
+    },
+    "asahidake": {
+      "en": {
+        "pdf": "https://asahidake.hokkaido.jp/topics/wp-content/themes/asahidake_custom/images/index/pdf/tasukaru_map_win_en.pdf",
+        "page": "https://asahidake.hokkaido.jp/"
+      },
+      "ja": {
+        "pdf": "https://asahidake.hokkaido.jp/topics/wp-content/themes/asahidake_custom/images/index/pdf/tasukaru_map.pdf",
+        "page": "https://asahidake.hokkaido.jp/ja/"
+      }
+    },
+    "kurodake": {
+      "ja": {
+        "pdf": "https://www.rinyu.co.jp/kurodake/ski_slope/pdf/map-2025.pdf",
+        "page": "https://www.rinyu.co.jp/kurodake/ski_slope/"
+      },
+      "seasonal_url": true
+    },
+    "nayoro_piyashiri": {
+      "ja": {
+        "page": "https://www.nayoro.co.jp/piyashiri/"
+      }
+    },
+    "shibetsu_hinata": {
+      "ja": {
+        "page": "https://www.city.shibetsu.lg.jp/soshikikarasagasu/gasshukunosato_supotsusuishinka/shiminsupotsukakari/1351.html"
+      }
+    },
+    "wassamu_higashiyama": {
+      "ja": {
+        "page": "https://www.town.wassamu.hokkaido.jp/school-board/facility/ski-resort/"
+      }
+    },
+    "horotachi": {
+      "ja": {
+        "page": "https://www.horotachi-horokanai.com/"
+      }
+    },
+    "bifuka": {
+      "ja": {
+        "page": "https://www.town.bifuka.hokkaido.jp/cms/section/kyouiku/qlmcaj0000005my2.html"
+      }
+    },
+    "otoifuji": {
+      "ja": {
+        "page": "https://www.vill.otoineppu.hokkaido.jp/kakuka/sangyoushinkou/syoukougyou/skizyou.html"
+      }
+    },
+    "wakkanai_komadori": {
+      "ja": {
+        "page": "https://w-shinko.co.jp/komadori-ski/"
+      }
+    },
+    "toyotomi_onsen": {
+      "en": {
+        "page": "https://www.hokkaidodo.jp/ski/en/toyotomi-onsen-ski-area/"
+      },
+      "ja": {
+        "page": "https://www.hokkaidodo.jp/ski/toyotomi-onsen-ski-area/"
+      }
+    },
+    "tomamu": {
+      "en": {
+        "pdf": "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-en-02.pdf",
+        "page": "https://www.snowtomamu.jp/winter/en/ski/"
+      },
+      "zh": {
+        "pdf": "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-cn-02.pdf",
+        "page": "https://www.snowtomamu.jp/winter/ski/ski-slope/"
+      },
+      "ja": {
+        "pdf": "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-jp-02.pdf",
+        "page": "https://www.snowtomamu.jp/winter/ski/ski-slope/"
+      }
+    },
+    "sahoro": {
+      "ja": {
+        "pdf": "https://sahoro-resort.com/download/g_map.pdf",
+        "page": "https://sahoro-resort.com/winter/ski/course-info"
+      }
+    },
+    "nukabira": {
+      "ja": {
+        "page": "https://www.kamishihoro.jp/sp/nukaski"
+      }
+    },
+    "shintokuyama": {
+      "ja": {
+        "page": "https://www.shintoku-town.jp/bunka-sports/sports/sports_shisetsu/shintokuyama/"
+      }
+    },
+    "memuro": {
+      "ja": {
+        "page": "https://www.memuro.net/administration/soshiki/miryoku/shin-arashiyama/2025-1112-1623-114.html"
+      }
+    },
+    "makubetsu_akenogaoka": {
+      "ja": {
+        "page": "http://makubetsu-ski.com/akenogaoka/"
+      }
+    },
+    "churui_hakugindai": {
+      "ja": {
+        "page": "http://makubetsu-ski.com/category/news-hg/"
+      }
+    },
+    "akan_utara": {
+      "ja": {
+        "page": "http://akan-ski.com/"
+      }
+    },
+    "akan_royal_valley": {
+      "ja": {
+        "page": "https://www.akanroyalvalley.jp/"
+      }
+    },
+    "northern_arc": {
+      "ja": {
+        "page": "http://northernarcresort.co.jp/"
+      }
+    },
+    "kitami_wakamatsu": {
+      "ja": {
+        "page": "https://www.city.kitami.lg.jp/administration/town/detail.php?content=7589"
+      }
+    },
+    "abashiri_lake_view": {
+      "en": {
+        "page": "https://www.hokkaidodo.jp/ski/en/abashiri-lake-view-ski-area/"
+      },
+      "ja": {
+        "page": "https://www.hokkaidodo.jp/ski/abashiri-lake-view-ski-area/"
+      }
+    },
+    "engaru_rock_valley": {
+      "ja": {
+        "page": "https://engaru-mori-no-okhotsk.jp/skiing/"
+      }
+    },
+    "mombetsu_oyama": {
+      "ja": {
+        "page": "https://www.montaikyo.com/ski/"
+      }
+    },
+    "shari_unabetsu": {
+      "ja": {
+        "page": "https://www.shiretoko.asia/detail/tourist/unabetsu"
+      }
+    },
+    "hakodate_nanae": {
+      "en": {
+        "img": "https://hakodate-nanae.jp/img/2027/gelande_map_en.jpg",
+        "page": "https://hakodate-nanae.jp/"
+      },
+      "ja": {
+        "page": "https://hakodate-nanae.jp/"
+      },
+      "seasonal_url": true
+    },
+    "greenpia_onuma": {
+      "ja": {
+        "page": "https://www.gp-onuma.com/ski/"
+      }
+    },
+    "imakane_pirika": {
+      "ja": {
+        "page": "https://kurplazapirika.net/ski/"
+      }
+    },
+    "yakumo": {
+      "ja": {
+        "page": "https://h-sakudo.jp/facility/012/"
+      }
+    },
+    "usujiri": {
+      "en": {
+        "page": "https://www.hokkaidodo.jp/ski/en/usujiri-ski-area/"
+      },
+      "ja": {
+        "page": "https://www.hokkaidodo.jp/ski/usujiri-ski-area/"
+      }
+    },
+    "shiriuchi": {
+      "en": {
+        "page": "https://www.hokkaidodo.jp/ski/en/shiriuchi-choei-ski-area/"
+      },
+      "ja": {
+        "page": "https://www.hokkaidodo.jp/ski/shiriuchi-choei-ski-area/"
+      }
+    },
+    "hakkoda": {
+      "en": {
+        "page": "https://hakkoda-ropeway.jp/en/"
+      },
+      "ja": {
+        "page": "https://hakkoda-ropeway.jp/ski/"
+      }
+    },
+    "iwaki": {
+      "en": {
+        "pdf": "https://d3tm25asqtyj7x.cloudfront.net/documents/2606%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E4%B8%80%E9%83%A8%E4%BF%AE%E6%AD%A3ENG.pdf",
+        "page": "https://aomorispring.com/ja/ski/mountain"
+      },
+      "ja": {
+        "pdf": "https://d3tm25asqtyj7x.cloudfront.net/documents/2606%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E4%B8%80%E9%83%A8%E4%BF%AE%E6%AD%A3.pdf",
+        "page": "https://aomorispring.com/ja/ski/mountain"
+      }
+    },
+    "owani_onsen": {
+      "ja": {
+        "page": "https://www.owani-ski.com/"
+      }
+    },
+    "moya_hills": {
+      "ja": {
+        "page": "http://moyahills.jp/winter/winter.html"
+      }
+    },
+    "iwaki_hyakuzawa": {
+      "ja": {
+        "page": "https://www.hyakuzawa-ski.com/"
+      }
+    },
+    "soma_romantopia": {
+      "ja": {
+        "page": "https://www.hyakuzawa-ski.com/soma.html"
+      }
+    },
+    "oirase_onsen": {
+      "ja": {
+        "page": "https://oirase.or.jp/ski/ski.htm"
+      }
+    },
+    "kamafuseyama": {
+      "ja": {
+        "page": "https://kamafuse-ski.mutsu-taikyo.jp/"
+      }
+    },
+    "shichinohe": {
+      "ja": {
+        "page": "https://www.shichinohe-kankou.jp/ski/"
+      }
+    },
+    "yogoshiyama": {
+      "ja": {
+        "page": "https://www.town.hiranai.aomori.jp/soshiki/suisan/gyoumu_annai/kanko_jouhou/yogoshiyama_forest_park/yogoshiyama_ski.html"
+      }
+    },
+    "soyumura_229": {
+      "ja": {
+        "page": "https://www.town.takko.lg.jp/index.cfm/11,0,37,164,html"
+      }
+    },
+    "appi": {
+      "en": {
+        "img": "https://www.appi.co.jp/snow-mountain-resort/assets/img/course/course_2026-27_all.jpg",
+        "page": "https://www.appi.co.jp/en/"
+      },
+      "ja": {
+        "img": "https://www.appi.co.jp/snow-mountain-resort/assets/img/course/course_2026-27_all.jpg",
+        "page": "https://www.appi.co.jp/snow-mountain-resort/course/"
+      },
+      "seasonal_url": true
+    },
+    "hachimantai": {
+      "ja": {
+        "img": "https://www.hachimantai.co.jp/winter/cmscontrol/wp-content/uploads/2026/07/349ed2d003153823eeca50f33aa97905.jpg",
+        "page": "https://www.hachimantai.co.jp/winter/panorama/course/"
+      },
+      "seasonal_url": true
+    },
+    "hachimantai_shimokura": {
+      "ja": {
+        "img": "https://www.hachimantai.co.jp/winter/cmscontrol/wp-content/uploads/2026/07/349ed2d003153823eeca50f33aa97905.jpg",
+        "page": "https://www.hachimantai.co.jp/winter/shimokura/course/"
+      },
+      "seasonal_url": true
+    },
+    "amihari_onsen": {
+      "en": {
+        "pdf": "https://qkamura.or.jp/cms/blog/05260003/20170916200919.pdf",
+        "page": "https://iwatetabi.jp/en/spots/81352/"
+      },
+      "ja": {
+        "pdf": "https://qkamura.or.jp/cms/blog/05260003/20170916200919.pdf",
+        "page": "https://www.qkamura.or.jp/iwate/ski/"
+      }
+    },
+    "iwate_kogen": {
+      "en": {
+        "img": "https://iwatekogen.jp/img/2027/top/gelande_map.jpg",
+        "page": "https://iwatetabi.jp/en/spots/82031/"
+      },
+      "ja": {
+        "img": "https://iwatekogen.jp/img/2027/top/gelande_map.jpg",
+        "pdf": "https://iwatekogen.jp/pdf/2027/iwate_pamphlet.pdf",
+        "page": "https://iwatekogen.jp/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "shizukuishi": {
+      "en": {
+        "pdf": "https://www.princehotels.com/en/ski/shizukuishi/mountain_map.pdf",
+        "page": "https://www.princehotels.com/shizukuishi/experience/shizukuishi-ski-resort/"
+      },
+      "zh": {
+        "pdf": "https://www.princehotels.com/zh-hant/ski/shizukuishi/mountain_map.pdf",
+        "page": "https://www.princehotels.com/zh-hant/ski/shizukuishi/"
+      },
+      "ja": {
+        "pdf": "https://www.princehotels.co.jp/file.jsp?id=496179",
+        "page": "https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/"
+      }
+    },
+    "geto": {
+      "en": {
+        "page": "https://www.getokogen.com/winter_en/index.html"
+      },
+      "ja": {
+        "page": "https://www.getokogen.com/winter/01trail/"
+      }
+    },
+    "okunakayama": {
+      "ja": {
+        "page": "https://www.okunakayamakogen.jp/"
+      }
+    },
+    "kunimidaira": {
+      "ja": {
+        "page": "https://www.kunimidaira.com/"
+      }
+    },
+    "namari_onsen": {
+      "ja": {
+        "page": "https://www.city.hanamaki.iwate.jp/ski/"
+      }
+    },
+    "tayama": {
+      "ja": {
+        "page": "https://www.city.hachimantai.lg.jp/soshiki/shisho-a/2021.html"
+      }
+    },
+    "hiraniwa": {
+      "ja": {
+        "page": "https://hiraniwa.com/resort/ski/"
+      }
+    },
+    "akabane": {
+      "ja": {
+        "page": "https://tono-sks.com/akabane-snowpark/"
+      }
+    },
+    "yuda_ski": {
+      "ja": {
+        "page": "https://www.iwate-ski.gr.jp/17_yuda/index.html"
+      }
+    },
+    "shigarai": {
+      "ja": {
+        "page": "https://www.town.nishiwaga.lg.jp/soshikikarasagasu/kyoikuiinkai_shogaigakushuuka/1/3/4/1299.html"
+      }
+    },
+    "matsurube": {
+      "ja": {
+        "page": "http://matsurube.web.fc2.com/snowland/ski.html"
+      }
+    },
+    "ani": {
+      "ja": {
+        "page": "https://www.aniski.jp/ski/"
+      }
+    },
+    "nyuto": {
+      "ja": {
+        "page": "https://www.tazawako-ski.com/cou/"
+      }
+    },
+    "akita_hachimantai": {
+      "ja": {
+        "page": "https://www.akihachi.jp/"
+      }
+    },
+    "jeunesse_kurikoma": {
+      "ja": {
+        "page": "https://www.jeunesse-ski.com/"
+      }
+    },
+    "chokai_yashima": {
+      "ja": {
+        "page": "https://ski.city.yurihonjo.lg.jp/"
+      }
+    },
+    "taiheizan_opas": {
+      "ja": {
+        "page": "http://www.theboon.net/opas/"
+      }
+    },
+    "kyowa_ski": {
+      "ja": {
+        "page": "https://kyowasnow.net/"
+      }
+    },
+    "odai_ski": {
+      "ja": {
+        "page": "https://ohdai.omagari-sc.com/"
+      }
+    },
+    "inakawa_ski": {
+      "ja": {
+        "page": "https://www.city-yuzawa.jp/site/yuzawatrip/493.html"
+      }
+    },
+    "tengamori": {
+      "ja": {
+        "page": "https://tengamori.com/ski/"
+      }
+    },
+    "hanawa_ski": {
+      "ja": {
+        "page": "https://r.goope.jp/alpas/"
+      }
+    },
+    "suishozan": {
+      "ja": {
+        "page": "https://www.suisyozan-ski-area.com/"
+      }
+    },
+    "takkonomori": {
+      "ja": {
+        "page": "http://th-sc.com/sch/"
+      }
+    },
+    "yakushiyama": {
+      "ja": {
+        "page": "https://www.city.kitaakita.akita.jp/archive/contents-yakushi-583"
+      }
+    },
+    "gosannen": {
+      "ja": {
+        "page": "https://www.town.misato.akita.jp/archive/contents-1171"
+      }
+    },
+    "gorinzaka": {
+      "ja": {
+        "page": "https://ugokanko.com/gorinzakaski/"
+      }
+    },
+    "gassan": {
+      "ja": {
+        "page": "https://mt-gassan.com/snow/info/"
+      }
+    },
+    "zao": {
+      "zh": {
+        "img": "https://zaomountainresort.com/wp-content/uploads/2025/12/210c598b11121dd10b3e11abbca219c6-scaled.jpg",
+        "page": "https://zaomountainresort.com/gerende/"
+      },
+      "en": {
+        "img": "https://zaomountainresort.com/wp-content/uploads/2025/12/9d45f970480a76533d890b93e6826edf-scaled.jpg",
+        "page": "https://zaomountainresort.com/gerende/"
+      },
+      "ja": {
+        "pdf": "https://zaomountainresort.com/wp-content/uploads/2026/11/2026_2027_ZAO_GUIDE.pdf",
+        "page": "https://zaomountainresort.com/gerende/"
+      },
+      "seasonal_url": true
+    },
+    "zao_liza": {
+      "ja": {
+        "page": "https://www.zaoliza.co.jp/"
+      }
+    },
+    "zao_sarukura": {
+      "ja": {
+        "page": "https://www.zao-sarukura.co.jp/gelande/index.html"
+      }
+    },
+    "jungle_jungle": {
+      "ja": {
+        "page": "https://jxj.co.jp/gelande/"
+      }
+    },
+    "tendo_kogen": {
+      "ja": {
+        "page": "https://tendokogen.or.jp/winter/price/"
+      }
+    },
+    "hanagasa_kogen": {
+      "ja": {
+        "page": "https://obanazawa-ski.jp/"
+      }
+    },
+    "asahi_shizenkan": {
+      "ja": {
+        "page": "https://www.shizenkan.jp/winter-slope/"
+      }
+    },
+    "nishikawa_ski": {
+      "ja": {
+        "page": "https://www.town.nishikawa.yamagata.jp/soshiki/manabu/5280.html"
+      }
+    },
+    "yunodai": {
+      "ja": {
+        "page": "https://www.vill.ohkura.yamagata.jp/kanko_bunka_sports/shisetsu/yunotaisukijo/index.html"
+      }
+    },
+    "kamuro": {
+      "ja": {
+        "page": "https://greenvalleykamuro.com/"
+      }
+    },
+    "yamagata_akakura": {
+      "ja": {
+        "page": "https://yamagatakanko.com/attractions/detail_4278.html"
+      }
+    },
+    "shinjo_ski": {
+      "ja": {
+        "page": "https://www.shinjo-taikyo.com/shiminskijyo"
+      }
+    },
+    "akiyama_ski": {
+      "ja": {
+        "page": "https://www.town.mamurogawa.yamagata.jp/soshiki/kyoiku/2/7/478.html"
+      }
+    },
+    "tengendai": {
+      "ja": {
+        "page": "https://www.winter.tengendai.jp/"
+      }
+    },
+    "yonezawa_ski": {
+      "ja": {
+        "page": "https://www.yonezawa-ski.co.jp/course.html"
+      }
+    },
+    "onogawa_onsen": {
+      "ja": {
+        "page": "https://npo-onogawa.org/guide/"
+      }
+    },
+    "yokone_ski": {
+      "ja": {
+        "page": "https://www.siroimori.co.jp/yokone-ski/"
+      }
+    },
+    "tenoko_ski": {
+      "ja": {
+        "page": "https://yamagatakanko.com/attractions/detail_4275.html"
+      }
+    },
+    "doshojidaira": {
+      "ja": {
+        "page": "https://yamagatakanko.com/attractions/detail_4236.html"
+      }
+    },
+    "kawanishi_komatsu": {
+      "ja": {
+        "page": "https://www.town.kawanishi.yamagata.jp/kyoiku/sports/2023-1115-1310-80.html"
+      }
+    },
+    "hagurosan": {
+      "ja": {
+        "page": "https://www.qkamura.or.jp/haguro/ski/index.asp"
+      }
+    },
+    "yudonosan": {
+      "ja": {
+        "page": "https://yudonosan.com/"
+      }
+    },
+    "taranokidai": {
+      "ja": {
+        "page": "https://www.tsuruokakanko.com/spot/1878"
+      }
+    },
+    "matsuyama_ski": {
+      "ja": {
+        "page": "https://gelanding.com/japanskiarea/tohoku/matsuyama.html"
+      }
+    },
+    "miyagi_zao_eboshi": {
+      "ja": {
+        "img": "https://eboshi.co.jp/wp/wp-content/uploads/2026/11/eboshi2026_leaf_0924_page-0002.jpg",
+        "page": "https://eboshi.co.jp/winter/course/"
+      },
+      "seasonal_url": true
+    },
+    "miyagi_zao_sumikawa": {
+      "ja": {
+        "page": "https://www.zao-sumikawa.jp/"
+      }
+    },
+    "miyagi_zao_shiroishi": {
+      "ja": {
+        "page": "https://nposki.com/"
+      }
+    },
+    "miyagi_zao_shichikashuku": {
+      "ja": {
+        "page": "https://zao-7kashuku.jp/ski/"
+      }
+    },
+    "spring_valley_izumi": {
+      "ja": {
+        "page": "https://www.springvalley.co.jp/"
+      }
+    },
+    "izumigatake": {
+      "ja": {
+        "page": "https://www.izumigatake.info/"
+      }
+    },
+    "onikobe": {
+      "ja": {
+        "page": "https://www.onikoube.com/snow/"
+      }
+    },
+    "uenono": {
+      "ja": {
+        "page": "https://uenono.com/"
+      }
+    },
+    "nekoma": {
+      "en": {
+        "page": "https://en.nekoma.co.jp/"
+      },
+      "ja": {
+        "page": "https://www.nekoma.co.jp/liftguide/"
+      }
+    },
+    "grandeco": {
+      "ja": {
+        "pdf": "https://grandecoresort.co.jp/wp-content/themes/snow/assets/images/course/GRANDECO_map.pdf",
+        "page": "https://grandecoresort.co.jp/snow/course/"
+      }
+    },
+    "inawashiro": {
+      "en": {
+        "img": "https://www.inawashiro-ski.com/img/img_gelande.jpg",
+        "page": "https://www.inawashiro-ski.com/?locale=en"
+      },
+      "ja": {
+        "img": "https://www.inawashiro-ski.com/img/img_gelande.jpg",
+        "page": "https://www.inawashiro-ski.com/gelande/"
+      }
+    },
+    "inawashiro_minowa": {
+      "ja": {
+        "img": "https://www.inawashiro-minowa.com/gelande/img/gelande.jpg",
+        "page": "https://inawashiro-minowa.com/information/6/"
+      }
+    },
+    "numajiri": {
+      "ja": {
+        "page": "https://www.numajiri-ski.jp/"
+      }
+    },
+    "urabandai": {
+      "ja": {
+        "img": "https://www.urabandai-ski.jp/gelande/img/gelande_map.jpg",
+        "page": "https://www.urabandai-ski.jp/gelande/"
+      }
+    },
+    "listel": {
+      "en": {
+        "page": "https://www.listel-inawashiro.jp/english/ski.html"
+      },
+      "ja": {
+        "page": "https://www.listel-inawashiro.jp/snow_season/"
+      }
+    },
+    "takatsue": {
+      "ja": {
+        "img": "https://www.takatsue.jp/gelande/gelande/img/slope_lift_info.jpg",
+        "page": "https://www.takatsue.jp/gelande/"
+      }
+    },
+    "daikura": {
+      "ja": {
+        "img": "https://daikura.net/skiing/wp-content/themes/daikura/img/skislope/map.jpg",
+        "page": "https://daikura.net/skislope/"
+      }
+    },
+    "nango": {
+      "ja": {
+        "page": "https://www.nango-ski.com/gelande/"
+      }
+    },
+    "takahata": {
+      "ja": {
+        "img": "https://www.takahata-ski.net/top/img/gelandemap.png",
+        "page": "https://www.takahata-ski.net/"
+      }
+    },
+    "tadami": {
+      "ja": {
+        "page": "https://www.tadami-net.com/meguru/270/"
+      }
+    },
+    "oze_hinoemata": {
+      "ja": {
+        "page": "https://www.oze-info.jp/news/2026-ski-hinoemata/"
+      }
+    },
+    "sannokura": {
+      "ja": {
+        "page": "https://www.city.kitakata.fukushima.jp/soshiki/sangyo-a/59284.html"
+      }
+    },
+    "kaneyama": {
+      "ja": {
+        "page": "https://www.town.kaneyama.fukushima.jp/site/kanko/1222skiii.html"
+      }
+    },
+    "adatara": {
+      "ja": {
+        "img": "https://www.adatara-resort.com/images/ski/gerende.jpg",
+        "pdf": "https://www.adatara-resort.com/images/ski/panphlet.pdf",
+        "page": "https://www.adatara-resort.com/ski/"
+      }
+    },
+    "nihonmatsu_shiozawa": {
+      "ja": {
+        "page": "https://www.city.nihonmatsu.lg.jp/kankou/midokoro/kankou_guidemap/honcyo/page000498.html"
+      }
+    },
+    "myoko_suginohara": {
+      "ja": {
+        "pdf": "https://www.princehotels.co.jp/file.jsp?id=528984",
+        "page": "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/"
+      }
+    },
+    "ikenotaira": {
+      "en": {
+        "page": "https://alpenblick-resort.com/en/ski"
+      },
+      "ja": {
+        "img": "https://alpenblick-resort.com/wp-content/uploads/2026/10/alpen-blick-ski-resort-map-2026-27-JA-webversion.jpg",
+        "page": "https://alpenblick-resort.com/ski"
+      },
+      "seasonal_url": true
+    },
+    "akakura": {
+      "ja": {
+        "img": "https://akr-ski.com/wp-content/themes/akakurakanko/images/slope-map.webp",
+        "page": "https://akr-ski.com/slope/"
+      }
+    },
+    "akakura_onsen": {
+      "ja": {
+        "img": "https://akakura-ski.com/img/2027/top/gelande_map.jpg",
+        "pdf": "https://akakura-ski.com/pdf/2027/akakura_pamphlet.pdf",
+        "page": "https://akakura-ski.com/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "lotte_arai": {
+      "en": {
+        "page": "https://www.lottehotel.com/arai-resort/en/snow/slopes-map"
+      },
+      "zh": {
+        "page": "https://www.lottehotel.com/arai-resort/zh/snow/slopes-map"
+      },
+      "ja": {
+        "img": "https://img.lottehotel.com/cms/asset/2026/01/29/36540/%E3%82%B3%E3%83%BC%E3%82%B9%E3%83%9E%E3%83%83%E3%83%972%20%281%29.jpg",
+        "page": "https://www.lottehotel.com/arai-resort/ja/snow/slopes-map"
+      },
+      "seasonal_url": true
+    },
+    "seki_onsen": {
+      "ja": {
+        "page": "https://www.sekionsen.jp/course.html"
+      }
+    },
+    "kyukamura_myoko": {
+      "en": {
+        "img": "https://myokotourism.com/wp-content/uploads/2017/07/kyukamura-slope-1024x1024.jpg",
+        "page": "https://myokotourism.com/ski-resorts/"
+      },
+      "ja": {
+        "img": "https://myokotourism.com/wp-content/uploads/2017/07/kyukamura-slope-1024x1024.jpg",
+        "page": "https://www.qkamura.or.jp/myoko/ski/"
+      }
+    },
+    "charmant_hiuchi": {
+      "ja": {
+        "page": "https://charmant-hiuchi.jp/gelande/"
+      }
+    },
+    "kagura": {
+      "en": {
+        "pdf": "https://www.princehotels.com/en/ski/kagura/mountain_map.pdf",
+        "page": "https://www.princehotels.com/en/ski/kagura/"
+      },
+      "zh": {
+        "pdf": "https://www.princehotels.com/zh-hant/ski/kagura/mountain_map.pdf",
+        "page": "https://www.princehotels.com/zh-hant/ski/kagura/"
+      },
+      "ja": {
+        "pdf": "https://www.princehotels.co.jp/file.jsp?id=527839",
+        "page": "https://www.princehotels.co.jp/ski/kagura/winter/coursemap/"
+      }
+    },
+    "naeba": {
+      "en": {
+        "pdf": "https://www.princehotels.com/en/ski/naeba/mountain_map.pdf",
+        "page": "https://www.princehotels.com/en/ski/naeba/"
+      },
+      "zh": {
+        "pdf": "https://www.princehotels.com/zh-hant/ski/naeba/mountain_map.pdf",
+        "page": "https://www.princehotels.com/zh-hant/ski/naeba/"
+      },
+      "ja": {
+        "pdf": "https://www.princehotels.co.jp/file.jsp?id=205769",
+        "page": "https://www.princehotels.co.jp/ski/naeba/winter/coursemap/"
+      }
+    },
+    "gala_yuzawa": {
+      "ja": {
+        "img": "https://gala.co.jp/winter/wp-content/themes/gala_winter/img/gelande/course_map.jpg",
+        "page": "https://gala.co.jp/winter/gelande/"
+      }
+    },
+    "yuzawa_kogen": {
+      "en": {
+        "img": "https://www.yuzawakogen.com/wordpress/wp-content/themes/yuzawa2022/assets/img/winter/top/course_map.jpg",
+        "page": "https://www.yuzawakogen.com/en/"
+      },
+      "ja": {
+        "img": "https://www.yuzawakogen.com/wordpress/wp-content/themes/yuzawa2022/assets/img/winter/top/course_map.jpg",
+        "page": "https://www.yuzawakogen.com/"
+      },
+      "seasonal_url": true
+    },
+    "kandatsu": {
+      "ja": {
+        "page": "https://www.kandatsu.com/course-guide/"
+      }
+    },
+    "iwappara": {
+      "ja": {
+        "page": "https://iwa-ppara.com/gelande/"
+      }
+    },
+    "yuzawa_nakazato": {
+      "ja": {
+        "img": "https://www.yuzawa-nakazato.com/cms/wp-content/themes/nakazato/images/course-map-2027.jpg",
+        "page": "https://www.yuzawa-nakazato.com/winter/gerende/course/"
+      },
+      "seasonal_url": true
+    },
+    "nakazato_snow_wood": {
+      "ja": {
+        "pdf": "https://www.angel-g.co.jp/snowinformation/pdf/gerende_nakazato.pdf",
+        "page": "https://www.angel-g.co.jp/snowinformation/ski_guide/"
+      }
+    },
+    "yuzawa_park": {
+      "ja": {
+        "img": "https://www.park-resort.com/renew/wp-content/uploads/2024/10/map.jpeg",
+        "page": "https://www.park-resort.com/ski/course/"
+      },
+      "seasonal_url": true
+    },
+    "ipponsugi": {
+      "ja": {
+        "page": "https://www.ipponsugi.net/"
+      }
+    },
+    "naspa": {
+      "ja": {
+        "page": "https://www.naspa.co.jp/ski/gerende/"
+      }
+    },
+    "ishiuchi_maruyama": {
+      "ja": {
+        "pdf": "https://ishiuchi.or.jp/winter/wp/wp-content/uploads/2025/12/25-26_ysl%EF%BC%86ishiuchi_%E3%83%9E%E3%83%83%E3%83%97.pdf",
+        "page": "https://ishiuchi.or.jp/winter/ski/lift-course/"
+      },
+      "seasonal_url": true
+    },
+    "maiko": {
+      "ja": {
+        "img": "https://www.maiko-resort.com/wp/wp-content/themes/maiko2024/assets/images/winter/gelande/gelande_map2027.jpg",
+        "page": "https://www.maiko-resort.com/winter/gelande.html"
+      },
+      "seasonal_url": true
+    },
+    "joetsu_kokusai": {
+      "ja": {
+        "pdf": "https://jkokusai.co.jp/ski/wp-content/uploads/2022/11/gerende_map.pdf",
+        "page": "https://jkokusai.co.jp/ski/gelande_course/"
+      },
+      "seasonal_url": true
+    },
+    "muica": {
+      "ja": {
+        "img": "https://www.muikamachi.com/cms/wp-content/themes/muica2022/images/course-guide_img02_260525.png",
+        "page": "https://www.muikamachi.com/ski/course.php"
+      },
+      "seasonal_url": true
+    },
+    "chateau_shiozawa": {
+      "ja": {
+        "img": "https://chateau-shiozawa.jp/wp/wp-content/themes/chateau_theme2024/img/gelande_map.webp",
+        "page": "https://chateau-shiozawa.jp/gelande-map/"
+      },
+      "seasonal_url": true
+    },
+    "hakkaisan": {
+      "en": {
+        "pdf": "https://www.princehotels.com/en/ski/hakkaisan/hakkaisan_map.pdf",
+        "page": "https://www.princehotels.com/en/ski/hakkaisan/"
+      },
+      "zh": {
+        "pdf": "https://www.princehotels.com/zh-hant/ski/hakkaisan/hakkaisan_map.pdf",
+        "page": "https://www.princehotels.com/zh-hant/ski/hakkaisan/"
+      },
+      "ja": {
+        "page": "https://www.princehotels.co.jp/ski/hakkaisan/winter/coursemap/"
+      }
+    },
+    "hakkaisanroku": {
+      "ja": {
+        "page": "https://www.hakkaisanroku.com/"
+      }
+    },
+    "hakuba_happo": {
+      "en": {
+        "pdf": "https://www.happo-one.jp/wp2019/wp-content/themes/happo-one2020/img/info/pamphlet/eng2026-2027/course_map.pdf",
+        "page": "https://www.happo-one.jp/en/info/pamphlet/"
+      },
+      "ja": {
+        "pdf": "https://www.happo-one.jp/wp2019/wp-content/themes/happo-one2020/img/info/pamphlet/2026-2027/course_map.pdf",
+        "page": "https://www.happo-one.jp/info/pamphlet/"
+      },
+      "seasonal_url": true
+    },
+    "hakuba_iwatake": {
+      "en": {
+        "pdf": "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_IWATAKE_EN.pdf",
+        "page": "https://iwatake-mountain-resort.com/winter"
+      },
+      "ja": {
+        "pdf": "https://iwatake-mountain-resort.com/wp-content/uploads/2026/11/iwatake2026.pdf",
+        "page": "https://iwatake-mountain-resort.com/winter"
+      },
+      "seasonal_url": true
+    },
+    "hakuba_goryu": {
+      "en": {
+        "pdf": "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/342137c0adfef59f1c7a0a2a14633dfe.pdf",
+        "page": "https://www.hakubaescal.com/winter/gelande/"
+      },
+      "ja": {
+        "pdf": "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/2de59d0c48dc7993a922021766874672.pdf",
+        "page": "https://www.hakubaescal.com/winter/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "hakuba47": {
+      "en": {
+        "pdf": "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/342137c0adfef59f1c7a0a2a14633dfe.pdf",
+        "page": "https://hakuba47.co.jp/en/"
+      },
+      "ja": {
+        "pdf": "https://www.hakubagoryu.jp/wp/wp-content/uploads/2026/10/2de59d0c48dc7993a922021766874672.pdf",
+        "page": "https://hakuba47.co.jp/ja/"
+      },
+      "seasonal_url": true
+    },
+    "hakuba_sanosaka": {
+      "ja": {
+        "img": "https://sanosaka.jp/wp/wp-content/uploads/2026/10/map_261006-scaled.jpg",
+        "page": "https://sanosaka.jp/course/"
+      },
+      "seasonal_url": true
+    },
+    "hakuba_tsugaike": {
+      "ja": {
+        "pdf": "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2025/03/2024-25season_ol.pdf",
+        "page": "https://www.tsugaike.gr.jp/snow/gelande"
+      },
+      "seasonal_url": true
+    },
+    "hakuba_norikura": {
+      "en": {
+        "pdf": "https://www.hakunori.com/cms/wp-content/themes/hakunori/img/hakunori_gelande_map2025_en.pdf",
+        "page": "https://www.hakunori.com/gelande/"
+      },
+      "ja": {
+        "pdf": "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_NORIKURA_JA.pdf",
+        "page": "https://www.hakunori.com/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "hakuba_cortina": {
+      "en": {
+        "page": "https://www.hakubavalley.com/en/ski_resort_info_en/"
+      },
+      "ja": {
+        "page": "https://www.hgp.co.jp/cortina/ski/"
+      }
+    },
+    "kashimayari": {
+      "ja": {
+        "pdf": "https://www.kashimayari.net/snow/wp-content/themes/kashimayari/assets/img/fields/field_map.pdf",
+        "page": "https://www.kashimayari.net/snow/fields/"
+      }
+    },
+    "jiigatake": {
+      "ja": {
+        "page": "https://jiigatake.com/guide/"
+      }
+    },
+    "shiga_okushiga": {
+      "en": {
+        "pdf": "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf",
+        "page": "https://www.shigakogen.gr.jp/english/topics/five-ski-areas-in-shiga-kogen.html"
+      },
+      "ja": {
+        "pdf": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
+        "page": "https://shigakogen-ski.or.jp/lift/okushigakogen/"
+      },
+      "seasonal_url": true
+    },
+    "shiga_yakebitaiyama": {
+      "en": {
+        "pdf": "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf",
+        "page": "https://www.shigakogen.gr.jp/english/topics/five-ski-areas-in-shiga-kogen.html"
+      },
+      "ja": {
+        "pdf": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
+        "page": "https://www.princehotels.co.jp/ski/shiga/winter/"
+      },
+      "seasonal_url": true
+    },
+    "shiga_central": {
+      "en": {
+        "pdf": "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf",
+        "page": "https://www.shigakogen.gr.jp/english/topics/five-ski-areas-in-shiga-kogen.html"
+      },
+      "ja": {
+        "pdf": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
+        "page": "https://shigakogen.co.jp/"
+      },
+      "seasonal_url": true
+    },
+    "shiga_kumanoyu": {
+      "en": {
+        "pdf": "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf",
+        "page": "https://www.shigakogen.gr.jp/english/topics/five-ski-areas-in-shiga-kogen.html"
+      },
+      "ja": {
+        "pdf": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
+        "page": "https://www.kumanoyu.co.jp/lift/"
+      },
+      "seasonal_url": true
+    },
+    "shiga_kogen": {
+      "en": {
+        "pdf": "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf",
+        "page": "https://www.shigakogen-ski.or.jp/english/index.php"
+      },
+      "ja": {
+        "pdf": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
+        "page": "https://yokoteyama2307.com/"
+      },
+      "seasonal_url": true
+    },
+    "shiga_shibutoge": {
+      "en": {
+        "pdf": "https://www.shigakogen.gr.jp/PDF/25-26ShigaKogen_Winter_ENG.pdf",
+        "page": "https://www.shigakogen.gr.jp/english/topics/five-ski-areas-in-shiga-kogen.html"
+      },
+      "ja": {
+        "pdf": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
+        "page": "https://yokoteyama2307.com/"
+      },
+      "seasonal_url": true
+    },
+    "nozawa": {
+      "en": {
+        "pdf": "https://en.nozawaski.com/cms/wp-content/uploads/2026/11/Gerende2027-EN-web.pdf",
+        "page": "https://en.nozawaski.com/"
+      },
+      "ja": {
+        "pdf": "https://nozawaski.com/cms/wp-content/uploads/2026/11/Gerende2027-JP-web.pdf",
+        "page": "https://nozawaski.com/winter/course/"
+      },
+      "seasonal_url": true
+    },
+    "togari_onsen": {
+      "ja": {
+        "page": "https://togari.jp/winter/gelande/"
+      }
+    },
+    "madarao": {
+      "ja": {
+        "pdf": "https://www.madarao.jp/system/wp-content/uploads/2025/09/map2025_2026_sizeB4_20250909.pdf",
+        "page": "https://www.madarao.jp/ski/course"
+      },
+      "seasonal_url": true
+    },
+    "tangram": {
+      "ja": {
+        "page": "https://www.tangram.jp/ski/ski/map.php"
+      }
+    },
+    "kurohime": {
+      "ja": {
+        "page": "https://kurohime-kogen.co.jp/winter/area-guide/"
+      }
+    },
+    "togakushi": {
+      "ja": {
+        "pdf": "https://www.togakusi.com/data/gelandemap_2022.pdf",
+        "page": "https://www.togakusi.com/ski/course/"
+      },
+      "seasonal_url": true
+    },
+    "iizuna_resort": {
+      "ja": {
+        "page": "https://iizunaresort.com/"
+      }
+    },
+    "romance_no_kamisama": {
+      "ja": {
+        "page": "https://kijimadaira-ski.com/"
+      }
+    },
+    "kijima_snow_park": {
+      "ja": {
+        "page": "https://kijima.snowpark.jp/snow/"
+      }
+    },
+    "sakae_club": {
+      "ja": {
+        "page": "https://sakaeclub.jp/"
+      }
+    },
+    "ryuoo": {
+      "ja": {
+        "pdf": "https://ryuoo.com/zP7gL2nW/wp-content/uploads/2026/12/848839238f717457ec1aa9c15a6b7e63.pdf",
+        "page": "https://ryuoo.com/winter/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "kitashiga_komaruyama": {
+      "ja": {
+        "page": "https://www.komaruyama.jp/komaruyama/"
+      }
+    },
+    "yomase_onsen": {
+      "ja": {
+        "page": "https://x-jam.jp/trail/"
+      }
+    },
+    "xjam_takaifuji": {
+      "ja": {
+        "page": "https://x-jam.jp/trail/"
+      }
+    },
+    "yamaboku": {
+      "ja": {
+        "page": "https://yamaboku.co.jp/"
+      }
+    },
+    "sugadaira": {
+      "ja": {
+        "pdf": "https://sugadaira-snowresort.com/wp2/wp-content/uploads/2025/10/sugadaira_map.pdf",
+        "page": "https://sugadaira-snowresort.com/condition/"
+      },
+      "seasonal_url": true
+    },
+    "minenohara": {
+      "ja": {
+        "page": "https://minenoharakogen.com/"
+      }
+    },
+    "yunomaru": {
+      "ja": {
+        "page": "https://yunomaru.co.jp/"
+      }
+    },
+    "takamine": {
+      "ja": {
+        "img": "https://asama2000.com/wp-content/themes/asama/assets/img/slope/map_04.jpg",
+        "page": "https://asama2000.com/slope.html"
+      }
+    },
+    "karuizawa": {
+      "en": {
+        "pdf": "https://www.princehotels.com/en/ski/karuizawa/mountain_map.pdf",
+        "page": "https://www.princehotels.com/en/ski/karuizawa/"
+      },
+      "zh": {
+        "pdf": "https://www.princehotels.com/zh-hant/ski/karuizawa/mountain_map.pdf",
+        "page": "https://www.princehotels.com/zh-hant/ski/karuizawa/"
+      },
+      "ja": {
+        "pdf": "https://www.princehotels.co.jp/file.jsp?id=460053",
+        "page": "https://www.princehotels.co.jp/ski/karuizawa/winter/coursemap/"
+      }
+    },
+    "saku_parada": {
+      "ja": {
+        "page": "https://www.saku-parada.jp/"
+      }
+    },
+    "yachiho": {
+      "ja": {
+        "page": "https://yachiho-kogen.com/ski/gerende.html"
+      }
+    },
+    "chateraise_koumi": {
+      "ja": {
+        "page": "https://koumi.chateraiseski.jp/"
+      }
+    },
+    "chateraise_nobeyama": {
+      "ja": {
+        "page": "https://nobeyama.chateraiseski.jp/"
+      }
+    },
+    "takeshi_banshogahara": {
+      "ja": {
+        "page": "https://www.ueda-rpc.or.jp/facility/banshogaharaski.html"
+      }
+    },
+    "pilatus_tateshina": {
+      "ja": {
+        "page": "https://www.pilatus.jp/"
+      }
+    },
+    "tateshina_tokyu": {
+      "ja": {
+        "page": "https://www.tateshinatokyuhotel.com/ski/"
+      }
+    },
+    "shirakaba_kokusai": {
+      "ja": {
+        "page": "https://whitebirch.co.jp/winter-season/kokusai/"
+      }
+    },
+    "shirakaba_2in1": {
+      "ja": {
+        "page": "https://whitebirch.co.jp/winter-season/shirakaba2in1/"
+      }
+    },
+    "shirakabako_royal_hill": {
+      "ja": {
+        "page": "https://royalhill.co.jp/"
+      }
+    },
+    "shirakaba_ikenotaira": {
+      "ja": {
+        "page": "https://www.shirakabaresort.jp/snowpark/"
+      }
+    },
+    "kurumayama": {
+      "ja": {
+        "page": "https://winter.kurumayama-skypark.com/"
+      }
+    },
+    "kirigamine": {
+      "ja": {
+        "page": "https://kirigamine.jp/wp/"
+      }
+    },
+    "fujimi_panorama": {
+      "ja": {
+        "page": "https://www.fujimipanorama.com/snow/"
+      }
+    },
+    "fujimi_kogen": {
+      "ja": {
+        "page": "https://fujimikogen-ski.jp/"
+      }
+    },
+    "norikura_mt": {
+      "ja": {
+        "page": "https://www.brnorikura.jp/"
+      }
+    },
+    "nomugi_toge": {
+      "ja": {
+        "page": "http://gakutoresort.jp/"
+      }
+    },
+    "asahi_prime": {
+      "ja": {
+        "page": "https://asahivalley.jp/winter/"
+      }
+    },
+    "ontake": {
+      "ja": {
+        "img": "https://ontakeskijo.com/wp-content/themes/ontakeskijo/assets/images/course/fig_coursemap.png",
+        "page": "https://ontakeskijo.com/"
+      }
+    },
+    "kiso_fukushima": {
+      "ja": {
+        "page": "https://kisofukushima-ski.com/"
+      }
+    },
+    "ina_ski": {
+      "ja": {
+        "page": "https://inaski.com/"
+      }
+    },
+    "komagane": {
+      "ja": {
+        "page": "https://komaganeski.com/"
+      }
+    },
+    "heavens_sonohara": {
+      "ja": {
+        "img": "https://mt-heavens.com/img/map/winter_map.webp",
+        "page": "https://mt-heavens.com/slope"
+      }
+    },
+    "jibuzaka": {
+      "ja": {
+        "page": "https://jibuzaka.co.jp/"
+      }
+    },
+    "hiraya": {
+      "ja": {
+        "page": "https://pikan.net/ski"
+      }
+    },
+    "chausuyama": {
+      "ja": {
+        "page": "https://www.chausuyama.jp/"
+      }
+    },
+    "tenjindaira": {
+      "en": {
+        "img": "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg",
+        "page": "https://tanigawadake-joch.com/en/mt-t/conditions/"
+      },
+      "ja": {
+        "img": "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg",
+        "page": "https://tanigawadake-joch.com/mt-t/conditions/"
+      },
+      "seasonal_url": true
+    },
+    "kawaba": {
+      "en": {
+        "page": "https://www.kawaba.co.jp/en/"
+      },
+      "ja": {
+        "page": "https://www.kawaba.co.jp/gelande/course/"
+      }
+    },
+    "marunuma": {
+      "ja": {
+        "img": "https://www.marunuma.jp/winter/wp/wp-content/uploads/2025/10/2026wcoursemap.jpg",
+        "page": "https://www.marunuma.jp/winter/course-map/"
+      },
+      "seasonal_url": true
+    },
+    "kusatsu": {
+      "ja": {
+        "page": "https://www.932-onsen.com/winter/course/"
+      }
+    },
+    "hunter_mt": {
+      "ja": {
+        "page": "https://www.hunter.co.jp/winter/course/"
+      }
+    },
+    "fujiten": {
+      "ja": {
+        "page": "https://www.fujiten.net/slopeguide/"
+      }
+    },
+    "tateyama": {
+      "ja": {
+        "img": "https://www.tateyama36.co.jp/assets/img/course/img-map@2x.png?date=261116",
+        "page": "https://www.tateyama36.co.jp/course/"
+      }
+    },
+    "ichirino": {
+      "ja": {
+        "page": "https://www.sam-hakusan.com/ichirino/course/"
+      }
+    },
+    "skijam": {
+      "ja": {
+        "pdf": "https://jamresort.jp/wp-content/uploads/2026/06/jam_coursemap.pdf",
+        "page": "https://jamresort.jp/activity-white/course-guide/"
+      },
+      "seasonal_url": true
+    },
+    "takasu": {
+      "ja": {
+        "img": "https://www.takasu.gr.jp/assets/img/gelande/map25-26.jpg",
+        "page": "https://www.takasu.gr.jp/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "dynaland": {
+      "ja": {
+        "img": "https://www.dynaland.co.jp/assets/img/gelande/map25-26.jpg",
+        "page": "https://www.dynaland.co.jp/gelande/"
+      },
+      "seasonal_url": true
+    },
+    "washigatake": {
+      "ja": {
+        "img": "https://ski.washigatake.jp/assets/img/gelande/course_map_l.webp",
+        "page": "https://ski.washigatake.jp/gelande/"
+      }
+    },
+    "okuibuki": {
+      "ja": {
+        "img": "https://www.okuibuki.co.jp/gelande/course/img/map/img_all.jpg?261020",
+        "page": "https://www.okuibuki.co.jp/gelande/course/"
+      }
+    },
+    "biwako": {
+      "ja": {
+        "img": "https://www.biwako-valley.com/wordpress/wp-content/uploads/2025/11/Coursemap_2025-2026%EF%BC%B7_large.jpg",
+        "page": "https://www.biwako-valley.com/w_season/openclose"
+      },
+      "seasonal_url": true
+    },
+    "hachikita": {
+      "ja": {
+        "page": "https://www.hachi-hachikita.co.jp/hachikita/slope.html"
+      }
+    },
+    "daisen": {
+      "ja": {
+        "page": "https://daisen-mountain.jp/snow-conditions"
+      }
+    },
+    "osorakan": {
+      "ja": {
+        "pdf": "https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf",
+        "page": "https://osorakan.co.jp/winter/course/"
+      }
+    }
+  }
+}
