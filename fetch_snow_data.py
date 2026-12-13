@@ -361,6 +361,7 @@ JMA_PREF_CONFIG = {
 # Conservative pacing for weighted Open-Meteo free-tier requests.
 OPEN_METEO_REQUEST_GAP = 20  # seconds between successful HTTP requests
 OPEN_METEO_MAX_RETRIES = 4  # initial request + at most four retries
+OPEN_METEO_TIMEOUT_RETRIES = 2
 OPEN_METEO_MAX_RETRY_WAIT = 900  # abort rather than ignore a longer Retry-After
 
 
@@ -381,8 +382,10 @@ def open_meteo_retry_after(value):
 
 
 def open_meteo_json(req):
-    """Retry only rate-limited requests; do not repeat a successful batch request."""
-    for attempt in range(OPEN_METEO_MAX_RETRIES + 1):
+    """Retry this request with independent limits for timeouts and rate limiting."""
+    rate_retries = 0
+    timeout_retries = 0
+    while True:
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return json.loads(resp.read().decode("utf-8"))
@@ -392,14 +395,25 @@ def open_meteo_json(req):
             with exc:
                 retry_after = open_meteo_retry_after(exc.headers.get("Retry-After") if exc.headers else None)
                 reason = exc.read(500).decode("utf-8", errors="replace")
-            if attempt == OPEN_METEO_MAX_RETRIES:
+            if rate_retries == OPEN_METEO_MAX_RETRIES:
                 print(f"Open-Meteo 429: retry limit reached; {reason}", flush=True)
                 raise
-            delay = max(60 * 2 ** attempt, retry_after)
+            delay = max(60 * 2 ** rate_retries, retry_after)
             if delay > OPEN_METEO_MAX_RETRY_WAIT:
                 print(f"Open-Meteo 429: requested wait {delay:.0f}s exceeds retry budget; {reason}", flush=True)
                 raise
-            print(f"Open-Meteo 429: retry {attempt + 1}/{OPEN_METEO_MAX_RETRIES} in {delay:.0f}s; {reason}", flush=True)
+            print(f"Open-Meteo 429: retry {rate_retries + 1}/{OPEN_METEO_MAX_RETRIES} in {delay:.0f}s; {reason}", flush=True)
+            rate_retries += 1
+            time.sleep(delay)
+        except (TimeoutError, urllib.error.URLError) as exc:
+            # urllib wraps TLS handshake timeouts, while reads can time out directly.
+            if isinstance(exc, urllib.error.URLError) and not isinstance(exc.reason, TimeoutError):
+                raise
+            if timeout_retries >= OPEN_METEO_TIMEOUT_RETRIES:
+                raise
+            delay = OPEN_METEO_REQUEST_GAP * 2 ** timeout_retries
+            timeout_retries += 1
+            print(f"Open-Meteo timeout: retry {timeout_retries}/{OPEN_METEO_TIMEOUT_RETRIES} in {delay}s", flush=True)
             time.sleep(delay)
 
 
