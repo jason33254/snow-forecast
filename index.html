@@ -2881,6 +2881,54 @@
     .compare-row.new-snow { color:var(--accent); font-size:22px; }
     .compare-actions button { justify-content:center; min-height:44px; }
 
+    .wind-grade { display:inline-block; font-size:12px; font-weight:700; padding:3px 8px; border-radius:7px; background:var(--bg-subtle); }
+    .wind-grade::before { content:""; display:inline-block; width:8px; height:8px; margin-right:5px; border-radius:50%; background:var(--text-muted); }
+    .wind-grade[data-risk="0"]::before { background:var(--success); }
+    .wind-grade[data-risk="1"]::before { background:var(--peak); }
+    .wind-grade[data-risk="2"]::before { background:var(--danger); }
+    .wind-outlook { border:1px solid var(--border); border-radius:12px; padding:0 12px; }
+    .wind-outlook summary, .trip-wind summary, .compare-wind summary { cursor:pointer; font-size:13px; font-weight:650; padding:9px 0; }
+    .wind-outlook > div { display:flex; justify-content:space-between; align-items:center; gap:5px; padding:6px 0; border-top:1px solid var(--border); font-size:13px; }
+    .trip-wind { width:100%; font-size:13px; }
+    .trip-wind p, .wind-outlook p { margin:0 0 8px; }
+    .trip-wind .wind-option { width:100%; border-radius:9px; margin:0 0 8px; text-align:left; color:var(--accent); background:var(--accent-soft); padding:10px; font-weight:700; }
+    .wind-option small { display:block; color:var(--text-secondary); font-size:12px; font-weight:500; }
+    #planner .trip-wind details { margin:0; }
+    #month-grid .wind-day::after { content:"!"; position:absolute; top:0; right:0; font:bold 11px/14px sans-serif; width:14px; border-radius:50%; color:#251503; background:#ffba38; }
+    #wind-legend { margin-top:6px; }
+    .compare-wind { font-size:12px; text-align:center; color:var(--text-secondary); }
+    .trip-alert { position:relative; }
+    .trip-alert::after { content:""; position:absolute; right:5px; top:3px; width:9px; height:9px;
+      border-radius:50%; background:var(--peak); border:2px solid var(--surface); }
+    .trip-summary { background:var(--accent-soft); padding:12px; border-radius:12px; }
+    .trip-summary small { font-size:12px; color:var(--text-secondary); }
+    .summary-head,.score-line { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .trip-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:12px 0; }
+    .trip-stats b { display:block; font-size:16px; font-variant-numeric:tabular-nums; }
+    [data-tone=good] { --grade:#159569; }
+    [data-tone=fair] { --grade:#d58712; }
+    [data-tone=poor] { --grade:#d74757; }
+    [data-tone=unknown] { --grade:var(--text-muted); }
+    .score-tag { display:inline-flex; align-items:center; gap:6px; border-radius:7px; padding:4px 7px;
+      background:var(--surface); font-weight:750; font-size:13px; }
+    .score-tag::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--grade); }
+    .score-line { width:100%; font-size:12px; }
+    #planner #smart-plan details, #planner .backups { padding:0 4px; margin:0; border-bottom:1px solid var(--border); font-size:13px; }
+    #planner #smart-plan summary, #planner .backups summary { padding:12px 0; font-weight:650; }
+    #planner #smart-plan details[open], #planner .backups[open] { padding-bottom:12px; }
+    #smart-plan .change-card summary, #smart-plan .swap summary { color:var(--accent); }
+    #trip-preferences label { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:38px; }
+    #trip-preferences input { flex:1; min-width:0; max-width:54%; accent-color:var(--accent); }
+    #trip-preferences select { min-height:36px; padding:6px; border:1px solid var(--border); background:var(--surface); border-radius:8px; }
+    #save-profile:disabled { opacity:.45; }
+    #planner .backups { width:100%; }
+    .backup { padding:8px 0; }
+    .backup a { color:var(--accent); }
+    #month-grid button[data-tone] { border-bottom:4px solid var(--grade); }
+    #month-grid button[data-tone] small { bottom:1px; }
+    #month-grid button[data-tone]::before { content:attr(data-mark); position:absolute; left:0; top:0; font-size:10px; }
+    #month-grid button.best-day { box-shadow:inset 0 0 0 2px var(--peak); }
+    #month-key { font-size:11px; color:var(--text-secondary); margin:8px 0; }
   </style>
 </head>
 <body>
@@ -3408,6 +3456,7 @@
       <button class="seg-btn" data-plan-view="list" data-i18n="viewList"></button>
       <button class="seg-btn" data-plan-view="month" data-i18n="viewMonth"></button>
     </div>
+    <div id="smart-plan" hidden></div>
     <section id="trip-calendar" hidden aria-labelledby="month-label">
       <div class="month-bar">
         <button class="icon-btn" id="month-prev">‹</button>
@@ -3416,6 +3465,8 @@
         <button class="icon-btn" id="month-today" data-i18n="today"></button>
       </div>
       <div id="month-grid"></div>
+      <div id="month-key" data-i18n="keyDays"></div>
+      <div id="wind-legend" class="trip-muted" hidden></div>
       <div class="month-bar">
         <strong id="agenda-date"></strong>
         <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
@@ -4576,6 +4627,45 @@
         planNow: "Now",
         planUpcoming: "Upcoming",
         planCalendar: "Calendar (.ics)",
+        health: "Trip overview",
+        rated: "Days scored",
+        bestDay: "Best day",
+        totalSnow: "New snow",
+        estimate: "Consensus estimates. Daily averages, available dates only.",
+        preferences: "Ski style",
+        balanced: "Balanced",
+        powder: "Powder hunter",
+        beginner: "Beginner",
+        family: "Family",
+        custom: "Custom",
+        radius: "Search radius",
+        scoreHelp: "Relative weights are normalized. Beginner and Family favour lighter snow and mild temperatures. Moderate wind risk caps scores at 69, high at 39. No visibility or journey time data. Verify lift operations.",
+        snowTemp: "Temperature",
+        backups: "Nearby alternatives",
+        noBackup: "No suitable confirmed open resort nearby.",
+        swap: "Suggested swap",
+        checkTravel: "Average for scored days before and after the swap. Notes move with resorts. Check transport and bookings first.",
+        applySwap: "Apply swap",
+        ignoreSwap: "Dismiss",
+        confirmSwap: "Swap these dates and their resort notes?",
+        alerts: "Forecast changes",
+        markRead: "Mark read",
+        lockDate: "Lock date",
+        unlockDate: "Unlock date",
+        keyDays: "🟢 75+ · 🟡 50–74 · 🔴 <50 · ⚪ No score · 🏆 Best · 🔒 Locked",
+        scoreLabel: "Ski score",
+        liftRisk: "Wind-related lift risk",
+        windLow: "Low",
+        windWatch: "Moderate",
+        windHigh: "High",
+        windUnknown: "Unknown",
+        windHelp: "Based on forecast daily maximum wind at 10 m. Moderate from {a}, high from {b}. These are estimates. Check official lift reports for actual operations.",
+        windWarning: "Wind may disrupt lifts. Check the resort’s lift report before travelling.",
+        windBackup: "Lower wind nearby",
+        directDistance: "Straight line",
+        calmerDay: "Less wind here on",
+        windAlert: "Wind watch",
+        windMethod: "How wind risk is estimated",
         viewList: "List",
         viewMonth: "Calendar",
         prevMonth: "Previous month",
@@ -4777,6 +4867,45 @@
         planNow: "現在",
         planUpcoming: "今後の予定",
         planCalendar: "カレンダー (.ics)",
+        health: "旅程の概要",
+        rated: "評価日数",
+        bestDay: "おすすめ日",
+        totalSnow: "新雪合計",
+        estimate: "統合平均による目安。データがある日の平均値を使用。",
+        preferences: "滑走スタイル",
+        balanced: "バランス",
+        powder: "パウダー重視",
+        beginner: "初心者",
+        family: "ファミリー",
+        custom: "カスタム",
+        radius: "検索半径",
+        scoreHelp: "重みは比率で計算。初心者・ファミリーは少ない降雪と穏やかな気温を優先。風リスク中は上限69、高は39。視界・移動時間は未考慮。運行情報をご確認ください。",
+        snowTemp: "気温",
+        backups: "近くの候補",
+        noBackup: "付近に条件を満たす営業確認済みの候補はありません。",
+        swap: "日程の入れ替え",
+        checkTravel: "評価済みの日の平均点の変化です。メモはスキー場と一緒に移動します。交通・予約をご確認ください。",
+        applySwap: "入れ替える",
+        ignoreSwap: "見送る",
+        confirmSwap: "スキー場とメモを入れ替えますか？",
+        alerts: "予報の変化",
+        markRead: "既読にする",
+        lockDate: "日付を固定",
+        unlockDate: "固定解除",
+        keyDays: "🟢 75以上 · 🟡 50–74 · 🔴 50未満 · ⚪ 評価なし · 🏆 おすすめ · 🔒 固定",
+        scoreLabel: "滑走スコア",
+        liftRisk: "強風によるリフト運休リスク",
+        windLow: "低",
+        windWatch: "中",
+        windHigh: "高",
+        windUnknown: "不明",
+        windHelp: "地上10mの日最大風速予報に基づく目安です。{a}以上で中、{b}以上で高。運行状況は公式情報をご確認ください。",
+        windWarning: "強風でリフトが運休する可能性があります。出発前に公式情報をご確認ください。",
+        windBackup: "風が弱い近隣候補",
+        directDistance: "直線距離",
+        calmerDay: "同じスキー場で風が弱い日",
+        windAlert: "強風注意",
+        windMethod: "リスクの判定方法",
         viewList: "リスト",
         viewMonth: "カレンダー",
         prevMonth: "前の月",
@@ -4978,6 +5107,45 @@
         planNow: "目前",
         planUpcoming: "即將出發",
         planCalendar: "匯出日曆 (.ics)",
+        health: "行程概覽",
+        rated: "已評分日數",
+        bestDay: "最佳日子",
+        totalSnow: "累計新雪",
+        estimate: "綜合預報估算。同日多個雪場取平均，只計有資料的日子。",
+        preferences: "滑雪偏好",
+        balanced: "平衡",
+        powder: "追粉雪",
+        beginner: "初學者",
+        family: "親子",
+        custom: "自訂",
+        radius: "搜尋半徑",
+        scoreHelp: "各項按比例計分。初學及親子模式偏好較少降雪及溫和氣溫。中風險最高 69 分，高風險最高 39 分。未計能見度及車程，請核對纜車運作。",
+        snowTemp: "氣溫",
+        backups: "附近後備雪場",
+        noBackup: "附近未有符合條件且確認開放的雪場。",
+        swap: "建議交換日期",
+        checkTravel: "顯示調動前後的平均分，只計已評分日子。備註會跟雪場移動，請先核對交通及預訂。",
+        applySwap: "套用建議",
+        ignoreSwap: "忽略",
+        confirmSwap: "確認交換以下日期的雪場及備註？",
+        alerts: "預報變化",
+        markRead: "標為已讀",
+        lockDate: "鎖定日期",
+        unlockDate: "解除鎖定",
+        keyDays: "🟢 75 分以上 · 🟡 50–74 · 🔴 低於 50 · ⚪ 未評分 · 🏆 最佳 · 🔒 鎖定",
+        scoreLabel: "滑雪評分",
+        liftRisk: "強風停纜風險",
+        windLow: "低",
+        windWatch: "中",
+        windHigh: "高",
+        windUnknown: "未能評估",
+        windHelp: "按離地 10 米每日最大預報風速估算。達 {a} 為中，達 {b} 為高。分級只供參考，實際運作以雪場官方公告為準。",
+        windWarning: "強風可能影響纜車運作，出發前請查看雪場官方公告。",
+        windBackup: "附近風較弱的雪場",
+        directDistance: "直線距離",
+        calmerDay: "同一雪場風較弱的日子",
+        windAlert: "注意強風",
+        windMethod: "風險分級方法",
         viewList: "列表",
         viewMonth: "月曆",
         prevMonth: "上一個月",
@@ -5344,6 +5512,67 @@
       if (state.unit === "imperial") return `${Math.round(kmh * 0.621371)} mph`;
       return `${Math.round(kmh)} km/h`;
     }
+
+    // Screening bands for forecast daily maximum 10 m wind, not operator limits.
+    const WIND_WATCH = 30, WIND_HIGH = 50;
+    function liftRisk(r, index) {
+      const speed = r.all_wind_kmh[index];
+      if (index < state.pastDays || !Number.isFinite(speed) || speed < 0) return -1;
+      return speed >= WIND_HIGH ? 2 : speed >= WIND_WATCH ? 1 : 0;
+    }
+
+    function riskBadge(level) {
+      const key = ["windLow", "windWatch", "windHigh"][level] || "windUnknown";
+      return `<span class="wind-grade" data-risk="${level}">${t(key)}</span>`;
+    }
+
+    function windGuide() {
+      return t("windHelp").replace("{a}", fmtWind(WIND_WATCH)).replace("{b}", fmtWind(WIND_HIGH));
+    }
+
+    function liftOutlook(r, dates) {
+      const today = japanDate();
+      const days = dates.filter(d => d >= today).map(d => state.allDates.indexOf(d));
+      if (!days.length) return "";
+      const known = days.filter(i => liftRisk(r,i) >= 0);
+      const peak = known.sort((a,b) => r.all_wind_kmh[b] - r.all_wind_kmh[a])[0];
+      const coverage = known.length < days.length ? ` (${known.length}/${days.length})` : "";
+      const value = peak == null ? riskBadge(-1)
+        : state.allDates[peak].slice(5).replace("-", "/") + " · " + fmtWind(r.all_wind_kmh[peak]) + " " + riskBadge(liftRisk(r,peak));
+      return `<details class="wind-outlook"><summary>${t("liftRisk")} · ${value}${coverage}</summary>
+        <p class="trip-muted">${windGuide()}</p>
+        ${days.map(i => `<div><span>${state.allDates[i].slice(5).replace("-", "/")}</span>
+          <span>${fmtWind(r.all_wind_kmh[i])}</span>${riskBadge(liftRisk(r,i))}</div>`).join("")}
+      </details>`;
+    }
+
+    function directKm(a,b) {
+      const rad = Math.PI / 180;
+      const h = Math.sin((b.lat-a.lat)*rad/2)**2 +
+        Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;
+      return 12742 * Math.asin(Math.sqrt(Math.min(1,h)));
+    }
+
+    function tripWindAdvice(r,date) {
+      const i = state.allDates.indexOf(date);
+      const level = liftRisk(r,i);
+      const advice = document.createElement("div");
+      advice.className = "trip-wind";
+      advice.innerHTML = `<details><summary>${t("liftRisk")} ${riskBadge(level)}</summary>
+        <p class="trip-muted">${windGuide()}</p></details>`;
+      if (level < 1) return advice;
+      const calmer = (other,j) => liftRisk(other,j) >= 0 && liftRisk(other,j) < level &&
+        other.all_wind_kmh[j] <= r.all_wind_kmh[i] - 5;
+      advice.insertAdjacentHTML("beforeend", `<p>${t("windWarning")}</p>`);
+      const today = japanDate();
+      const alternate = [i-1,i+1].find(j => state.allDates[j] >= today && calmer(r,j) &&
+        !personal.trips.some(trip => trip.resort === r.id && trip.date === state.allDates[j]));
+      if (!locked(date) && alternate !== undefined) {
+        advice.insertAdjacentHTML("beforeend", `<p>${t("calmerDay")} · ${state.allDates[alternate]} · ${fmtWind(r.all_wind_kmh[alternate])}</p>`);
+      }
+      return advice;
+    }
+
 
     function getPowderQuality(resort) {
       const peakIdx = resort.peak_day_idx;
@@ -8829,6 +9058,7 @@
             </div>
           </div>
 
+          ${liftOutlook(r, modelDates)}
           <details class="model-compare-card">
             <summary>
               <span>${t("agreement")} · ${period}</span>
@@ -9569,7 +9799,7 @@
             [consensus, jma, ecmwf, gfs, metno], baseDepth, allDepth,
             cleanArr(md.temperature_2m_max_best_match),
             cleanArr(md.temperature_2m_min_best_match),
-            cleanArr(dd.wind_speed_10m_max),
+            parseOptArr(dd.wind_speed_10m_max),
             (dd.weather_code || []).map(x => Number(x) || 0),
             (dd.precipitation_probability_max || []).map(x => Number(x) || 0),
             allFlh
@@ -10223,6 +10453,7 @@
       }
       renderQuickSearch();
       renderHomeRanking();
+      checkForecastChanges();
       if (comparison.open) renderComparison();
       if (planner.open) renderPlans();
       syncHeaderMeta();
@@ -10260,8 +10491,10 @@
       try {
         const next = readPlans();
         if (!update(next)) return false;
+        next.lockedDays = (next.lockedDays || []).filter(date=>next.trips.some(trip=>trip.date===date));
         localStorage.setItem(storageKey, JSON.stringify(next));
         personal = next;
+        checkForecastChanges();
         return true;
       } catch {
         if (planner.open) planMessage.textContent = t("storageError");
@@ -10393,6 +10626,8 @@
         }) +
         row(t("planTemp"), r => fmtTemp(r.all_tmax_c[day]) + " / " + fmtTemp(r.all_tmin_c[day])) +
         row(t("planWind"), r => fmtWind(r.all_wind_kmh[day])) +
+        row(t("liftRisk"), r => riskBadge(liftRisk(r,day))) +
+        `<details class="compare-wind"><summary>${t("windMethod")}</summary><p>${windGuide()}</p></details>` +
         row(t("compareDepth"), r => Number.isFinite(r.all_daily_depth_cm[day]) ? fmtDepth(r.all_daily_depth_cm[day]) : "—") +
         `<div class="compare-actions">${resorts.map(r => `<button class="icon-btn primary-outline" data-plan="${r.id}"
           data-ski-date="${compareDate.value}" aria-label="${t("addTrip")} · ${getResortTitle(r)}">+ ${t("navTrip")}</button>`).join("")}</div>`);
@@ -10492,7 +10727,27 @@
         </div>`;
       if (trip) {
         line.classList.add("plan-entry");
-        if (upcoming) line.append(tripForecast(r, trip.date));
+        if (upcoming) {
+          const date = trip.date;
+          const controls = document.createElement("div");
+          controls.className = "score-line";
+          controls.innerHTML = `<span>${t("scoreLabel")} ${scoreTag(skiScore(r,date))}</span>
+            <button type="button" class="icon-btn" data-lock aria-pressed="${locked(date)}">
+            ${locked(date) ? "🔒 "+t("unlockDate") : t("lockDate")}</button>`;
+          controls.querySelector("button").onclick = () => {
+            if (changePlans(data=>{
+              const locks = new Set(data.lockedDays || []);
+              if (locks.has(date)) locks.delete(date); else locks.add(date);
+              data.lockedDays = [...locks];
+              return true;
+            })) renderPlans();
+          };
+          line.append(controls,tripForecast(r,date));
+          if (state.allDates.indexOf(date) >= state.pastDays) {
+            line.append(tripWindAdvice(r,date));
+            line.insertAdjacentHTML("beforeend",alternatives(r,date));
+          }
+        }
         if (trip.notes) {
           const note = document.createElement("div");
           note.className = "plan-note";
@@ -10597,7 +10852,274 @@
     let calendarDay;
     let calendarEditing = false;
 
-    function renderMonth(visits, today) {
+    // Trip scores use consensus snow so browsing individual models cannot change a plan.
+    const smartBox = document.getElementById("smart-plan");
+    const profiles = {
+      balanced:[30,25,15,15,15], powder:[45,20,20,5,10],
+      beginner:[15,40,15,15,15], family:[15,35,25,10,15]
+    };
+    const factors = ["planSnow","planWind","snowTemp","compareDepth","agreement"];
+    const prefs = () => ({ mode:"balanced", radius:50, weights:profiles.balanced, ...personal.preferences });
+    const locked = date => (personal.lockedDays || []).includes(date);
+    const average = values => values.length ? Math.round(values.reduce((a,b)=>a+b,0)/values.length) : null;
+    const clamp = x => Math.max(0, Math.min(1,x));
+    function skiScore(r, date) {
+      const i = state.allDates.indexOf(date);
+      if (i < state.pastDays || r.base_m == null) return null;
+      const {mode,weights} = prefs();
+      const snow = r.models.consensus[i], wind = r.all_wind_kmh[i], temp = r.all_tmax_c[i];
+      const depth = r.all_daily_depth_cm[i], spread = snowAgreement(r,[i]).spread;
+      if (![snow,wind,temp,depth].every(Number.isFinite) || wind < 0) return null;
+      const gentle = mode === "beginner" || mode === "family";
+      const values = [
+        gentle ? clamp(1-snow/25) : clamp(snow/20),
+        clamp(1-wind/60),
+        gentle ? clamp(1-Math.abs(temp+3)/15) : clamp((3-temp)/8),
+        clamp(depth/100),
+        spread == null ? null : clamp(1-spread/10)
+      ];
+      if (values.some((v,i)=>v == null && weights[i]>0)) return null;
+      const totalWeight = weights.reduce((a,b)=>a+b,0);
+      if (!totalWeight) return null;
+      const score = values.reduce((sum,v,i)=>sum+(v ?? 0)*weights[i],0)/totalWeight;
+      return Math.min(wind >= WIND_HIGH ? 39 : wind >= WIND_WATCH ? 69 : 100, Math.round(score*100));
+    }
+    const tone = score => score == null ? "unknown" : score >= 75 ? "good" : score >= 50 ? "fair" : "poor";
+    const scoreTag = score => `<span class="score-tag" data-tone="${tone(score)}">${score == null ? "—" : score + "/100"}</span>`;
+    function alreadyPlanned(id,date,skip = []) {
+      return personal.trips.some(v => !skip.includes(v.id) && v.resort === id &&
+        Math.abs(Date.parse(v.date)-Date.parse(date)) <= 86400000);
+    }
+    function backups(r,date) {
+      const i = state.allDates.indexOf(date);
+      const radius = prefs().radius;
+      return state.openResorts.flatMap(other => {
+        if (r.id === other.id || other.base_m == null || alreadyPlanned(other.id,date)) return [];
+        const km = directKm(r,other);
+        const wind = other.all_wind_kmh[i], snow = other.models.consensus[i];
+        if (!(km <= radius) || !Number.isFinite(wind) || wind < 0 || wind >= WIND_HIGH) return [];
+        if (liftRisk(r,i) >= 1 && (wind > r.all_wind_kmh[i]-5 || liftRisk(other,i) >= liftRisk(r,i))) return [];
+        const score = skiScore(other,date);
+        if (score == null) return [];
+        const saved = personal.saved.includes(other.id);
+        const rank = score + (saved ? 10 : 0) - 12*km/radius - wind/4;
+        return [{other,wind,snow,score,km,saved,rank}];
+      }).sort((a,b)=>b.rank-a.rank).slice(0,3);
+    }
+
+    function alternatives(r,date) {
+      const i = state.allDates.indexOf(date);
+      if (i < state.pastDays) return "";
+      const options = backups(r,date);
+      const units = state.unit === "imperial" ? "mi" : "km";
+      const distance = km => (units === "mi" ? km*0.621371 : km).toFixed(1) + " " + units;
+      const links = options.map(({other,wind,snow,score,km,saved}) => {
+        const url = "https://www.google.com/maps/dir/?api=1&origin=" + r.lat + "," + r.lon + "&destination=" + other.lat + "," + other.lon;
+        return `<div class="backup">
+          <button class="wind-option" data-visit="${other.id}">${saved ? "♥ " : ""}${getResortTitle(other)} · ${score}/100
+          <small>${t("planSnow")} ${fmtSnow(snow)} · ${fmtWind(wind)} · ${distance(km)}</small>
+          <small>${t("planNow")} ${skiBadge(other)}</small></button>
+          <a target="_blank" rel="noopener noreferrer" href="${url}">Google Maps ↗</a></div>`;
+      }).join("");
+      return `<details class="backups" ${liftRisk(r,i)>=1 && links ? "open" : ""}>
+        <summary>${t("backups")} · ${options.length} · ${t("directDistance")} ≤ ${distance(prefs().radius)}</summary>
+        ${links || t("noBackup")}</details>`;
+    }
+
+    // A day with multiple visits contributes one mean score and one mean snowfall.
+    function daySummary(visits) {
+      const days = new Map();
+      for (const {trip,resort} of visits) {
+        const date = trip.date, i = state.allDates.indexOf(date);
+        if (!days.has(date)) days.set(date,{date, scores:[], snow:[], risk:-1});
+        const d = days.get(date);
+        d.scores.push(skiScore(resort,date));
+        d.snow.push(i >= state.pastDays ? resort.models.consensus[i] : null);
+        d.risk = Math.max(d.risk,liftRisk(resort,i));
+      }
+      return [...days.values()].map(d=>({...d,
+        score:d.scores.every(Number.isFinite) ? average(d.scores) : null,
+        total:d.snow.every(Number.isFinite) ? d.snow.reduce((a,b)=>a+b,0)/d.snow.length : null
+      }));
+    }
+
+    function bestSwap(visits,days) {
+      const candidates = visits.filter(({trip,resort})=>state.openIds.has(resort.id) && !locked(trip.date) &&
+        days.some(d=>d.date===trip.date && d.scores.length===1 && d.score!=null));
+      let best = null;
+      for (const [i,a] of candidates.entries()) for (const b of candidates.slice(i+1)) {
+        const x=a.trip.date, y=b.trip.date;
+        if (a.resort===b.resort || Date.parse(y)-Date.parse(x)>6*86400000 ||
+          directKm(a.resort,b.resort)>prefs().radius) continue;
+        const skip=[a.trip.id,b.trip.id];
+        if (alreadyPlanned(a.resort.id,y,skip) || alreadyPlanned(b.resort.id,x,skip)) continue;
+        const pairs = [[a.resort,x,y],[b.resort,y,x]].map(([r,from,to])=>({
+          r,from,to,before:skiScore(r,from),after:skiScore(r,to),
+          oldWind:r.all_wind_kmh[state.allDates.indexOf(from)], wind:r.all_wind_kmh[state.allDates.indexOf(to)]
+        }));
+        if (pairs.some(p=>p.after==null || p.wind>=WIND_HIGH || p.after<p.before ||
+          (p.wind>=WIND_WATCH && p.oldWind<WIND_WATCH))) continue;
+        const gain = pairs.reduce((sum,p)=>sum+p.after-p.before,0);
+        const key = JSON.stringify([state.generatedAt,x,y,a.resort.id,b.resort.id,prefs()]);
+        if (gain<5 || personal.ignoredSwaps?.includes(key) || gain<=(best?.gain||0)) continue;
+        best={a,b,pairs,gain,key};
+      }
+      return best;
+    }
+
+    function swapCard(swap, scored) {
+      if (!swap) return "";
+      const before = average(scored.map(d=>d.score));
+      const after = average(scored.map(d=>swap.pairs.find(p=>p.to === d.date)?.after ?? d.score));
+      const rows=swap.pairs.map(p=>{
+        const snow = date => fmtSnow(p.r.models.consensus[state.allDates.indexOf(date)]);
+        return `<p><b>${getResortTitle(p.r)}</b> · ${p.from.slice(5)} → ${p.to.slice(5)}
+          <br>${p.before} → ${p.after}/100 · ${snow(p.from)} → ${snow(p.to)}
+          <br>${t("planWind")} ${fmtWind(p.oldWind)} → ${fmtWind(p.wind)}</p>`;
+      });
+      return `<details class="swap"><summary>${t("swap")} · ${before} → ${after}/100</summary>${rows.join("")}
+        <p class="trip-muted">${t("checkTravel")}</p>
+        <div class="trip-actions"><button class="plan-submit" id="apply-swap">${t("applySwap")}</button>
+        <button class="icon-btn" id="skip-swap">${t("ignoreSwap")}</button></div></details>`;
+    }
+
+    function handleSwap(swap,apply) {
+      if (apply && !confirm(t("confirmSwap") + " " + swap.a.trip.date + " ↔ " + swap.b.trip.date)) return;
+      if (changePlans(data=>{
+        if (JSON.stringify(data)!==JSON.stringify(personal)) {
+          planMessage.textContent=t("changedTrip");
+          return false;
+        }
+        if (!apply) {
+          data.ignoredSwaps=[...(data.ignoredSwaps||[]),swap.key].slice(-30);
+          return true;
+        }
+        const a=data.trips.find(v=>v.id===swap.a.trip.id), b=data.trips.find(v=>v.id===swap.b.trip.id);
+        if (!a || !b || locked(a.date) || locked(b.date)) return false;
+        [a.date,b.date]=[b.date,a.date];
+        return true;
+      })) renderPlans();
+    }
+
+    // Retain unread changes across page loads without recording trip notes.
+    const alertKey = "japan-snow-changes-v1";
+    let alerts = [];
+    function checkForecastChanges() {
+      const today = japanDate();
+      const snapshot = {};
+      let old = {};
+      try { old = JSON.parse(localStorage.getItem(alertKey) || "{}"); } catch {}
+      alerts = [];
+      for (const trip of personal.trips) {
+        if (trip.date < today) continue;
+        const resort = state.allResorts.find(r=>r.id===trip.resort);
+        if (!resort) continue;
+        const i=state.allDates.indexOf(trip.date);
+        const key=trip.date+"-"+trip.resort;
+        const prev = old?.[key] || {};
+        const now = {snow:resort.models.consensus[i],wind:resort.all_wind_kmh[i],status:state.statuses[resort.id]};
+        const record = {...prev};
+        for (const field of ["snow","wind","status"]) {
+          const value=now[field], before=prev[field];
+          if (field==="status" ? !value : !Number.isFinite(value)) continue;
+          const start=prev[field+"From"] ?? before;
+          record[field]=value;
+          if (start==null) continue;
+          const crossed = limit => (start>=limit)!==(value>=limit);
+          const important = field==="status" ? value!==start : field==="snow" ? Math.abs(value-start)>=5
+            : Math.abs(value-start)>=10 || crossed(WIND_WATCH) || crossed(WIND_HIGH);
+          if (important) {
+            record[field+"From"]=start;
+            alerts.push({date:trip.date,resort,field,start,value});
+          } else delete record[field+"From"];
+        }
+        snapshot[key]=record;
+      }
+      try {
+        const raw=JSON.stringify(snapshot);
+        if (localStorage.getItem(alertKey)!==raw) localStorage.setItem(alertKey,raw);
+      } catch {}
+      document.querySelectorAll('[data-panel="trip"]').forEach(btn=>btn.classList.toggle("trip-alert",alerts.length>0));
+    }
+
+    function alertCard() {
+      if (!alerts.length) return "";
+      const lines = alerts.map(({date,resort,field,start,value})=>{
+        const fmt = field==="snow" ? fmtSnow : field==="wind" ? fmtWind : v=>t("ski_"+v);
+        const label = field==="snow" ? t("planSnow") : field==="wind" ? t("planWind") : t("compareNow");
+        return `<p>${date.slice(5)} · ${getResortTitle(resort)}<br>${label} · ${fmt(start)} → ${fmt(value)}</p>`;
+      });
+      return `<details class="change-card"><summary>${t("alerts")} · ${lines.length}</summary>
+        ${lines.join("")}<button class="icon-btn" id="read-changes">${t("markRead")}</button></details>`;
+    }
+
+    function preferencesHtml() {
+      const {mode,weights,radius}=prefs();
+      return `<details id="trip-preferences"><summary>${t("preferences")} · ${t(mode)}</summary>
+        <label>${t("preferences")}<select id="trip-profile">
+          ${[...Object.keys(profiles),"custom"].map(k=>`<option value="${k}" ${k===mode?"selected":""}>${t(k)}</option>`).join("")}
+        </select></label>
+        <label>${t("radius")}<select id="trip-radius">
+          ${[20,30,50,75,100].map(k=>`<option value="${k}" ${k===radius?"selected":""}>${k} km</option>`).join("")}
+        </select></label>
+        <div id="weight-controls">${factors.map((k,i)=>`<label>${t(k)}
+          <input type="range" min="0" max="100" step="5" value="${weights[i]}" ${mode==="custom"?"":"disabled"}>
+          <output>${weights[i]}</output></label>`).join("")}</div>
+        <p class="trip-muted">${t("scoreHelp")}</p>
+        <button class="plan-submit" id="save-profile">${t("saveChanges")}</button></details>`;
+    }
+    function renderSmart(visits) {
+      const days=daySummary(visits);
+      const scored=days.filter(d=>d.score!=null).sort((a,b)=>b.score-a.score);
+      const best=scored.find(d=>d.score>=50 && d.risk<2);
+      const avg=average(scored.map(d=>d.score));
+      const snow=days.filter(d=>d.total!=null);
+      const swap=bestSwap(visits,days);
+      const stat=(label,value)=>`<div><small>${t(label)}</small><b>${value}</b></div>`;
+      smartBox.hidden=false;
+      smartBox.innerHTML=`<div class="trip-summary">
+        <div class="summary-head"><strong>${t("health")}</strong> ${scoreTag(avg)}</div>
+        <small>${days[0].date} – ${days.at(-1).date} · ${t("rated")} ${scored.length}/${days.length}</small>
+        <div class="trip-stats">
+          ${stat("bestDay",best?.date.slice(5)||"—")}
+          ${stat("totalSnow",snow.length ? fmtSnow(snow.reduce((sum,d)=>sum+d.total,0)):"—")}
+          ${stat("windAlert",days.filter(d=>d.risk>=1).length)}
+        </div>
+        <small>${t("estimate")}</small>
+        </div>${alertCard()}${editing ? "" : swapCard(swap,scored)}${preferencesHtml()}`;
+      if (swap && !editing) {
+        document.getElementById("apply-swap").onclick=()=>handleSwap(swap,true);
+        document.getElementById("skip-swap").onclick=()=>handleSwap(swap,false);
+      }
+      if (alerts.length) document.getElementById("read-changes").onclick=()=>{
+        try { localStorage.removeItem(alertKey); } catch { return; }
+        checkForecastChanges();
+        renderPlans();
+      };
+      const select=document.getElementById("trip-profile");
+      const sliders=[...smartBox.querySelectorAll("input")];
+      const save=document.getElementById("save-profile");
+      function updateWeights() {
+        sliders.forEach(input=>input.nextElementSibling.value=input.value);
+        save.disabled=sliders.every(input=>Number(input.value)===0);
+      }
+      select.onchange=()=>{
+        const custom=select.value==="custom";
+        sliders.forEach((input,i)=>{
+          input.disabled=!custom;
+          if (!custom) input.value=profiles[select.value][i];
+        });
+        updateWeights();
+      };
+      smartBox.oninput=updateWeights;
+      save.onclick=()=>{
+        const preferences={mode:select.value,weights:sliders.map(x=>Number(x.value)),radius:Number(document.getElementById("trip-radius").value)};
+        if (changePlans(data=>{data.preferences=preferences;return true;})) renderPlans();
+      };
+      return {days,best};
+    }
+
+    function renderMonth(visits, today, analysis) {
       // Use civil dates throughout, independent of the device's time zone.
       const month = calendarDay.slice(0, 7);
       const first = new Date(month + "-01T00:00:00Z");
@@ -10616,17 +11138,34 @@
         grid.append(label);
       }
       const cursor = new Date(first);
+      let alertCount = 0;
       while (cursor.getUTCMonth() === first.getUTCMonth()) {
         const iso = cursor.toISOString().slice(0, 10);
-        const names = visits.filter(v => v.trip.date === iso).map(v => getResortTitle(v.resort));
+        const onDay = visits.filter(v => v.trip.date === iso);
+        const names = onDay.map(v => getResortTitle(v.resort));
+        const alert = iso >= today && onDay.some(v => liftRisk(v.resort,state.allDates.indexOf(iso)) >= 1);
         const cell = document.createElement("button");
         cell.dataset.day = iso;
         cell.setAttribute("aria-pressed", String(iso === calendarDay));
         if (iso === today) cell.setAttribute("aria-current", "date");
         cell.title = [longDate.format(cursor), ...names].join(" · ");
+        if (alert) {
+          alertCount++;
+          cell.classList.add("wind-day");
+          cell.title += " · " + t("windAlert");
+        }
         cell.setAttribute("aria-label", cell.title);
         if (cursor.getUTCDate() === 1) cell.style.gridColumnStart = (cursor.getUTCDay() + 6) % 7 + 1;
         cell.textContent = cursor.getUTCDate();
+        const day = analysis?.days.find(d=>d.date===iso);
+        if (day) {
+          cell.dataset.tone=tone(day.score);
+          const best = day===analysis.best;
+          cell.classList.toggle("best-day",best);
+          cell.dataset.mark=(locked(iso)?"🔒":"")+(best?"🏆":"");
+          cell.title += " · " + t("scoreLabel") + " " + (day.score ?? "—") + cell.dataset.mark;
+          cell.setAttribute("aria-label",cell.title);
+        }
         if (names.length) {
           const tag = document.createElement("small");
           tag.textContent = names.length > 1 ? "+" + names.length : names[0];
@@ -10635,6 +11174,9 @@
         grid.append(cell);
         cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
+      const legend = document.getElementById("wind-legend");
+      legend.hidden = !alertCount;
+      legend.textContent = "⚠ " + t("windAlert") + " · " + alertCount;
       document.getElementById("agenda-date").textContent = longDate.format(new Date(calendarDay + "T00:00:00Z"));
     }
 
@@ -10674,6 +11216,8 @@
 
 
     function renderPlans() {
+      smartBox.hidden = true;
+      smartBox.replaceChildren();
       const calendar = panel === "trip" && monthView && !calendarEditing;
       planViews.classList.toggle("hidden", panel !== "trip" || calendarEditing || !!editing);
       for (const button of planViews.children) {
@@ -10706,8 +11250,9 @@
         document.getElementById("plan-export").onclick = () => exportTripCalendar(upcoming);
       }
       if (calendarEditing) return;
+      const analysis = upcoming.length && !editing ? renderSmart(upcoming) : null;
       if (calendar) {
-        renderMonth(visits, today);
+        renderMonth(visits, today, analysis);
         for (const {trip, resort} of visits) {
           if (trip.date === calendarDay) list.append(resortLine(resort, trip));
         }
@@ -10772,7 +11317,7 @@
       renderPlans();
       if (!planner.open) planner.showModal();
       planner.scrollTop = 0;
-      if (id) planDate.focus();
+      if (id) { planDate.focus(); planForm.scrollIntoView({block:"nearest"}); }
     }
 
     planForm.onsubmit = event => {
@@ -10850,7 +11395,7 @@
           return true;
         })) {
           updateHearts();
-          if (planner.open && panel === "saved") renderPlans();
+          if (planner.open) renderPlans();
         }
       } else if (button.dataset.compare) {
         openComparison(button.dataset.compare);
@@ -10878,7 +11423,7 @@
     function syncPlans() {
       try { personal = readPlans(); } catch { return; }
       updateHearts();
-      if (planner.open) renderPlans();
+      if (planner.open) { checkForecastChanges(); renderPlans(); }
     }
     window.addEventListener("storage", event => {
       if (!event.key || event.key === storageKey) syncPlans();
