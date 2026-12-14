@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-14T13:05:18+09:00",
+  "as_of": "2026-12-14T18:05:19+09:00",
   "resort_ids": [
     "appi",
     "asarigawa",
@@ -22,7 +22,6 @@
     "niseko_annupuri",
     "niseko_hanazono",
     "okuibuki",
-    "rokko",
     "rusutsu",
     "sahoro",
     "sapporo_bankei",
@@ -42,7 +41,9 @@
   ],
   "statuses": {
     "sapporo_kokusai": "open",
+    "kiroro": "open",
     "niseko_annupuri": "open",
+    "asarigawa": "open",
     "tomamu": "open",
     "mount_racey": "open",
     "kurodake": "open",
@@ -57,7 +58,6 @@
     "nekoma": "partial",
     "shiga_kogen": "partial",
     "appi": "partial",
-    "kiroro": "partial",
     "hakuba_goryu": "partial",
     "dynaland": "partial",
     "furano": "partial",
@@ -67,7 +67,6 @@
     "teine": "partial",
     "shirakaba_2in1": "partial",
     "kamui": "partial",
-    "asarigawa": "partial",
     "washigatake": "partial",
     "sahoro": "partial",
     "whitepia": "partial",
@@ -76,7 +75,6 @@
     "yeti": "partial",
     "kazawa": "partial",
     "shiga_central": "partial",
-    "rokko": "partial",
     "nayoro_piyashiri": "partial",
     "sapporo_bankei": "partial",
     "kagura": "suspended",
@@ -94,6 +92,7 @@
     "ryuoo": "suspended",
     "shiga_kumanoyu": "suspended",
     "shiratori_kogen": "suspended",
-    "akita_hachimantai": "suspended"
+    "akita_hachimantai": "suspended",
+    "rokko": "suspended"
   }
 }
