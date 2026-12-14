@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Japan Ski Resorts — Multi-Source Snow Forecast &amp; Trail Map | 全国スキー場 降雪予報</title>
-  <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 272 resorts in 20 prefectures." />
+  <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 281 resorts in 22 prefectures." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -336,6 +336,18 @@
       align-items: center;
       gap: 10px;
     }
+    #resort-filter button:disabled { opacity: 0.55; cursor: default; }
+    .lift-warning {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .lift-warning strong { color: var(--accent); }
+    #opening-info a { color: var(--accent); }
     .timeframe-label {
       font-size: 12px;
       font-weight: 600;
@@ -2694,7 +2706,7 @@
           </div>
           <h1 class="brand-title" data-i18n="brandTitle">Japan Ski Resorts · Multi-Source Snow Forecast</h1>
           <p class="brand-sub" id="brand-sub-line" data-i18n="brandSub">
-            Click any of 20 ski prefectures on the Japan map to zoom in &amp; compare JMA, ECMWF, NOAA GFS, and MET Norway across 272 resorts.
+            Click any of 22 ski prefectures on the Japan map to zoom in &amp; compare JMA, ECMWF, NOAA GFS, and MET Norway across 281 resorts.
           </p>
         </div>
 
@@ -2734,6 +2746,28 @@
           </button>
         </div>
       </div>
+
+      <div class="timeframe-bar">
+        <div class="timeframe-left">
+          <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
+          <div class="seg-group" role="group" aria-labelledby="resort-filter-label" id="resort-filter">
+            <button type="button" class="seg-btn active" aria-pressed="true" data-filter="all" data-i18n="allResorts">Show all resorts</button>
+            <button type="button" class="seg-btn" aria-pressed="false" data-filter="open" aria-describedby="opening-info lift-warning" disabled>
+              <span data-i18n="openOnly">Open resorts only</span>
+              <span class="num" id="open-count"></span>
+            </button>
+          </div>
+        </div>
+        <div class="timeframe-hint" id="opening-info" role="status">
+          <span id="opening-note"></span>
+          <a href="https://tenki.jp/season/ski/category/sliding/" target="_blank" rel="noopener">tenki.jp ↗</a>
+        </div>
+      </div>
+
+      <p class="lift-warning" id="lift-warning">
+        <strong aria-hidden="true">⚠</strong>
+        <span data-i18n="liftWarning">Temporary lift suspensions due to strong winds or heavy snow may not appear immediately. Check the resort’s latest lift report before you go.</span>
+      </p>
 
       <!-- Timeframe Mode Bar: 7-Day Forecast vs 14-Day Forecast vs Past 72h vs Past 3d + 7d -->
       <div class="timeframe-bar">
@@ -2789,7 +2823,7 @@
           <div class="card-header">
             <div class="card-title-wrap">
               <h2 class="card-title" data-i18n="mapTitle">Japan Prefecture Snow Map</h2>
-              <span class="card-title-ja" data-i18n="mapSub">Interactive Snowfall Map across 20 Ski Prefectures</span>
+              <span class="card-title-ja" data-i18n="mapSub">Interactive Snowfall Map across 22 Ski Prefectures</span>
             </div>
 
             <div class="map-controls">
@@ -2824,8 +2858,8 @@
               </div>
             </div>
             <div class="map-filter-slider-wrap">
-              <span id="map-topn-badge" class="map-topn-badge num">Top 10 / 272</span>
-              <input type="range" id="map-topn-slider" class="map-topn-slider" min="5" max="272" value="10" step="1" aria-label="Number of ski resorts shown on map" />
+              <span id="map-topn-badge" class="map-topn-badge num">Top 10 / 281</span>
+              <input type="range" id="map-topn-slider" class="map-topn-slider" min="5" max="281" value="10" step="1" aria-label="Number of ski resorts shown on map" />
               <button type="button" id="map-topn-all-btn" class="map-all-chip" data-i18n="mapAllBtn">All</button>
             </div>
           </div>
@@ -2986,7 +3020,7 @@
               <span class="card-title-ja" data-i18n="rankingSub">Resort Snowfall Breakdown</span>
               <span id="active-pref-table-chip" class="hidden"></span>
             </div>
-            <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">272 resorts</span>
+            <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">281 resorts</span>
           </div>
 
           <!-- Region Tabs -->
@@ -3112,7 +3146,7 @@
     <!-- Footer -->
     <footer class="site-footer">
       <span>Multi-source snow models: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (JMA · ECMWF · NOAA GFS), <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway (Yr.no)</a> &amp; <a href="https://www.jma.go.jp/" target="_blank" rel="noopener">JMA Official</a>.</span>
-      <span id="footer-count-label">272 Japanese Ski Resorts · 20 Prefectures · Asia/Tokyo</span>
+      <span id="footer-count-label">281 Japanese Ski Resorts · 22 Prefectures · Asia/Tokyo</span>
     </footer>
   </div>
 
@@ -3130,7 +3164,7 @@
     // Auto-updated daily by fetch_snow_data.py & GitHub Actions
     // =========================================================================
     // __SNOW_SNAPSHOT_START__
-    const SNAPSHOT_META = {"generated_at_jst":"2026-12-14 09:35 JST","past_days":3,"forecast_days":14,"all_dates":["2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27"],"sources":[{"id":"consensus","name":"Multi-Source Consensus","name_ja":"統合モデル (4ソース平均)","provider":"JMA + ECMWF + GFS + MET Norway"},{"id":"jma","name":"JMA MSM/GSM","name_ja":"気象庁 JMA","provider":"Japan Meteorological Agency via Open-Meteo"},{"id":"ecmwf","name":"ECMWF IFS","name_ja":"欧州 ECMWF","provider":"ECMWF via Open-Meteo"},{"id":"gfs","name":"NOAA GFS","name_ja":"米国 NOAA GFS","provider":"NOAA via Open-Meteo"},{"id":"metno","name":"MET Norway (Yr.no)","name_ja":"ノルウェー気象庁","provider":"MET Norway Locationforecast 2.0"}],"jma_bulletins":{"Hokkaido":{"office":"札幌管区気象台","area":"後志地方","report_time":"2026-12-14 05:00","today":"雪 朝晩 くもり","tomorrow":"くもり 所により 明け方 まで 雪","snow_mention":true},"Aomori":{"office":"青森地方気象台","area":"津軽","report_time":"2026-12-14 05:00","today":"くもり 所により 雪","tomorrow":"くもり 時々 晴れ","snow_mention":true},"Iwate":{"office":"盛岡地方気象台","area":"内陸","report_time":"2026-12-14 05:00","today":"雪 昼過ぎ から くもり","tomorrow":"晴れ 時々 くもり","snow_mention":true},"Miyagi":{"office":"仙台管区気象台","area":"西部","report_time":"2026-12-14 05:00","today":"雪か雨 夕方 から くもり","tomorrow":"晴れ 時々 くもり","snow_mention":true},"Akita":{"office":"秋田地方気象台","area":"内陸","report_time":"2026-12-14 05:00","today":"雪か雨 昼前 から くもり","tomorrow":"くもり 時々 晴れ","snow_mention":true},"Yamagata":{"office":"山形地方気象台","area":"村山","report_time":"2026-12-14 05:00","today":"雪か雨 夕方 から くもり","tomorrow":"くもり 時々 晴れ","snow_mention":true},"Fukushima":{"office":"福島地方気象台","area":"会津","report_time":"2026-12-14 05:00","today":"雪か雨 夕方 から くもり","tomorrow":"くもり 所により 未明 雪か雨","snow_mention":true},"Tochigi":{"office":"宇都宮地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 朝 から 昼過ぎ 晴れ","snow_mention":false},"Gunma":{"office":"前橋地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり 所により 昼過ぎ 雪","tomorrow":"くもり 朝 から 昼過ぎ 晴れ","snow_mention":true},"Niigata":{"office":"新潟地方気象台","area":"上越","report_time":"2026-12-14 05:00","today":"雨","tomorrow":"くもり 明け方 まで 雨か雪","snow_mention":true},"Toyama":{"office":"富山地方気象台","area":"東部","report_time":"2026-12-14 05:00","today":"雨 夕方 から 時々 くもり","tomorrow":"くもり 所により 雨","snow_mention":false},"Ishikawa":{"office":"金沢地方気象台","area":"加賀","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 所により 未明 雨","snow_mention":false},"Fukui":{"office":"福井地方気象台","area":"嶺北","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 所により 未明 雨","snow_mention":false},"Yamanashi":{"office":"甲府地方気象台","area":"東部・富士五湖","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から 時々 くもり","tomorrow":"くもり 所により 未明 雨か雪","snow_mention":true},"Nagano":{"office":"長野地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨か雪 夕方 から くもり","tomorrow":"くもり 所により 朝 まで 雪か雨","snow_mention":true},"Gifu":{"office":"岐阜地方気象台","area":"飛騨地方","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり","snow_mention":false},"Shiga":{"office":"彦根地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 昼前 から 時々 晴れ 所により 明け方 まで 雨","snow_mention":false},"Hyogo":{"office":"神戸地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 夕方 から 時々 くもり","tomorrow":"くもり 明け方 まで 雨","snow_mention":false},"Tottori":{"office":"鳥取地方気象台","area":"中・西部","report_time":"2026-12-14 05:00","today":"雨","tomorrow":"雨 昼前 から くもり","snow_mention":false},"Hiroshima":{"office":"広島地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 時々 くもり","tomorrow":"くもり 所により 朝 まで 雨","snow_mention":false}}};
+    const SNAPSHOT_META = {"generated_at_jst":"2026-12-14 09:35 JST","past_days":3,"forecast_days":14,"all_dates":["2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27"],"sources":[{"id":"consensus","name":"Multi-Source Consensus","name_ja":"統合モデル (4ソース平均)","provider":"JMA + ECMWF + GFS + MET Norway"},{"id":"jma","name":"JMA MSM/GSM","name_ja":"気象庁 JMA","provider":"Japan Meteorological Agency via Open-Meteo"},{"id":"ecmwf","name":"ECMWF IFS","name_ja":"欧州 ECMWF","provider":"ECMWF via Open-Meteo"},{"id":"gfs","name":"NOAA GFS","name_ja":"米国 NOAA GFS","provider":"NOAA via Open-Meteo"},{"id":"metno","name":"MET Norway (Yr.no)","name_ja":"ノルウェー気象庁","provider":"MET Norway Locationforecast 2.0"}],"jma_bulletins":{"Hokkaido":{"office":"札幌管区気象台","area":"後志地方","report_time":"2026-12-14 05:00","today":"雪 朝晩 くもり","tomorrow":"くもり 所により 明け方 まで 雪","snow_mention":true},"Aomori":{"office":"青森地方気象台","area":"津軽","report_time":"2026-12-14 05:00","today":"くもり 所により 雪","tomorrow":"くもり 時々 晴れ","snow_mention":true},"Iwate":{"office":"盛岡地方気象台","area":"内陸","report_time":"2026-12-14 05:00","today":"雪 昼過ぎ から くもり","tomorrow":"晴れ 時々 くもり","snow_mention":true},"Miyagi":{"office":"仙台管区気象台","area":"西部","report_time":"2026-12-14 05:00","today":"雪か雨 夕方 から くもり","tomorrow":"晴れ 時々 くもり","snow_mention":true},"Akita":{"office":"秋田地方気象台","area":"内陸","report_time":"2026-12-14 05:00","today":"雪か雨 昼前 から くもり","tomorrow":"くもり 時々 晴れ","snow_mention":true},"Yamagata":{"office":"山形地方気象台","area":"村山","report_time":"2026-12-14 05:00","today":"雪か雨 夕方 から くもり","tomorrow":"くもり 時々 晴れ","snow_mention":true},"Fukushima":{"office":"福島地方気象台","area":"会津","report_time":"2026-12-14 05:00","today":"雪か雨 夕方 から くもり","tomorrow":"くもり 所により 未明 雪か雨","snow_mention":true},"Tochigi":{"office":"宇都宮地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 朝 から 昼過ぎ 晴れ","snow_mention":false},"Gunma":{"office":"前橋地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり 所により 昼過ぎ 雪","tomorrow":"くもり 朝 から 昼過ぎ 晴れ","snow_mention":true},"Niigata":{"office":"新潟地方気象台","area":"上越","report_time":"2026-12-14 05:00","today":"雨","tomorrow":"くもり 明け方 まで 雨か雪","snow_mention":true},"Toyama":{"office":"富山地方気象台","area":"東部","report_time":"2026-12-14 05:00","today":"雨 夕方 から 時々 くもり","tomorrow":"くもり 所により 雨","snow_mention":false},"Ishikawa":{"office":"金沢地方気象台","area":"加賀","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 所により 未明 雨","snow_mention":false},"Fukui":{"office":"福井地方気象台","area":"嶺北","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 所により 未明 雨","snow_mention":false},"Yamanashi":{"office":"甲府地方気象台","area":"東部・富士五湖","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から 時々 くもり","tomorrow":"くもり 所により 未明 雨か雪","snow_mention":true},"Nagano":{"office":"長野地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨か雪 夕方 から くもり","tomorrow":"くもり 所により 朝 まで 雪か雨","snow_mention":true},"Gifu":{"office":"岐阜地方気象台","area":"飛騨地方","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり","snow_mention":false},"Shiga":{"office":"彦根地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 昼過ぎ から くもり","tomorrow":"くもり 昼前 から 時々 晴れ 所により 明け方 まで 雨","snow_mention":false},"Hyogo":{"office":"神戸地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 夕方 から 時々 くもり","tomorrow":"くもり 明け方 まで 雨","snow_mention":false},"Tottori":{"office":"鳥取地方気象台","area":"中・西部","report_time":"2026-12-14 05:00","today":"雨","tomorrow":"雨 昼前 から くもり","snow_mention":false},"Hiroshima":{"office":"広島地方気象台","area":"北部","report_time":"2026-12-14 05:00","today":"雨 時々 くもり","tomorrow":"くもり 所により 朝 まで 雨","snow_mention":false},"Saitama":{"office":"熊谷地方気象台","area":"南部","report_time":"2026-12-14 11:00","today":"くもり 昼過ぎ から 夕方 雨","tomorrow":"くもり 時々 晴れ","snow_mention":false},"Shizuoka":{"office":"静岡地方気象台","area":"東部","report_time":"2026-12-14 11:00","today":"くもり 夜遅く 雨","tomorrow":"くもり 所により 明け方 まで 雨","snow_mention":false}}};
     const RAW_ROWS = [
       ["niseko","ニセコ東急 グラン・ヒラフ","Niseko Tokyu Grand Hirafu","Hokkaido","北海道","Hokkaido","北海道",42.862,140.6979,260,1200,1000,[[0.5,1.1,1.1,0.9,0.1,0.0,0.8,7.7,5.5,2.6,0.3,1.6,5.8,1.6,0.6,8.1,3.9],[0.3,0.3,0.0,0.7,0.0,0.0,1.5,5.5,5.0,2.8,1.2,4.2,2.9,null,null,null,null],[0.4,1.0,1.1,0.6,0.1,0.0,0.0,5.5,2.7,1.0,0.0,0.1,5.2,0.4,0.7,2.8,1.0],[0.8,0.7,0.8,2.0,0.0,0.0,1.5,9.9,7.6,4.2,0.0,2.1,0.0,2.7,0.6,13.4,6.7],[0.3,2.2,2.5,0.4,0.5,0.0,0.0,10.0,6.5,2.4,0.0,0.0,14.9,null,null,null,null]],28.0,[25.0,27.0,28.0,29.0,29.0,28.0,27.0,33.0,36.0,37.0,37.0,35.0,42.0,42.0,41.0,45.0,46.0],[-4.4,-6.7,-7.8,-8.6,-7.4,-2.9,-2.1,-4.0,-11.0,-13.2,-6.8,-3.8,-1.6,-3.9,-10.5,-13.2,-11.5],[-15.4,-12.1,-14.2,-16.1,-19.4,-18.9,-19.3,-11.8,-16.6,-26.2,-26.2,-17.1,-17.1,-12.3,-14.5,-18.7,-18.7],[6.3,6.6,12.9,12.1,6.5,8.9,3.9,18.3,17.9,9.8,2.3,3.1,12.0,15.5,13.0,13.2,4.7],[71,85,73,71,71,45,71,85,85,71,45,45,86,71,73,73,71],[43,78,55,18,0,0,66,90,76,67,12,20,29,24,48,55,49],[61,38,-41,-109,-204,-28,430,232,-215,-327,-196,229,0,63,481,0,0]],
       ["niseko_hanazono","ニセコHANAZONOリゾート","Niseko Hanazono Resort","Hokkaido","北海道","Hokkaido","北海道",42.885,140.701,308,1200,1000,[[0.6,1.8,1.6,1.3,0.5,0.0,0.8,7.7,5.3,2.3,0.3,1.8,5.7,3.0,1.0,7.8,6.3],[0.4,1.0,0.2,0.9,0.0,0.0,1.5,5.5,5.0,2.8,1.2,4.2,2.9,null,null,null,null],[0.6,1.9,2.0,1.4,1.3,0.0,0.1,5.0,3.6,0.8,0.0,0.0,4.8,0.8,1.0,1.8,2.1],[1.1,2.2,1.6,2.5,0.3,0.0,1.5,10.2,6.2,3.1,0.0,3.1,0.0,5.2,1.0,13.8,10.6],[0.3,2.2,2.5,0.4,0.5,0.0,0.0,10.0,6.5,2.4,0.0,0.0,14.9,null,null,null,null]],28.0,[25.0,27.0,28.0,29.0,29.0,28.0,27.0,33.0,36.0,37.0,37.0,35.0,42.0,42.0,41.0,45.0,46.0],[-4.4,-6.7,-7.8,-8.6,-7.4,-2.9,-2.1,-4.0,-11.0,-13.2,-6.8,-3.8,-1.6,-3.9,-10.5,-13.2,-11.5],[-15.4,-12.1,-14.2,-16.1,-19.4,-18.9,-19.3,-11.8,-16.6,-26.2,-26.2,-17.1,-17.1,-12.3,-14.5,-18.7,-18.7],[6.3,6.6,12.9,12.1,6.5,8.9,3.9,18.3,17.9,9.8,2.3,3.1,12.0,15.5,13.0,13.2,4.7],[71,85,73,71,71,45,71,85,85,71,45,45,86,71,73,73,71],[70,82,100,99,83,0,68,94,80,78,22,31,42,34,59,63,67],[61,38,-41,-109,-204,-28,430,232,-215,-327,-196,184,0,16,477,0,0]],
@@ -3403,7 +3437,16 @@
       ["biwako","びわ湖バレイ","Biwako Valley","Kansai / West","関西・中国","Shiga","滋賀県",35.2136,135.8916,900,1174,1100,[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.1,0.0,0.0,0.9,3.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.0,1.8,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.9],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[8.2,7.3,5.7,7.7,2.1,3.8,5.9,6.5,6.1,2.0,6.9,3.8,7.4,8.7,5.3,0.6,2.9],[4.4,2.3,1.5,1.5,-1.0,-1.2,0.3,-0.9,-1.2,-0.4,-2.4,-2.0,-1.8,0.6,-0.5,-4.4,-4.4],[13.8,10.7,9.1,14.2,14.9,7.2,17.3,18.7,11.7,10.1,27.5,22.0,5.8,7.6,23.7,15.4,17.2],[51,3,61,63,3,2,81,2,55,81,53,51,3,53,80,51,51],[89,29,100,100,61,20,96,18,85,95,60,47,15,51,62,51,43],[2989,2407,2612,2757,1862,1815,2825,2452,1973,1778,1916,1348,1767,2508,1499,304,546]],
       ["hachikita","ハチ・ハチ北高原","Hachi / Hachikita Kogen","Kansai / West","関西・中国","Hyogo","兵庫県",35.4035,134.5429,580,1221,1080,[[0.0,0.0,0.0,0.0,0.4,0.1,0.1,0.0,0.0,10.5,0.2,0.1,0.0,0.0,0.0,3.0,7.7],[0.0,0.0,0.0,0.0,0.6,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,0.0,0.0,0.0,0.0,0.0,4.3,1.3],[0.0,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.6,14.1],[0.0,0.0,0.0,0.0,0.7,0.0,0.1,0.0,0.0,39.1,0.8,0.5,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0,16.0,13.0,5.0,2.0,1.0,0.0,4.0,4.0],[7.4,5.8,6.8,7.0,0.9,2.8,8.6,5.5,4.1,0.2,5.3,3.1,7.3,8.4,2.7,-0.0,3.5],[2.9,0.6,1.7,0.9,-2.0,-2.2,-0.4,0.5,-0.8,-1.3,-1.2,-2.7,-2.6,0.7,-1.0,-3.6,-4.6],[13.1,12.1,6.6,10.8,9.8,6.1,26.2,23.3,6.4,17.5,9.2,5.5,4.4,4.5,18.6,11.5,18.0],[61,3,63,61,73,71,81,51,75,75,80,51,3,53,53,73,85],[100,96,100,100,100,33,98,90,92,100,86,64,21,68,76,76,66],[2590,2144,2440,2215,1002,1724,2884,2139,1529,1164,1522,1196,1225,2232,1103,78,251]],
       ["daisen","だいせんホワイトリゾート","Daisen White Resort","Kansai / West","関西・中国","Tottori","鳥取県",35.3975,133.5363,750,1265,1120,[[0.0,0.0,0.0,0.0,3.2,0.2,1.4,0.0,0.0,2.5,0.0,0.1,0.0,0.0,0.0,0.3,5.5],[0.0,0.0,0.0,0.0,11.7,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7,11.1],[0.0,0.0,0.0,0.0,1.1,0.3,5.6,0.0,0.0,10.0,0.0,0.5,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0],[6.8,5.5,6.8,6.1,0.2,2.8,8.0,5.8,3.6,1.0,5.6,3.3,8.1,7.5,3.5,0.2,2.4],[2.3,1.5,3.1,0.2,-1.5,-2.0,-0.1,-2.2,-2.2,-0.8,-0.5,-3.3,-3.3,-0.4,-0.5,-3.8,-5.6],[17.7,12.1,10.0,16.8,11.8,11.9,23.2,16.7,7.1,23.8,25.1,9.3,9.2,8.3,20.7,9.2,16.8],[63,51,61,63,75,73,81,51,80,80,80,51,3,51,53,61,85],[100,67,100,100,100,41,100,41,91,100,82,61,24,73,74,73,75],[2522,2287,2306,2214,1026,1656,2642,1684,1599,1208,1384,1112,1499,2185,920,32,266]],
-      ["osorakan","恐羅漢スノーパーク","Osorakan Snow Park","Kansai / West","関西・中国","Hiroshima","広島県",34.5973,132.1429,880,1346,1220,[[0.0,0.0,0.0,0.0,0.0,1.1,0.6,0.0,0.1,5.4,0.2,0.0,0.0,0.0,0.0,0.3,3.2],[0.0,0.0,0.0,0.0,0.0,4.2,1.7,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.6],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.0,0.0,0.0,0.0,0.0,0.6,5.9],[0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.0,0.0,19.9,0.9,0.1,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0,4.0,0.0,0.0,0.0,0.0,0.0,0.0,3.0],[5.9,3.8,7.0,6.1,1.8,1.1,6.6,4.8,3.6,2.8,2.0,3.9,7.0,8.0,2.3,4.4,0.9],[2.0,-0.9,0.9,0.0,-1.7,-2.1,-0.4,-3.3,-2.5,-2.1,-2.6,-2.7,-2.7,-1.8,-1.9,-3.0,-7.2],[14.2,9.9,9.1,9.2,8.1,13.4,27.2,25.8,10.0,14.7,27.4,5.2,6.4,5.4,18.0,18.6,23.8],[53,3,61,63,3,75,81,3,85,73,80,45,3,55,55,51,85],[100,0,100,100,45,64,100,4,94,100,56,29,7,52,59,38,38],[3025,2639,2643,2813,1670,2220,2873,2278,1695,1292,1406,1145,1647,2590,842,39,309]]
+      ["osorakan","恐羅漢スノーパーク","Osorakan Snow Park","Kansai / West","関西・中国","Hiroshima","広島県",34.5973,132.1429,880,1346,1220,[[0.0,0.0,0.0,0.0,0.0,1.1,0.6,0.0,0.1,5.4,0.2,0.0,0.0,0.0,0.0,0.3,3.2],[0.0,0.0,0.0,0.0,0.0,4.2,1.7,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.6],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.0,0.0,0.0,0.0,0.0,0.6,5.9],[0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.0,0.0,19.9,0.9,0.1,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0,4.0,0.0,0.0,0.0,0.0,0.0,0.0,3.0],[5.9,3.8,7.0,6.1,1.8,1.1,6.6,4.8,3.6,2.8,2.0,3.9,7.0,8.0,2.3,4.4,0.9],[2.0,-0.9,0.9,0.0,-1.7,-2.1,-0.4,-3.3,-2.5,-2.1,-2.6,-2.7,-2.7,-1.8,-1.9,-3.0,-7.2],[14.2,9.9,9.1,9.2,8.1,13.4,27.2,25.8,10.0,14.7,27.4,5.2,6.4,5.4,18.0,18.6,23.8],[53,3,61,63,3,75,81,3,85,73,80,45,3,55,55,51,85],[100,0,100,100,45,64,100,4,94,100,56,29,7,52,59,38,38],[3025,2639,2643,2813,1670,2220,2873,2278,1695,1292,1406,1145,1647,2590,842,39,309]],
+      ["sayama","狭山スキー場","Sayama Indoor Ski Resort","Kanto / Chubu","関東・北陸・中部","Saitama","埼玉県",35.76842,139.41866,null,null,106,[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,7.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,24.2,0.0,0.0,0.0,0.0,0.0,0.0,0.3],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.2,0.0,0.0,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,19.0,17.0,8.0,4.0,1.0,0.0,0.0,0.0],[12.2,12.9,10.3,8.0,7.3,8.4,8.0,16.5,8.9,6.9,4.4,6.2,8.9,12.8,7.4,8.4,4.8],[5.8,7.8,4.9,5.1,4.1,2.7,3.7,3.3,6.8,0.4,0.6,-0.8,-1.2,1.0,4.0,2.3,0.7],[10.8,10.6,7.2,10.4,8.6,9.1,6.9,7.6,7.3,16.2,13.0,4.6,2.5,4.2,8.6,11.3,10.1],[51,3,51,61,51,2,81,45,51,86,53,45,45,3,53,3,53],[100,35,74,100,45,10,91,2,59,100,98,22,7,31,47,14,14],[3154,2200,2133,2666,982,1180,3008,2888,1955,1090,1719,1749,1640,2410,1320,1660,953]],
+      ["whitepia","ホワイトピアたかす","White Pia Takasu","Kanto / Chubu","関東・北陸・中部","Gifu","岐阜県",35.95581,136.93488,1050,1405,1300,[[0.0,0.0,0.0,0.0,0.0,0.0,1.8,0.0,0.0,11.3,1.9,0.0,0.1,0.1,2.8,0.2,1.0],[0.0,0.0,0.0,0.1,0.0,0.0,1.2,0.0,0.0,4.7,0.0,0.0,0.3,null,null,null,null],[0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.1,14.4,0.0,0.0,0.0,0.0,5.5,0.1,2.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1,4.6,0.0,0.0,0.1,0.0,0.2,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,6.1,0.0,0.0,24.2,3.2,0.1,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,10.0,9.0,3.0,1.0,1.0,4.0,2.0,5.0],[6.5,4.4,5.6,7.4,2.4,3.1,4.5,4.4,5.6,2.0,3.0,4.0,4.5,7.6,1.8,-0.1,1.4],[2.0,-0.6,-1.1,-0.5,-4.1,-4.7,-1.2,-3.5,-3.5,-2.0,-2.2,-7.3,-7.3,-3.1,-3.3,-6.8,-6.4],[7.1,10.1,11.5,15.5,13.4,9.2,20.1,14.9,11.2,11.2,10.7,14.5,4.9,8.4,15.8,15.7,13.0],[63,3,53,71,1,1,85,51,73,75,53,45,3,71,85,45,85],[100,21,83,100,32,3,100,73,58,98,84,34,8,48,66,53,43],[2275,1730,2071,2349,1356,1405,2405,1524,1598,1566,1313,1010,885,1740,1702,1155,361]],
+      ["yeti","スノーパーク イエティ","Snow Park Yeti","Kanto / Chubu","関東・北陸・中部","Shizuoka","静岡県",35.30008,138.76834,1300,1450,1400,[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,15.2,1.2,0.1,0.1,0.0,0.1,0.0,1.1],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,6.4,0.5,0.2,0.2,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.3],[0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,6.1,0.0,0.0,0.0,0.0,0.2,0.0,1.8],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,47.4,4.2,0.0,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,27.0,26.0,17.0,14.0,11.0,13.0,14.0,17.0],[8.5,7.2,6.0,7.1,2.3,1.2,7.0,10.0,5.8,1.5,3.5,2.1,3.0,5.2,2.0,-1.3,-0.1],[3.7,1.1,0.8,2.3,-2.8,-2.9,-0.7,1.4,0.3,-3.8,-6.0,-6.0,-5.7,-3.5,-3.7,-4.0,-6.6],[11.1,8.8,7.2,5.4,4.9,6.9,9.6,6.4,9.6,11.8,8.2,3.3,5.4,3.8,3.9,6.7,6.1],[55,3,3,63,51,2,81,2,53,86,53,45,45,3,85,73,73],[100,57,18,100,96,12,98,16,56,100,93,28,16,37,57,22,15],[3201,2430,2175,2756,1461,1651,2947,2962,2320,2088,2063,1844,1921,2708,2107,1895,1134]],
+      ["kazawa","鹿沢スノーエリア","Kazawa Snow Area","Kanto / Chubu","関東・北陸・中部","Gunma","群馬県",36.47142,138.42961,1350,1850,1700,[[0.0,0.1,0.0,0.7,0.1,0.0,0.5,0.0,0.6,22.1,4.7,0.2,0.0,5.2,7.8,0.8,0.8],[0.0,0.1,0.0,0.0,0.0,0.0,0.6,0.0,1.5,15.1,0.5,0.0,0.0,null,null,null,null],[0.1,0.0,0.1,2.5,0.1,0.0,1.1,0.0,0.6,26.9,2.2,0.3,0.0,0.0,6.0,1.7,1.5],[0.0,0.0,0.0,0.1,0.3,0.1,0.1,0.0,0.1,12.0,14.7,0.0,0.0,10.5,9.7,0.0,0.2],[0.0,0.1,0.0,0.0,0.0,0.0,0.1,0.0,0.0,34.6,1.5,0.6,0.0,null,null,null,null]],0.0,[3.0,0.0,0.0,3.0,2.0,2.0,3.0,1.0,3.0,31.0,31.0,26.0,23.0,22.0,26.0,29.0,30.0],[6.1,3.1,2.6,2.4,-0.9,-2.1,4.8,2.4,2.2,-4.4,2.5,-0.9,2.5,3.1,0.9,-5.3,-2.4],[-0.4,-3.8,-4.4,-4.9,-7.2,-8.7,-5.9,-5.5,-5.8,-7.2,-7.2,-10.7,-11.2,-7.5,-10.6,-15.4,-15.4],[11.5,12.3,8.7,8.6,7.3,7.8,19.9,22.2,4.9,8.7,7.0,6.0,3.3,2.5,8.8,9.1,4.8],[51,71,53,61,2,2,80,51,73,75,73,71,45,71,85,73,85],[100,35,72,100,14,2,100,20,73,100,97,22,5,40,59,41,37],[2380,1785,1645,1795,1250,1271,2472,1871,1565,1214,1101,1062,792,1241,1070,1057,285]],
+      ["rokko","六甲山スノーパーク","Rokko Snow Park","Kansai / West","関西・中国","Hyogo","兵庫県",34.76699,135.24192,813,855,840,[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[10.1,9.3,9.0,9.6,5.4,6.0,7.9,8.4,8.4,2.9,9.0,7.4,8.6,9.3,8.0,3.8,4.7],[5.8,3.3,3.1,3.4,0.3,0.3,1.7,0.5,0.2,0.1,-0.5,-0.8,-0.8,0.3,-1.2,-2.3,-2.4],[9.7,7.3,8.1,15.5,12.6,8.8,16.0,10.3,13.6,14.8,26.0,15.5,5.1,3.6,17.8,17.7,15.1],[51,3,61,63,51,51,81,3,61,81,51,2,3,55,55,3,51],[94,0,100,100,24,5,94,2,86,99,53,12,3,45,47,13,10],[3128,2573,2647,2968,1578,1903,3102,2595,2135,1799,1765,1289,2323,2712,1904,1190,552]],
+      ["tambara","たんばらスキーパーク","Tambara Ski Park","Kanto / Chubu","関東・北陸・中部","Gunma","群馬県",36.77813,139.07233,1250,1550,1450,[[0.0,0.3,0.0,0.0,0.1,0.0,0.7,0.8,0.5,18.2,5.1,0.9,0.2,1.4,3.8,1.6,3.4],[0.0,0.6,0.0,0.0,0.0,0.0,0.0,1.9,1.5,16.3,1.1,2.2,0.7,null,null,null,null],[0.0,0.1,0.0,0.0,0.1,0.0,0.3,0.0,0.1,19.2,1.7,0.4,0.0,0.0,1.3,2.9,1.0],[0.0,0.0,0.0,0.1,0.3,0.0,1.4,1.3,0.0,8.2,16.0,0.8,0.0,2.8,6.3,0.3,5.8],[0.0,0.6,0.0,0.0,0.2,0.0,1.0,0.0,0.4,29.0,1.5,0.3,0.0,null,null,null,null]],0.0,[3.0,1.0,0.0,1.0,1.0,1.0,1.0,3.0,3.0,24.0,24.0,20.0,18.0,17.0,19.0,25.0,25.0],[6.3,2.7,2.6,2.4,-1.2,-0.2,2.0,1.5,2.3,-3.0,2.0,0.1,3.1,3.4,0.6,-3.0,-2.7],[0.9,-2.4,-3.8,-3.4,-6.2,-7.2,-5.9,-2.4,-4.4,-6.3,-6.2,-10.0,-8.8,-6.3,-6.6,-11.2,-16.2],[11.0,10.6,10.9,11.5,10.7,5.3,9.0,23.0,8.6,10.0,11.8,13.3,4.2,11.4,12.6,14.2,11.9],[53,73,51,55,3,3,80,71,71,75,71,45,3,71,73,73,85],[100,100,59,100,6,4,89,37,67,99,96,44,18,41,55,51,46],[2192,1607,1518,1612,1152,1191,2353,1542,1383,1149,1064,1068,840,1482,918,1005,319]],
+      ["okutadami","奥只見丸山スキー場","Okutadami Maruyama","Niigata / Myoko","新潟・妙高","Niigata","新潟県",37.16211,139.24596,735,1242,1100,[[0.0,0.4,0.0,0.8,0.3,0.0,0.0,1.7,2.1,15.5,3.1,2.1,0.2,2.0,4.8,6.2,14.8],[0.0,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.3,16.3,0.5,2.2,0.7,null,null,null,null],[0.0,0.3,0.0,0.3,0.4,0.0,0.0,0.8,2.8,15.0,0.8,0.1,0.0,0.0,1.5,8.3,0.7],[0.0,0.0,0.0,1.5,0.6,0.1,0.0,3.8,0.3,9.9,9.6,5.4,0.1,4.0,8.2,4.0,28.9],[0.0,0.6,0.0,1.2,0.1,0.0,0.0,2.3,5.0,20.9,1.6,0.7,0.0,null,null,null,null]],1.0,[0.0,1.0,1.0,1.0,1.0,1.0,1.0,6.0,8.0,23.0,23.0,20.0,19.0,17.0,18.0,29.0,29.0],[6.6,6.0,5.4,5.4,-0.6,1.1,7.4,3.3,2.5,-1.7,3.6,1.1,5.0,4.4,2.9,-2.4,2.3],[3.1,-0.8,-1.2,-2.6,-3.6,-3.9,-2.1,-1.0,-3.3,-5.0,-3.7,-8.3,-8.3,-2.8,-4.9,-7.7,-11.4],[10.7,11.1,6.8,9.1,9.4,10.1,22.0,30.1,11.2,7.1,5.7,8.7,6.6,10.2,11.5,20.5,12.3],[55,73,53,61,3,2,61,85,73,75,85,71,3,51,85,85,71],[100,100,63,100,61,2,94,96,84,99,91,48,27,42,71,78,76],[2033,1418,1437,1425,824,987,2468,1356,968,852,948,1050,833,1050,856,1010,307]],
+      ["wing_hills","ウイングヒルズ白鳥リゾート","Wing Hills Shirotori Resort","Kanto / Chubu","関東・北陸・中部","Gifu","岐阜県",35.9659,136.80282,870,1350,1200,[[0.0,0.0,0.0,0.0,0.0,0.0,2.1,0.0,0.1,9.0,1.8,0.1,0.1,0.6,0.7,3.0,2.3],[0.0,0.0,0.0,0.0,0.0,0.0,0.9,0.0,0.0,0.5,0.0,0.0,0.3,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,9.4,0.0,0.0,0.0,0.0,0.8,0.0,3.8],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,3.4,5.8,0.3,0.0,1.1,0.6,5.9,0.8],[0.0,0.0,0.0,0.0,0.0,0.0,7.7,0.0,0.0,22.8,1.4,0.3,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,2.0,0.0,1.0,14.0,11.0,7.0,6.0,5.0,10.0,8.0,12.0],[6.6,4.2,5.4,7.1,2.5,3.4,5.4,4.2,5.7,3.6,3.4,3.8,4.5,7.4,2.3,-0.2,1.1],[2.9,-0.3,-0.3,0.5,-3.6,-4.3,-1.4,-2.7,-2.9,-1.4,-1.7,-7.9,-7.9,-2.4,-3.6,-7.7,-7.4],[8.1,11.3,8.7,13.0,8.2,7.2,20.0,12.8,10.2,13.5,11.2,14.7,4.4,5.0,15.8,14.3,12.0],[63,51,53,63,2,1,81,51,73,75,85,45,3,73,85,45,85],[100,100,91,100,8,3,100,96,61,98,79,36,11,51,73,63,61],[2240,1709,2082,2353,1259,1402,2434,1393,1548,1547,1381,1052,1114,1837,1708,1194,329]],
+      ["shiratori_kogen","スノーウェーブパーク白鳥高原","Snow Wave Park Shiratori Kogen","Kanto / Chubu","関東・北陸・中部","Gifu","岐阜県",35.9573,136.80509,1100,1276,1220,[[0.0,0.0,0.0,0.0,0.0,0.0,2.1,0.0,0.1,8.7,0.6,0.1,0.1,0.0,0.9,1.8,2.2],[0.0,0.0,0.0,0.0,0.0,0.0,0.9,0.0,0.0,1.9,0.0,0.0,0.3,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,9.4,0.0,0.0,0.0,0.0,1.8,0.0,3.8],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.8,0.0,0.0,0.0,0.0,3.6,0.6],[0.0,0.0,0.0,0.0,0.0,0.0,7.7,0.0,0.0,22.8,1.4,0.3,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8.0,7.0,2.0,1.0,1.0,2.0,0.0,5.0],[6.4,4.0,5.3,6.9,2.3,3.3,4.6,4.0,5.7,2.5,3.8,5.3,5.8,7.7,1.9,0.4,2.2],[2.8,-0.4,-0.4,0.4,-3.7,-4.4,-2.1,-3.8,-3.8,-1.6,-2.3,-7.5,-7.5,-3.2,-3.5,-7.2,-6.8],[8.1,11.3,8.7,13.0,8.2,7.2,21.6,20.4,10.9,7.9,6.5,8.3,5.2,10.6,9.3,12.9,10.6],[63,51,53,63,2,1,81,51,73,75,53,51,3,53,85,45,85],[100,100,91,100,8,3,100,96,61,98,79,36,11,51,73,63,61],[2240,1709,2082,2353,1259,1402,2434,1393,1548,1547,1381,1052,1114,1837,1708,1194,329]]
     ];
     // __SNOW_SNAPSHOT_END__
 
@@ -3420,7 +3463,7 @@
     const PREF_NAMES_ZH = {
       Hokkaido: "北海道", Aomori: "青森縣", Iwate: "岩手縣", Miyagi: "宮城縣",
       Akita: "秋田縣", Yamagata: "山形縣", Fukushima: "福島縣", Tochigi: "栃木縣",
-      Gunma: "群馬縣", Niigata: "新潟縣", Toyama: "富山縣", Ishikawa: "石川縣",
+      Saitama: "埼玉縣", Shizuoka: "靜岡縣", Gunma: "群馬縣", Niigata: "新潟縣", Toyama: "富山縣", Ishikawa: "石川縣",
       Fukui: "福井縣", Yamanashi: "山梨縣", Nagano: "長野縣", Gifu: "岐阜縣",
       Shiga: "滋賀縣", Hyogo: "兵庫縣", Tottori: "鳥取縣", Hiroshima: "廣島縣"
     };
@@ -3703,6 +3746,9 @@
       biwako: "琵琶湖山谷滑雪場",
       hachikita: "鉢・鉢北高原滑雪場",
       daisen: "大山白色度假村",
+      sayama: "狹山室內滑雪場", whitepia: "白色天堂高鷲", yeti: "富士山雪人滑雪場",
+      kazawa: "鹿澤滑雪場", rokko: "六甲山滑雪公園", tambara: "玉原滑雪公園",
+      okutadami: "奧只見丸山滑雪場", wing_hills: "Wing Hills 白鳥度假村", shiratori_kogen: "白鳥高原滑雪場",
       osorakan: "恐羅漢雪公園"
     };
 
@@ -4135,7 +4181,12 @@
       generatedAt: SNAPSHOT_META.generated_at_jst || "",
       jmaBulletins: SNAPSHOT_META.jma_bulletins || {},
       weatherSource: "consensus",  // "consensus" | "jma" | "ecmwf" | "gfs" | "metno"
-      resorts: RAW_ROWS.map(r => hydrateResort(r, SNAPSHOT_META, "consensus")),
+      openOnly: false,
+      openingTime: null,
+      openIds: new Set(),
+      openResorts: [],
+      get resorts() { return this.openOnly ? this.openResorts : this.allResorts; },
+      allResorts: RAW_ROWS.map(r => hydrateResort(r, SNAPSHOT_META, "consensus")),
       view: "explorer",            // "explorer" | "poster"
       timeframe: "forecast",       // "forecast" | "past72" | "combined"
       unit: "metric",              // "metric" | "imperial"
@@ -4180,13 +4231,21 @@
       en: {
         brandKicker: "Japan Ski Snow Map",
         brandTitle: "Japan Ski Resorts · Multi-Source Snow Forecast",
-        brandSub: "Click any of 20 ski prefectures on the Japan map to zoom in & compare JMA, ECMWF, NOAA GFS, and MET Norway across 272 resorts.",
+        brandSub: "Click any of 22 ski prefectures on the Japan map to zoom in & compare JMA, ECMWF, NOAA GFS, and MET Norway across 281 resorts.",
         tabExplorer: "Map & Explorer",
         tabPoster: "Top 10 Ranking",
         tabMatrix: "Snowfall Matrix",
         themeLight: "Light",
         themeDark: "Dark",
         refreshLive: "Refresh Live",
+        resortFilter: "Resorts",
+        outdoorForecast: "Outdoor weather at the indoor ski area",
+        liftWarning: "Temporary lift suspensions due to strong winds or heavy snow may not appear immediately. Check the resort’s latest lift report before you go.",
+        allResorts: "Show all resorts",
+        openOnly: "Open resorts only",
+        openNote: "Includes partially open resorts",
+        openUnavailable: "Opening status unavailable",
+        noneOpen: "No confirmed open resorts",
         timelineLabel: "Timeline",
         tfForecast: "7-Day Forecast",
         tfForecast14: "14-Day Forecast",
@@ -4200,7 +4259,7 @@
         srcGfs: "NOAA GFS",
         srcMetno: "MET Norway",
         mapTitle: "Japan Prefecture Snow Map",
-        mapSub: "Interactive Snowfall Map across 20 Ski Prefectures",
+        mapSub: "Interactive Snowfall Map across 22 Ski Prefectures",
         zoomAll: "All",
         zoomHokkaido: "Hokkaido",
         zoomTohoku: "Tohoku",
@@ -4299,13 +4358,21 @@
       ja: {
         brandKicker: "全国スキー場 降雪・積雪マップ",
         brandTitle: "日本スキー場・マルチ気象モデル 降雪予報",
-        brandSub: "全国20道府県のスキーエリアをクリックして拡大。気象庁・ECMWF・NOAA GFS・MET Norwayを272スキー場で比較。",
+        brandSub: "全国22道府県のスキーエリアをクリックして拡大。気象庁・ECMWF・NOAA GFS・MET Norwayを281スキー場で比較。",
         tabExplorer: "マップ＆一覧",
         tabPoster: "トップ10ランキング",
         tabMatrix: "降雪マトリクス",
         themeLight: "ライト",
         themeDark: "ダーク",
         refreshLive: "最新データ更新",
+        resortFilter: "スキー場",
+        outdoorForecast: "屋内スキー場周辺の屋外予報",
+        liftWarning: "強風や大雪によるリフトの一時運休は、すぐに反映されない場合があります。お出かけ前に各スキー場の公式運行情報をご確認ください。",
+        allResorts: "すべて表示",
+        openOnly: "営業中のみ",
+        openNote: "一部滑走可を含む",
+        openUnavailable: "営業状況を確認できません",
+        noneOpen: "営業中と確認できたスキー場はありません",
         timelineLabel: "期間",
         tfForecast: "今後7日間",
         tfForecast14: "今後14日間",
@@ -4319,7 +4386,7 @@
         srcGfs: "米国 GFS",
         srcMetno: "ノルウェー気象",
         mapTitle: "都道府県別 降雪マップ",
-        mapSub: "全国20道府県インタラクティブ降雪マップ",
+        mapSub: "全国22道府県インタラクティブ降雪マップ",
         zoomAll: "全国",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
@@ -4418,13 +4485,21 @@
       zh: {
         brandKicker: "全日本滑雪場降雪・積雪地圖",
         brandTitle: "日本滑雪場・多氣象來源降雪預報",
-        brandSub: "點擊日本地圖上任一滑雪都道府縣即可縮放，同步比較日本氣象廳 JMA、ECMWF、NOAA GFS 與 MET Norway 共 272 座雪場。",
+        brandSub: "點擊日本地圖上任一滑雪都道府縣即可縮放，同步比較日本氣象廳 JMA、ECMWF、NOAA GFS 與 MET Norway 共 281 座雪場。",
         tabExplorer: "地圖與雪場總覽",
         tabPoster: "Top 10 排行榜",
         tabMatrix: "降雪矩陣",
         themeLight: "淺色",
         themeDark: "深色",
         refreshLive: "即時更新",
+        resortFilter: "滑雪場",
+        outdoorForecast: "室內雪場周邊的室外天氣預報",
+        liftWarning: "當日因強風、大雪而臨時停駛嘅纜車，未必即時反映。出發前請查看雪場官方最新纜車運行資訊。",
+        allResorts: "顯示全部雪場",
+        openOnly: "只看已開放",
+        openNote: "包括部分開放的雪場",
+        openUnavailable: "暫時無法確認開放狀態",
+        noneOpen: "暫無確認開放的雪場",
         timelineLabel: "時間區間",
         tfForecast: "未來7天預報",
         tfForecast14: "未來14天預報",
@@ -4438,7 +4513,7 @@
         srcGfs: "美國 GFS",
         srcMetno: "挪威氣象",
         mapTitle: "日本都道府縣降雪地圖",
-        mapSub: "20 個滑雪都道府縣互動式降雪地圖",
+        mapSub: "22 個滑雪都道府縣互動式降雪地圖",
         zoomAll: "全日本",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
@@ -4568,7 +4643,7 @@
     function setWeatherSource(sourceKey) {
       if (!SOURCE_INFO[sourceKey]) return;
       state.weatherSource = sourceKey;
-      for (const r of state.resorts) {
+      for (const r of state.allResorts) {
         applySourceToResort(r, sourceKey, state.pastDays, state.allDates);
       }
       renderAll(false);
@@ -4733,6 +4808,7 @@
     }
 
     function fmtElev(m) {
+      if (m == null) return "—";
       if (state.unit === "imperial") return `${Math.round(m * 3.28084).toLocaleString()} ft`;
       return `${m.toLocaleString()} m`;
     }
@@ -5029,7 +5105,11 @@
     // =========================================================================
     function renderKPIs() {
       const scope = getActiveMapScope();
-      const pool = scope && scope.resorts.length ? scope.resorts : state.resorts;
+      const pool = scope ? scope.resorts : state.resorts;
+      if (!pool.length) {
+        document.getElementById("kpi-strip").textContent = t("noneOpen");
+        return;
+      }
       const scopeLabel = scope
         ? (scope.kind === "pref" ? getPrefName(scope.id, scope.labelJa) : getRegionDisplayLabel(REGIONS.find(x => x.id === scope.id)))
         : t("allJapan");
@@ -6537,7 +6617,7 @@
 
       // Compute 17-day storm intensity sparkline for active map scope
       const scope = getActiveMapScope();
-      const pool = scope && scope.resorts.length ? scope.resorts : state.resorts;
+      const pool = scope ? scope.resorts : state.resorts;
       const dayPeaks = [];
       let sparkMax = mode === "depth" ? 20 : 2;
       for (let dIdx = 0; dIdx < total; dIdx++) {
@@ -7576,7 +7656,7 @@
     }
 
     // =========================================================================
-    // 9B. 72H HOURLY (ON-DEMAND) & 14-DAY EXTENDED FORECAST — ALL 272 RESORTS
+    // 9B. 72H HOURLY (ON-DEMAND) & 14-DAY EXTENDED FORECAST — ALL 281 RESORTS
     // =========================================================================
     function getHourlyModelKey() {
       if (state.weatherSource === "jma" || state.weatherSource === "ecmwf" || state.weatherSource === "gfs") {
@@ -8196,7 +8276,7 @@
                 <span class="detail-region-txt">${regionTxt}</span>
               </div>
               <h3 class="detail-name-ja">${getResortTitle(r)}</h3>
-              <div class="detail-name-en">${getResortSubName(r)} · ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}</div>
+              <div class="detail-name-en">${getResortSubName(r)} · ${r.base_m == null ? t("outdoorForecast") : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}`}</div>
             </div>
             <div class="detail-head-actions">
               ${gerendeBtnHtml}
@@ -8364,7 +8444,58 @@
     // =========================================================================
     // 10. RENDER FILTER CONTROLS & FULL-WIDTH RANKING MATRIX TABLE
     // =========================================================================
+    function renderOpeningFilter() {
+      const count = state.openResorts.length;
+      const note = document.getElementById("opening-note");
+      const stamp = state.openingTime;
+      note.textContent = stamp
+        ? `${t(count ? "openNote" : "noneOpen")} · ${stamp.slice(0, 10)} ${stamp.slice(11, 16)} JST ·`
+        : t("openUnavailable") + " ·";
+      document.getElementById("open-count").textContent = stamp ? `(${count})` : "";
+      for (const button of document.querySelectorAll("#resort-filter button")) {
+        const open = button.dataset.filter === "open";
+        const active = open === state.openOnly;
+        button.disabled = open && !count;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    }
+
+    function setOpeningFilter(openOnly) {
+      state.openOnly = openOnly;
+      if (!state.resorts.some(r => r.id === state.selectedId)) state.selectedId = null;
+      markWindyDirty(true);
+      const scope = getActiveMapScope();
+      if (scope && !scope.resorts.length) selectPrefecture(null, false);
+      else renderAll(false);
+    }
+
+    async function loadOpeningStatus() {
+      try {
+        const response = await fetch("data/open_resorts.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(response.statusText);
+        const { as_of, resort_ids } = await response.json();
+        const age = Date.now() - Date.parse(as_of);
+        const remaining = 86400000 - age;
+        if (!(age >= 0 && remaining > 0) || !Array.isArray(resort_ids)) return;
+        state.openingTime = as_of;
+        state.openIds = new Set(resort_ids);
+        state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
+        renderOpeningFilter();
+        setTimeout(() => {
+          state.openingTime = null;
+          state.openIds.clear();
+          state.openResorts = [];
+          if (state.openOnly) setOpeningFilter(false);
+          else renderOpeningFilter();
+        }, remaining);
+      } catch (error) {
+        console.warn("Resort status unavailable", error);
+      }
+    }
+
     function renderControls() {
+      renderOpeningFilter();
       // Timeframe switcher active styles
       document.querySelectorAll("#timeframe-switcher button").forEach(btn => {
         const tf = btn.getAttribute("data-tf");
@@ -8777,8 +8908,8 @@
         const multiItems = [];
         const detailItems = [];
 
-        for (let i = 0; i < state.resorts.length; i += chunkSize) {
-          const chunk = state.resorts.slice(i, i + chunkSize);
+        for (let i = 0; i < state.allResorts.length; i += chunkSize) {
+          const chunk = state.allResorts.slice(i, i + chunkSize);
           const lats = chunk.map(r => r.lat).join(",");
           const lons = chunk.map(r => r.lon).join(",");
           const elevs = chunk.map(r => r.forecast_elev_m).join(",");
@@ -8816,7 +8947,7 @@
           return v === null ? null : Math.round((Number(v) || 0) * 10) / 10;
         });
 
-        state.resorts = state.resorts.map((r, idx) => {
+        state.allResorts = state.allResorts.map((r, idx) => {
           const md = multiItems[idx].daily;
           const dd = detailItems[idx].daily;
           const dh = detailItems[idx].hourly;
@@ -8868,8 +8999,9 @@
           hour: "2-digit", minute: "2-digit"
         }).format(new Date()) + " JST";
         state.generatedAt = nowStr;
+        state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
 
-        status.innerHTML = `<span>Live multi-model forecast (JMA · ECMWF · NOAA GFS) updated (${nowStr}) for all ${state.resorts.length} resorts.</span>`;
+        status.innerHTML = `<span>Live multi-model forecast (JMA · ECMWF · NOAA GFS) updated (${nowStr}) for all ${state.allResorts.length} resorts.</span>`;
         status.classList.remove("hidden");
         renderAll(false);
       } catch (err) {
@@ -9052,7 +9184,7 @@
       const r = state.resorts.find(x => x.id === state.selectedId);
       if (!r) return;
 
-      const vertDrop = Math.max(0, r.summit_m - r.base_m);
+      const vertDrop = r.summit_m == null ? null : Math.max(0, r.summit_m - r.base_m);
       const gm = getGerendeMapInfo(r.id);
       const titleEl = document.getElementById("trail-map-title");
       const subEl = document.getElementById("trail-map-subtitle");
@@ -9090,7 +9222,7 @@
         metaEl.innerHTML = `
           <div class="trail-resort-summary">
             <span class="crumb-active-pref">${prefLabel}</span>
-            <span class="trail-stat-pill">${elevLbl} ${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})</span>
+            <span class="trail-stat-pill">${elevLbl} ${vertDrop == null ? "—" : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})`}</span>
             <span class="trail-stat-pill" style="color:var(--accent);">${src7dLbl}: ${fmtSnow(r.total_7d_cm)}</span>
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
             <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
@@ -9512,6 +9644,9 @@
     }
 
     // Bind Event Listeners
+    document.querySelectorAll("#resort-filter button").forEach(button => {
+      button.addEventListener("click", () => setOpeningFilter(button.dataset.filter === "open"));
+    });
     document.getElementById("tab-explorer").addEventListener("click", () => {
       state.detailReturnTarget = "map";
       state.view = "explorer";
@@ -9799,6 +9934,7 @@
     renderAll(true);
     syncViewTabs();
     loadMediaDirectories();
+    loadOpeningStatus();
   </script>
 </body>
 </html>

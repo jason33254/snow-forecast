@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 14-day snow forecasts
-for 272 ski resorts across 20 Japanese prefectures from 3 independent weather providers:
+for 281 ski resorts across 22 Japanese prefectures from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -12,7 +12,7 @@ for 272 ski resorts across 20 Japanese prefectures from 3 independent weather pr
   2. MET Norway Locationforecast 2.0 (api.met.no / Yr.no):
      - Independent Norwegian Meteorological Institute precipitation & altitude temp model
   3. Japan Meteorological Agency Official Public Forecast (www.jma.go.jp/bosai/forecast):
-     - Official prefecture-level Japanese weather bulletins from 20 local JMA offices
+     - Official prefecture-level Japanese weather bulletins from 22 local JMA offices
 
 Outputs:
   - snow_data.json: Full structured multi-source JSON snapshot
@@ -331,6 +331,16 @@ RESORTS = [
     {"id": "hachikita", "name_ja": "ハチ・ハチ北高原", "name_en": "Hachi / Hachikita Kogen", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.4035, "lon": 134.5429, "base_m": 580, "summit_m": 1221, "forecast_elev_m": 1080},
     {"id": "daisen", "name_ja": "だいせんホワイトリゾート", "name_en": "Daisen White Resort", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Tottori", "pref_ja": "鳥取県", "lat": 35.3975, "lon": 133.5363, "base_m": 750, "summit_m": 1265, "forecast_elev_m": 1120},
     {"id": "osorakan", "name_ja": "恐羅漢スノーパーク", "name_en": "Osorakan Snow Park", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 34.5973, "lon": 132.1429, "base_m": 880, "summit_m": 1346, "forecast_elev_m": 1220},
+    # Additional tenki.jp resorts. Sayama is indoors; 106 m is outdoor terrain elevation.
+    {"id": "sayama", "name_ja": "狭山スキー場", "name_en": "Sayama Indoor Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Saitama", "pref_ja": "埼玉県", "lat": 35.76842, "lon": 139.41866, "base_m": None, "summit_m": None, "forecast_elev_m": 106},
+    {"id": "whitepia", "name_ja": "ホワイトピアたかす", "name_en": "White Pia Takasu", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.95581, "lon": 136.93488, "base_m": 1050, "summit_m": 1405, "forecast_elev_m": 1300},
+    {"id": "yeti", "name_ja": "スノーパーク イエティ", "name_en": "Snow Park Yeti", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Shizuoka", "pref_ja": "静岡県", "lat": 35.30008, "lon": 138.76834, "base_m": 1300, "summit_m": 1450, "forecast_elev_m": 1400},
+    {"id": "kazawa", "name_ja": "鹿沢スノーエリア", "name_en": "Kazawa Snow Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.47142, "lon": 138.42961, "base_m": 1350, "summit_m": 1850, "forecast_elev_m": 1700},
+    {"id": "rokko", "name_ja": "六甲山スノーパーク", "name_en": "Rokko Snow Park", "region": "Kansai / West", "region_ja": "関西・中国", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 34.76699, "lon": 135.24192, "base_m": 813, "summit_m": 855, "forecast_elev_m": 840},
+    {"id": "tambara", "name_ja": "たんばらスキーパーク", "name_en": "Tambara Ski Park", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.77813, "lon": 139.07233, "base_m": 1250, "summit_m": 1550, "forecast_elev_m": 1450},
+    {"id": "okutadami", "name_ja": "奥只見丸山スキー場", "name_en": "Okutadami Maruyama", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.16211, "lon": 139.24596, "base_m": 735, "summit_m": 1242, "forecast_elev_m": 1100},
+    {"id": "wing_hills", "name_ja": "ウイングヒルズ白鳥リゾート", "name_en": "Wing Hills Shirotori Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.9659, "lon": 136.80282, "base_m": 870, "summit_m": 1350, "forecast_elev_m": 1200},
+    {"id": "shiratori_kogen", "name_ja": "スノーウェーブパーク白鳥高原", "name_en": "Snow Wave Park Shiratori Kogen", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.9573, "lon": 136.80509, "base_m": 1100, "summit_m": 1276, "forecast_elev_m": 1220},
 ]
 
 # Official JMA prefecture forecast office codes + preferred mountain/ski sub-area keywords
@@ -343,6 +353,8 @@ JMA_PREF_CONFIG = {
     "Yamagata":  ("060000", ["村山", "最上"]),
     "Fukushima": ("070000", ["会津", "中通り"]),
     "Tochigi":   ("090000", ["北部", "南部"]),
+    "Saitama":   ("110000", ["南部"]),
+    "Shizuoka":  ("220000", ["東部"]),
     "Gunma":     ("100000", ["北部", "南部"]),
     "Niigata":   ("150000", ["上越", "中越", "下越"]),
     "Toyama":    ("160000", ["東部", "西部"]),

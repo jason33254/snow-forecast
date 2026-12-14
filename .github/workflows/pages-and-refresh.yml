@@ -34,13 +34,18 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 fetch_snow_data.py
 
+      - name: Refresh confirmed open resorts
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: python3 fetch_open_resorts.py
+
       - name: Commit updated snow snapshot
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet snow_data.json index.html; then
-            git add snow_data.json index.html
+          if ! git diff --quiet snow_data.json index.html data/open_resorts.json; then
+            git add snow_data.json index.html data/open_resorts.json
             git commit -m "chore: refresh Open-Meteo snow forecast ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'))"
             git push
           else
