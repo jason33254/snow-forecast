@@ -92,15 +92,22 @@ def check_condition(candidate):
         with urllib.request.urlopen("https://tenki.jp" + path, timeout=15) as response:
             html = response.read().decode("utf-8")
         condition = re.search(r'<div class="condition">状況<br>\s*<span>([^<]+)</span>', html)
-        if not condition or condition[1].strip() not in {"全面滑走可", "大部分滑走可", "一部滑走可", "滑走可"}:
-            print(f"Excluded {path}: {condition[1] if condition else 'unknown'}")
-            return set()
+        status = {
+            "全面滑走可": "open", "滑走可": "open",
+            "大部分滑走可": "partial", "一部滑走可": "partial",
+            "一時閉鎖中": "suspended", "営業終了": "closed",
+            "オープン前": "closed", "シーズン終了": "closed",
+        }.get(condition[1].strip() if condition else "")
+        if not status:
+            return {}
         if resort_id == "shiga_joint":
-            return shiga_open_areas()
-        return {resort_id}
+            if status in {"open", "partial"}:
+                return {area: status for area in shiga_open_areas()}
+            return {}
+        return {resort_id: status}
     except (OSError, ValueError, KeyError) as error:
         print(f"Cannot verify {path}: {error}")
-        return set()
+        return {}
 
 
 def main():
@@ -118,11 +125,19 @@ def main():
         ]
         if len(matches) == 1:
             candidates.append((path, matches[0]))
-    confirmed = set()
+    statuses = {}
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for ids in pool.map(check_condition, candidates):
-            confirmed.update(ids)
-    result = {"as_of": timestamp.isoformat(), "resort_ids": sorted(confirmed)}
+        for report in pool.map(check_condition, candidates):
+            for resort_id, status in report.items():
+                # Different slopes at one resort can report different conditions.
+                if resort_id in statuses and statuses[resort_id] != status:
+                    previous = statuses[resort_id]
+                    status = "partial" if {previous, status} & {"open", "partial"} else "suspended"
+                statuses[resort_id] = status
+    if candidates and not statuses:
+        raise ValueError("No resort reports could be verified; keeping the previous snapshot")
+    confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
+    result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses}
     (ROOT / "data/open_resorts.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"Matched {len(confirmed)} resorts from {len(listings)} tenki.jp listings at {timestamp}")
 

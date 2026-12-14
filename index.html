@@ -2680,6 +2680,88 @@
       color: var(--text-muted);
       font-size: 12.5px;
     }
+    .quick-tools, .trip-line, .trip-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .quick-tools .search-wrap { flex:1 1 250px; width:auto; min-width:0; }
+    .quick-tools .search-input, .quick-tools .icon-btn { min-height:42px; font-size:14px; }
+    .quick-tools .search-input { padding-left:14px; }
+    .quick-tools .icon-btn { justify-content:center; flex:1 0 auto; max-width:220px; }
+    .quick-tools [data-panel="trip"], .plan-submit { background:var(--accent); color:var(--bg); font-weight:750; }
+    #quick-results { max-height:280px; overflow:auto; }
+    .trip-line { padding:12px 0; border-bottom:1px solid var(--border); }
+    .trip-name { text-align:left; flex:1 1 150px; font-weight:700; overflow-wrap:anywhere; }
+    .trip-name:hover { color:var(--accent); }
+    .trip-name small, .trip-muted { display:block; color:var(--text-muted); font-size:12px; font-weight:500; }
+    .trip-actions { margin-left:auto; }
+    .trip-actions button, .plan-submit { min-height:36px; }
+    .resort-info { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .heart { color:var(--text-secondary); font:22px/1 sans-serif; min-width:34px; min-height:34px; }
+    .heart[aria-pressed=true] { color:var(--danger); }
+    .ski-status { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:650; color:var(--text-muted); white-space:nowrap; }
+    .ski-status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--dot,currentColor); }
+    .ski-status.open { --dot:var(--success); }
+    .ski-status.partial { --dot:var(--peak); }
+    .ski-status.suspended { --dot:#f97316; }
+    .ski-status.closed { --dot:var(--danger); }
+    #planner { background:var(--surface); color:var(--text); padding:22px; width:min(680px,94vw); max-height:88dvh; border-radius:var(--radius-lg); border:1px solid var(--border-strong); box-shadow:var(--shadow-lg); overscroll-behavior:contain; }
+    #planner::backdrop { background:rgba(4,14,30,.68); backdrop-filter:blur(4px); }
+    body:has(#planner[open]) { overflow:hidden; }
+    .trip-header { display:flex; justify-content:space-between; align-items:center; gap:8px;
+      position:sticky; top:-1px; background:var(--surface); padding:6px 0; z-index:1; }
+    .trip-header h2 { margin:0; font-size:21px; }
+    #plan-form { display:grid; grid-template-columns: minmax(150px,1fr) minmax(0,2fr); gap:12px; padding:16px; background:var(--bg-subtle); border-radius:12px; margin:16px 0; }
+    #plan-form label { min-width:0; font-size:12px; font-weight:650; }
+    #plan-form :is(input,select) { display:block; margin-top:5px; width:100%; min-width:0; padding:9px; min-height:42px; border:1px solid var(--border-strong); background:var(--surface); border-radius:8px; font-size:14px; }
+    [data-theme=dark] #plan-form { color-scheme:dark; }
+    #plan-form .wide { grid-column:1/-1; }
+    #plan-message { color:var(--danger); font-weight:600; }
+    .plan-date { color:var(--accent); font-weight:700; margin:18px 0 0; font-size:14px; }
+    .plan-note { flex-basis:100%; overflow-wrap:anywhere; color:var(--text-secondary); }
+    .plan-submit { border-radius:9px; padding:8px 14px; }
+    .trip-remove { color:var(--danger); }
+    #mobile-nav, #source-toggle { display:none; }
+    #home-top { padding:0 16px; }
+    #home-top .trip-line:last-child { border:0; }
+    #home-top .rank-badge { flex-shrink:0; }
+    #planner details { margin-top:20px; }
+    #planner summary { cursor:pointer; color:var(--text-secondary); }
+    #opening-info a { white-space:nowrap; }
+    .quick-tools .icon-btn:hover { border-color:var(--accent); }
+    .quick-tools [data-panel="trip"]:hover, .plan-submit:hover { background:var(--accent); filter:brightness(1.08); }
+    .seg-btn:disabled { opacity:.45; cursor:default; }
+    @media (max-width:760px) {
+      #source-toggle { display:flex; justify-content:space-between; color:var(--text-secondary); font-size:12px; align-items:center; padding:8px 0; border-top:1px solid var(--border); }
+      #model-name { font-weight:700; color:var(--accent); }
+      #model-name::after { content:" ▾"; }
+      #source-toggle[aria-expanded=true] #model-name::after { content:" ▴"; }
+      #source-toggle[aria-expanded=false] + .source-bar, .source-left .timeframe-label { display:none; }
+      .masthead .timeframe-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+      #resort-filter { width:100%; }
+      #resort-filter button { flex:auto; font-size:12px; padding:8px 4px; }
+      #opening-info, #timeframe-summary-hint { font-size:11px; }
+      .trip-line .trip-name { flex-basis:120px; }
+      .trip-line .trip-actions { gap:5px; }
+      #home-top { padding:0 10px; }
+    }
+    .detail-head-actions { flex-shrink:1; }
+    .masthead .brand-sub { display:none; }
+    .masthead .source-bar { padding-top:8px; }
+    .masthead .lift-warning { margin:0; color:var(--text-secondary); font-size:12px; }
+    @media (max-width: 760px) {
+      #primary-view-tabs, .quick-tools [data-panel] { display:none; }
+      #mobile-nav { position:fixed; inset:auto 0 0; z-index:1600; display:grid; grid-template-columns:repeat(5,1fr); padding:5px 4px calc(5px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--border); box-shadow:var(--shadow-lg); }
+      #mobile-nav button { display:grid; justify-items:center; gap:3px; padding:6px 0; color:var(--text-muted); font-size:11px; font-weight:650; border-radius:9px; }
+      #mobile-nav button[aria-current=true] { color:var(--accent); background:var(--accent-soft); }
+      .shell { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+      html { scroll-padding-bottom:82px; }
+      #planner { padding:15px; }
+      #plan-form { grid-template-columns:minmax(0,1fr); padding:12px; }
+      #plan-form :is(input,select), .quick-tools .search-input { font-size:16px; }
+      .masthead { gap:10px; }
+      #kpi-strip { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #timeframe-switcher { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #timeframe-switcher .seg-btn { padding:8px 1px; font-size:11px; white-space:normal; }
+    }
+
   </style>
 </head>
 <body>
@@ -2747,6 +2829,12 @@
         </div>
       </div>
 
+      <div class="quick-tools">
+        <div class="search-wrap"><input type="search" class="search-input" id="quick-search" aria-controls="quick-results" data-i18n-placeholder="searchPlaceholder"></div>
+        <button class="icon-btn" data-panel="saved">♡ <span data-i18n="navSaved"></span> <span id="saved-count" class="num"></span></button>
+        <button class="icon-btn" data-panel="trip"><span data-i18n="navTrip"></span></button>
+      </div>
+      <div id="quick-results" hidden></div>
       <div class="timeframe-bar">
         <div class="timeframe-left">
           <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
@@ -2760,7 +2848,7 @@
         </div>
         <div class="timeframe-hint" id="opening-info" role="status">
           <span id="opening-note"></span>
-          <a href="https://tenki.jp/season/ski/category/sliding/" target="_blank" rel="noopener">tenki.jp ↗</a>
+          <a href="https://tenki.jp/season/ski/category/sliding/" target="_blank" rel="noopener">tenki.jp</a>
         </div>
       </div>
 
@@ -2774,6 +2862,8 @@
         <div class="timeframe-left">
           <span class="timeframe-label" data-i18n="timelineLabel">Timeline</span>
           <div class="seg-group" role="tablist" aria-label="Timeframe mode" id="timeframe-switcher">
+            <button type="button" data-tf="today" class="seg-btn" data-i18n="today"></button>
+            <button type="button" data-tf="tomorrow" class="seg-btn" data-i18n="tomorrow"></button>
             <button type="button" data-tf="forecast" class="seg-btn active" data-i18n="tfForecast">7-Day Forecast</button>
             <button type="button" data-tf="forecast14" class="seg-btn" data-i18n="tfForecast14">14-Day Forecast</button>
             <button type="button" data-tf="past72" class="seg-btn" data-i18n="tfPast72">Past 72h</button>
@@ -2786,7 +2876,10 @@
       </div>
 
       <!-- Multi-Source Weather Provider / Model Switcher -->
-      <div class="source-bar">
+      <button id="source-toggle" type="button" aria-expanded="false" aria-controls="source-options">
+        <span data-i18n="weatherSourceLabel"></span><span id="model-name"></span>
+      </button>
+      <div class="source-bar" id="source-options">
         <div class="source-left">
           <span class="timeframe-label" data-i18n="weatherSourceLabel">Weather Source</span>
           <div class="seg-group" role="tablist" aria-label="Weather data source" id="source-switcher">
@@ -3006,6 +3099,13 @@
           <!-- Populated dynamically for selected ski resort -->
         </div>
       </section>
+      <section class="card" id="home-ranking">
+        <div class="card-header">
+          <h2 class="card-title" data-i18n="tabPoster"></h2>
+          <span id="home-period" class="trip-muted"></span>
+        </div>
+        <div id="home-top"></div>
+      </section>
     </main>
 
     <!-- =====================================================================
@@ -3076,6 +3176,7 @@
     <section id="view-poster" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Top 10 Powder Snow Ranking">
       <div class="poster-controls">
         <div class="pill-strip thin-scroll" id="poster-mode-buttons">
+          <button type="button" data-mode="day" class="filter-pill hidden"></button>
           <button type="button" data-mode="weekday" class="filter-pill active" data-i18n="posterWeekday">Weekday Powder (Mon–Fri)</button>
           <button type="button" data-mode="7day" class="filter-pill" data-i18n="poster7d">7-Day Forecast</button>
           <button type="button" data-mode="past72" class="filter-pill" data-i18n="posterPast72">Past 72h Actuals</button>
@@ -3149,6 +3250,32 @@
       <span id="footer-count-label">281 Japanese Ski Resorts · 22 Prefectures · Asia/Tokyo</span>
     </footer>
   </div>
+
+  <nav id="mobile-nav" aria-label="Navigation">
+    <button data-view="explorer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><span data-i18n="navMap"></span></button>
+    <button data-view="poster"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 21V10h7v11M9 21V3h6v18m0-6h7v6H2"/></svg><span data-i18n="navRanking"></span></button>
+    <button data-panel="saved"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span data-i18n="navSaved"></span></button>
+    <button data-view="matrix"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10m5-10v10"/></svg><span data-i18n="navMatrix"></span></button>
+    <button data-panel="trip"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 5 3 2 5-5"/></svg><span data-i18n="navTrip"></span></button>
+  </nav>
+  <dialog id="planner" aria-labelledby="plan-title">
+    <div class="trip-header">
+      <h2 id="plan-title"></h2>
+      <button class="icon-btn" id="plan-close" data-i18n="planClose"></button>
+    </div>
+    <p class="trip-muted" data-i18n="localNote"></p>
+    <form id="plan-form">
+      <label><span data-i18n="planDate"></span><input type="date" id="plan-date" required max="9999-12-31"></label>
+      <label><span data-i18n="planResort"></span><select id="plan-resort" required></select></label>
+      <label class="wide"><span data-i18n="planNotes"></span><input id="plan-notes" maxlength="300" data-i18n-placeholder="planHint"></label>
+      <div class="trip-actions wide">
+        <button type="button" class="icon-btn hidden" id="plan-cancel" data-i18n="planCancel"></button>
+        <button class="plan-submit" id="plan-submit"></button>
+      </div>
+    </form>
+    <div role="alert" id="plan-message"></div>
+    <div id="plan-list" aria-live="polite"></div>
+  </dialog>
 
   <script>
     // =========================================================================
@@ -4184,6 +4311,7 @@
       openOnly: false,
       openingTime: null,
       openIds: new Set(),
+      statuses: {},
       openResorts: [],
       get resorts() { return this.openOnly ? this.openResorts : this.allResorts; },
       allResorts: RAW_ROWS.map(r => hydrateResort(r, SNAPSHOT_META, "consensus")),
@@ -4235,6 +4363,42 @@
         tabExplorer: "Map & Explorer",
         tabPoster: "Top 10 Ranking",
         tabMatrix: "Snowfall Matrix",
+        navMap: "Map",
+        navRanking: "Top 10",
+        navSaved: "Favourites",
+        navMatrix: "Matrix",
+        navTrip: "My trips",
+        planClose: "Close",
+        localNote: "Trips and favourites are saved in this browser only.",
+        planDate: "Ski date (JST)",
+        planResort: "Ski resort",
+        chooseResort: "Choose a resort",
+        planNotes: "Notes (optional)",
+        planHint: "Meeting point, bus time…",
+        planCancel: "Cancel",
+        planEdit: "Edit",
+        planRemove: "Delete",
+        removePrompt: "Delete this visit?",
+        emptySaved: "Tap ♡ beside a resort to save it here.",
+        emptyTrip: "No upcoming ski days yet.",
+        history: "Past trips",
+        saveChanges: "Save changes",
+        addTrip: "Add ski day",
+        duplicateTrip: "This resort is already on your itinerary for that date.",
+        changedTrip: "This trip changed in another tab. Reopen it to edit.",
+        storageError: "Could not save. Check browser storage permissions.",
+        saveResort: "Save resort",
+        unsave: "Remove favourite",
+        planSnow: "Snow",
+        noForecast: "Forecast unavailable",
+        noMatches: "No matching resorts",
+        today: "Today",
+        tomorrow: "Tomorrow",
+        ski_open: "Open",
+        ski_partial: "Partially open",
+        ski_suspended: "Temporarily closed",
+        ski_closed: "Closed",
+        ski_unknown: "Unconfirmed",
         themeLight: "Light",
         themeDark: "Dark",
         refreshLive: "Refresh Live",
@@ -4362,6 +4526,42 @@
         tabExplorer: "マップ＆一覧",
         tabPoster: "トップ10ランキング",
         tabMatrix: "降雪マトリクス",
+        navMap: "地図",
+        navRanking: "ランキング",
+        navSaved: "お気に入り",
+        navMatrix: "一覧表",
+        navTrip: "旅程表",
+        planClose: "閉じる",
+        localNote: "旅程とお気に入りはこのブラウザにのみ保存されます。",
+        planDate: "滑走日（日本時間）",
+        planResort: "スキー場",
+        chooseResort: "スキー場を選択",
+        planNotes: "メモ（任意）",
+        planHint: "集合場所、バスの時間など",
+        planCancel: "キャンセル",
+        planEdit: "編集",
+        planRemove: "削除",
+        removePrompt: "この予定を削除しますか？",
+        emptySaved: "スキー場名の横の♡を押すとここに保存されます。",
+        emptyTrip: "今後の予定はまだありません。",
+        history: "過去の旅程",
+        saveChanges: "変更を保存",
+        addTrip: "予定を追加",
+        duplicateTrip: "この日の予定に同じスキー場があります。",
+        changedTrip: "別のタブで変更されました。もう一度開いてください。",
+        storageError: "保存できません。ブラウザの設定をご確認ください。",
+        saveResort: "お気に入りに追加",
+        unsave: "お気に入りから削除",
+        planSnow: "降雪",
+        noForecast: "予報未発表",
+        noMatches: "該当するスキー場はありません",
+        today: "今日",
+        tomorrow: "明日",
+        ski_open: "滑走可",
+        ski_partial: "一部滑走可",
+        ski_suspended: "一時閉鎖中",
+        ski_closed: "営業期間外",
+        ski_unknown: "未確認",
         themeLight: "ライト",
         themeDark: "ダーク",
         refreshLive: "最新データ更新",
@@ -4489,6 +4689,42 @@
         tabExplorer: "地圖與雪場總覽",
         tabPoster: "Top 10 排行榜",
         tabMatrix: "降雪矩陣",
+        navMap: "地圖",
+        navRanking: "排行榜",
+        navSaved: "收藏",
+        navMatrix: "預報表",
+        navTrip: "行程表",
+        planClose: "關閉",
+        localNote: "行程及收藏只會儲存在此瀏覽器。",
+        planDate: "滑雪日期（日本時間）",
+        planResort: "滑雪場",
+        chooseResort: "選擇滑雪場",
+        planNotes: "備註（選填）",
+        planHint: "集合地點、接駁車時間…",
+        planCancel: "取消",
+        planEdit: "編輯",
+        planRemove: "刪除",
+        removePrompt: "確定刪除此行程？",
+        emptySaved: "按雪場名稱旁的 ♡ 即可加入收藏。",
+        emptyTrip: "暫時未有滑雪行程。",
+        history: "過往行程",
+        saveChanges: "儲存修改",
+        addTrip: "加入行程",
+        duplicateTrip: "當日已加入此雪場。",
+        changedTrip: "另一分頁已修改此行程，請重新開啟。",
+        storageError: "無法儲存，請檢查瀏覽器的儲存權限。",
+        saveResort: "加入收藏",
+        unsave: "取消收藏",
+        planSnow: "降雪量",
+        noForecast: "暫無預報",
+        noMatches: "找不到符合條件的雪場",
+        today: "今日",
+        tomorrow: "明日",
+        ski_open: "已開放",
+        ski_partial: "部分開放",
+        ski_suspended: "暫停營業",
+        ski_closed: "未開放",
+        ski_unknown: "未確認",
         themeLight: "淺色",
         themeDark: "深色",
         refreshLive: "即時更新",
@@ -4634,6 +4870,7 @@
         const val = t(key);
         if (typeof val === "string") el.setAttribute("placeholder", val);
       });
+      document.getElementById("quick-search").setAttribute("aria-label", t("searchPlaceholder"));
       const themeLbl = document.getElementById("theme-label");
       if (themeLbl) themeLbl.textContent = state.theme === "dark" ? t("themeLight") : t("themeDark");
       try { localStorage.setItem("japan-snow-lang", lang); } catch (_) {}
@@ -4692,6 +4929,7 @@
     function getAll10Dates() { return state.allDates.slice(0, state.pastDays + 7); }
 
     function getActiveDates() {
+      if (isSingleDay()) return [state.allDates[state.dayIndex]];
       if (state.timeframe === "past72") return getPastDates();
       if (state.timeframe === "forecast14") return getForecast14Dates();
       if (state.timeframe === "combined") return getAll10Dates();
@@ -4699,6 +4937,7 @@
     }
 
     function getActiveDailySnow(resort) {
+      if (isSingleDay()) return [resort.all_daily_snow_17d_cm[state.dayIndex]];
       if (state.timeframe === "past72") return resort.past_daily_snow_cm;
       if (state.timeframe === "forecast14") return resort.daily_snow_14d_cm;
       if (state.timeframe === "combined") return resort.all_daily_snow_cm;
@@ -4761,6 +5000,7 @@
     }
 
     function getWindowTitleShort() {
+      if (isSingleDay()) return t(state.timeframe);
       if (state.windowMode === "all_active") {
         if (state.timeframe === "past72") return t("tfPast72");
         if (state.timeframe === "forecast14") return t("tfForecast14");
@@ -4867,18 +5107,17 @@
     // =========================================================================
     // 5. FILTERING & SORTING
     // =========================================================================
+    function matchesResort(r, query) {
+      return [r.name_en, r.name_ja, RESORT_NAMES_ZH[r.id], r.region, r.region_ja,
+        r.pref, r.pref_ja, PREF_NAMES_ZH[r.pref]].join(" ").toLowerCase().includes(query);
+    }
+
     function getFilteredResorts() {
       const q = state.search.trim().toLowerCase();
       const list = state.resorts.filter(r => {
         if (state.selectedPref && r.pref !== state.selectedPref) return false;
         if (!state.selectedPref && state.region !== "All" && r.region !== state.region) return false;
-        if (q) {
-          const zhName = RESORT_NAMES_ZH[r.id] || "";
-          const zhPref = PREF_NAMES_ZH[r.pref] || "";
-          const hay = `${r.name_en} ${r.name_ja} ${zhName} ${r.region} ${r.region_ja} ${r.pref} ${r.pref_ja} ${zhPref}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
+        return !q || matchesResort(r, q);
       });
 
       list.sort((a, b) => {
@@ -5158,6 +5397,10 @@
         ];
       }
 
+      if (isSingleDay()) {
+        cards[0] = { label: `${getWindowTitleShort()} · ${scopeLabel}`, value: fmtSnow(getWindowSnow(topActive)),
+          sub: getResortTitle(topActive), id: topActive.id, dot: "var(--accent)" };
+      }
       document.getElementById("kpi-strip").innerHTML = cards.map(c => `
         <button type="button" ${c.id ? `data-kpi-resort="${c.id}"` : ""} class="kpi-card ${c.id ? "clickable" : ""}">
           <div class="kpi-label">
@@ -8279,6 +8522,8 @@
               <div class="detail-name-en">${getResortSubName(r)} · ${r.base_m == null ? t("outdoorForecast") : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}`}</div>
             </div>
             <div class="detail-head-actions">
+              <span class="resort-info">${skiBadge(r)} ${heart(r)}</span>
+              <button type="button" class="icon-btn primary-outline" data-plan="${r.id}">+ ${t("navTrip")}</button>
               ${gerendeBtnHtml}
               <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
@@ -8292,9 +8537,9 @@
               <div class="mini-label">${t("past72hLabel")}</div>
               <div class="mini-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</div>
             </div>
-            <div class="mini-metric ${(state.timeframe === "forecast" || state.timeframe === "forecast14") ? "highlight-forecast" : ""}">
-              <div class="mini-label">${state.timeframe === "forecast14" ? (state.lang === "zh" ? `未來14天 (${getSourceShort(state.weatherSource)})` : state.lang === "ja" ? `今後14日 (${getSourceShort(state.weatherSource)})` : `14d (${getSourceShort(state.weatherSource)})`) : metric7dLbl}</div>
-              <div class="mini-val" style="color:var(--accent);">${fmtSnow(state.timeframe === "forecast14" ? r.total_14d_cm : r.total_7d_cm)}</div>
+            <div class="mini-metric ${(isSingleDay() || state.timeframe === "forecast" || state.timeframe === "forecast14") ? "highlight-forecast" : ""}">
+              <div class="mini-label">${isSingleDay() ? getWindowTitleShort() : state.timeframe === "forecast14" ? (state.lang === "zh" ? `未來14天 (${getSourceShort(state.weatherSource)})` : state.lang === "ja" ? `今後14日 (${getSourceShort(state.weatherSource)})` : `14d (${getSourceShort(state.weatherSource)})`) : metric7dLbl}</div>
+              <div class="mini-val" style="color:var(--accent);">${fmtSnow(isSingleDay() ? getWindowSnow(r) : state.timeframe === "forecast14" ? r.total_14d_cm : r.total_7d_cm)}</div>
             </div>
             <div class="mini-metric">
               <div class="mini-label">${t("baseToPeak")}</div>
@@ -8474,20 +8719,22 @@
       try {
         const response = await fetch("data/open_resorts.json", { cache: "no-cache" });
         if (!response.ok) throw new Error(response.statusText);
-        const { as_of, resort_ids } = await response.json();
+        const { as_of, resort_ids, statuses = {} } = await response.json();
         const age = Date.now() - Date.parse(as_of);
         const remaining = 86400000 - age;
         if (!(age >= 0 && remaining > 0) || !Array.isArray(resort_ids)) return;
+        state.statuses = statuses;
         state.openingTime = as_of;
         state.openIds = new Set(resort_ids);
         state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
-        renderOpeningFilter();
+        renderAll(false);
         setTimeout(() => {
           state.openingTime = null;
+          state.statuses = {};
           state.openIds.clear();
           state.openResorts = [];
           if (state.openOnly) setOpeningFilter(false);
-          else renderOpeningFilter();
+          else renderAll(false);
         }, remaining);
       } catch (error) {
         console.warn("Resort status unavailable", error);
@@ -8499,6 +8746,8 @@
       // Timeframe switcher active styles
       document.querySelectorAll("#timeframe-switcher button").forEach(btn => {
         const tf = btn.getAttribute("data-tf");
+        if (tf === "today" || tf === "tomorrow") btn.disabled = !state.allDates.includes(japanDate(tf === "today" ? 0 : 1));
+        btn.setAttribute("aria-pressed", String(tf === state.timeframe));
         btn.className = "seg-btn" + (
           tf === state.timeframe
             ? (tf === "past72" ? " active-past" : tf === "combined" ? " active-combined" : " active")
@@ -8511,6 +8760,7 @@
         const src = btn.getAttribute("data-src");
         btn.className = "seg-btn" + (src === state.weatherSource ? " active" : "");
       });
+      document.getElementById("model-name").textContent = getSourceShort(state.weatherSource);
       const srcInfo = SOURCE_INFO[state.weatherSource] || SOURCE_INFO.consensus;
       const srcHint = document.getElementById("source-provider-hint");
       if (srcHint) {
@@ -8523,7 +8773,9 @@
       const fcst14D = getForecast14Dates();
       const srcShort = getSourceShort(state.weatherSource);
       const hintEl = document.getElementById("timeframe-summary-hint");
-      if (state.timeframe === "past72") {
+      if (isSingleDay()) {
+        hintEl.textContent = `${getWindowTitleShort()} · ${getActiveDates()[0]} JST · ${srcShort}`;
+      } else if (state.timeframe === "past72") {
         hintEl.textContent = `${t("tfPast72")} (${pastD[0]} – ${pastD[pastD.length - 1]}) · ${srcShort}`;
       } else if (state.timeframe === "forecast14") {
         hintEl.textContent = `${t("tfForecast14")} (${fcst14D[0]} – ${fcst14D[fcst14D.length - 1]}) · ${srcShort}`;
@@ -8577,7 +8829,10 @@
       // Window sub-pills based on timeframe
       const activeDates = getActiveDates();
       let pills = [];
-      if (state.timeframe === "past72") {
+      document.getElementById("window-pills").classList.toggle("hidden", isSingleDay());
+      if (isSingleDay()) {
+        pills = [{ id: "all_active", label: getWindowTitleShort() }];
+      } else if (state.timeframe === "past72") {
         pills = [
           { id: "all_active", label: t("winPast72Total") },
           ...activeDates.map((d, idx) => {
@@ -8636,7 +8891,7 @@
         : `${list.length} / ${state.resorts.length} ${t("resortsUnit")}`;
 
       const compColTitle = isPastMode ? t("tfForecast") : t("tfPast72");
-      const daysGroupTitle = isPastMode
+      const daysGroupTitle = isSingleDay() ? getActiveDates()[0] : isPastMode
         ? `${t("tfPast72")} (${unitStr})`
         : isCombined
         ? `${t("tfCombined")} (${unitStr})`
@@ -8702,7 +8957,8 @@
           <tr data-resort-id="${r.id}" class="${isSel ? "selected" : ""}">
             <td class="center"><span class="rank-badge ${rankCls}">${rank}</span></td>
             <td style="min-width:210px;">
-              <div class="resort-cell-ja">${getResortTitle(r)}</div>
+              <div class="resort-cell-ja">${getResortTitle(r)} ${heart(r)}</div>
+              ${skiBadge(r)}
               <div class="resort-cell-meta">
                 <span>${getResortSubName(r)}</span>
                 <span>·</span>
@@ -8790,7 +9046,14 @@
       const wkEnd = parseDateInfo(wkDates[wkDates.length - 1] || fcstD[fcstD.length - 1]);
 
       let kicker, title, subtitle, badge, valHeader;
-      if (mode === "weekday") {
+      if (mode === "day") {
+        list.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+        kicker = getSourceShort(state.weatherSource);
+        title = `${t("tabPoster")} · ${getWindowTitleShort()}`;
+        subtitle = state.generatedAt;
+        badge = getActiveDates()[0];
+        valHeader = t("colForecast");
+      } else if (mode === "weekday") {
         list.sort((a, b) => getForecastWeekdaySnow(b) - getForecastWeekdaySnow(a));
         kicker = state.lang === "zh" ? "全日本 — 平日粉雪降雪預報" : state.lang === "ja" ? "全国 — 平日パウダースノー予報" : "National — Weekday Powder Snow Forecast";
         title = state.lang === "en" ? "Japan Weekday Powder Snow Top 10" : state.lang === "zh" ? "全日本平日粉雪降雪排行榜" : "全国 平日パウダースノーランキング";
@@ -8842,19 +9105,23 @@
       document.querySelectorAll("#poster-mode-buttons button").forEach(b => {
         const active = b.getAttribute("data-mode") === state.posterMode;
         b.className = active ? "filter-pill active" : "filter-pill";
+        if (b.dataset.mode === "day") {
+          b.classList.toggle("hidden", !isSingleDay());
+          b.textContent = getWindowTitleShort();
+        }
       });
 
       const mode = state.posterMode;
       document.getElementById("poster-tbody").innerHTML = top10.map((r, i) => {
         const rank = i + 1;
         const rankCls = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "rank-other";
-        const peak = mode === "weekday"
+        const peak = mode === "day" ? { date: getActiveDates()[0] } : mode === "weekday"
           ? getForecastWeekdayPeak(r)
           : mode === "past72"
           ? { date: r.past_peak_date, cm: r.past_peak_cm }
           : { date: r.peak_day_date, cm: r.peak_day_cm };
         const pInfo = parseDateInfo(peak.date);
-        const val = mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
+        const val = mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
           : mode === "7day" ? fmtSnow(r.total_7d_cm)
           : mode === "past72" ? fmtSnow(r.past_72h_cm)
           : mode === "peak" ? fmtSnow(r.peak_day_cm)
@@ -8867,7 +9134,8 @@
               ${pInfo.short} <span style="color:var(--text-muted); font-weight:500;">(${getDowLabel(pInfo)})</span>
             </td>
             <td>
-              <div style="font-size:15px; font-weight:800; color:var(--text);">${getResortTitle(r)}</div>
+              <div style="font-size:15px; font-weight:800; color:var(--text);">${getResortTitle(r)} ${heart(r)}</div>
+              ${skiBadge(r)}
               <div style="font-size:11.5px; color:var(--text-muted);">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)}</div>
             </td>
             <td style="text-align:right; white-space:nowrap;">
@@ -9585,6 +9853,9 @@
     }
 
     function syncViewTabs() {
+      document.querySelectorAll("#mobile-nav [data-view]").forEach(btn => {
+        btn.setAttribute("aria-current", String(btn.dataset.view === state.view));
+      });
       const isExp = state.view === "explorer";
       const isPos = state.view === "poster";
       const isMat = state.view === "matrix";
@@ -9632,6 +9903,16 @@
     }
 
     function renderAll(applyMapViewBox = true) {
+      if (isSingleDay()) {
+        state.dayIndex = state.allDates.indexOf(japanDate(state.timeframe === "tomorrow" ? 1 : 0));
+        if (state.dayIndex < 0) {
+          state.timeframe = "forecast";
+          if (state.posterMode === "day") state.posterMode = "7day";
+        }
+      }
+      renderQuickSearch();
+      renderHomeRanking();
+      if (planner.open) renderPlans();
       syncHeaderMeta();
       renderKPIs();
       renderControls();
@@ -9642,6 +9923,294 @@
       renderResortLiveCams(false);
       renderPosterCard();
     }
+
+    // Personal ski plans stay in this browser. Only resort IDs refer to forecast data.
+    const planner = document.getElementById("planner");
+    const planForm = document.getElementById("plan-form");
+    const planDate = document.getElementById("plan-date");
+    const planResort = document.getElementById("plan-resort");
+    const planNotes = document.getElementById("plan-notes");
+    const planMessage = document.getElementById("plan-message");
+    const quickSearch = document.getElementById("quick-search");
+    const storageKey = "japan-snow-plans-v1";
+    let panel = "trip";
+    let editing = null;
+    let personal = { saved: [], trips: [] };
+
+    function readPlans() {
+      const raw = localStorage.getItem(storageKey);
+      const data = raw ? JSON.parse(raw) : { saved: [], trips: [] };
+      if (!Array.isArray(data.saved) || !Array.isArray(data.trips)) throw new Error("Invalid ski plans");
+      return data;
+    }
+
+    function changePlans(update) {
+      try {
+        const next = readPlans();
+        if (!update(next)) return false;
+        localStorage.setItem(storageKey, JSON.stringify(next));
+        personal = next;
+        return true;
+      } catch {
+        if (planner.open) planMessage.textContent = t("storageError");
+        else window.alert(t("storageError"));
+        return false;
+      }
+    }
+
+    const japanCalendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" });
+    function japanDate(offset = 0) {
+      return japanCalendar.format(new Date(Date.now() + offset * 86400000));
+    }
+
+    function isSingleDay() {
+      return state.timeframe === "today" || state.timeframe === "tomorrow";
+    }
+
+    function skiBadge(r) {
+      const reported = state.statuses[r.id];
+      const status = ["open", "partial", "closed", "suspended"].includes(reported) ? reported : "unknown";
+      return `<span class="ski-status ${status}">${t("ski_" + status)}</span>`;
+    }
+
+    function heart(r) {
+      const saved = personal.saved.includes(r.id);
+      return `<button type="button" class="heart" data-heart="${r.id}" aria-pressed="${saved}" aria-label="${t(saved ? "unsave" : "saveResort")} · ${getResortTitle(r)}">${saved ? "♥" : "♡"}</button>`;
+    }
+
+    function updateHearts() {
+      document.getElementById("saved-count").textContent = personal.saved.length || "";
+      document.querySelectorAll("[data-heart]").forEach(button => {
+        const r = state.allResorts.find(item => item.id === button.dataset.heart);
+        const saved = personal.saved.includes(r.id);
+        button.textContent = saved ? "♥" : "♡";
+        button.setAttribute("aria-pressed", String(saved));
+        button.setAttribute("aria-label", t(saved ? "unsave" : "saveResort") + " · " + getResortTitle(r));
+      });
+    }
+
+    function resortLine(r, trip = null) {
+      const line = document.createElement("div");
+      line.className = "trip-line";
+      const dateIndex = trip ? state.allDates.indexOf(trip.date) : -1;
+      const snow = trip ? r.raw_all_17d_cm[dateIndex] : getWindowSnow(r);
+      const label = trip ? t("planSnow") : getWindowTitleShort();
+      const forecast = snow == null ? t("noForecast") : label + " · " + fmtSnow(snow);
+      line.innerHTML = `${heart(r)}
+        <button class="trip-name" data-visit="${r.id}">${getResortTitle(r)}
+          <small>${getPrefName(r.pref, r.pref_ja)} · ${forecast}</small>
+        </button>
+        ${trip ? "" : skiBadge(r)}
+        <div class="trip-actions">
+          ${trip ? `<button class="icon-btn" data-edit>${t("planEdit")}</button>
+            <button class="icon-btn trip-remove" data-remove>${t("planRemove")}</button>`
+          : `<button class="icon-btn primary-outline" data-plan="${r.id}">+ ${t("navTrip")}</button>`}
+        </div>`;
+      if (trip) {
+        if (trip.notes) {
+          const note = document.createElement("div");
+          note.className = "plan-note";
+          note.textContent = trip.notes;
+          line.append(note);
+        }
+        line.querySelector("[data-edit]").onclick = () => fillPlan(r.id, trip);
+        line.querySelector("[data-remove]").onclick = () => {
+          if (!confirm(`${t("removePrompt")} ${trip.date} · ${getResortTitle(r)}`)) return;
+          if (changePlans(data => {
+            data.trips = data.trips.filter(item => item.id !== trip.id);
+            return true;
+          })) {
+            if (editing?.id === trip.id) fillPlan();
+            renderPlans();
+          }
+        };
+      }
+      return line;
+    }
+
+    function renderHomeRanking() {
+      const list = document.getElementById("home-top");
+      const scope = getActiveMapScope();
+      const pool = scope ? scope.resorts : state.resorts;
+      const top = [...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a)).slice(0, 10);
+      document.getElementById("home-period").textContent =
+        [scope?.labelDisplay, getWindowTitleShort(), getSourceShort(state.weatherSource)].filter(Boolean).join(" · ");
+      list.replaceChildren();
+      top.forEach((resort, index) => {
+        const line = resortLine(resort);
+        const rank = document.createElement("span");
+        rank.className = "rank-badge rank-" + (index < 3 ? index + 1 : "other");
+        rank.textContent = index + 1;
+        line.prepend(rank);
+        list.append(line);
+      });
+      if (!top.length) list.textContent = t("noneOpen");
+    }
+
+    function renderQuickSearch() {
+      const box = document.getElementById("quick-results");
+      const query = quickSearch.value.trim().toLowerCase();
+      box.replaceChildren();
+      box.hidden = !query;
+      if (!query) return;
+      const matches = state.resorts.filter(r => matchesResort(r, query));
+      for (const r of matches) box.append(resortLine(r));
+      if (!matches.length) box.textContent = t("noMatches");
+    }
+
+    function renderPlans() {
+      const list = document.getElementById("plan-list");
+      list.replaceChildren();
+      if (panel === "saved") {
+        const saved = state.allResorts.filter(r => personal.saved.includes(r.id));
+        saved.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+        for (const r of saved) list.append(resortLine(r));
+        if (!saved.length) list.textContent = t("emptySaved");
+        return;
+      }
+      const today = japanDate();
+      const trips = [...personal.trips].sort((a, b) => a.date.localeCompare(b.date));
+      const history = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = t("history");
+      history.append(summary);
+      let lastDate = "";
+      for (const trip of trips) {
+        const r = state.allResorts.find(item => item.id === trip.resort);
+        if (!r) continue;
+        const target = trip.date < today ? history : list;
+        if (lastDate !== trip.date) {
+          const heading = document.createElement("h3");
+          heading.className = "plan-date";
+          heading.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {
+            year: "numeric", month: "short", day: "numeric", weekday: "short", timeZone: "Asia/Tokyo"
+          }).format(new Date(trip.date + "T00:00:00+09:00"));
+          target.append(heading);
+          lastDate = trip.date;
+        }
+        target.append(resortLine(r, trip));
+      }
+      if (!list.children.length) list.textContent = t("emptyTrip");
+      if (history.children.length > 1) list.append(history);
+    }
+
+    function fillPlan(id = "", trip = null) {
+      editing = trip;
+      planMessage.textContent = "";
+      planDate.value = trip?.date || japanDate();
+      planResort.value = id;
+      planNotes.value = trip?.notes || "";
+      document.getElementById("plan-submit").textContent = t(trip ? "saveChanges" : "addTrip");
+      document.getElementById("plan-cancel").classList.toggle("hidden", !trip);
+      planner.scrollTop = 0;
+    }
+
+    function openPlanner(mode, id = "") {
+      panel = mode;
+      document.getElementById("plan-title").textContent = t(mode === "trip" ? "navTrip" : "navSaved");
+      planForm.classList.toggle("hidden", mode !== "trip");
+      planResort.replaceChildren(new Option(t("chooseResort"), ""));
+      const groups = new Map();
+      for (const r of state.allResorts) {
+        if (!groups.has(r.pref)) {
+          const group = document.createElement("optgroup");
+          group.label = getPrefName(r.pref, r.pref_ja);
+          groups.set(r.pref, group);
+          planResort.append(group);
+        }
+        groups.get(r.pref).append(new Option(getResortTitle(r), r.id));
+      }
+      fillPlan(id);
+      renderPlans();
+      if (!planner.open) planner.showModal();
+      planner.scrollTop = 0;
+      if (id) planDate.focus();
+    }
+
+    planForm.onsubmit = event => {
+      event.preventDefault();
+      const resort = planResort.value;
+      const date = planDate.value;
+      const ok = changePlans(data => {
+        if (data.trips.some(item => item.date === date && item.resort === resort && item.id !== editing?.id)) {
+          planMessage.textContent = t("duplicateTrip");
+          return false;
+        }
+        if (editing && !data.trips.some(item => item.id === editing.id && item.date === editing.date &&
+            item.resort === editing.resort && item.notes === editing.notes)) {
+          planMessage.textContent = t("changedTrip");
+          return false;
+        }
+        const trip = { id: editing?.id || crypto.getRandomValues(new Uint32Array(4)).join("-"), date, resort, notes: planNotes.value.trim() };
+        data.trips = data.trips.filter(item => item.id !== trip.id);
+        data.trips.push(trip);
+        return true;
+      });
+      if (ok) {
+        fillPlan();
+        planDate.value = date;
+        renderPlans();
+      }
+    };
+    document.getElementById("plan-close").onclick = () => planner.close();
+    document.getElementById("plan-cancel").onclick = () => fillPlan();
+    quickSearch.oninput = renderQuickSearch;
+    document.getElementById("source-toggle").onclick = event => {
+      const button = event.currentTarget;
+      button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+    };
+    document.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const { heart: id, panel: mode, plan, visit, view } = button.dataset;
+      if (id) {
+        event.stopPropagation();
+        if (changePlans(data => {
+          if (data.saved.includes(id)) data.saved = data.saved.filter(item => item !== id);
+          else data.saved.push(id);
+          return true;
+        })) {
+          updateHearts();
+          if (planner.open && panel === "saved") renderPlans();
+        }
+      } else if (mode || plan) {
+        openPlanner(mode || "trip", plan);
+      } else if (visit) {
+        planner.close();
+        quickSearch.value = "";
+        renderQuickSearch();
+        if (state.openOnly && !state.openIds.has(visit)) setOpeningFilter(false);
+        state.view = "explorer";
+        syncViewTabs();
+        const r = state.allResorts.find(item => item.id === visit);
+        state.selectedId = visit;
+        selectPrefecture(r.pref, false);
+        selectResort(visit, true);
+      } else if (view) {
+        document.getElementById("tab-" + view).click();
+        document.getElementById("view-" + view).scrollIntoView({ block: "start" });
+      }
+    }, true);
+
+    function syncPlans() {
+      try { personal = readPlans(); } catch { return; }
+      updateHearts();
+      if (planner.open) renderPlans();
+    }
+    window.addEventListener("storage", event => {
+      if (!event.key || event.key === storageKey) syncPlans();
+    });
+    syncPlans();
+
+    // Keep relative dates and the upcoming trip list aligned with midnight in Japan.
+    function scheduleNewDay() {
+      const midnight = Date.parse(japanDate(1) + "T00:00:00+09:00");
+      setTimeout(() => {
+        renderAll(false);
+        scheduleNewDay();
+      }, midnight - Date.now() + 100);
+    }
+    scheduleNewDay();
 
     // Bind Event Listeners
     document.querySelectorAll("#resort-filter button").forEach(button => {
@@ -9687,6 +10256,13 @@
         if (state.mapAnim.active) stopMapAnim(true, false);
         const nextTf = btn.getAttribute("data-tf");
         state.timeframe = nextTf;
+        if (isSingleDay()) {
+          state.posterMode = "day";
+          state.sortBy = "active_window";
+          document.getElementById("sort-select").value = state.sortBy;
+        } else if (state.posterMode === "day") {
+          state.posterMode = nextTf === "past72" ? "past72" : "7day";
+        }
         state.windowMode = "all_active";
         if (nextTf === "forecast14") {
           state.detailChartMode = "extended14";
@@ -9851,7 +10427,7 @@
       const lines = [
         title, subtitle, "",
         ...top10.map((r, i) => {
-          const val = mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
+          const val = mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
             : mode === "7day" ? fmtSnow(r.total_7d_cm)
             : mode === "past72" ? fmtSnow(r.past_72h_cm)
             : mode === "peak" ? fmtSnow(r.peak_day_cm)
@@ -9885,6 +10461,7 @@
 
     // Keyboard shortcuts: Escape closes modal / exits playback / zooms out; Space/Arrows control active map playback
     document.addEventListener("keydown", ev => {
+      if (planner.open) return;
       const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
       const isFormEl = tag === "input" || tag === "textarea" || tag === "select" || tag === "button";
       if (ev.key === "Escape") {
