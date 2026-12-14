@@ -717,11 +717,37 @@
     .pref-shape.no-resorts {
       cursor: default;
     }
-    #saved-pin-key:not([hidden]) {
+    .map-tools {
+      display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between;
+      padding:5px 10px; gap:5px; border-bottom:1px solid var(--border);
+    }
+    #map-magnification {
+      display:flex; align-items:center; background:var(--surface);
+      border:1px solid var(--border); border-radius:10px; margin-left:auto;
+    }
+    #map-magnification button {
+      display:grid; place-items:center; width:40px; height:38px; font-size:21px;
+      color:var(--text); border-radius:9px; touch-action:manipulation;
+    }
+    #map-magnification button:disabled { opacity:.35; cursor:default; }
+    #map-magnification button:enabled:hover { color:var(--accent); background:var(--surface-elevated); }
+    #map-magnification output { min-width:52px; text-align:center; font-size:12px; font-weight:700; }
+    #map-magnification #zoomReset { border-left:1px solid var(--border); border-radius:0 9px 9px 0; }
+    .map-stage { touch-action:pan-y; user-select:none; }
+    .map-stage.magnified { touch-action:none; cursor:grab; }
+    .map-stage.moving, .map-stage.moving * { cursor:grabbing; }
+    .map-stage.moving .map-tooltip { display:none; }
+    .map-stage.magnified .pref-shape { cursor:grab; filter:none; }
+    .map-stage:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+    .zoom-tip { font-size:11px; color:var(--text-muted); flex:1; }
+    @media (min-width: 481px) { .zoom-tip { display:none; } }
+    @media (max-width: 480px) { #saved-pin-key { width:100%; justify-content:center; } }
+    #saved-pin-key {
       display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px;
-      padding:4px 12px; font-size:12px; color:var(--text-secondary);
+      padding:3px 0; font-size:12px; color:var(--text-secondary);
     }
     #saved-pin-key span { display:inline-flex; align-items:center; gap:5px; }
+    .leaflet-marker-icon.personal-pin { display:grid; place-items:center; }
     .map-pin {
       cursor: pointer;
       pointer-events: auto;
@@ -3133,9 +3159,22 @@
             </div>
           </details>
 
-          <div id="saved-pin-key" hidden></div>
+          <div class="map-tools">
+            <div id="saved-pin-key"></div>
+            <span class="zoom-tip" data-i18n="zoomTip"></span>
+            <div id="map-magnification">
+              <button id="zoomOut" type="button" disabled>−</button>
+              <output class="num">1×</output>
+              <button id="zoomIn" type="button">+</button>
+              <button id="zoomReset" type="button" disabled>
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8V3m0 5h5M3 8a7.4 7.4 0 1 1 1 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
           <!-- SVG Map Canvas + Live Snow-Windy Atmospheric Layer -->
-          <div class="map-stage" id="map-stage">
+          <div class="map-stage" id="map-stage" tabindex="0" role="group">
             <div class="map-overlay-top-left" id="map-back-wrap"></div>
 
             <!-- Floating Live Playback HUD (Top-Right, shown only during playback/scrubbing) -->
@@ -4570,6 +4609,7 @@
       trayRankBy: "snow",          // "snow" | "size" for unfolded resort tray
       trayTopN: 10,                // default Top 10 in unfolded tray (draggable 5..N)
       trayShowAll: false,          // true when showing all resorts in unfolded tray
+      homeViewBox: [...ZOOM_PRESETS.all],
       currentViewBox: [...ZOOM_PRESETS.all],
       targetViewBox: [...ZOOM_PRESETS.all],
       zoomAnimId: null,
@@ -4614,6 +4654,12 @@
         navSaved: "Favourites",
         navMatrix: "Matrix",
         navTrip: "My trips",
+        pinBoth: "Both",
+        zoomIn: "Zoom in",
+        zoomOut: "Zoom out",
+        zoomReset: "Reset map view",
+        zoomTip: "Pinch to zoom, then drag to pan",
+        zoomKeys: "Map. Use + or − to zoom, arrow keys to pan and 0 to reset.",
         planClose: "Close",
         localNote: "Trips and favourites are saved in this browser only.",
         planDate: "Ski date (JST)",
@@ -4860,6 +4906,12 @@
         navSaved: "お気に入り",
         navMatrix: "一覧表",
         navTrip: "旅程表",
+        pinBoth: "両方",
+        zoomIn: "拡大",
+        zoomOut: "縮小",
+        zoomReset: "表示をリセット",
+        zoomTip: "ピンチで拡大、ドラッグで移動",
+        zoomKeys: "地図。＋と−で拡大・縮小、矢印キーで移動、0でリセット。",
         planClose: "閉じる",
         localNote: "旅程とお気に入りはこのブラウザにのみ保存されます。",
         planDate: "滑走日（日本時間）",
@@ -5106,6 +5158,12 @@
         navSaved: "收藏",
         navMatrix: "預報表",
         navTrip: "行程表",
+        pinBoth: "兩者都有",
+        zoomIn: "放大",
+        zoomOut: "縮小",
+        zoomReset: "重設地圖視角",
+        zoomTip: "雙指縮放，放大後拖動地圖",
+        zoomKeys: "地圖。按 + 或 − 縮放，方向鍵移動，0 重設。",
         planClose: "關閉",
         localNote: "行程及收藏只會儲存在此瀏覽器。",
         planDate: "滑雪日期（日本時間）",
@@ -5342,6 +5400,14 @@
         btn.setAttribute("aria-pressed", String(active));
       });
       document.getElementById("source-toggle").setAttribute("aria-label", t("settings"));
+      mapStage.setAttribute("aria-label", t("zoomKeys"));
+      for (const btn of mapZoom.querySelectorAll("button")) {
+        btn.title = t(btn.id);
+        btn.setAttribute("aria-label", btn.title);
+      }
+      // Keep the key independent of saved places so toggling a pin never shifts the map.
+      document.getElementById("saved-pin-key").innerHTML = ["saved", "trip", "both"]
+        .map(kind => `<span>${pinIcon(kind, 18)}${kind === "both" ? t("pinBoth") : pinLabel(kind)}</span>`).join("");
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         const val = t(key);
@@ -5393,7 +5459,7 @@
     function projectLonLat(lon, lat) {
       const x = MAP_PROJ.offX + (lon - MAP_PROJ.minLon) * MAP_PROJ.cosLat * MAP_PROJ.scale;
       const y = MAP_PROJ.offY + (MAP_PROJ.maxLat - lat) * MAP_PROJ.scale;
-      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+      return [x, y];
     }
 
     function parseDateInfo(iso) {
@@ -5782,14 +5848,164 @@
       return computeMultiPrefViewBox([prefEn]);
     }
 
+    // A manual zoom is relative to the current national, regional or prefecture view.
+    const mapStage = document.getElementById("map-stage");
+    const mapSvg = document.getElementById("japan-map-svg");
+    const mapPins = document.getElementById("japan-map-pins-svg");
+    const mapZoom = document.getElementById("map-magnification");
+    const zoomLevel = () => state.homeViewBox[2] / state.targetViewBox[2];
+    const zoomLimit = () => Math.floor(state.homeViewBox[2] / 2);
+
+    function updateZoomControls() {
+      const level = zoomLevel();
+      mapStage.classList.toggle("magnified", level > 1);
+      mapZoom.querySelector("output").textContent = Number(level.toFixed(1)) + "×";
+      document.getElementById("zoomIn").disabled = level >= zoomLimit() - 1e-8;
+      document.getElementById("zoomOut").disabled = level <= 1;
+      document.getElementById("zoomReset").disabled = level <= 1;
+    }
+
+    function setMapBox(box) {
+      state.currentViewBox = box;
+      const value = box.join(" ");
+      mapSvg.setAttribute("viewBox", value);
+      mapPins.setAttribute("viewBox", value);
+      if (state.mapAnim.active && state.mapAnim.windy) markWindyDirty(true);
+    }
+
+    function mapPoint(x, y) {
+      return new DOMPoint(x, y).matrixTransform(mapSvg.getScreenCTM().inverse());
+    }
+
+    // Keep the point under the pointer or pinch midpoint stationary while scaling.
+    function moveMap(level, anchor, offsetX = 0, offsetY = 0) {
+      if (state.zoomAnimId) {
+        cancelAnimationFrame(state.zoomAnimId);
+        state.zoomAnimId = null;
+      }
+      const [x, y, w, h] = state.homeViewBox;
+      level = Math.max(1, Math.min(zoomLimit(), level));
+      const width = w / level, height = h / level;
+      const left = Math.max(x, Math.min(x+w-width, anchor.x - width*(0.5+offsetX)));
+      const top = Math.max(y, Math.min(y+h-height, anchor.y - height*(0.5+offsetY)));
+      state.targetViewBox = level === 1 ? [...state.homeViewBox] : [left, top, width, height];
+      setMapBox(state.targetViewBox);
+      updateZoomControls();
+      document.getElementById("map-tooltip").classList.add("hidden");
+    }
+
+    function zoomBy(factor) {
+      const [x,y,w,h] = state.targetViewBox;
+      let center = {x:x+w/2, y:y+h/2};
+      const selected = state.resorts.find(r => r.id === state.selectedId);
+      if (selected && factor > 1 && zoomLevel() === 1) {
+        const [sx,sy] = projectLonLat(selected.lon, selected.lat);
+        if (sx >= x && sx <= x+w && sy >= y && sy <= y+h) center = {x:sx, y:sy};
+      }
+      moveMap(zoomLevel() * factor, center);
+      renderJapanMap(false);
+    }
+    document.getElementById("zoomIn").onclick = () => zoomBy(2);
+    document.getElementById("zoomOut").onclick = () => zoomBy(0.5);
+    document.getElementById("zoomReset").onclick = () => zoomBy(0);
+
+    mapStage.addEventListener("keydown", e => {
+      if (e.target !== mapStage || e.ctrlKey || e.metaKey) return;
+      const factors = {"+":2, "=":2, "-":0.5, "0":0, Escape:0};
+      const arrows = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
+      if (Object.hasOwn(factors,e.key)) zoomBy(factors[e.key]);
+      else if (Object.hasOwn(arrows,e.key) && zoomLevel()>1) {
+        const [dx,dy] = arrows[e.key], [x,y,w,h] = state.targetViewBox;
+        moveMap(zoomLevel(), {x:x+w*(0.5+dx*0.2),y:y+h*(0.5+dy*0.2)});
+        renderJapanMap(false);
+      } else return;
+      e.preventDefault();
+    });
+
+    // Leave ordinary page scrolling alone until the map is focused or enlarged.
+    let wheelEnd;
+    mapStage.addEventListener("wheel", e => {
+      if (e.ctrlKey || e.metaKey || !e.deltaY || state.zoomAnimId) return;
+      if (zoomLevel() === 1 && document.activeElement !== mapStage && !e.shiftKey) return;
+      e.preventDefault();
+      const point = mapPoint(e.clientX,e.clientY);
+      const [x,y,w,h] = state.targetViewBox;
+      const delta = e.deltaY * (e.deltaMode ? 16 : 1);
+      moveMap(zoomLevel()*Math.exp(-Math.sign(delta)*Math.min(0.5,Math.abs(delta)*0.003)),
+        point, (point.x-x)/w-0.5, (point.y-y)/h-0.5);
+      clearTimeout(wheelEnd);
+      wheelEnd = setTimeout(() => renderJapanMap(false), 90);
+    }, {passive:false});
+
+    let gesture = null;
+    let dragged = false;
+    function beginGesture(a,b=a) {
+      const x = (a.clientX+b.clientX)/2, y = (a.clientY+b.clientY)/2;
+      gesture = {x,y, anchor:mapPoint(x,y), level:zoomLevel(),
+        span:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+    }
+    function trackGesture(a,b=a) {
+      const x = (a.clientX+b.clientX)/2, y = (a.clientY+b.clientY)/2;
+      if (!dragged && a===b && Math.hypot(x-gesture.x,y-gesture.y)<4) return;
+      dragged = true;
+      mapStage.classList.add("moving");
+      const span = Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+      const [vx,vy,w,h] = state.currentViewBox;
+      const point = mapPoint(x,y);
+      moveMap(gesture.level*span/gesture.span,gesture.anchor,(point.x-vx)/w-0.5,(point.y-vy)/h-0.5);
+    }
+    function endGesture() {
+      gesture = null;
+      mapStage.classList.remove("moving");
+      if (dragged) renderJapanMap(false);
+    }
+    mapStage.addEventListener("click", e => {
+      if (dragged && e.detail) { e.stopPropagation(); e.preventDefault(); }
+    },true);
+    mapStage.addEventListener("pointerdown", e => {
+      if (e.pointerType==="touch") return;
+      dragged = false;
+      if (e.button===0 && zoomLevel()>1 && !state.zoomAnimId && !e.target.closest("button")) beginGesture(e);
+    });
+    mapStage.addEventListener("pointermove", e => {
+      if (!gesture || e.pointerType==="touch") return;
+      if (!e.buttons) return endGesture();
+      trackGesture(e);
+      if (dragged && !mapStage.hasPointerCapture(e.pointerId)) mapStage.setPointerCapture(e.pointerId);
+    });
+    for (const name of ["pointerup","pointercancel","pointerleave"]) {
+      mapStage.addEventListener(name, e => {
+        if (gesture && e.pointerType!=="touch") endGesture();
+      });
+    }
+    mapStage.addEventListener("touchstart", e => {
+      if (e.touches.length===1) dragged = false;
+      if (state.zoomAnimId || e.target.closest("button")) return;
+      if (e.touches.length===2) e.preventDefault();
+      if (e.touches.length===2 || zoomLevel()>1) beginGesture(e.touches[0],e.touches[1]);
+    }, {passive:false});
+    mapStage.addEventListener("touchmove", e => {
+      if (!gesture) return;
+      e.preventDefault();
+      trackGesture(e.touches[0],e.touches[1]);
+    }, {passive:false});
+    mapStage.addEventListener("touchend", e => {
+      if (!gesture) return;
+      if (e.touches.length===1 && zoomLevel()>1) beginGesture(e.touches[0]);
+      else endGesture();
+    });
+    mapStage.addEventListener("touchcancel", endGesture);
+
     function animateViewBox(targetVb) {
-      const svg = document.getElementById("japan-map-svg");
-      const pinsSvg = document.getElementById("japan-map-pins-svg");
-      if (!svg) return;
+      clearTimeout(wheelEnd);
+      gesture = null;
+      mapStage.classList.remove("moving");
+      state.homeViewBox = [...targetVb];
       if (state.zoomAnimId) cancelAnimationFrame(state.zoomAnimId);
 
       const startVb = [...state.currentViewBox];
       state.targetViewBox = [...targetVb];
+      updateZoomControls();
       const duration = 380;
       const startTime = performance.now();
 
@@ -5797,11 +6013,7 @@
         const t = Math.min(1, (now - startTime) / duration);
         const e = 1 - Math.pow(1 - t, 3);
         const cur = startVb.map((v, i) => v + (targetVb[i] - v) * e);
-        state.currentViewBox = cur;
-        const vbStr = cur.map(n => n.toFixed(2)).join(" ");
-        svg.setAttribute("viewBox", vbStr);
-        if (pinsSvg) pinsSvg.setAttribute("viewBox", vbStr);
-        if (state.mapAnim.active && state.mapAnim.windy) markWindyDirty(true);
+        setMapBox(cur);
         if (t < 1) {
           state.zoomAnimId = requestAnimationFrame(step);
         } else {
@@ -7546,13 +7758,13 @@
 
     // Shared artwork for the forecast SVG, its key and Leaflet.
     function pinShape(kind, fill) {
-      const star = "M0 -12 L3.6 -4 12 -3 6 3 7.5 11 0 7 -7.5 11 -6 3 -12 -3 -3.6 -4Z";
-      const flag = "M-9 12 V-11 H11 V5 H-6 V12Z";
+      const star = "M0 -12 L3.6 -4 12 -3 6 3 7.5 12 0 7 -7.5 12 -6 3 -12 -3 -3.6 -4Z";
+      const flag = "M-10 12 V-12 H10 V5 H-7 V12Z";
       const path = kind === "saved" ? star : flag;
       return `<g stroke-linejoin="round">
         <path d="${path}" stroke="#fff" stroke-width="4"/>
         <path d="${path}" stroke="#102942" stroke-width="1.7" fill="${fill}"/>
-        ${kind === "both" ? `<path d="${star}" transform="translate(1 -3) scale(.52)" fill="#ffda51" stroke="#102942" stroke-width="2"/>` : ""}
+        ${kind === "both" ? `<path d="${star}" transform="translate(0 -3.5) scale(.52)" fill="#ffda51" stroke="#102942" stroke-width="2"/>` : ""}
       </g>`;
     }
 
@@ -7560,19 +7772,46 @@
       return `<svg width="${size}" height="${size}" viewBox="-15 -15 30 30" aria-hidden="true">${pinShape(kind, selected ? "#f59e0b" : "#38bdf8")}</svg>`;
     }
 
+    // At close range, put names next to the pins instead of drawing lines to offscreen resorts.
+    function magnifiedLabels(items) {
+      const scale = mapSvg.getScreenCTM()?.a;
+      if (!scale) return "";
+      const [vx, vy, vw, vh] = state.targetViewBox;
+      const width = mapSvg.clientWidth, height = mapSvg.clientHeight;
+      const pins = items.map(({r,x,y,radius}) => ({
+        r, x:(x-vx-vw/2)*scale+width/2, y:(y-vy-vh/2)*scale+height/2,
+        gap:Math.max(10, radius*scale + (r.id === state.selectedId ? 10 : 5))
+      })).filter(p => p.x>=0 && p.y>=0 && p.x<=width && p.y<=height);
+      const taken = pins.map(({x,y,gap}) => [x-gap, y-gap, x+gap, y+gap]);
+      taken.push([0,height-46,250,height], [0,0,175,50]);
+      if (state.mapAnim.active) taken.push([width-200,0,width,96]);
+      const labels = [];
+      for (const {r,x,y,gap} of pins.reverse()) {
+        const name = shortResortMapName(r);
+        const w = Array.from(name).reduce((sum,c) => sum+(c.charCodeAt(0)>255 ? 12 : 8), 6);
+        const positions = [[x+gap,y],[x-gap-w,y],[x-w/2,y-gap-10],[x-w/2,y+gap+10]];
+        for (const [left,mid] of positions) {
+          if (left<2 || left+w>width-2 || mid<12 || mid>height-12) continue;
+          if (taken.some(([l,t,r,b]) => left<r && left+w>l && mid-10<b && mid+10>t)) continue;
+          taken.push([left,mid-10,left+w,mid+10]);
+          labels.push(`<text class="map-label-group" data-map-id="${r.id}" x="${left+3}" y="${mid+4}"
+            font-size="11" font-weight="700" fill="var(--text)" stroke="var(--map-halo)"
+            stroke-width="3" stroke-linejoin="round" paint-order="stroke">${name}</text>`);
+          break;
+        }
+      }
+      return `<g transform="translate(${vx+vw/2} ${vy+vh/2}) scale(${1/scale}) translate(${-width/2} ${-height/2})">${labels.join("")}</g>`;
+    }
+
     function renderJapanMap(applyViewBoxDirectly = true) {
       const svg = document.getElementById("japan-map-svg");
       const pinsSvg = document.getElementById("japan-map-pins-svg");
       const vb = state.targetViewBox;
-      if (applyViewBoxDirectly) {
-        state.currentViewBox = [...vb];
-        const vbStr = vb.map(n => n.toFixed(2)).join(" ");
-        svg.setAttribute("viewBox", vbStr);
-        if (pinsSvg) pinsSvg.setAttribute("viewBox", vbStr);
-      }
-
+      if (applyViewBoxDirectly) setMapBox([...vb]);
       const activeScope = getActiveMapScope();
-      const zoomScale = Math.max(0.14, Math.min(1.0, vb[2] / 435));
+      const level = zoomLevel();
+      const baseScale = Math.max(0.14, Math.min(1, state.homeViewBox[2] / 435));
+      const zoomScale = baseScale / level;
       const skiPrefs = getSkiPrefectures();
       const skiPrefMap = new Map(skiPrefs.map(p => [p.en, p]));
       const filteredIds = new Set(getFilteredResorts().map(r => r.id));
@@ -7927,8 +8166,8 @@
       }
 
       // 1) Draw all 46 Prefecture Polygons
-      const strokeW = (0.9 * zoomScale).toFixed(2);
-      const activeStrokeW = (2.0 * zoomScale).toFixed(2);
+      const strokeW = (0.9 * zoomScale).toFixed(5);
+      const activeStrokeW = (2.0 * zoomScale).toFixed(5);
 
       // Render non-selected first, active scope prefectures last so crisp borders sit on top
       const sortedPrefs = [...JAPAN_PREFECTURES].sort((a, b) => {
@@ -7981,8 +8220,8 @@
       // 2) Subtle Prefecture / Region Watermarks
       let prefLabelsHtml = "";
       if (!activeScope) {
-        const labelFont = (10 * zoomScale).toFixed(1);
-        const haloW = (2.6 * zoomScale).toFixed(1);
+        const labelFont = (10 * zoomScale).toFixed(4);
+        const haloW = (2.6 * zoomScale).toFixed(4);
         const regionalMarkers = [
           { txt: state.lang === "en" ? "Hokkaido" : "北海道", x: 472, y: 122 },
           { txt: state.lang === "en" ? "Tohoku" : state.lang === "zh" ? "東北" : "東北", x: 438, y: 230 },
@@ -8001,7 +8240,7 @@
       } else if (activeScope.kind === "pref") {
         const p = PREF_BY_EN[activeScope.id];
         if (p) {
-          const wmFont = (15 * zoomScale).toFixed(1);
+          const wmFont = (15 * zoomScale).toFixed(4);
           prefLabelsHtml = `
             <text x="${p.c[0]}" y="${p.c[1]}" font-size="${wmFont}" font-weight="800"
               fill="${tone}" opacity="0.14" text-anchor="middle" style="pointer-events:none;">
@@ -8010,7 +8249,7 @@
           `;
         }
       } else {
-        const wmFont = (11 * zoomScale).toFixed(1);
+        const wmFont = (11 * zoomScale).toFixed(4);
         prefLabelsHtml = activeScope.prefNames.map(pEn => {
           const p = PREF_BY_EN[pEn];
           if (!p) return "";
@@ -8055,11 +8294,6 @@
       const savedPins = personalPins();
       const visibleResorts = rankedPool.filter((r, i) =>
         i < effectiveLimit || r.id === state.selectedId || savedPins.has(r.id));
-      const key = document.getElementById("saved-pin-key");
-      const kinds = new Set(visibleResorts.map(r => savedPins.get(r.id)).filter(Boolean));
-      key.hidden = !kinds.size;
-      key.innerHTML = ["saved", "trip", "both"].filter(kind => kinds.has(kind))
-        .map(kind => `<span>${pinIcon(kind, 18)}${pinLabel(kind)}</span>`).join("");
 
       if (filterBar && sliderEl && badgeEl && allBtnEl) {
         const showFilterBar = scopeTotal > 5;
@@ -8098,45 +8332,20 @@
           getMapResortNum(a) - getMapResortNum(b);
       });
 
-      const pinScale = activeScope ? Math.max(0.26, zoomScale * 0.85) : Math.max(0.45, Math.pow(zoomScale, 0.78));
+      const basePinScale = activeScope ? Math.max(0.26, baseScale * 0.85) : Math.max(0.45, Math.pow(baseScale, 0.78));
+      const pinScale = basePinScale * Math.min(1.35, Math.sqrt(level)) / level;
       const pinItems = sortedPins.map(r => {
         const [x, y] = projectLonLat(r.lon, r.lat);
         const snow = getMapResortVal(r);
         const numSnow = snow === null ? 0 : snow;
         const ratio = Math.min(1, numSnow / Math.max(1, globalMax));
         const baseR = snow === null || numSnow <= 0 ? 3.5 : (4.8 + ratio * 5.8);
-        const radius = (savedPins.has(r.id) ? 14 : baseR) * pinScale;
+        const radius = (savedPins.has(r.id) ? 9 : baseR) * pinScale;
         return { r, x, y, snow, ratio, radius };
       });
 
-      // Keep nearby saved resorts individually tappable, with a line to the true location.
-      const anchors = [];
-      const occupied = [];
-      const step = 35 * pinScale;
-      const personalItems = pinItems.filter(p => savedPins.has(p.r.id))
-        .sort((a, b) => a.r.id.localeCompare(b.r.id));
-      for (const pin of personalItems) {
-        const {x, y} = pin;
-        for (let i = 0; i < 49; i++) {
-          const angle = i * Math.PI / 4;
-          const distance = Math.ceil(i / 8) * step;
-          const px = x + Math.cos(angle) * distance;
-          const py = y + Math.sin(angle) * distance;
-          const margin = step / 2;
-          if (px < vb[0]+margin || px > vb[0]+vb[2]-margin ||
-              py < vb[1]+margin || py > vb[1]+vb[3]-margin) continue;
-          if (occupied.some(p => Math.hypot(px-p.x, py-p.y) < step * .99)) continue;
-          if (i) {
-            anchors.push(`<line x1="${x}" y1="${y}" x2="${px}" y2="${py}" stroke="var(--text)" stroke-width="${pinScale * 1.5}" pointer-events="none"/>`);
-            pin.x = px;
-            pin.y = py;
-          }
-          break;
-        }
-        occupied.push(pin);
-      }
-
-      const pinsHtml = anchors.join("") + pinItems.map(({ r, x, y, snow, ratio, radius }) => {
+      // Keep pins at their projected coordinates. Only callout labels may move.
+      const pinsHtml = pinItems.map(({ r, x, y, snow, ratio, radius }) => {
         const isSel = r.id === state.selectedId;
         const isVis = filteredIds.has(r.id);
         const isMuted = snow === null || snow <= 0;
@@ -8152,10 +8361,11 @@
 
         return `
           <g class="map-pin" data-map-id="${r.id}" opacity="${opacity}">
-            ${isSel ? `<circle cx="${x}" cy="${y}" r="${ringR.toFixed(2)}" fill="none" stroke="var(--peak)" stroke-width="${(2.1 * pinScale).toFixed(2)}" />` : ""}
-            ${kind ? `<g class="map-pin-circle" data-pin="${kind}" transform="translate(${x} ${y}) scale(${radius / 12})">
-              <circle r="14" fill="transparent"/>${pinShape(kind, fill)}
-            </g>` : `<circle class="map-pin-circle" cx="${x}" cy="${y}" r="${radius.toFixed(2)}" fill="${fill}" stroke="var(--map-halo)" stroke-width="${sw.toFixed(2)}" />`}
+            ${isSel ? `<circle cx="${x}" cy="${y}" r="${ringR.toFixed(5)}" fill="none" stroke="var(--peak)" stroke-width="${(2.1 * pinScale).toFixed(5)}" />` : ""}
+            ${kind ? `<g class="map-pin-circle" data-pin="${kind}" transform="translate(${x} ${y})">
+              <circle r="${16.34 * pinScale}" fill="transparent"/>
+              <g transform="scale(${radius / 12})">${pinShape(kind, fill)}</g>
+            </g>` : `<circle class="map-pin-circle" cx="${x}" cy="${y}" r="${radius.toFixed(5)}" fill="${fill}" stroke="var(--map-halo)" stroke-width="${sw.toFixed(5)}" />`}
           </g>
         `;
       }).join("");
@@ -8163,7 +8373,9 @@
       // 4) Resort Callout Badges & Leader Lines (zero overlap, pins stay unobstructed)
       let leadersHtml = "";
       let labelsHtml = "";
-      if (activeScope) {
+      if (level > 1) {
+        labelsHtml = magnifiedLabels(pinItems);
+      } else if (activeScope) {
         const placed = placeZoomedLabels(pinItems, zoomScale, vb);
         const densityRatio = placed.length ? Math.min(1, placed[0].pillH / (18.5 * zoomScale)) : 1;
         const fontRatio = Math.max(0.42, densityRatio);
@@ -8247,6 +8459,7 @@
         const sp = skiPrefMap.get(prefEn);
 
         pathEl.addEventListener("mouseenter", ev => {
+          if (level > 1) return;
           const prefTitle = state.lang === "en" ? `${pObj.en} · ${pObj.ja}` : `${getPrefName(pObj.en, pObj.ja)} · ${pObj.en}`;
           if (sp) {
             const topR = [...sp.resorts].sort((a, b) => getMapResortNum(b) - getMapResortNum(a))[0];
@@ -8282,7 +8495,7 @@
         pathEl.addEventListener("mousemove", ev => positionTooltip(ev, tooltip, stage));
         pathEl.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
         pathEl.addEventListener("click", () => {
-          if (sp) {
+          if (sp && level === 1) {
             tooltip.classList.add("hidden");
             selectPrefecture(prefEn);
           }
@@ -10167,7 +10380,7 @@
         const kind = savedPins.get(item.id);
         const size = isSel ? 34 : 26;
         const marker = kind ? L.marker([item.lat, item.lon], {
-          icon: L.divIcon({className: "personal-pin " + kind, iconSize: [size, size], html: pinIcon(kind, size, isSel)}),
+          icon: L.divIcon({className: "personal-pin " + kind, iconSize: [size, size], html: pinIcon(kind, isSel ? 22 : 17, isSel)}),
           title: getResortTitle(item) + " · " + pinLabel(kind),
           zIndexOffset: isSel ? 1000 : 0
         }) : L.circleMarker([item.lat, item.lon], {
@@ -10466,6 +10679,14 @@
 
     function selectResort(id, scrollToDetailOnMobile = false, returnTarget = "map") {
       state.selectedId = id;
+      if (zoomLevel() > 1) {
+        const resort = state.resorts.find(item => item.id === id);
+        if (resort) {
+          const [x,y] = projectLonLat(resort.lon, resort.lat);
+          const [vx,vy,w,h] = state.targetViewBox;
+          if (x<vx || x>vx+w || y<vy || y>vy+h) moveMap(zoomLevel(), {x,y});
+        }
+      }
       state.detailReturnTarget = returnTarget === "matrix" ? "matrix" : "map";
       if (scrollToDetailOnMobile && state.view !== "explorer") {
         state.view = "explorer";
