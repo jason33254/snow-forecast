@@ -737,7 +737,16 @@
     .map-stage.magnified { touch-action:none; cursor:grab; }
     .map-stage.moving, .map-stage.moving * { cursor:grabbing; }
     .map-stage.moving .map-tooltip { display:none; }
-    .map-stage.magnified .pref-shape { cursor:grab; filter:none; }
+    .map-stage.magnified .pref-shape:not(.can-switch) { cursor:grab; filter:none; }
+    .map-stage:not(.moving) .pref-shape.can-switch { cursor:pointer; }
+    .map-stage:not(.moving) .pref-shape.can-switch:hover { opacity:1; }
+    #pref-notice {
+      position:absolute; z-index:26; bottom:10px; left:10px; right:10px; margin:auto;
+      max-width:380px; padding:10px 44px 10px 14px; border-radius:12px; font-size:13px;
+      background:var(--surface); box-shadow:var(--shadow-md); border:1px solid var(--border);
+    }
+    #pref-notice button { color:var(--accent); min-height:38px; font-weight:700; }
+    #pref-dismiss { position:absolute; right:3px; top:2px; width:38px; font-size:21px; }
     .map-stage:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
     .zoom-tip { font-size:11px; color:var(--text-muted); flex:1; }
     @media (min-width: 481px) { .zoom-tip { display:none; } }
@@ -3191,6 +3200,11 @@
               <span id="map-legend-max" class="num">25+ cm</span>
             </div>
 
+            <div id="pref-notice" hidden>
+              <div role="status"></div>
+              <button type="button" id="pref-show-all" data-i18n="allResorts"></button>
+              <button type="button" id="pref-dismiss">×</button>
+            </div>
             <!-- Floating Hover Tooltip -->
             <div id="map-tooltip" class="map-tooltip hidden"></div>
           </div>
@@ -5401,6 +5415,8 @@
       });
       document.getElementById("source-toggle").setAttribute("aria-label", t("settings"));
       mapStage.setAttribute("aria-label", t("zoomKeys"));
+      prefNotice.hidden = true;
+      document.getElementById("pref-dismiss").setAttribute("aria-label", t("planClose"));
       for (const btn of mapZoom.querySelectorAll("button")) {
         btn.title = t(btn.id);
         btn.setAttribute("aria-label", btn.title);
@@ -5853,10 +5869,19 @@
     const mapSvg = document.getElementById("japan-map-svg");
     const mapPins = document.getElementById("japan-map-pins-svg");
     const mapZoom = document.getElementById("map-magnification");
+    const prefNotice = document.getElementById("pref-notice");
+    document.getElementById("pref-dismiss").onclick = () => { prefNotice.hidden = true; };
+    document.getElementById("pref-show-all").onclick = () => {
+      const pref = prefNotice.dataset.pref;
+      prefNotice.hidden = true;
+      setOpeningFilter(false);
+      selectPrefecture(pref);
+    };
     const zoomLevel = () => state.homeViewBox[2] / state.targetViewBox[2];
     const zoomLimit = () => Math.floor(state.homeViewBox[2] / 2);
 
     function updateZoomControls() {
+      prefNotice.hidden = true;
       const level = zoomLevel();
       mapStage.classList.toggle("magnified", level > 1);
       mapZoom.querySelector("output").textContent = Number(level.toFixed(1)) + "×";
@@ -8458,8 +8483,11 @@
         const pObj = PREF_BY_EN[prefEn];
         const sp = skiPrefMap.get(prefEn);
 
+        const filtered = !sp && state.openOnly && state.allResorts.some(r => r.pref === prefEn);
+        const canSwitch = (sp || filtered) && state.selectedPref !== prefEn;
+        pathEl.classList.toggle("can-switch", Boolean(canSwitch));
         pathEl.addEventListener("mouseenter", ev => {
-          if (level > 1) return;
+          if (gesture || (level > 1 && !canSwitch)) return;
           const prefTitle = state.lang === "en" ? `${pObj.en} · ${pObj.ja}` : `${getPrefName(pObj.en, pObj.ja)} · ${pObj.en}`;
           if (sp) {
             const topR = [...sp.resorts].sort((a, b) => getMapResortNum(b) - getMapResortNum(a))[0];
@@ -8483,7 +8511,7 @@
               <div class="tt-cta">${ctaTxt}</div>
             `;
           } else {
-            const noResTxt = state.lang === "zh" ? "此都道府縣暫無追蹤滑雪場" : state.lang === "ja" ? "この都道府県には対象スキー場がありません" : "No tracked ski resorts in this prefecture";
+            const noResTxt = filtered ? emptyOpeningMessage() : state.lang === "zh" ? "此都道府縣暫無追蹤滑雪場" : state.lang === "ja" ? "この都道府県には対象スキー場がありません" : "No tracked ski resorts in this prefecture";
             tooltip.innerHTML = `
               <div class="tt-title">${prefTitle}</div>
               <div class="tt-sub" style="margin-bottom:0;">${noResTxt}</div>
@@ -8495,10 +8523,16 @@
         pathEl.addEventListener("mousemove", ev => positionTooltip(ev, tooltip, stage));
         pathEl.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
         pathEl.addEventListener("click", () => {
-          if (sp && level === 1) {
-            tooltip.classList.add("hidden");
-            selectPrefecture(prefEn);
+          if (!canSwitch) return;
+          tooltip.classList.add("hidden");
+          if (filtered) {
+            prefNotice.dataset.pref = prefEn;
+            prefNotice.querySelector('[role="status"]').textContent =
+              getPrefName(prefEn, pObj.ja) + " · " + emptyOpeningMessage();
+            prefNotice.hidden = false;
+            return;
           }
+          selectPrefecture(prefEn);
         });
       });
 
@@ -8544,6 +8578,7 @@
         el.addEventListener("click", ev => {
           ev.stopPropagation();
           tooltip.classList.add("hidden");
+          prefNotice.hidden = true;
           selectResort(rid, window.innerWidth <= 1080);
         });
       });
@@ -9541,6 +9576,7 @@
     }
 
     function setOpeningFilter(openOnly) {
+      prefNotice.hidden = true;
       state.openOnly = openOnly;
       if (!state.resorts.some(r => r.id === state.selectedId)) state.selectedId = null;
       markWindyDirty(true);
