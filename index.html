@@ -421,6 +421,11 @@
       gap: 16px;
       align-items: stretch;
     }
+    .no-resort-selected .hero-grid { grid-template-columns: 1fr; }
+    .no-resort-selected #detail-panel-desktop,
+    .no-resort-selected #resort-trail-section,
+    .no-resort-selected #resort-livecam-section { display: none; }
+
     @media (max-width: 1080px) {
       .hero-grid { grid-template-columns: 1fr; }
     }
@@ -2774,7 +2779,7 @@
     <!-- =====================================================================
          VIEW 1: INTERACTIVE PREFECTURE MAP + DETAIL + RANKING MATRIX
          ===================================================================== -->
-    <main id="view-explorer" style="display:flex; flex-direction:column; gap:16px;">
+    <main id="view-explorer" class="no-resort-selected" style="display:flex; flex-direction:column; gap:16px;">
 
       <!-- TIER 1: HERO INTERACTIVE PREFECTURE MAP (7 col) + LIVE RESORT DETAIL (5 col) -->
       <div class="hero-grid">
@@ -4141,7 +4146,7 @@
       windowMode: "all_active",    // "all_active" | "weekday" | "weekend" | "day:<i>"
       sortBy: "active_window",
       search: "",
-      selectedId: "kiroro",
+      selectedId: null,
       detailReturnTarget: "map",   // "map" | "matrix" (origin of current detail view)
       matrixScrollY: 0,            // saved scroll position when jumping from Snowfall Matrix
       detailChartMode: "snowfall", // "snowfall" | "snowpack" | "hourly72" | "extended14"
@@ -8262,7 +8267,9 @@
     }
 
     function renderDetailPanels() {
-      const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
+      const r = state.resorts.find(x => x.id === state.selectedId);
+      document.getElementById("view-explorer").classList.toggle("no-resort-selected", !r);
+      if (!r) return;
       const html = buildDetailHtml(r);
       document.getElementById("detail-panel-desktop").innerHTML = html;
       const mobDetail = document.getElementById("detail-panel-mobile");
@@ -8980,11 +8987,10 @@
       lastResortId: null
     };
 
-    function initResortTrailMap() {
+    function initResortTrailMap(r) {
       const el = document.getElementById("resort-trail-map");
       if (!el || trailMapCtrl.map || typeof L === "undefined") return;
 
-      const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
       const map = L.map(el, {
         center: [r.lat, r.lon],
         zoom: 14,
@@ -9043,7 +9049,7 @@
     }
 
     function renderResortTrailMap(forceFly = false) {
-      const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
+      const r = state.resorts.find(x => x.id === state.selectedId);
       if (!r) return;
 
       const vertDrop = Math.max(0, r.summit_m - r.base_m);
@@ -9114,7 +9120,7 @@
         return;
       }
 
-      initResortTrailMap();
+      initResortTrailMap(r);
       const map = trailMapCtrl.map;
       if (!map) return;
 
@@ -9210,7 +9216,7 @@
     const liveCamCtrl = { lastRenderKey: null, refreshTick: 0 };
 
     function renderResortLiveCams(forceRefresh = false) {
-      const r = state.resorts.find(x => x.id === state.selectedId) || state.resorts[0];
+      const r = state.resorts.find(x => x.id === state.selectedId);
       if (!r) return;
 
       if (forceRefresh) liveCamCtrl.refreshTick += 1;
