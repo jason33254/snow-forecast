@@ -2695,6 +2695,13 @@
     #plan-form :is(input,select) { display:block; margin-top:5px; width:100%; min-width:0; padding:9px; min-height:42px; border:1px solid var(--border-strong); background:var(--surface); border-radius:8px; font-size:14px; }
     [data-theme=dark] #plan-form { color-scheme:dark; }
     #plan-form .wide { grid-column:1/-1; }
+    #plan-opening:empty { display:none; }
+    .opening-caution { width:100%; background:var(--peak-soft); border-left:4px solid var(--peak);
+      padding:10px 12px; border-radius:8px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+    .opening-caution[data-status=closed], .opening-caution[data-status=suspended] { border-color:var(--danger); }
+    .opening-caution small { display:block; margin-top:3px; font-size:12px; color:var(--text-secondary); }
+    #smart-plan .opening-caution { margin:0 0 10px; }
+    #month-grid button.check-opening { border-bottom-color:var(--peak); }
     #plan-message { color:var(--danger); font-weight:600; }
     .plan-date { color:var(--accent); font-weight:700; margin:18px 0 0; font-size:14px; }
     .plan-note { flex-basis:100%; overflow-wrap:anywhere; color:var(--text-secondary); }
@@ -3474,7 +3481,8 @@
     </section>
     <form id="plan-form">
       <label><span data-i18n="planDate"></span><input type="date" id="plan-date" required max="9999-12-31"></label>
-      <label><span data-i18n="planResort"></span><select id="plan-resort" required></select></label>
+      <label><span data-i18n="planResort"></span><select id="plan-resort" required aria-describedby="plan-opening"></select></label>
+      <div class="wide" id="plan-opening" role="status" aria-live="polite" aria-atomic="true"></div>
       <label class="wide"><span data-i18n="planNotes"></span><input id="plan-notes" maxlength="300" data-i18n-placeholder="planHint"></label>
       <div class="trip-actions wide">
         <button type="button" class="icon-btn hidden" id="plan-cancel" data-i18n="planCancel"></button>
@@ -4681,6 +4689,12 @@
         ski_partial: "Partially open",
         ski_suspended: "Temporarily closed",
         ski_closed: "Closed",
+        notice_closed: "Currently closed",
+        notice_suspended: "Operations temporarily suspended",
+        notice_unknown: "Opening status unconfirmed",
+        checkOpening: "Check the resort’s official report for your ski date.",
+        saveAnyway: "Save anyway",
+        checkTrips: "Check opening status",
         ski_unknown: "Unconfirmed",
         themeLight: "Light",
         themeDark: "Dark",
@@ -4921,6 +4935,12 @@
         ski_partial: "一部滑走可",
         ski_suspended: "一時閉鎖中",
         ski_closed: "営業期間外",
+        notice_closed: "現在は営業していません",
+        notice_suspended: "現在は一時閉鎖中です",
+        notice_unknown: "営業状況を確認できません",
+        checkOpening: "滑走日の営業予定は公式サイトでご確認ください。",
+        saveAnyway: "このまま保存",
+        checkTrips: "営業状況の確認が必要です",
         ski_unknown: "未確認",
         themeLight: "ライト",
         themeDark: "ダーク",
@@ -5161,6 +5181,12 @@
         ski_partial: "部分開放",
         ski_suspended: "暫停營業",
         ski_closed: "未開放",
+        notice_closed: "目前未開放",
+        notice_suspended: "目前暫停營業",
+        notice_unknown: "暫時未能確認開放狀態",
+        checkOpening: "請查看雪場官網，確認滑雪當日會否開放。",
+        saveAnyway: "仍然儲存",
+        checkTrips: "需確認雪場開放狀態",
         ski_unknown: "未確認",
         themeLight: "淺色",
         themeDark: "深色",
@@ -5567,7 +5593,7 @@
       const today = japanDate();
       const alternate = [i-1,i+1].find(j => state.allDates[j] >= today && calmer(r,j) &&
         !personal.trips.some(trip => trip.resort === r.id && trip.date === state.allDates[j]));
-      if (!locked(date) && alternate !== undefined) {
+      if (!needsCheck(r.id) && !locked(date) && alternate !== undefined) {
         advice.insertAdjacentHTML("beforeend", `<p>${t("calmerDay")} · ${state.allDates[alternate]} · ${fmtWind(r.all_wind_kmh[alternate])}</p>`);
       }
       return advice;
@@ -10512,9 +10538,39 @@
       return state.timeframe === "today" || state.timeframe === "tomorrow";
     }
 
+    function openingStatus(id) {
+      const reported = state.statuses[id];
+      if (["open", "partial", "closed", "suspended"].includes(reported)) return reported;
+      return "unknown";
+    }
+
+    function needsCheck(id) {
+      return ["closed","suspended","unknown"].includes(openingStatus(id));
+    }
+
+    function openingCaution(r) {
+      const status = openingStatus(r.id);
+      return `<div class="opening-caution" data-status="${status}">
+        <strong>⚠ ${getResortTitle(r)} · ${t("notice_" + status)}</strong>
+        <small>${t("checkOpening")}</small></div>`;
+    }
+
+    function updatePlanOpening() {
+      const r = state.allResorts.find(item => item.id === planResort.value);
+      const upcoming = planDate.value && planDate.value >= japanDate();
+      const caution = upcoming && r && needsCheck(r.id);
+      const notice = document.getElementById("plan-opening");
+      if (caution) notice.innerHTML = openingCaution(r);
+      else if (upcoming && r) notice.innerHTML = t("planNow") + " · " + skiBadge(r);
+      else notice.replaceChildren();
+      document.getElementById("plan-submit").textContent =
+        t(caution ? "saveAnyway" : editing ? "saveChanges" : "addTrip");
+    }
+    planResort.addEventListener("change", updatePlanOpening);
+    planDate.addEventListener("input", updatePlanOpening);
+
     function skiBadge(r) {
-      const reported = state.statuses[r.id];
-      const status = ["open", "partial", "closed", "suspended"].includes(reported) ? reported : "unknown";
+      const status = openingStatus(r.id);
       return `<span class="ski-status ${status}">${t("ski_" + status)}</span>`;
     }
 
@@ -10729,9 +10785,10 @@
         line.classList.add("plan-entry");
         if (upcoming) {
           const date = trip.date;
+          if (needsCheck(r.id)) line.insertAdjacentHTML("beforeend",openingCaution(r));
           const controls = document.createElement("div");
           controls.className = "score-line";
-          controls.innerHTML = `<span>${t("scoreLabel")} ${scoreTag(skiScore(r,date))}</span>
+          controls.innerHTML = `<span>${t("scoreLabel")} ${scoreTag(needsCheck(r.id) ? null : skiScore(r,date))}</span>
             <button type="button" class="icon-btn" data-lock aria-pressed="${locked(date)}">
             ${locked(date) ? "🔒 "+t("unlockDate") : t("lockDate")}</button>`;
           controls.querySelector("button").onclick = () => {
@@ -10933,7 +10990,7 @@
         const date = trip.date, i = state.allDates.indexOf(date);
         if (!days.has(date)) days.set(date,{date, scores:[], snow:[], risk:-1});
         const d = days.get(date);
-        d.scores.push(skiScore(resort,date));
+        d.scores.push(needsCheck(resort.id) ? null : skiScore(resort,date));
         d.snow.push(i >= state.pastDays ? resort.models.consensus[i] : null);
         d.risk = Math.max(d.risk,liftRisk(resort,i));
       }
@@ -11039,7 +11096,8 @@
         const raw=JSON.stringify(snapshot);
         if (localStorage.getItem(alertKey)!==raw) localStorage.setItem(alertKey,raw);
       } catch {}
-      document.querySelectorAll('[data-panel="trip"]').forEach(btn=>btn.classList.toggle("trip-alert",alerts.length>0));
+      const pending = personal.trips.some(trip=>trip.date >= today && needsCheck(trip.resort));
+      document.querySelectorAll('[data-panel="trip"]').forEach(btn=>btn.classList.toggle("trip-alert",pending || alerts.length>0));
     }
 
     function alertCard() {
@@ -11087,6 +11145,23 @@
         </div>
         <small>${t("estimate")}</small>
         </div>${alertCard()}${editing ? "" : swapCard(swap,scored)}${preferencesHtml()}`;
+      const pending = visits.filter(v=>needsCheck(v.resort.id));
+      if (pending.length) {
+        const box = document.createElement("div");
+        box.className = "opening-caution";
+        const heading = document.createElement("strong");
+        heading.textContent = "⚠ " + t("checkTrips") + " · " + pending.length;
+        box.append(heading);
+        for (const {trip,resort} of pending) {
+          const item = document.createElement("div");
+          item.textContent = trip.date + " · " + getResortTitle(resort) + " · " + t("notice_"+openingStatus(resort.id));
+          box.append(item);
+        }
+        const hint = document.createElement("small");
+        hint.textContent = t("checkOpening");
+        box.append(hint);
+        smartBox.prepend(box);
+      }
       if (swap && !editing) {
         document.getElementById("apply-swap").onclick=()=>handleSwap(swap,true);
         document.getElementById("skip-swap").onclick=()=>handleSwap(swap,false);
@@ -11159,10 +11234,13 @@
         cell.textContent = cursor.getUTCDate();
         const day = analysis?.days.find(d=>d.date===iso);
         if (day) {
+          const pending = onDay.some(v=>needsCheck(v.resort.id));
+          cell.classList.toggle("check-opening",pending);
+          if (pending) cell.title += " · " + t("checkTrips");
           cell.dataset.tone=tone(day.score);
           const best = day===analysis.best;
           cell.classList.toggle("best-day",best);
-          cell.dataset.mark=(locked(iso)?"🔒":"")+(best?"🏆":"");
+          cell.dataset.mark=(pending?"⚠":"")+(locked(iso)?"🔒":"")+(best?"🏆":"");
           cell.title += " · " + t("scoreLabel") + " " + (day.score ?? "—") + cell.dataset.mark;
           cell.setAttribute("aria-label",cell.title);
         }
@@ -11216,6 +11294,7 @@
 
 
     function renderPlans() {
+      updatePlanOpening();
       smartBox.hidden = true;
       smartBox.replaceChildren();
       const calendar = panel === "trip" && monthView && !calendarEditing;
@@ -11289,7 +11368,7 @@
       planDate.value = trip?.date || date;
       planResort.value = id;
       planNotes.value = trip?.notes || "";
-      document.getElementById("plan-submit").textContent = t(trip ? "saveChanges" : "addTrip");
+      updatePlanOpening();
       document.getElementById("plan-cancel").classList.toggle("hidden", !trip);
       planner.scrollTop = 0;
     }
