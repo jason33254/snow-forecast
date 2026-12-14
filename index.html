@@ -336,7 +336,6 @@
       align-items: center;
       gap: 10px;
     }
-    #resort-filter button:disabled { opacity: 0.55; cursor: default; }
     .lift-warning {
       display: flex;
       align-items: baseline;
@@ -2840,7 +2839,7 @@
           <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
           <div class="seg-group" role="group" aria-labelledby="resort-filter-label" id="resort-filter">
             <button type="button" class="seg-btn active" aria-pressed="true" data-filter="all" data-i18n="allResorts">Show all resorts</button>
-            <button type="button" class="seg-btn" aria-pressed="false" data-filter="open" aria-describedby="opening-info lift-warning" disabled>
+            <button type="button" class="seg-btn" aria-pressed="false" data-filter="open" aria-describedby="opening-info lift-warning">
               <span data-i18n="openOnly">Open resorts only</span>
               <span class="num" id="open-count"></span>
             </button>
@@ -2849,6 +2848,7 @@
         <div class="timeframe-hint" id="opening-info" role="status">
           <span id="opening-note"></span>
           <a href="https://tenki.jp/season/ski/category/sliding/" target="_blank" rel="noopener">tenki.jp</a>
+          <button id="opening-retry" type="button" class="icon-btn hidden" data-i18n="openRetry">Retry</button>
         </div>
       </div>
 
@@ -3576,6 +3576,7 @@
       ["shiratori_kogen","スノーウェーブパーク白鳥高原","Snow Wave Park Shiratori Kogen","Kanto / Chubu","関東・北陸・中部","Gifu","岐阜県",35.9573,136.80509,1100,1276,1220,[[0.0,0.0,0.0,0.0,0.0,0.0,2.1,0.0,0.1,8.7,0.6,0.1,0.1,0.0,0.9,1.8,2.2],[0.0,0.0,0.0,0.0,0.0,0.0,0.9,0.0,0.0,1.9,0.0,0.0,0.3,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,9.4,0.0,0.0,0.0,0.0,1.8,0.0,3.8],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.8,0.0,0.0,0.0,0.0,3.6,0.6],[0.0,0.0,0.0,0.0,0.0,0.0,7.7,0.0,0.0,22.8,1.4,0.3,0.0,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8.0,7.0,2.0,1.0,1.0,2.0,0.0,5.0],[6.4,4.0,5.3,6.9,2.3,3.3,4.6,4.0,5.7,2.5,3.8,5.3,5.8,7.7,1.9,0.4,2.2],[2.8,-0.4,-0.4,0.4,-3.7,-4.4,-2.1,-3.8,-3.8,-1.6,-2.3,-7.5,-7.5,-3.2,-3.5,-7.2,-6.8],[8.1,11.3,8.7,13.0,8.2,7.2,21.6,20.4,10.9,7.9,6.5,8.3,5.2,10.6,9.3,12.9,10.6],[63,51,53,63,2,1,81,51,73,75,53,51,3,53,85,45,85],[100,100,91,100,8,3,100,96,61,98,79,36,11,51,73,63,61],[2240,1709,2082,2353,1259,1402,2434,1393,1548,1547,1381,1052,1114,1837,1708,1194,329]]
     ];
     // __SNOW_SNAPSHOT_END__
+    const OPENING_SNAPSHOT = {"as_of":"2026-12-14T13:05:18+09:00","resort_ids":["appi","asarigawa","dynaland","furano","grandeco","hakuba47","hakuba_goryu","hakuba_tsugaike","kamui","karuizawa","kazawa","kiroro","kurodake","marunuma","mount_racey","nayoro_piyashiri","nekoma","niseko","niseko_annupuri","niseko_hanazono","okuibuki","rokko","rusutsu","sahoro","sapporo_bankei","sapporo_kokusai","sayama","shiga_central","shiga_kogen","shiga_yakebitaiyama","shirakaba_2in1","sugadaira","teine","tengendai","tomamu","washigatake","whitepia","yeti"],"statuses":{"sapporo_kokusai":"open","niseko_annupuri":"open","tomamu":"open","mount_racey":"open","kurodake":"open","niseko_hanazono":"open","sayama":"open","marunuma":"partial","shiga_yakebitaiyama":"partial","sugadaira":"partial","hakuba_tsugaike":"partial","okuibuki":"partial","grandeco":"partial","nekoma":"partial","shiga_kogen":"partial","appi":"partial","kiroro":"partial","hakuba_goryu":"partial","dynaland":"partial","furano":"partial","rusutsu":"partial","niseko":"partial","tengendai":"partial","teine":"partial","shirakaba_2in1":"partial","kamui":"partial","asarigawa":"partial","washigatake":"partial","sahoro":"partial","whitepia":"partial","karuizawa":"partial","hakuba47":"partial","yeti":"partial","kazawa":"partial","shiga_central":"partial","rokko":"partial","nayoro_piyashiri":"partial","sapporo_bankei":"partial","kagura":"suspended","osorakan":"suspended","nozawa":"suspended","hunter_mt":"suspended","kawaba":"suspended","tambara":"suspended","zao":"suspended","geto":"suspended","yunomaru":"suspended","okutadami":"suspended","wing_hills":"suspended","yachiho":"suspended","ryuoo":"suspended","shiga_kumanoyu":"suspended","shiratori_kogen":"suspended","akita_hachimantai":"suspended"}};
 
     const REGIONS = [
       { id: "All", label: "All Japan", labelJa: "全国", labelZh: "全日本" },
@@ -4310,6 +4311,7 @@
       weatherSource: "consensus",  // "consensus" | "jma" | "ecmwf" | "gfs" | "metno"
       openOnly: false,
       openingTime: null,
+      openingLoading: false,
       openIds: new Set(),
       statuses: {},
       openResorts: [],
@@ -4408,7 +4410,9 @@
         allResorts: "Show all resorts",
         openOnly: "Open resorts only",
         openNote: "Includes partially open resorts",
+        openLoading: "Checking opening status…",
         openUnavailable: "Opening status unavailable",
+        openRetry: "Retry",
         noneOpen: "No confirmed open resorts",
         timelineLabel: "Timeline",
         tfForecast: "7-Day Forecast",
@@ -4571,7 +4575,9 @@
         allResorts: "すべて表示",
         openOnly: "営業中のみ",
         openNote: "一部滑走可を含む",
+        openLoading: "営業状況を確認中…",
         openUnavailable: "営業状況を確認できません",
+        openRetry: "再読み込み",
         noneOpen: "営業中と確認できたスキー場はありません",
         timelineLabel: "期間",
         tfForecast: "今後7日間",
@@ -4734,7 +4740,9 @@
         allResorts: "顯示全部雪場",
         openOnly: "只看已開放",
         openNote: "包括部分開放的雪場",
+        openLoading: "正在查詢雪場開放狀態…",
         openUnavailable: "暫時無法確認開放狀態",
+        openRetry: "重新載入",
         noneOpen: "暫無確認開放的雪場",
         timelineLabel: "時間區間",
         tfForecast: "未來7天預報",
@@ -5346,7 +5354,7 @@
       const scope = getActiveMapScope();
       const pool = scope ? scope.resorts : state.resorts;
       if (!pool.length) {
-        document.getElementById("kpi-strip").textContent = t("noneOpen");
+        document.getElementById("kpi-strip").textContent = emptyOpeningMessage();
         return;
       }
       const scopeLabel = scope
@@ -8689,18 +8697,28 @@
     // =========================================================================
     // 10. RENDER FILTER CONTROLS & FULL-WIDTH RANKING MATRIX TABLE
     // =========================================================================
+    function emptyOpeningMessage() {
+      if (state.openingTime) return t("noneOpen");
+      return t(state.openingLoading ? "openLoading" : "openUnavailable");
+    }
+
+    const japanDateTime = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit"
+    });
+
     function renderOpeningFilter() {
       const count = state.openResorts.length;
       const note = document.getElementById("opening-note");
       const stamp = state.openingTime;
       note.textContent = stamp
-        ? `${t(count ? "openNote" : "noneOpen")} · ${stamp.slice(0, 10)} ${stamp.slice(11, 16)} JST ·`
-        : t("openUnavailable") + " ·";
+        ? `${t(count ? "openNote" : "noneOpen")} · ${japanDateTime.format(stamp)} JST ·`
+        : emptyOpeningMessage() + " ·";
+      document.getElementById("opening-retry").classList.toggle("hidden", !!stamp || state.openingLoading);
       document.getElementById("open-count").textContent = stamp ? `(${count})` : "";
       for (const button of document.querySelectorAll("#resort-filter button")) {
         const open = button.dataset.filter === "open";
         const active = open === state.openOnly;
-        button.disabled = open && !count;
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       }
@@ -8715,29 +8733,50 @@
       else renderAll(false);
     }
 
+    let openingExpiry;
+    function applyOpeningSnapshot({ as_of, resort_ids, statuses = {} }) {
+      const timestamp = Date.parse(as_of);
+      const age = Date.now() - timestamp;
+      const remaining = 86400000 - age;
+      if (typeof as_of !== "string" || !(age >= 0 && remaining > 0) || !Array.isArray(resort_ids)) return;
+      if (state.openingTime && timestamp <= state.openingTime) return;
+
+      state.statuses = statuses || {};
+      state.openingTime = timestamp;
+      state.openIds = new Set(resort_ids);
+      state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
+      clearTimeout(openingExpiry);
+      openingExpiry = setTimeout(() => {
+        state.openingTime = null;
+        state.statuses = {};
+        state.openIds.clear();
+        state.openResorts = [];
+        setOpeningFilter(state.openOnly);
+        loadOpeningStatus();
+      }, remaining);
+    }
+
     async function loadOpeningStatus() {
+      if (state.openingLoading) return;
+      state.openingLoading = true;
+      const previous = state.openingTime;
+      if (!previous) {
+        if (state.openOnly) renderAll(false);
+        else renderOpeningFilter();
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch("data/open_resorts.json", { cache: "no-cache" });
+        const response = await fetch("data/open_resorts.json", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error(response.statusText);
-        const { as_of, resort_ids, statuses = {} } = await response.json();
-        const age = Date.now() - Date.parse(as_of);
-        const remaining = 86400000 - age;
-        if (!(age >= 0 && remaining > 0) || !Array.isArray(resort_ids)) return;
-        state.statuses = statuses;
-        state.openingTime = as_of;
-        state.openIds = new Set(resort_ids);
-        state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
-        renderAll(false);
-        setTimeout(() => {
-          state.openingTime = null;
-          state.statuses = {};
-          state.openIds.clear();
-          state.openResorts = [];
-          if (state.openOnly) setOpeningFilter(false);
-          else renderAll(false);
-        }, remaining);
+        applyOpeningSnapshot(await response.json());
       } catch (error) {
         console.warn("Resort status unavailable", error);
+      } finally {
+        clearTimeout(timeout);
+        state.openingLoading = false;
+        if (previous !== state.openingTime || (!previous && state.openOnly)) setOpeningFilter(state.openOnly);
+        else renderOpeningFilter();
       }
     }
 
@@ -8927,7 +8966,9 @@
       const maxWindowVal = Math.max(1, ...list.map(r => getWindowSnow(r)));
 
       if (!list.length) {
-        const emptyMsg = state.lang === "zh"
+        const emptyMsg = state.openOnly && !state.openResorts.length
+          ? emptyOpeningMessage()
+          : state.lang === "zh"
           ? "沒有符合篩選條件的滑雪場。"
           : state.lang === "ja"
           ? "条件に一致するスキー場がありません。"
@@ -9262,10 +9303,7 @@
           ], newMeta, state.weatherSource);
         });
 
-        const nowStr = new Intl.DateTimeFormat("sv-SE", {
-          timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
-          hour: "2-digit", minute: "2-digit"
-        }).format(new Date()) + " JST";
+        const nowStr = japanDateTime.format(new Date()) + " JST";
         state.generatedAt = nowStr;
         state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
 
@@ -10044,7 +10082,7 @@
         line.prepend(rank);
         list.append(line);
       });
-      if (!top.length) list.textContent = t("noneOpen");
+      if (!top.length) list.textContent = emptyOpeningMessage();
     }
 
     function renderQuickSearch() {
@@ -10055,7 +10093,7 @@
       if (!query) return;
       const matches = state.resorts.filter(r => matchesResort(r, query));
       for (const r of matches) box.append(resortLine(r));
-      if (!matches.length) box.textContent = t("noMatches");
+      if (!matches.length) box.textContent = state.resorts.length ? t("noMatches") : emptyOpeningMessage();
     }
 
     function renderPlans() {
@@ -10214,8 +10252,13 @@
 
     // Bind Event Listeners
     document.querySelectorAll("#resort-filter button").forEach(button => {
-      button.addEventListener("click", () => setOpeningFilter(button.dataset.filter === "open"));
+      button.addEventListener("click", () => {
+        const openOnly = button.dataset.filter === "open";
+        setOpeningFilter(openOnly);
+        if (openOnly && !state.openingTime) loadOpeningStatus();
+      });
     });
+    document.getElementById("opening-retry").addEventListener("click", loadOpeningStatus);
     document.getElementById("tab-explorer").addEventListener("click", () => {
       state.detailReturnTarget = "map";
       state.view = "explorer";
@@ -10508,6 +10551,7 @@
     })();
 
     // Initial Render
+    applyOpeningSnapshot(OPENING_SNAPSHOT);
     renderAll(true);
     syncViewTabs();
     loadMediaDirectories();

@@ -110,6 +110,23 @@ def check_condition(candidate):
         return {}
 
 
+def save_snapshot(result):
+    # Keep the standalone page usable when the separate JSON request fails.
+    page = ROOT / "index.html"
+    html = page.read_text(encoding="utf-8")
+    payload = json.dumps(result, separators=(",", ":")).replace("<", r"\u003c")
+    updated, count = re.subn(
+        r"^    const OPENING_SNAPSHOT = .*;$",
+        lambda _: f"    const OPENING_SNAPSHOT = {payload};",
+        html,
+        flags=re.MULTILINE,
+    )
+    if count != 1:
+        raise ValueError("Missing or duplicate opening snapshot in index.html")
+    (ROOT / "data/open_resorts.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    page.write_text(updated, encoding="utf-8")
+
+
 def main():
     resorts = json.loads((ROOT / "snow_data.json").read_text(encoding="utf-8"))["resorts"]
     timestamp, listings = fetch_listings()
@@ -138,7 +155,7 @@ def main():
         raise ValueError("No resort reports could be verified; keeping the previous snapshot")
     confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
     result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses}
-    (ROOT / "data/open_resorts.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    save_snapshot(result)
     print(f"Matched {len(confirmed)} resorts from {len(listings)} tenki.jp listings at {timestamp}")
 
 
