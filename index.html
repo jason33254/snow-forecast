@@ -958,6 +958,18 @@
       background: color-mix(in srgb, var(--accent) 5%, var(--surface-elevated));
       border-top-color: color-mix(in srgb, var(--accent) 32%, var(--border));
     }
+    .map-period {
+      display:flex; align-items:center; flex-wrap:wrap; width:100%; gap:5px 12px;
+    }
+    .map-period button { min-height:32px; padding:4px 11px; }
+    #map-hour-note { font-size:11px; color:var(--text-muted); line-height:1.4; }
+    #map-hour-note:empty { display:none; }
+    .map-anim-bar.hourly .map-anim-sparkline { gap:1px; }
+    .map-anim-bar.hourly .anim-spark-bar { min-width:0; }
+    .map-anim-bar.hourly .anim-spark-bar.is-current { background:var(--peak); }
+    .map-anim-bar.hourly .map-anim-timeline { flex-basis:100%; order:3; }
+    .map-anim-bar.hourly .map-anim-options { margin-left:auto; }
+    .map-anim-bar.hourly .map-anim-status { font-size:11px; }
     .map-anim-transport {
       display: flex;
       align-items: center;
@@ -1249,6 +1261,16 @@
       .hud-peak { font-size: 10px; }
     }
 
+    @media (max-width: 520px) {
+      .map-anim-bar { gap:7px 4px; }
+      .map-anim-options { display:contents; }
+      #map-anim-windy { margin-left:auto; padding-inline:5px; }
+      #map-anim-mode-switcher { display:flex; order:2; width:100%; }
+      #map-anim-mode-switcher button { flex:1; min-height:30px; padding-inline:4px; }
+      .map-anim-transport { gap:3px; }
+      .anim-play-btn { padding-inline:6px; }
+      .map-anim-slider { height:18px; }
+    }
     /* Floating Map Tooltip */
     .map-tooltip {
       position: absolute;
@@ -3209,8 +3231,15 @@
             <div id="map-tooltip" class="map-tooltip hidden"></div>
           </div>
 
-          <!-- 17-Day Interactive Snow Map Playback Bar -->
+          <!-- Map playback resolution is independent of the main forecast window. -->
           <div class="map-anim-bar" id="map-anim-bar" role="region" aria-label="17-Day Map Playback Controls">
+            <div class="map-period">
+              <div class="segmented">
+                <button type="button" class="seg-btn" id="map-days" data-i18n="mapDays" aria-pressed="true"></button>
+                <button type="button" class="seg-btn" id="map-hours" data-i18n="mapHours" aria-pressed="false"></button>
+              </div>
+              <span id="map-hour-note" role="status"></span>
+            </div>
             <div class="map-anim-transport">
               <button type="button" id="map-anim-play" class="anim-play-btn" aria-pressed="false">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
@@ -4812,6 +4841,15 @@
         animPause: "Pause",
         animTitle: "17-Day Map Playback · Press Play or drag",
         animDaily: "Daily",
+        mapDays: "Daily · 17 days",
+        mapHours: "Hourly · 72h",
+        animHour: "1h snow",
+        hourWind: "Wind",
+        prevHour: "Previous hour",
+        nextHour: "Next hour",
+        hourLoading: "Loading hourly forecast…",
+        hourError: "72h forecast unavailable. Tap Hourly to retry.",
+        hourUpdated: "Updated",
         animCum: "Accum",
         animDepth: "Depth",
         animPast: "Past",
@@ -5064,6 +5102,15 @@
         animPause: "一時停止",
         animTitle: "17日間 降雪マップ再生 · 再生またはドラッグ",
         animDaily: "日別",
+        mapDays: "日別 · 17日間",
+        mapHours: "1時間ごと · 72時間",
+        animHour: "1時間降雪",
+        hourWind: "風速",
+        prevHour: "1時間前",
+        nextHour: "1時間後",
+        hourLoading: "時間別予報を読み込み中…",
+        hourError: "72時間予報を取得できません。時間別ボタンで再試行してください。",
+        hourUpdated: "更新",
         animCum: "累積",
         animDepth: "積雪深",
         animPast: "過去",
@@ -5316,6 +5363,15 @@
         animPause: "暫停",
         animTitle: "17 天降雪動態回放 · 按播放或拖曳時間軸",
         animDaily: "單日",
+        mapDays: "每日 · 17 天",
+        mapHours: "逐小時 · 72h",
+        animHour: "每小時降雪",
+        hourWind: "風速",
+        prevHour: "上一小時",
+        nextHour: "下一小時",
+        hourLoading: "正在載入逐小時預報…",
+        hourError: "暫時未能取得完整 72 小時預報，請按「逐小時」重試。",
+        hourUpdated: "更新",
         animCum: "累積",
         animDepth: "積雪深",
         animPast: "過去",
@@ -6858,22 +6914,130 @@
     }
 
     // =========================================================================
-    // 8B. 17-DAY SNOW-WINDY ATMOSPHERIC MAP & SMOOTH PLAYBACK ENGINE
+    // 8B. HOURLY AND DAILY SNOW-WINDY ATMOSPHERIC MAP & SMOOTH PLAYBACK ENGINE
     // =========================================================================
     const MAP_ANIM_SPEEDS = [
-      { label: "0.5×", daysPerSec: 0.45 },
-      { label: "1×",   daysPerSec: 0.85 },
-      { label: "2×",   daysPerSec: 1.70 }
+      { label: "0.5×", framesPerSec: 0.45 },
+      { label: "1×",   framesPerSec: 0.85 },
+      { label: "2×",   framesPerSec: 1.70 }
     ];
 
+    // Open-Meteo snowfall at 14:00 is the total for 13:00–14:00 JST.
+    // Hourly playback is independent of the daily model and daily date indices.
+    const HOUR_MS = 3600000;
+    const MAP_HOURS = 72;
+    let mapHours = null;
+    let hourlyRequest = null;
+    let hourlyTimer;
+    const mapFrameCount = () => mapHours ? MAP_HOURS : state.allDates.length || 1;
+    const hourLabel = idx => mapHours.times[idx].slice(5).replace("-", "/").replace("T", " ");
+    const mapModeLabel = mode => mode === "depth" ? t("animDepth") :
+      mode === "cum" ? t("animCum") : t(mapHours ? "animHour" : "animDaily");
+
+    function hourlyWindow(data) {
+      const end = (Math.floor(Date.now()/HOUR_MS)+1)*HOUR_MS;
+      const start = data.time.findIndex(time => Date.parse(time+"+09:00") === end);
+      const times = data.time.slice(start, start+MAP_HOURS);
+      if (start < 0 || times.length !== MAP_HOURS ||
+          times.some((time,i) => Date.parse(time+"+09:00") !== end+i*HOUR_MS)) return null;
+      const rows = new Map();
+      const maxima = {daily:1, cum:1, depth:20};
+      for (const {id} of state.allResorts) {
+        const raw = data.resorts[id];
+        if (!raw) continue;
+        const series = key => raw[key].slice(start, start+MAP_HOURS).map(v => Number.isFinite(v) ? v : null);
+        const daily = series("snowfall");
+        const depth = series("snow_depth").map(v => v == null ? null : v*100);
+        let sum = 0;
+        const cum = daily.map(v => {
+          sum = v == null || sum == null ? null : sum+v;
+          return sum;
+        });
+        const row = {daily, depth, cum, speed:series("wind_speed_10m"), direction:series("wind_direction_10m")};
+        for (const mode of Object.keys(maxima)) {
+          for (const v of row[mode]) if (v > maxima[mode]) maxima[mode] = v;
+        }
+        rows.set(id, row);
+      }
+      return rows.size ? {times, rows, maxima, generated:data.generated_at, end} : null;
+    }
+
+    const hourlyButton = document.getElementById("map-hours");
+    const hourNote = document.getElementById("map-hour-note");
+    function clearMapHours() {
+      clearTimeout(hourlyTimer);
+      hourlyRequest?.abort();
+      hourlyRequest = null;
+      hourlyButton.disabled = false;
+      hourNote.textContent = "";
+      mapHours = null;
+    }
+
+    function setMapInterval(hours, index = null) {
+      pauseMapAnim();
+      clearMapHours();
+      mapHours = hours;
+      state.mapAnim.active = true;
+      if (hours) {
+        state.mapAnim.windy = true;
+        hourlyTimer = setTimeout(() => loadMapHours(true), Math.max(1000,hours.end-Date.now()+100));
+      }
+      state.mapAnim.frameIdx = state.mapAnim.frameFloat = index ?? getDefaultAnimStartIdx();
+      markWindyDirty(true);
+      renderJapanMap(false);
+    }
+
+    async function loadMapHours(rollover = false) {
+      if (hourlyRequest || (mapHours && !rollover)) return;
+      const request = new AbortController();
+      hourlyRequest = request;
+      hourlyButton.disabled = true;
+      hourNote.textContent = t("hourLoading");
+      const timeout = setTimeout(() => request.abort(), 15000);
+      let hours;
+      try {
+        const res = await fetch("data/windy_hourly.json", {cache:"no-cache",signal:request.signal});
+        if (!res.ok) throw new Error(res.status);
+        hours = hourlyWindow(await res.json());
+      } catch (error) {
+        console.warn("Hourly map unavailable",error);
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (hourlyRequest !== request) return;
+      hourlyRequest = null;
+      hourlyButton.disabled = false;
+      if (!hours) {
+        if (rollover) setMapInterval(null);
+        hourNote.textContent = t("hourError");
+        return;
+      }
+      const resume = state.mapAnim.playing;
+      const offset = rollover && mapHours ? Math.max(0,(hours.end-mapHours.end)/HOUR_MS) : 0;
+      const index = rollover ? Math.max(0,getMapAnimFrameIdx()-offset) : 0;
+      setMapInterval(hours,index);
+      if (resume) startMapAnim();
+    }
+    hourlyButton.onclick = () => loadMapHours();
+    document.getElementById("map-days").onclick = () => setMapInterval(null);
+
+    function hourWindText(resort, idx) {
+      const row = mapHours.rows.get(resort.id);
+      const bearing = row?.direction[idx];
+      const arrow = Number.isFinite(bearing) && row.speed[idx] > 0
+        ? "↓↙←↖↑↗→↘"[Math.round(bearing/45)%8] : "";
+      return arrow+" "+fmtWind(row?.speed[idx]);
+    }
+
     function getDefaultAnimStartIdx() {
+      if (mapHours) return 0;
       const total = Math.max(1, state.allDates.length);
       if (state.timeframe === "past72" || state.timeframe === "combined") return 0;
       return Math.min(total - 1, state.pastDays || 0);
     }
 
     function getMapAnimFrameIdx() {
-      const maxIdx = Math.max(0, state.allDates.length - 1);
+      const maxIdx = mapFrameCount() - 1;
       return Math.max(0, Math.min(maxIdx, state.mapAnim.frameIdx || 0));
     }
 
@@ -6883,6 +7047,7 @@
       }
       const idx = frameIdxOverride !== null ? frameIdxOverride : getMapAnimFrameIdx();
       const mode = modeOverride || state.mapAnim.mode || "daily";
+      if (mapHours) return mapHours.rows.get(r.id)?.[mode][idx] ?? null;
       if (mode === "depth") {
         const arr = r.all_daily_depth_cm || [];
         const v = arr[idx];
@@ -6918,6 +7083,7 @@
     }
 
     function getMapResortValInterp(r, frameFloat, mode) {
+      if (mapHours) return getMapResortVal(r, Math.floor(frameFloat), mode);
       const total = Math.max(1, state.allDates.length);
       const clamped = Math.max(0, Math.min(total - 1, frameFloat));
       const i0 = Math.floor(clamped);
@@ -6961,6 +7127,11 @@
       if (state.mapAnim.active && state.mapAnim.mode === "depth") {
         return fmtDepth(v, showUnit);
       }
+      if (mapHours) {
+        const value = state.unit === "imperial" ? v/2.54 : v;
+        const unit = state.unit === "imperial" ? " in" : " cm";
+        return String(Number(value.toFixed(2))) + (showUnit ? unit : "");
+      }
       return fmtSnow(v, showUnit);
     }
 
@@ -6969,6 +7140,7 @@
         return Math.max(1, ...state.resorts.map(r => getWindowSnow(r)));
       }
       const mode = state.mapAnim.mode || "daily";
+      if (mapHours) return mapHours.maxima[mode];
       if (mode === "depth") {
         let mx = 20;
         for (const r of state.resorts) {
@@ -7000,12 +7172,13 @@
       if (!state.mapAnim.active) return activeToneVar();
       const idx = getMapAnimFrameIdx();
       if (state.mapAnim.mode === "depth") return "var(--success)";
-      if (idx < state.pastDays) return "var(--past)";
+      if (!mapHours && idx < state.pastDays) return "var(--past)";
       if (state.mapAnim.mode === "cum") return "var(--combined)";
       return "var(--accent)";
     }
 
     function getAnimPhaseMeta(idx) {
+      if (mapHours) return {kind:"forecast", label:"+"+(idx+1)+"h", tone:"var(--accent)"};
       const pDays = state.pastDays || 3;
       const delta = idx - pDays;
       if (delta < 0) {
@@ -7022,9 +7195,8 @@
       const idx = getMapAnimFrameIdx();
       const d = state.allDates[idx];
       const info = d ? parseDateInfo(d) : null;
-      const modeLbl = state.mapAnim.mode === "depth" ? t("animDepth")
-        : state.mapAnim.mode === "cum" ? t("animCum")
-        : t("animDaily");
+      const modeLbl = mapModeLabel(state.mapAnim.mode);
+      if (mapHours) return modeLbl + " · " + hourLabel(idx);
       if (!info) return modeLbl;
       if (state.mapAnim.mode === "cum") {
         const startIdx = idx < state.pastDays ? 0 : state.pastDays;
@@ -7117,6 +7289,8 @@
       dpr: 1,
       snowGrid: new Float32Array(WINDY_GRID_W * WINDY_GRID_H),
       windGrid: new Float32Array(WINDY_GRID_W * WINDY_GRID_H),
+      windX: new Float32Array(WINDY_GRID_W * WINDY_GRID_H),
+      windY: new Float32Array(WINDY_GRID_W * WINDY_GRID_H),
       heatCanvas: null,
       heatCtx: null,
       heatImg: null,
@@ -7129,9 +7303,10 @@
     };
 
     function ensureWindyResortCoords() {
-      if (windyCtrl.resortSvgCoords && windyCtrl.resortSvgCoords.length === state.resorts.length) {
+      if (windyCtrl.coordSource === state.resorts) {
         return windyCtrl.resortSvgCoords;
       }
+      windyCtrl.coordSource = state.resorts;
       windyCtrl.resortSvgCoords = state.resorts.map(r => projectLonLat(r.lon, r.lat));
       return windyCtrl.resortSvgCoords;
     }
@@ -7180,6 +7355,10 @@
       const size = gw * gh;
       const sumSnow = new Float32Array(size);
       const sumWind = new Float32Array(size);
+      if (mapHours) {
+        windyCtrl.windX.fill(0);
+        windyCtrl.windY.fill(0);
+      }
       const sumW = new Float32Array(size);
       const maxInfluence = new Float32Array(size);
 
@@ -7210,8 +7389,16 @@
         }
         const rawV = getMapResortValInterp(r, frameF, mode);
         const normSnow = rawV === null ? 0 : Math.min(1, Math.max(0, rawV * scaleInv));
-        const windKmh = getMapResortWindInterp(r, frameF);
-        const normWind = Math.min(1.5, Math.max(0.35, windKmh / 24));
+        const hour = mapHours?.rows.get(r.id);
+        const speed = hour?.speed[Math.floor(frameF)];
+        const bearing = hour?.direction[Math.floor(frameF)];
+        const hasWind = Number.isFinite(speed) && Number.isFinite(bearing);
+        if (mapHours && rawV === null && !hasWind) continue;
+        // Meteorological bearings are measured FROM north. Canvas Y increases southward.
+        const angle = hasWind ? bearing * Math.PI / 180 : 0;
+        const vx = hasWind ? -Math.sin(angle) * speed : 0;
+        const vy = hasWind ? Math.cos(angle) * speed : 0;
+        const normWind = mapHours ? 0 : Math.min(1.5, Math.max(0.35, getMapResortWindInterp(r, frameF) / 24));
 
         const gcx = px * pxToGx;
         const gcy = py * pyToGy;
@@ -7232,8 +7419,14 @@
             if (d2 > 4.2) continue;
             const wt = Math.exp(-d2);
             const idx = rowOff + gx;
+            if (mapHours && hasWind) {
+              windyCtrl.windX[idx] += vx * wt;
+              windyCtrl.windY[idx] += vy * wt;
+              sumWind[idx] += wt;
+            }
+            if (mapHours && rawV === null) continue;
             sumSnow[idx] += normSnow * wt;
-            sumWind[idx] += normWind * wt;
+            if (!mapHours) sumWind[idx] += normWind * wt;
             sumW[idx] += wt;
             if (wt > maxInfluence[idx]) maxInfluence[idx] = wt;
           }
@@ -7254,6 +7447,11 @@
       const alphaScale = isLight ? 0.96 : 0.86;
 
       for (let i = 0; i < size; i++) {
+        if (mapHours) {
+          const factor = sumWind[i] > 0.02 ? 1 / (sumWind[i] * 12) : 0;
+          windyCtrl.windX[i] *= factor;
+          windyCtrl.windY[i] *= factor;
+        }
         const wSum = sumW[i];
         if (wSum > 0.02) {
           const avgSnow = sumSnow[i] / wSum;
@@ -7284,6 +7482,7 @@
       const gy = Math.max(0, Math.min(WINDY_GRID_H - 1, Math.floor((py / Math.max(1, h)) * WINDY_GRID_H)));
       const idx = gy * WINDY_GRID_W + gx;
       const snow = windyCtrl.snowGrid[idx] || 0;
+      if (mapHours) return {vx:windyCtrl.windX[idx], vy:windyCtrl.windY[idx], snow};
       const wind = windyCtrl.windGrid[idx] || 0.65;
 
       // Synoptic Japan Winter Monsoon flow (WNW -> ESE) with organic atmospheric wave curvature
@@ -7326,8 +7525,8 @@
       // Smooth continuous timeline progression when playing
       if (state.mapAnim.playing) {
         const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
-        const total = Math.max(1, state.allDates.length);
-        let nextF = (state.mapAnim.frameFloat || 0) + dtSec * spd.daysPerSec;
+        const total = mapFrameCount();
+        let nextF = (state.mapAnim.frameFloat || 0) + dtSec * spd.framesPerSec;
         if (nextF >= total) nextF -= total;
         state.mapAnim.frameFloat = nextF;
         const nextDay = Math.min(total - 1, Math.floor(nextF));
@@ -7338,7 +7537,7 @@
           updateHudSubTime(nextF);
         }
         // Refresh continuous interpolated snowfield smoothly at ~20 Hz
-        if (ts - windyCtrl.lastFieldTs > 48) {
+        if (!mapHours && ts - windyCtrl.lastFieldTs > 48) {
           windyCtrl.dirtyField = true;
           windyCtrl.lastFieldTs = ts;
         }
@@ -7402,7 +7601,7 @@
         const ny = p.y + f.vy;
         p.age++;
 
-        if (p.age > p.maxAge || nx < -6 || nx > w + 6 || ny < -6 || ny > h + 6) {
+        if ((mapHours && !f.vx && !f.vy) || p.age > p.maxAge || nx < -6 || nx > w + 6 || ny < -6 || ny > h + 6) {
           p.x = Math.random() * w;
           p.y = Math.random() * h;
           p.age = 0;
@@ -7462,7 +7661,7 @@
         const f = sampleWindyField(fl.x, fl.y, w, h, timeSec);
         fl.x += f.vx * 0.65;
         fl.y += f.vy * 0.65 + 0.35;
-        if (fl.x > w + 4 || fl.y > h + 4 || fl.x < -4) {
+        if (fl.x > w + 4 || fl.y > h + 4 || fl.x < -4 || fl.y < -4) {
           fl.x = Math.random() * w;
           fl.y = Math.random() * h;
         }
@@ -7513,14 +7712,14 @@
       }
       if (!state.mapAnim.playing || state.mapAnim.windy) return;
       const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
-      const intervalMs = Math.round(1000 / spd.daysPerSec);
+      const intervalMs = Math.round(1000 / spd.framesPerSec);
       state.mapAnim.timerId = setInterval(() => {
         if (!state.mapAnim.playing || state.mapAnim.windy) {
           clearInterval(state.mapAnim.timerId);
           state.mapAnim.timerId = null;
           return;
         }
-        const total = state.allDates.length || 1;
+        const total = mapFrameCount();
         state.mapAnim.frameIdx = (getMapAnimFrameIdx() + 1) % total;
         state.mapAnim.frameFloat = state.mapAnim.frameIdx;
         renderJapanMap(false);
@@ -7568,13 +7767,16 @@
 
     function stopMapAnim(exitActive = true, rerender = true) {
       pauseMapAnim();
-      if (exitActive) state.mapAnim.active = false;
+      if (exitActive) {
+        state.mapAnim.active = false;
+        clearMapHours();
+      }
       syncWindyCanvasState();
       if (rerender) renderJapanMap(false);
     }
 
     function stepMapAnim(delta) {
-      const total = state.allDates.length || 1;
+      const total = mapFrameCount();
       pauseMapAnim();
       if (!state.mapAnim.active) {
         state.mapAnim.active = true;
@@ -7602,7 +7804,7 @@
       const exitBtn = document.getElementById("map-anim-exit");
       if (!bar || !hud || !playBtn || !slider || !sparkEl) return;
 
-      const total = state.allDates.length || 1;
+      const total = mapFrameCount();
       const idx = getMapAnimFrameIdx();
       const pDays = state.pastDays || 3;
       const isActive = state.mapAnim.active;
@@ -7611,6 +7813,22 @@
       const mode = state.mapAnim.mode || "daily";
       const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
 
+      bar.classList.toggle("hourly", !!mapHours);
+      const period = t(mapHours ? "mapHours" : "mapDays");
+      for (const el of [bar, sparkEl, slider]) el.setAttribute("aria-label", period);
+      for (const btn of [hourlyButton, document.getElementById("map-days")]) {
+        const selected = (btn === hourlyButton) === Boolean(mapHours);
+        btn.classList.toggle("active-subtle", selected);
+        btn.setAttribute("aria-pressed", String(selected));
+      }
+      for (const dir of ["prev","next"]) {
+        const btn = document.getElementById("map-anim-"+dir);
+        btn.title = t(dir+(mapHours ? "Hour" : "Day"));
+        btn.setAttribute("aria-label",btn.title);
+      }
+      if (mapHours && !hourlyRequest) {
+        hourNote.textContent = "Open-Meteo Best Match · "+t("hourUpdated")+" "+mapHours.generated.slice(5,16).replace("T"," ").replace("-","/")+" JST";
+      }
       bar.classList.toggle("is-active", isActive);
       bar.classList.toggle("is-playing", isPlaying);
 
@@ -7632,9 +7850,11 @@
       slider.min = "0";
       slider.max = String(total - 1);
       slider.value = String(isActive ? idx : getDefaultAnimStartIdx());
+      slider.setAttribute("aria-valuetext", mapHours ? hourLabel(idx)+" JST" : state.allDates[slider.value]);
 
       // Mode buttons
       document.querySelectorAll("#map-anim-mode-switcher button").forEach(b => {
+        if (b.dataset.animMode === "daily") b.textContent = mapModeLabel("daily");
         const active = b.getAttribute("data-anim-mode") === mode;
         b.className = active ? "seg-btn active-subtle" : "seg-btn";
       });
@@ -7643,7 +7863,7 @@
       if (speedBtn) speedBtn.textContent = spd.label;
       if (exitBtn) exitBtn.classList.toggle("hidden", !isActive);
 
-      // Compute 17-day storm intensity sparkline for active map scope
+      // Show the peak across the current map scope for each frame.
       const scope = getActiveMapScope();
       const pool = scope ? scope.resorts : state.resorts;
       const dayPeaks = [];
@@ -7660,15 +7880,15 @@
 
       sparkEl.style.gridTemplateColumns = `repeat(${total}, minmax(0, 1fr))`;
       sparkEl.innerHTML = dayPeaks.map((v, dIdx) => {
-        const isPast = dIdx < pDays;
-        const isToday = dIdx === pDays;
+        const isPast = !mapHours && dIdx < pDays;
+        const isToday = !mapHours && dIdx === pDays;
         const isCur = isActive && dIdx === idx;
         const isNull = v === null;
         const pct = isNull ? 18 : Math.max(12, Math.round((v / sparkMax) * 100));
         const dStr = state.allDates[dIdx] || "";
         const info = dStr ? parseDateInfo(dStr) : null;
-        const valTip = isNull ? t("animNoData") : (mode === "depth" ? fmtDepth(v) : fmtSnow(v));
-        const tip = info ? `${info.short} (${getDowLabel(info)}): ${valTip}` : valTip;
+        const valTip = isNull ? t("animNoData") : mapHours ? fmtMapVal(v) : (mode === "depth" ? fmtDepth(v) : fmtSnow(v));
+        const tip = mapHours ? hourLabel(dIdx)+" JST · "+valTip : info ? `${info.short} (${getDowLabel(info)}): ${valTip}` : valTip;
         const cls = [
           "anim-spark-bar",
           isPast ? "is-past" : "is-fcst",
@@ -7697,8 +7917,11 @@
       // Status caption row (start date · active frame / idle hint · end date)
       const firstInfo = state.allDates[0] ? parseDateInfo(state.allDates[0]) : null;
       const lastInfo = state.allDates[total - 1] ? parseDateInfo(state.allDates[total - 1]) : null;
-      const curInfo = state.allDates[idx] ? parseDateInfo(state.allDates[idx]) : null;
-      if (statusEl) {
+      const date = mapHours ? mapHours.times[idx].slice(0,10) : state.allDates[idx];
+      const curInfo = date ? parseDateInfo(date) : null;
+      if (statusEl && mapHours) {
+        statusEl.innerHTML = `<span>+1h</span><span class="anim-status-cur num">${hourLabel(idx)} JST · +${idx+1}h</span><span>+72h</span>`;
+      } else if (statusEl) {
         const startLbl = firstInfo ? firstInfo.short : "";
         const endLbl = lastInfo ? lastInfo.short : "";
         let centerHtml = "";
@@ -7725,11 +7948,12 @@
       let covHtml = "";
       const sampleR = pool[0] || state.resorts[0];
       const rawSample = sampleR && sampleR.raw_all_17d_cm ? sampleR.raw_all_17d_cm[idx] : 0;
-      const isNoData = mode === "daily" && rawSample === null;
+      const source = mapHours ? "Best Match" : getSourceShort(state.weatherSource);
+      const isNoData = mapHours ? dayPeaks[idx] == null : mode === "daily" && rawSample === null;
       if (isNoData) {
         covHtml = `<span class="hud-cov-pill is-warn">${t("animNoData")}</span>`;
       } else {
-        covHtml = `<span class="hud-cov-pill">${getSourceShort(state.weatherSource)}</span>`;
+        covHtml = `<span class="hud-cov-pill">${source}</span>`;
       }
 
       // Top resort in active scope for this exact frame
@@ -7743,14 +7967,14 @@
         }
       }
 
-      const modeLbl = mode === "depth" ? t("animDepth") : mode === "cum" ? t("animCum") : t("animDaily");
+      const modeLbl = mapModeLabel(mode);
       const peakLine = isNoData
-        ? `<div class="hud-peak is-muted">${getSourceShort(state.weatherSource)} · ${t("animNoData")}</div>`
+        ? `<div class="hud-peak is-muted">${source} · ${t("animNoData")}</div>`
         : topR
         ? `<div class="hud-peak"><span>${t("animPeak")}: ${shortResortMapName(topR)}</span> <strong class="num" style="color:${tone};">${fmtMapVal(topVal)}</strong></div>`
         : "";
 
-      const subTimeHtml = (isPlaying && windyOn)
+      const subTimeHtml = (!mapHours && isPlaying && windyOn)
         ? `<span id="hud-subtime" class="hud-subtime num">00:00</span>`
         : "";
 
@@ -7761,10 +7985,11 @@
           ${covHtml}
         </div>
         <div class="hud-date-row">
-          <span class="hud-date num">${curInfo.short} (${getDowLabel(curInfo)}) ${subTimeHtml}</span>
+          <span class="hud-date num">${mapHours ? hourLabel(idx)+" JST" : curInfo.short+" ("+getDowLabel(curInfo)+")"} ${subTimeHtml}</span>
           <span class="hud-mode-tag">${modeLbl}</span>
         </div>
         ${peakLine}
+        ${mapHours && topR ? `<div class="hud-peak">${t("hourWind")} ${hourWindText(topR,idx)}</div>` : ""}
       `;
     }
 
@@ -8556,6 +8781,7 @@
             <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
             ${savedPins.has(rid) ? `<div class="tt-sub">${pinLabel(savedPins.get(rid))}</div>` : ""}
             ${animRow}
+            ${mapHours ? `<div class="tt-row"><span class="tt-row-label">${t("hourWind")}</span><span class="tt-row-val">${hourWindText(r,getMapAnimFrameIdx())}</span></div>` : ""}
             <div class="tt-row">
               <span class="tt-row-label">${t("tfForecast")}:</span>
               <span class="tt-row-val" style="color:var(--accent);">${fmtSnow(r.total_7d_cm)}</span>
@@ -11905,7 +12131,7 @@
 
     document.querySelectorAll("#timeframe-switcher [data-tf]").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (state.mapAnim.active) stopMapAnim(true, false);
+        if (state.mapAnim.active || hourlyRequest) stopMapAnim(true, false);
         const nextTf = btn.getAttribute("data-tf");
         state.timeframe = nextTf;
         expandDates(!["today", "tomorrow", "forecast"].includes(nextTf));
@@ -11943,7 +12169,7 @@
       if (!isNaN(idx)) {
         pauseMapAnim();
         state.mapAnim.active = true;
-        const clamped = Math.max(0, Math.min(state.allDates.length - 1, idx));
+        const clamped = Math.max(0, Math.min(mapFrameCount() - 1, idx));
         state.mapAnim.frameIdx = clamped;
         state.mapAnim.frameFloat = clamped;
         markWindyDirty(true);
@@ -11977,6 +12203,7 @@
         renderJapanMap(false);
       } else {
         state.mapAnim.windy = !state.mapAnim.windy;
+        restartFallbackAnimTimer();
         markWindyDirty(true);
         renderJapanMap(false);
       }
@@ -11984,6 +12211,7 @@
 
     document.getElementById("map-anim-speed").addEventListener("click", () => {
       state.mapAnim.speedIdx = (state.mapAnim.speedIdx + 1) % MAP_ANIM_SPEEDS.length;
+      restartFallbackAnimTimer();
       renderMapAnimControls();
     });
 

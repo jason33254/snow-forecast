@@ -15,6 +15,7 @@ for 281 ski resorts across 22 Japanese prefectures from 3 independent weather pr
      - Official prefecture-level Japanese weather bulletins from 22 local JMA offices
 
 Outputs:
+  - data/windy_hourly.json: hourly Open-Meteo Best Match fields for map playback
   - snow_data.json: Full structured multi-source JSON snapshot
   - index.html: Auto-syncs the compact inline snapshot between markers if present
 """
@@ -462,7 +463,7 @@ def fetch_open_meteo_chunk(chunk):
         "longitude": lons,
         "elevation": elevs,
         "daily": "weather_code,wind_speed_10m_max,precipitation_probability_max",
-        "hourly": "snow_depth,freezing_level_height",
+        "hourly": "snow_depth,freezing_level_height,snowfall,wind_speed_10m,wind_direction_10m",
         "timezone": "Asia/Tokyo",
         "past_days": str(PAST_DAYS),
         "forecast_days": str(FORECAST_DAYS),
@@ -701,6 +702,35 @@ def sync_embedded_html(html_path, payload):
     return False
 
 
+def windy_snapshot(resorts, details, now):
+    """Keep five JST days so a rolling 72-hour window survives a delayed refresh."""
+    midnight = now.astimezone(JST).replace(hour=0, minute=0, second=0, microsecond=0)
+    times = [(midnight + timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(120)]
+    rows = {}
+    for resort, detail in zip(resorts, details, strict=True):
+        hourly = detail["hourly"]
+        timestamps = hourly["time"]
+        start = timestamps.index(times[0])
+        if timestamps[start:start + len(times)] != times:
+            raise ValueError("Incomplete hourly map timestamps for " + resort["id"])
+        row = {}
+        for key in ("snowfall", "snow_depth", "wind_speed_10m", "wind_direction_10m"):
+            values = hourly[key][start:start + len(times)]
+            if len(values) != len(times):
+                raise ValueError(f"Incomplete {key} series for {resort['id']}")
+            row[key] = values
+        rows[resort["id"]] = row
+    return {"generated_at": now.isoformat(timespec="minutes"), "time": times, "resorts": rows}
+
+
+def write_windy_snapshot(base_dir, resorts, details, now):
+    data = windy_snapshot(resorts, details, now)
+    path = os.path.join(base_dir, "data", "windy_hourly.json")
+    text = json.dumps(data, separators=(",", ":"), allow_nan=False)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text + "\n")
+
+
 def main():
     now_jst = datetime.now(JST)
 
@@ -850,6 +880,12 @@ def main():
     out_path = os.path.join(base_dir, "snow_data.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    # Keep the previous hourly file if a provider returns incomplete time series.
+    try:
+        write_windy_snapshot(base_dir, RESORTS, raw_detail, now_jst)
+    except (ValueError, KeyError, TypeError) as exc:
+        print(f"Hourly map snapshot skipped: {exc}", flush=True)
 
     synced = sync_embedded_html(os.path.join(base_dir, "index.html"), payload)
 

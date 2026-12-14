@@ -44,8 +44,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet snow_data.json index.html data/open_resorts.json; then
-            git add snow_data.json index.html data/open_resorts.json
+          if ! git diff --quiet snow_data.json index.html data/open_resorts.json data/windy_hourly.json; then
+            git add snow_data.json index.html data/open_resorts.json data/windy_hourly.json
             git commit -m "chore: refresh Open-Meteo snow forecast ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'))"
             git push
           else

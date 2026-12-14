@@ -24,6 +24,12 @@ Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan pref
 - **Kanto / Hokuriku / Chubu 関東・北陸・中部 (19 — Saitama, Shizuoka, Gunma, Tochigi, Yamanashi, Toyama, Ishikawa, Fukui, Gifu)**: Sayama Indoor Ski Resort, Snow Park Yeti, Kazawa Snow Area, Tambara Ski Park, White Pia Takasu, Wing Hills Shirotori, Snow Wave Park Shiratori Kogen, Tenjindaira, Kawaba, Marunuma Kogen, Kusatsu Onsen, Hunter Mountain Shiobara, Fujiten, Tateyama Sanroku, Hakusan Ichirino, Ski Jam Katsuyama, Takasu Snow Park, Dynaland, Washigatake
 - **Kansai / Western Japan 関西・中国 (6 — Shiga, Hyogo, Tottori, Hiroshima)**: Rokko Snow Park, Gransnow Okuibuki, Biwako Valley, Hachi / Hachikita Kogen, Daisen White Resort, Osorakan Snow Park
 
+## Windy map playback
+
+Select **Hourly · 72h** below the map to step through the next 72 hourly forecasts in Japan time. The first frame ends at the next full hour. For example, 14:00 JST shows the snowfall from 13:00 to 14:00. Accumulation sums the hourly snowfall from the start of this window. Depth shows the modeled snow depth at each timestamp.
+
+Hourly playback uses Open-Meteo Best Match at each resort’s forecast elevation regardless of the daily model selection. Wind lines interpolate the 10 m wind vectors between nearby resorts. The map loads `data/windy_hourly.json` on demand and advances the window on the hour. The scheduled refresh stores five days of hourly data to allow for delays. If a complete 72-hour window is unavailable, daily playback remains available.
+
 ## Automated Updates
 
-GitHub Actions (`.github/workflows/pages-and-refresh.yml`) runs `python3 fetch_snow_data.py` (Python 3 stdlib only) twice daily at **06:00 & 18:00 JST**, updates `snow_data.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages automatically.
+GitHub Actions (`.github/workflows/pages-and-refresh.yml`) runs `python3 fetch_snow_data.py` (Python 3 stdlib only) twice daily at **06:00 & 18:00 JST**, updates `snow_data.json`, `data/windy_hourly.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages automatically.
