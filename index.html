@@ -717,6 +717,11 @@
     .pref-shape.no-resorts {
       cursor: default;
     }
+    #saved-pin-key:not([hidden]) {
+      display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px;
+      padding:4px 12px; font-size:12px; color:var(--text-secondary);
+    }
+    #saved-pin-key span { display:inline-flex; align-items:center; gap:5px; }
     .map-pin {
       cursor: pointer;
       pointer-events: auto;
@@ -3128,6 +3133,7 @@
             </div>
           </details>
 
+          <div id="saved-pin-key" hidden></div>
           <!-- SVG Map Canvas + Live Snow-Windy Atmospheric Layer -->
           <div class="map-stage" id="map-stage">
             <div class="map-overlay-top-left" id="map-back-wrap"></div>
@@ -7525,6 +7531,35 @@
       `;
     }
 
+    function personalPins() {
+      const pins = new Map(personal.saved.map(id => [id, "saved"]));
+      for (const {resort} of personal.trips) {
+        pins.set(resort, pins.has(resort) && pins.get(resort) !== "trip" ? "both" : "trip");
+      }
+      return pins;
+    }
+
+    function pinLabel(kind) {
+      return kind === "both" ? t("navTrip") + " + " + t("navSaved")
+        : t(kind === "trip" ? "navTrip" : "navSaved");
+    }
+
+    // Shared artwork for the forecast SVG, its key and Leaflet.
+    function pinShape(kind, fill) {
+      const star = "M0 -12 L3.6 -4 12 -3 6 3 7.5 11 0 7 -7.5 11 -6 3 -12 -3 -3.6 -4Z";
+      const flag = "M-9 12 V-11 H11 V5 H-6 V12Z";
+      const path = kind === "saved" ? star : flag;
+      return `<g stroke-linejoin="round">
+        <path d="${path}" stroke="#fff" stroke-width="4"/>
+        <path d="${path}" stroke="#102942" stroke-width="1.7" fill="${fill}"/>
+        ${kind === "both" ? `<path d="${star}" transform="translate(1 -3) scale(.52)" fill="#ffda51" stroke="#102942" stroke-width="2"/>` : ""}
+      </g>`;
+    }
+
+    function pinIcon(kind, size, selected = false) {
+      return `<svg width="${size}" height="${size}" viewBox="-15 -15 30 30" aria-hidden="true">${pinShape(kind, selected ? "#f59e0b" : "#38bdf8")}</svg>`;
+    }
+
     function renderJapanMap(applyViewBoxDirectly = true) {
       const svg = document.getElementById("japan-map-svg");
       const pinsSvg = document.getElementById("japan-map-pins-svg");
@@ -8017,14 +8052,14 @@
         ? scopeTotal
         : Math.min(Math.max(5, state.mapTopN), scopeTotal);
 
-      let visibleResorts = rankedPool.slice(0, effectiveLimit);
-      // Always keep the currently selected resort visible if it belongs to the active scope
-      if (effectiveLimit < scopeTotal) {
-        const selInScope = scopePool.find(r => r.id === state.selectedId);
-        if (selInScope && !visibleResorts.some(r => r.id === selInScope.id)) {
-          visibleResorts = [...visibleResorts, selInScope];
-        }
-      }
+      const savedPins = personalPins();
+      const visibleResorts = rankedPool.filter((r, i) =>
+        i < effectiveLimit || r.id === state.selectedId || savedPins.has(r.id));
+      const key = document.getElementById("saved-pin-key");
+      const kinds = new Set(visibleResorts.map(r => savedPins.get(r.id)).filter(Boolean));
+      key.hidden = !kinds.size;
+      key.innerHTML = ["saved", "trip", "both"].filter(kind => kinds.has(kind))
+        .map(kind => `<span>${pinIcon(kind, 18)}${pinLabel(kind)}</span>`).join("");
 
       if (filterBar && sliderEl && badgeEl && allBtnEl) {
         const showFilterBar = scopeTotal > 5;
@@ -8059,7 +8094,8 @@
       const sortedPins = [...visibleResorts].sort((a, b) => {
         if (a.id === state.selectedId) return 1;
         if (b.id === state.selectedId) return -1;
-        return getMapResortNum(a) - getMapResortNum(b);
+        return Number(savedPins.has(a.id)) - Number(savedPins.has(b.id)) ||
+          getMapResortNum(a) - getMapResortNum(b);
       });
 
       const pinScale = activeScope ? Math.max(0.26, zoomScale * 0.85) : Math.max(0.45, Math.pow(zoomScale, 0.78));
@@ -8069,11 +8105,38 @@
         const numSnow = snow === null ? 0 : snow;
         const ratio = Math.min(1, numSnow / Math.max(1, globalMax));
         const baseR = snow === null || numSnow <= 0 ? 3.5 : (4.8 + ratio * 5.8);
-        const radius = baseR * pinScale;
+        const radius = (savedPins.has(r.id) ? 14 : baseR) * pinScale;
         return { r, x, y, snow, ratio, radius };
       });
 
-      const pinsHtml = pinItems.map(({ r, x, y, snow, ratio, radius }) => {
+      // Keep nearby saved resorts individually tappable, with a line to the true location.
+      const anchors = [];
+      const occupied = [];
+      const step = 35 * pinScale;
+      const personalItems = pinItems.filter(p => savedPins.has(p.r.id))
+        .sort((a, b) => a.r.id.localeCompare(b.r.id));
+      for (const pin of personalItems) {
+        const {x, y} = pin;
+        for (let i = 0; i < 49; i++) {
+          const angle = i * Math.PI / 4;
+          const distance = Math.ceil(i / 8) * step;
+          const px = x + Math.cos(angle) * distance;
+          const py = y + Math.sin(angle) * distance;
+          const margin = step / 2;
+          if (px < vb[0]+margin || px > vb[0]+vb[2]-margin ||
+              py < vb[1]+margin || py > vb[1]+vb[3]-margin) continue;
+          if (occupied.some(p => Math.hypot(px-p.x, py-p.y) < step * .99)) continue;
+          if (i) {
+            anchors.push(`<line x1="${x}" y1="${y}" x2="${px}" y2="${py}" stroke="var(--text)" stroke-width="${pinScale * 1.5}" pointer-events="none"/>`);
+            pin.x = px;
+            pin.y = py;
+          }
+          break;
+        }
+        occupied.push(pin);
+      }
+
+      const pinsHtml = anchors.join("") + pinItems.map(({ r, x, y, snow, ratio, radius }) => {
         const isSel = r.id === state.selectedId;
         const isVis = filteredIds.has(r.id);
         const isMuted = snow === null || snow <= 0;
@@ -8085,11 +8148,14 @@
           : `color-mix(in srgb, ${tone} 72%, var(--text))`;
         const sw = (isSel ? 2.0 : 1.1) * pinScale;
         const ringR = radius + 4.0 * pinScale;
+        const kind = savedPins.get(r.id);
 
         return `
           <g class="map-pin" data-map-id="${r.id}" opacity="${opacity}">
             ${isSel ? `<circle cx="${x}" cy="${y}" r="${ringR.toFixed(2)}" fill="none" stroke="var(--peak)" stroke-width="${(2.1 * pinScale).toFixed(2)}" />` : ""}
-            <circle class="map-pin-circle" cx="${x}" cy="${y}" r="${radius.toFixed(2)}" fill="${fill}" stroke="var(--map-halo)" stroke-width="${sw.toFixed(2)}" />
+            ${kind ? `<g class="map-pin-circle" data-pin="${kind}" transform="translate(${x} ${y}) scale(${radius / 12})">
+              <circle r="14" fill="transparent"/>${pinShape(kind, fill)}
+            </g>` : `<circle class="map-pin-circle" cx="${x}" cy="${y}" r="${radius.toFixed(2)}" fill="${fill}" stroke="var(--map-halo)" stroke-width="${sw.toFixed(2)}" />`}
           </g>
         `;
       }).join("");
@@ -8241,6 +8307,7 @@
           tooltip.innerHTML = `
             <div class="tt-title">${getResortTitle(r)}</div>
             <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
+            ${savedPins.has(rid) ? `<div class="tt-sub">${pinLabel(savedPins.get(rid))}</div>` : ""}
             ${animRow}
             <div class="tt-row">
               <span class="tt-row-label">${t("tfForecast")}:</span>
@@ -10093,10 +10160,17 @@
 
       // Refresh resort markers (selected resort highlighted; all nearby resorts clickable!)
       trailMapCtrl.markersLayer.clearLayers();
+      const savedPins = personalPins();
       for (const item of state.resorts) {
         const isSel = item.id === r.id;
         const itemGm = getGerendeMapInfo(item.id);
-        const marker = L.circleMarker([item.lat, item.lon], {
+        const kind = savedPins.get(item.id);
+        const size = isSel ? 34 : 26;
+        const marker = kind ? L.marker([item.lat, item.lon], {
+          icon: L.divIcon({className: "personal-pin " + kind, iconSize: [size, size], html: pinIcon(kind, size, isSel)}),
+          title: getResortTitle(item) + " · " + pinLabel(kind),
+          zIndexOffset: isSel ? 1000 : 0
+        }) : L.circleMarker([item.lat, item.lon], {
           radius: isSel ? 9 : 5.5,
           color: isSel ? "#f59e0b" : "#ffffff",
           weight: isSel ? 3 : 1.5,
@@ -10124,7 +10198,7 @@
           }
         });
         marker.addTo(trailMapCtrl.markersLayer);
-        if (isSel) {
+        if (isSel && !kind) {
           marker.bringToFront();
         }
       }
@@ -10513,13 +10587,26 @@
       return data;
     }
 
+    function applyPlans(next) {
+      const previous = personalPins();
+      personal = next;
+      const current = personalPins();
+      if (state.allResorts.length && (previous.size !== current.size ||
+          [...current].some(([id, kind]) => previous.get(id) !== kind))) {
+        requestAnimationFrame(() => {
+          renderJapanMap(false);
+          renderResortTrailMap(false);
+        });
+      }
+    }
+
     function changePlans(update) {
       try {
         const next = readPlans();
         if (!update(next)) return false;
         next.lockedDays = (next.lockedDays || []).filter(date=>next.trips.some(trip=>trip.date===date));
         localStorage.setItem(storageKey, JSON.stringify(next));
-        personal = next;
+        applyPlans(next);
         checkForecastChanges();
         return true;
       } catch {
@@ -11500,7 +11587,7 @@
     }, true);
 
     function syncPlans() {
-      try { personal = readPlans(); } catch { return; }
+      try { applyPlans(readPlans()); } catch { return; }
       updateHearts();
       if (planner.open) { checkForecastChanges(); renderPlans(); }
     }
