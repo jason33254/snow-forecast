@@ -2737,6 +2737,30 @@
       .plan-forecast strong { font-size:12px; }
       #plan-export { padding:7px 9px; }
     }
+    #plan-views { width:100%; margin-bottom:10px; }
+    #plan-views button { flex:1; min-height:36px; }
+    .month-bar { display:flex; align-items:center; gap:6px; margin:8px 0; }
+    .month-bar button { min-height:40px; min-width:40px; justify-content:center; }
+    #month-label { flex:1; text-align:center; font-size:16px; }
+    #month-prev, #month-next { font-size:22px; line-height:1; }
+    #month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+    #month-grid > span { padding:6px 0; color:var(--text-muted); font-size:12px; }
+    #month-grid button { position:relative; min-height:54px; padding:5px 2px 21px; border-radius:9px;
+      background:var(--surface-elevated); font-weight:650; font-variant-numeric:tabular-nums; }
+    #month-grid button[aria-current], #month-grid button:hover { box-shadow:inset 0 0 0 2px var(--accent); }
+    #month-grid button:has(small) { background:var(--accent-soft); color:var(--accent); }
+    #month-grid button[aria-pressed=true] { background:var(--accent); color:var(--accent-contrast); }
+    #month-grid small { position:absolute; bottom:4px; inset-inline:4px; overflow:hidden;
+      white-space:nowrap; text-overflow:ellipsis; font-size:11px; }
+    #agenda-date { flex:1; font-size:14px; }
+    #trip-calendar .month-bar:last-child { border-top:1px solid var(--border); margin-top:14px; padding-top:12px; }
+    #planner:has(#trip-calendar:not([hidden])) #plan-upcoming { margin-top:18px; }
+    @media(max-width:550px) {
+      #month-grid { gap:2px; }
+      #month-grid button { min-height:42px; padding:5px 0 12px; }
+      #month-grid small { width:6px; height:6px; margin:auto; border-radius:50%; background:currentColor; font-size:0; }
+      #month-label { font-size:14px; }
+    }
     #planner details { margin-top:20px; }
     #planner summary { cursor:pointer; color:var(--text-secondary); }
     #opening-info a { white-space:nowrap; }
@@ -2976,8 +3000,8 @@
         <div class="timeframe-left">
           <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
           <div class="seg-group" role="group" aria-labelledby="resort-filter-label" id="resort-filter">
-            <button type="button" class="seg-btn active" aria-pressed="true" data-filter="all" data-i18n="allResorts">Show all resorts</button>
-            <button type="button" class="seg-btn" aria-pressed="false" data-filter="open" aria-describedby="opening-info lift-warning">
+            <button type="button" class="seg-btn" aria-pressed="false" data-filter="all" data-i18n="allResorts">Show all resorts</button>
+            <button type="button" class="seg-btn active" aria-pressed="true" data-filter="open" aria-describedby="opening-info lift-warning">
               <span data-i18n="openOnly">Open resorts only</span>
               <span class="num" id="open-count"></span>
             </button>
@@ -3404,6 +3428,23 @@
       <button class="icon-btn" id="plan-close" data-i18n="planClose"></button>
     </div>
     <p class="trip-muted" data-i18n="localNote"></p>
+    <div id="plan-views" class="seg-group">
+      <button class="seg-btn" data-plan-view="list" data-i18n="viewList"></button>
+      <button class="seg-btn" data-plan-view="month" data-i18n="viewMonth"></button>
+    </div>
+    <section id="trip-calendar" hidden aria-labelledby="month-label">
+      <div class="month-bar">
+        <button class="icon-btn" id="month-prev">‹</button>
+        <strong id="month-label" aria-live="polite"></strong>
+        <button class="icon-btn" id="month-next">›</button>
+        <button class="icon-btn" id="month-today" data-i18n="today"></button>
+      </div>
+      <div id="month-grid"></div>
+      <div class="month-bar">
+        <strong id="agenda-date"></strong>
+        <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
+      </div>
+    </section>
     <form id="plan-form">
       <label><span data-i18n="planDate"></span><input type="date" id="plan-date" required max="9999-12-31"></label>
       <label><span data-i18n="planResort"></span><select id="plan-resort" required></select></label>
@@ -4456,7 +4497,7 @@
       generatedAt: SNAPSHOT_META.generated_at_jst || "",
       jmaBulletins: SNAPSHOT_META.jma_bulletins || {},
       weatherSource: "consensus",  // "consensus" | "jma" | "ecmwf" | "gfs" | "metno"
-      openOnly: false,
+      openOnly: true,
       openingTime: null,
       openingLoading: false,
       openIds: new Set(),
@@ -4559,6 +4600,11 @@
         planNow: "Now",
         planUpcoming: "Upcoming",
         planCalendar: "Calendar (.ics)",
+        viewList: "List",
+        viewMonth: "Calendar",
+        prevMonth: "Previous month",
+        nextMonth: "Next month",
+        emptyDay: "No visits on this day.",
         planSki: "Skiing",
         planOutside: "Outside the current forecast range",
         noForecast: "Forecast unavailable",
@@ -4745,6 +4791,11 @@
         planNow: "現在",
         planUpcoming: "今後の予定",
         planCalendar: "カレンダー (.ics)",
+        viewList: "リスト",
+        viewMonth: "カレンダー",
+        prevMonth: "前の月",
+        nextMonth: "次の月",
+        emptyDay: "この日の予定はありません。",
         planSki: "スキー",
         planOutside: "現在の予報期間外です",
         noForecast: "予報未発表",
@@ -4931,6 +4982,11 @@
         planNow: "目前",
         planUpcoming: "即將出發",
         planCalendar: "匯出日曆 (.ics)",
+        viewList: "列表",
+        viewMonth: "月曆",
+        prevMonth: "上一個月",
+        nextMonth: "下一個月",
+        emptyDay: "當日未有行程。",
         planSki: "滑雪",
         planOutside: "此日期超出目前的預報範圍",
         noForecast: "暫無預報",
@@ -10415,7 +10471,12 @@
           note.textContent = trip.notes;
           line.append(note);
         }
-        line.querySelector("[data-edit]").onclick = () => fillPlan(r.id, trip);
+        line.querySelector("[data-edit]").onclick = () => {
+          calendarEditing = monthView;
+          fillPlan(r.id, trip);
+          renderPlans();
+          planDate.focus();
+        };
         line.querySelector("[data-remove]").onclick = () => {
           if (!confirm(`${t("removePrompt")} ${trip.date} · ${getResortTitle(r)}`)) return;
           if (changePlans(data => {
@@ -10502,7 +10563,99 @@
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     }
 
+    const tripCalendar = document.getElementById("trip-calendar");
+    const planViews = document.getElementById("plan-views");
+    let monthView = false;
+    let calendarDay;
+    let calendarEditing = false;
+
+    function renderMonth(visits, today) {
+      // Use civil dates throughout, independent of the device's time zone.
+      const month = calendarDay.slice(0, 7);
+      const first = new Date(month + "-01T00:00:00Z");
+      const locale = document.documentElement.lang;
+      const format = options => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+      const weekday = format({ weekday: state.lang === "en" ? "short" : "narrow" });
+      const longDate = format({ dateStyle: "full" });
+      document.getElementById("month-label").textContent = format({ year:"numeric", month:"long" }).format(first);
+      document.getElementById("month-prev").disabled = month === "0001-01";
+      document.getElementById("month-next").disabled = month === "9999-12";
+      const grid = document.getElementById("month-grid");
+      grid.replaceChildren();
+      for (let i = 0; i < 7; i++) {
+        const label = document.createElement("span");
+        label.textContent = weekday.format(Date.UTC(2024, 0, 1 + i));
+        grid.append(label);
+      }
+      const cursor = new Date(first);
+      while (cursor.getUTCMonth() === first.getUTCMonth()) {
+        const iso = cursor.toISOString().slice(0, 10);
+        const names = visits.filter(v => v.trip.date === iso).map(v => getResortTitle(v.resort));
+        const cell = document.createElement("button");
+        cell.dataset.day = iso;
+        cell.setAttribute("aria-pressed", String(iso === calendarDay));
+        if (iso === today) cell.setAttribute("aria-current", "date");
+        cell.title = [longDate.format(cursor), ...names].join(" · ");
+        cell.setAttribute("aria-label", cell.title);
+        if (cursor.getUTCDate() === 1) cell.style.gridColumnStart = (cursor.getUTCDay() + 6) % 7 + 1;
+        cell.textContent = cursor.getUTCDate();
+        if (names.length) {
+          const tag = document.createElement("small");
+          tag.textContent = names.length > 1 ? "+" + names.length : names[0];
+          cell.append(tag);
+        }
+        grid.append(cell);
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+      document.getElementById("agenda-date").textContent = longDate.format(new Date(calendarDay + "T00:00:00Z"));
+    }
+
+    function chooseDay(date) {
+      calendarDay = date;
+      renderPlans();
+    }
+    function shiftMonth(step) {
+      const first = new Date(calendarDay.slice(0, 7) + "-01T00:00:00Z");
+      first.setUTCMonth(first.getUTCMonth() + step);
+      const last = new Date(first);
+      last.setUTCMonth(last.getUTCMonth() + 1, 0);
+      first.setUTCDate(Math.min(Number(calendarDay.slice(-2)), last.getUTCDate()));
+      chooseDay(first.toISOString().slice(0, 10));
+    }
+    document.getElementById("month-prev").onclick = () => shiftMonth(-1);
+    document.getElementById("month-next").onclick = () => shiftMonth(1);
+    document.getElementById("month-today").onclick = () => chooseDay(japanDate());
+    document.getElementById("month-grid").onclick = event => {
+      const cell = event.target.closest("[data-day]");
+      if (!cell) return;
+      chooseDay(cell.dataset.day);
+      tripCalendar.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    };
+    planViews.onclick = event => {
+      const button = event.target.closest("[data-plan-view]");
+      if (!button) return;
+      monthView = button.dataset.planView === "month";
+      renderPlans();
+    };
+    document.getElementById("agenda-add").onclick = () => {
+      calendarEditing = true;
+      fillPlan("", null, calendarDay);
+      renderPlans();
+      planResort.focus();
+    };
+
+
     function renderPlans() {
+      const calendar = panel === "trip" && monthView && !calendarEditing;
+      planViews.classList.toggle("hidden", panel !== "trip" || calendarEditing || !!editing);
+      for (const button of planViews.children) {
+        const active = (button.dataset.planView === "month") === monthView;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      tripCalendar.hidden = !calendar;
+      planForm.classList.toggle("hidden", panel !== "trip" || calendar);
+      document.getElementById("plan-cancel").classList.toggle("hidden", !editing && !calendarEditing);
       const list = document.getElementById("plan-list");
       const toolbar = document.getElementById("plan-upcoming");
       toolbar.classList.add("hidden");
@@ -10516,17 +10669,33 @@
       }
       const today = japanDate();
       const trips = [...personal.trips].sort((a, b) => a.date.localeCompare(b.date));
-      const upcoming = [];
+      const visits = trips.map(trip => ({ trip, resort:state.allResorts.find(r => r.id === trip.resort) }))
+        .filter(v => v.resort);
+      const upcoming = visits.filter(v => v.trip.date >= today);
+      if (upcoming.length && !calendarEditing) {
+        toolbar.classList.remove("hidden");
+        document.getElementById("plan-count").textContent = upcoming.length;
+        document.getElementById("plan-export").onclick = () => exportTripCalendar(upcoming);
+      }
+      if (calendarEditing) return;
+      if (calendar) {
+        renderMonth(visits, today);
+        for (const {trip, resort} of visits) {
+          if (trip.date === calendarDay) list.append(resortLine(resort, trip));
+        }
+        if (!list.children.length) list.textContent = t("emptyDay");
+        planner.append(toolbar);
+        return;
+      }
+      list.before(toolbar);
+      if (!upcoming.length) list.textContent = t("emptyTrip");
       const history = document.createElement("details");
       const summary = document.createElement("summary");
       summary.textContent = t("history");
       history.append(summary);
       let lastDate = "";
-      for (const trip of trips) {
-        const r = state.allResorts.find(item => item.id === trip.resort);
-        if (!r) continue;
+      for (const {trip, resort:r} of visits) {
         const target = trip.date < today ? history : list;
-        if (target === list) upcoming.push({ trip, resort: r });
         if (lastDate !== trip.date) {
           const heading = document.createElement("h3");
           heading.className = "plan-date";
@@ -10537,13 +10706,6 @@
           lastDate = trip.date;
         }
         target.append(resortLine(r, trip));
-      }
-      if (upcoming.length) {
-        toolbar.classList.remove("hidden");
-        document.getElementById("plan-count").textContent = upcoming.length;
-        document.getElementById("plan-export").onclick = () => exportTripCalendar(upcoming);
-      } else {
-        list.textContent = t("emptyTrip");
       }
       if (history.children.length > 1) list.append(history);
     }
@@ -10562,7 +10724,11 @@
     function openPlanner(mode, id = "", date = japanDate()) {
       panel = mode;
       document.getElementById("plan-title").textContent = t(mode === "trip" ? "navTrip" : "navSaved");
-      planForm.classList.toggle("hidden", mode !== "trip");
+      monthView = false;
+      calendarEditing = false;
+      calendarDay = date;
+      document.getElementById("month-prev").setAttribute("aria-label", t("prevMonth"));
+      document.getElementById("month-next").setAttribute("aria-label", t("nextMonth"));
       planResort.replaceChildren(new Option(t("chooseResort"), ""));
       const groups = new Map();
       for (const r of state.allResorts) {
@@ -10601,12 +10767,18 @@
         return true;
       });
       if (ok) {
+        calendarDay = date;
+        calendarEditing = false;
         fillPlan("", null, date);
         renderPlans();
       }
     };
     document.getElementById("plan-close").onclick = () => planner.close();
-    document.getElementById("plan-cancel").onclick = () => fillPlan();
+    document.getElementById("plan-cancel").onclick = () => {
+      calendarEditing = false;
+      fillPlan("", null, calendarDay);
+      renderPlans();
+    };
     quickSearch.oninput = renderQuickSearch;
     quickSearch.addEventListener("keydown", event => {
       if (event.isComposing) return;
