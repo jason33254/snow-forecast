@@ -199,7 +199,7 @@
     #source-toggle[aria-expanded=true] { border-color:var(--accent); color:var(--accent); }
     .options-row { flex-wrap:wrap; }
     #display-options { padding-bottom:10px; border-bottom:1px solid var(--border); }
-    #display-options .source-bar { border:0; padding:12px 0 6px; }
+    #source-provider-hint { padding:10px 0 4px; }
     .filter-row, .filter-context { justify-content:space-between; }
     .filter-context { flex-wrap:wrap; gap:4px; }
     .filter-row .timeframe-left { gap:8px; }
@@ -2184,49 +2184,37 @@
     .site-footer a:hover { text-decoration: underline; }
 
     /* Multi-Source Weather Switcher & Model Comparison */
-    .source-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    .model-picker { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); }
+    .model-picker select { padding:8px; border:1px solid var(--border-strong); border-radius:9px;
+      background:var(--surface); color:var(--accent); font-weight:700; cursor:pointer; min-height:38px; }
+    [data-theme=dark] .model-picker select { color-scheme:dark; }
+    @media(max-width:760px) {
+      .model-picker { width:100%; gap:5px; font-size:11px; flex-wrap:wrap; }
+      #timeframe-summary-hint { margin-right:auto; }
+      .model-picker select { max-width:46%; font-size:13px; }
     }
-    .source-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+    .detail-body .detail-head { flex-direction:column; align-items:stretch; gap:10px; }
+    .detail-body .detail-head-actions { justify-content:flex-start; }
+    .detail-body .detail-head-actions button, .detail-body .chart-header button { min-height:36px; }
+    .detail-body .metric-quad .highlight-forecast { order:-1; }
+    .model-compare-card, .bulletin-panel { border:1px solid var(--border); border-radius:12px; padding:0 12px; }
+    .model-compare-card summary, .bulletin-panel summary {
+      padding:12px 0; cursor:pointer; font-weight:700; font-size:13px; color:var(--text-secondary);
     }
-    .model-compare-card {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .model-compare-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-    .model-spread-pill {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
+    .agreement-range { display:block; margin:5px 0 0 15px; font-size:12px; font-weight:500; }
+    .agreement-grade { display:inline-block; padding:3px 8px; border-radius:7px; color:var(--text-secondary);
+      background:var(--bg-subtle); font-size:12px; font-weight:700; margin-inline:4px; }
+    .highAgreement { background:var(--accent-soft); color:var(--accent); }
+    .midAgreement { background:var(--peak-soft); }
+    .lowAgreement { color:var(--danger); }
+    .model-compare-card .model-row-btn { min-height:38px; }
+    .compare-week { margin-top:18px; text-align:center; font-size:13px; }
+    .compare-week h3 { margin:0 0 10px; font-size:14px; }
+    .compare-week div { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:6px; }
+    .compare-week button { display:grid; grid-template-columns:1fr auto 1fr; width:100%; align-items:center;
+      border-radius:8px; min-height:40px; font-variant-numeric:tabular-nums; }
+    .compare-week button:hover { background:var(--surface-hover); }
+    .compare-week button[aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
     .model-row-btn {
       width: 100%;
       display: grid;
@@ -2457,15 +2445,14 @@
     }
 
     /* Mobile Responsive Containment (prevents any control from bleeding outside cards) */
-    .timeframe-left, .source-bar, .source-left, .card-header, .map-controls, .search-sort-group, .detail-head {
+    .timeframe-left, .card-header, .map-controls, .search-sort-group, .detail-head {
       min-width: 0;
       max-width: 100%;
     }
     @media (max-width: 640px) {
       .masthead { padding: 14px 14px; gap: 11px; }
-      .source-bar { gap: 8px; padding-top: 10px; }
-      .timeframe-left, .source-left { width: 100%; gap: 6px; }
-      #timeframe-switcher, #source-switcher, #trail-layer-switcher, #map-zoom-controls {
+      .timeframe-left { width: 100%; gap: 6px; }
+      #timeframe-switcher, #trail-layer-switcher, #map-zoom-controls {
         width: 100%;
       }
       #primary-view-tabs {
@@ -2483,7 +2470,6 @@
         text-overflow: ellipsis;
       }
       #timeframe-switcher .seg-btn,
-      #source-switcher .seg-btn,
       #trail-layer-switcher .seg-btn,
       #map-zoom-controls .seg-btn {
         flex: 1 1 auto;
@@ -2780,7 +2766,6 @@
       .brand-meta { font-size:10px; white-space:nowrap; }
       .filter-row { flex-direction:column; align-items:stretch; gap:7px; }
       .filter-row .timeframe-left { width:100%; }
-      .filter-context .timeframe-hint + .timeframe-hint:not(.custom-model) { display:none; }
       #back-top { bottom:calc(78px + env(safe-area-inset-bottom)); right:12px; }
       .quick-tools { gap:7px; flex-wrap:nowrap; }
       .quick-tools .search-input { padding-left:33px; padding-right:6px; }
@@ -2857,7 +2842,6 @@
       #timeframe-switcher #more-dates ~ .seg-btn { grid-column:span 4; }
       #timeframe-switcher:not(.expanded) #more-dates ~ .seg-btn { display:none; }
       #timeframe-switcher:has(#more-dates ~ [aria-pressed=true]) #more-dates { color:var(--accent); background:var(--accent-soft); }
-      #source-switcher button { flex:1 1 auto; }
       .options-row { gap:6px; }
       #home-top .rank-badge { display:inline-flex; }
       #home-top .trip-line, #quick-results .trip-line { gap:5px; }
@@ -2963,22 +2947,9 @@
             <span id="refresh-label" data-i18n="refreshLive">Refresh Live</span>
           </button>
         </div>
-      <div class="source-bar" id="source-options">
-        <div class="source-left">
-          <span class="timeframe-label" data-i18n="weatherSourceLabel">Weather Source</span>
-          <div class="seg-group" role="tablist" aria-label="Weather data source" id="source-switcher">
-            <button type="button" data-src="consensus" class="seg-btn active" data-i18n="srcConsensus">Consensus</button>
-            <button type="button" data-src="jma" class="seg-btn" data-i18n="srcJma">JMA</button>
-            <button type="button" data-src="ecmwf" class="seg-btn" data-i18n="srcEcmwf">ECMWF</button>
-            <button type="button" data-src="gfs" class="seg-btn" data-i18n="srcGfs">NOAA GFS</button>
-            <button type="button" data-src="metno" class="seg-btn" data-i18n="srcMetno">MET Norway</button>
-          </div>
-        </div>
         <div class="timeframe-hint" id="source-provider-hint">
           4-source average: JMA MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no) + JMA Official Bulletins
         </div>
-      </div>
-
         <div class="timeframe-hint" id="date-range-label"></div>
       </div>
       <div id="refresh-status" class="status-banner hidden" role="status"></div>
@@ -3026,8 +2997,13 @@
           <a href="https://tenki.jp/season/ski/category/sliding/" target="_blank" rel="noopener">tenki.jp</a>
           <button id="opening-retry" type="button" class="icon-btn hidden" data-i18n="openRetry">Retry</button>
         </div>
-        <div class="timeframe-hint"><span id="timeframe-summary-hint"></span> · <span id="model-name"></span></div>
+        <label class="model-picker">
+          <span id="timeframe-summary-hint"></span>
+          <span data-i18n="weatherSourceLabel"></span>
+          <select id="source-switcher" aria-describedby="source-provider-hint"></select>
+        </label>
       </div>
+      <div class="timeframe-hint" id="coverage-note" role="status" hidden data-i18n="partialCoverage"></div>
       <p class="lift-warning" id="lift-warning">
         <strong aria-hidden="true">⚠</strong>
         <span data-i18n="liftWarning">Temporary lift suspensions due to strong winds or heavy snow may not appear immediately. Check the resort’s latest lift report before you go.</span>
@@ -4426,7 +4402,7 @@
             gfs: modelPack[3],
             metno: modelPack[4]
           }
-        : { consensus: modelPack, jma: modelPack, ecmwf: modelPack, gfs: modelPack, metno: modelPack };
+        : { consensus: modelPack, jma: [], ecmwf: [], gfs: [], metno: [] };
 
       const baseDepth = row[13];
       const allDepth = row[14];
@@ -4634,7 +4610,17 @@
         tfPast72: "Past 72h",
         tfCombined: "Past 3d + 7d",
         top14d: "Top 14-Day Forecast",
-        weatherSourceLabel: "Weather Source",
+        weatherSourceLabel: "Snow model",
+        agreement: "Model agreement",
+        highAgreement: "High",
+        midAgreement: "Moderate",
+        lowAgreement: "Low",
+        insufficient: "Insufficient data",
+        agreementHelp: "Only models covering the full period count. High up to {a}, moderate up to {b}, low above that. Spread measures disagreement, not forecast accuracy.",
+        partialCoverage: "Some dates have no forecast from this model. Rankings sum available days. Agreement requires full coverage.",
+        dailyCompare: "Snowfall by day",
+        bulletinTitle: "JMA forecast",
+        spread: "Spread",
         srcConsensus: "Consensus",
         srcJma: "JMA",
         srcEcmwf: "ECMWF",
@@ -4825,7 +4811,17 @@
         tfPast72: "過去72時間",
         tfCombined: "過去3日＋今後7日",
         top14d: "今後14日間 最多降雪",
-        weatherSourceLabel: "気象ソース",
+        weatherSourceLabel: "降雪モデル",
+        agreement: "モデル一致度",
+        highAgreement: "高い",
+        midAgreement: "中程度",
+        lowAgreement: "低い",
+        insufficient: "データ不足",
+        agreementHelp: "全期間のデータがあるモデルのみ対象。予測差が{a}以下で高、{b}以下で中、それ以上で低。予報精度とは異なります。",
+        partialCoverage: "一部の日に予報がありません。順位はデータがある日だけの合計で、一致度は全日分の予報があるモデルで計算します。",
+        dailyCompare: "日別降雪量",
+        bulletinTitle: "気象庁の予報",
+        spread: "予測差",
         srcConsensus: "統合平均",
         srcJma: "気象庁 JMA",
         srcEcmwf: "欧州 ECMWF",
@@ -5016,7 +5012,17 @@
         tfPast72: "過去72小時",
         tfCombined: "過去3天＋未來7天",
         top14d: "未來14天最多降雪",
-        weatherSourceLabel: "氣象來源",
+        weatherSourceLabel: "降雪模型",
+        agreement: "模型一致度",
+        highAgreement: "高",
+        midAgreement: "中",
+        lowAgreement: "低",
+        insufficient: "資料不足",
+        agreementHelp: "只計算涵蓋整段日期的模型。差距在 {a} 以內為高，至 {b} 為中，超過則為低。一致度不代表預報準確度。",
+        partialCoverage: "此模型缺少部分日期的預報。排名只累計有資料的日子，一致度只比較資料完整的模型。",
+        dailyCompare: "每日降雪量",
+        bulletinTitle: "日本氣象廳預報",
+        spread: "差距",
         srcConsensus: "綜合平均",
         srcJma: "日本氣象廳",
         srcEcmwf: "歐洲 ECMWF",
@@ -8443,6 +8449,28 @@
       `;
     }
 
+    // Compare the same dates for every model. The consensus is derived from these models.
+    function snowAgreement(r, indices) {
+      const totals = {};
+      for (const key of Object.keys(SOURCE_INFO)) {
+        const values = indices.map(i => r.models[key]?.[i]);
+        totals[key] = values.length && values.every(Number.isFinite)
+          ? Math.round(values.reduce((a, b) => a + b, 0) * 10) / 10 : null;
+      }
+      const values = ["jma", "ecmwf", "gfs", "metno"].map(k => totals[k]).filter(Number.isFinite);
+      const count = values.length;
+      const high = Math.max(1, 4 * indices.length / 7);
+      const moderate = high * 3;
+      const min = Math.min(...values), max = Math.max(...values);
+      const spread = count < 2 ? null : Math.round((max - min) * 10) / 10;
+      const grade = spread === null ? "insufficient" : spread <= high ? "highAgreement"
+        : spread <= moderate ? "midAgreement" : "lowAgreement";
+      const range = spread === null ? "—" : fmtSnow(min, false) + "–" + fmtSnow(max);
+      const badge = `<span class="agreement-grade ${grade}">${t(grade)} · ${count}/4</span>`;
+      const help = t("agreementHelp").replace("{a}", fmtSnow(high)).replace("{b}", fmtSnow(moderate));
+      return { totals, badge, range, spread, help };
+    }
+
     function buildDetailHtml(r) {
       const qual = getPowderQuality(r);
       const activeChartMode = state.detailChartMode;
@@ -8681,35 +8709,13 @@
         `;
       }
 
-      const mTotals = r.totals_7d_by_model || {};
-      const indivKeys = ["jma", "ecmwf", "gfs", "metno"];
-      const validIndivVals = indivKeys.map(k => mTotals[k]).filter(v => v !== null && v !== undefined && Number.isFinite(v));
-      const availCount = validIndivVals.length;
-      const minM = availCount ? Math.min(...validIndivVals) : 0;
-      const maxM = availCount ? Math.max(...validIndivVals) : 0;
-      const consVal = (mTotals.consensus !== null && mTotals.consensus !== undefined) ? mTotals.consensus : 0;
-      const barMax = Math.max(1, maxM, consVal);
-      const spreadDiff = Math.round((maxM - minM) * 10) / 10;
-      const countBadge = state.lang === "zh" ? `${availCount}/4 模型`
-        : state.lang === "ja" ? `${availCount}/4 モデル`
-        : `${availCount}/4 models`;
-      const noDataTxt = state.lang === "zh" ? "無資料"
-        : state.lang === "ja" ? "データなし"
-        : "No data";
-      const spreadLabel = availCount === 0
-        ? noDataTxt
-        : maxM < 1
-        ? `${countBadge} · ${state.lang === "zh" ? "無明顯降雪" : state.lang === "ja" ? "降雪ほぼなし" : "Dry consensus"}`
-        : spreadDiff <= 4
-        ? `${countBadge} · ${state.lang === "zh" ? "高度一致" : state.lang === "ja" ? "一致度高" : "High agreement"} · ${fmtSnow(minM, false)}–${fmtSnow(maxM)}`
-        : `${countBadge} · ${state.lang === "zh" ? "預測區間" : state.lang === "ja" ? "予測幅" : "Range"} · ${fmtSnow(minM, false)}–${fmtSnow(maxM)}`;
-
-      const fmtModelRowVal = (v) => {
-        if (v === null || v === undefined || !Number.isFinite(v)) return noDataTxt;
-        if (state.unit === "imperial") return `${(v / 2.54).toFixed(1)} in`;
-        return `${v.toFixed(1)} cm`;
-      };
-
+      const modelDates = isSingleDay() ? getActiveDates()
+        : state.timeframe === "forecast14" ? getForecast14Dates() : getForecastDates();
+      const agreement = snowAgreement(r, modelDates.map(date => state.allDates.indexOf(date)));
+      const mTotals = agreement.totals;
+      const barMax = Math.max(1, ...Object.values(mTotals).filter(Number.isFinite));
+      const period = modelDates.length === 1 ? modelDates[0] : modelDates[0].slice(5) + " – " + modelDates.at(-1).slice(5);
+      const activeSnow = mTotals[state.weatherSource];
       const modelRowsHtml = ["consensus", "jma", "ecmwf", "gfs", "metno"].map(k => {
         const rawVal = mTotals[k];
         const hasData = rawVal !== null && rawVal !== undefined && Number.isFinite(rawVal);
@@ -8717,9 +8723,9 @@
         const info = SOURCE_INFO[k];
         const srcLbl = getSourceLabel(k);
         const isActive = state.weatherSource === k;
-        const valDisp = fmtModelRowVal(rawVal);
+        const valDisp = hasData ? fmtSnow(rawVal) : "—";
         return `
-          <button type="button" data-pick-source="${k}" class="model-row-btn ${isActive ? "active" : ""}" ${!hasData && k !== "consensus" ? 'disabled style="opacity:0.55; cursor:not-allowed;"' : ""} title="${srcLbl}: ${valDisp}">
+          <button type="button" data-pick-source="${k}" aria-pressed="${isActive}" class="model-row-btn ${isActive ? "active" : ""}" ${!hasData && k !== "consensus" ? 'disabled style="opacity:0.55; cursor:not-allowed;"' : ""} title="${srcLbl}: ${valDisp}">
             <span class="model-row-name">${srcLbl}</span>
             <span class="model-bar-track"><span class="model-bar-fill" style="width:${pct}%; background:${info.color};"></span></span>
             <span class="model-row-val" ${!hasData ? 'style="font-style:italic; color:var(--text-muted);"' : ""}>${valDisp}</span>
@@ -8741,7 +8747,7 @@
       ` : "";
 
       const prefDisp = getPrefName(r.pref, r.pref_ja);
-      const prefBadgeTxt = state.lang === "en" ? r.pref : `${prefDisp} ${r.pref}`;
+      const prefBadgeTxt = prefDisp;
       const regObj = REGIONS.find(x => x.id === r.region);
       const regionTxt = state.lang === "en"
         ? r.region
@@ -8753,12 +8759,6 @@
         ? `今後7日 (${getSourceShort(state.weatherSource)})`
         : `7d (${getSourceShort(state.weatherSource)})`;
       const legend7dLbl = state.lang === "zh" ? "未來7天" : state.lang === "ja" ? "今後7日" : "7d";
-      const modelCompareTitle = state.lang === "zh"
-        ? "多氣象模型 7 天比較"
-        : state.lang === "ja"
-        ? "マルチ気象モデル 7日間比較"
-        : "Multi-Source 7-Day Comparison";
-
       const isFromMatrix = state.detailReturnTarget === "matrix";
       const returnBtnLabel = isFromMatrix
         ? (state.lang === "zh" ? "返回矩陣" : state.lang === "ja" ? "マトリクスへ戻る" : "Back to Matrix")
@@ -8793,7 +8793,7 @@
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   ${prefBadgeTxt}
                 </button>
-                <span class="detail-region-txt">${regionTxt}</span>
+                ${r.pref === r.region ? "" : `<span class="detail-region-txt">${regionTxt}</span>`}
               </div>
               <h3 class="detail-name-ja">${getResortTitle(r)}</h3>
               <div class="detail-name-en">${getResortSubName(r)} · ${r.base_m == null ? t("outdoorForecast") : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)}`}</div>
@@ -8817,7 +8817,7 @@
             </div>
             <div class="mini-metric ${(isSingleDay() || state.timeframe === "forecast" || state.timeframe === "forecast14") ? "highlight-forecast" : ""}">
               <div class="mini-label">${isSingleDay() ? getWindowTitleShort() : state.timeframe === "forecast14" ? (state.lang === "zh" ? `未來14天 (${getSourceShort(state.weatherSource)})` : state.lang === "ja" ? `今後14日 (${getSourceShort(state.weatherSource)})` : `14d (${getSourceShort(state.weatherSource)})`) : metric7dLbl}</div>
-              <div class="mini-val" style="color:var(--accent);">${fmtSnow(isSingleDay() ? getWindowSnow(r) : state.timeframe === "forecast14" ? r.total_14d_cm : r.total_7d_cm)}</div>
+              <div class="mini-val" style="color:var(--accent);">${activeSnow === null ? "—" : fmtSnow(activeSnow)}</div>
             </div>
             <div class="mini-metric">
               <div class="mini-label">${t("baseToPeak")}</div>
@@ -8828,6 +8828,16 @@
               <div class="mini-val">${fmtElev(r.forecast_elev_m)}</div>
             </div>
           </div>
+
+          <details class="model-compare-card">
+            <summary>
+              <span>${t("agreement")} · ${period}</span>
+              ${agreement.badge}
+              <span class="agreement-range">${agreement.range}${agreement.spread === null ? "" : " · " + t("spread") + " " + fmtSnow(agreement.spread)}</span>
+            </summary>
+            <div>${modelRowsHtml}</div>
+            <p class="trip-muted">${agreement.help}</p>
+          </details>
 
           <div>
             <div class="chart-header">
@@ -8846,18 +8856,9 @@
             ${chartSubHtml}
           </div>
 
-          <!-- Multi-Source 7-Day Weather Model Comparison -->
-          <div class="model-compare-card">
-            <div class="model-compare-head">
-              <span>${modelCompareTitle}</span>
-              <span class="model-spread-pill">${spreadLabel}</span>
-            </div>
-            <div>${modelRowsHtml}</div>
-          </div>
-
-          ${jmaDetailHtml}
-
           ${stripSectionHtml}
+
+          ${jmaDetailHtml ? `<details class="bulletin-panel"><summary>${t("bulletinTitle")}</summary>${jmaDetailHtml}</details>` : ""}
 
           <div class="detail-return-footer">
             <button type="button" class="return-map-footer-btn" data-return-map>
@@ -8873,10 +8874,15 @@
       const r = state.resorts.find(x => x.id === state.selectedId);
       document.getElementById("view-explorer").classList.toggle("no-resort-selected", !r);
       if (!r) return;
+      const desktop = document.getElementById("detail-panel-desktop");
+      const expanded = desktop.dataset.resort === r.id
+        ? [...desktop.querySelectorAll("details[open]")].map(el => el.className) : [];
+      desktop.dataset.resort = r.id;
       const html = buildDetailHtml(r);
       document.getElementById("detail-panel-desktop").innerHTML = html;
       const mobDetail = document.getElementById("detail-panel-mobile");
       if (mobDetail) mobDetail.innerHTML = html;
+      desktop.querySelectorAll("details").forEach(el => { el.open = expanded.includes(el.className); });
 
       document.querySelectorAll("[data-chart-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -8919,7 +8925,9 @@
 
       document.querySelectorAll("[data-pick-source]").forEach(btn => {
         btn.addEventListener("click", () => {
-          setWeatherSource(btn.getAttribute("data-pick-source"));
+          const key = btn.dataset.pickSource;
+          setWeatherSource(key);
+          document.querySelector(`#detail-panel-desktop [data-pick-source="${key}"]`)?.focus({ preventScroll:true });
         });
       });
 
@@ -9071,14 +9079,9 @@
         ? ({ forecast14: t("twoWeeks"), past72: t("tfPast72"), combined: t("shortCombined") })[state.timeframe]
         : t("moreDates");
 
-      // Weather source switcher active styles
-      document.querySelectorAll("#source-switcher button").forEach(btn => {
-        const src = btn.getAttribute("data-src");
-        btn.className = "seg-btn" + (src === state.weatherSource ? " active" : "");
-      });
-      const model = document.getElementById("model-name");
-      model.textContent = getSourceShort(state.weatherSource);
-      model.parentElement.classList.toggle("custom-model", state.weatherSource !== "consensus");
+      const picker = document.getElementById("source-switcher");
+      picker.replaceChildren(...Object.keys(SOURCE_INFO).map(key => new Option(getSourceLabel(key), key)));
+      picker.value = state.weatherSource;
       const srcInfo = SOURCE_INFO[state.weatherSource] || SOURCE_INFO.consensus;
       const srcHint = document.getElementById("source-provider-hint");
       if (srcHint) {
@@ -9087,6 +9090,9 @@
       }
 
       const dates = getActiveDates();
+      const indices = dates.map(date => state.allDates.indexOf(date));
+      document.getElementById("coverage-note").hidden = !state.resorts.some(r =>
+        indices.some(i => !Number.isFinite(r.raw_all_17d_cm[i])));
       document.getElementById("timeframe-summary-hint").textContent = dates.length > 1
         ? dates[0].slice(5).replace("-", "/") + " – " + dates.at(-1).slice(5).replace("-", "/") + " JST"
         : dates[0]?.slice(5).replace("-", "/") + " JST";
@@ -10381,11 +10387,28 @@
       }
       info.insertAdjacentHTML("beforeend",
         row(t("compareSnow") + " · " + getSourceShort(state.weatherSource), r => snowAt(r,day), "new-snow") +
+        row(t("agreement"), r => {
+          const result = snowAgreement(r, [day]);
+          return result.badge + "<small>" + result.range + "</small>";
+        }) +
         row(t("planTemp"), r => fmtTemp(r.all_tmax_c[day]) + " / " + fmtTemp(r.all_tmin_c[day])) +
         row(t("planWind"), r => fmtWind(r.all_wind_kmh[day])) +
         row(t("compareDepth"), r => Number.isFinite(r.all_daily_depth_cm[day]) ? fmtDepth(r.all_daily_depth_cm[day]) : "—") +
         `<div class="compare-actions">${resorts.map(r => `<button class="icon-btn primary-outline" data-plan="${r.id}"
           data-ski-date="${compareDate.value}" aria-label="${t("addTrip")} · ${getResortTitle(r)}">+ ${t("navTrip")}</button>`).join("")}</div>`);
+      const week = dates.slice(Math.floor(compareDate.selectedIndex / 7) * 7).slice(0, 7);
+      const rows = week.map(date => {
+        const i = state.allDates.indexOf(date);
+        return `<button type="button" data-compare-date="${date}" aria-pressed="${date === compareDate.value}">
+          <span>${snowAt(resorts[0], i)}</span><b>${date.slice(5).replace("-", "/")}</b><span>${snowAt(resorts[1], i)}</span>
+        </button>`;
+      });
+      info.insertAdjacentHTML("beforeend", `<section class="compare-week">
+        <h3>${t("dailyCompare")} · ${getSourceShort(state.weatherSource)}</h3>
+        <div>${resorts.map(r => `<strong>${getResortTitle(r)}</strong>`).join("")}</div>
+        ${rows.join("")}
+        <p class="trip-muted">${snowAgreement(resorts[0], [day]).help}</p>
+      </section>`);
     }
 
     document.getElementById("compare-start").onclick = () => openComparison();
@@ -10416,6 +10439,11 @@
         renderComparison();
         if (picking < 0) compareDate.focus();
         else compareSearch.focus();
+      } else if (button.dataset.compareDate) {
+        compareDate.value = button.dataset.compareDate;
+        renderComparison();
+        compareDate.focus();
+        comparison.scrollTop = 0;
       } else if (step) {
         compareDate.selectedIndex += Number(step);
         renderComparison();
@@ -10891,11 +10919,7 @@
       else if (mobileMq.addListener) mobileMq.addListener(onLayoutBpChange);
     }
 
-    document.querySelectorAll("#source-switcher button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        setWeatherSource(btn.getAttribute("data-src"));
-      });
-    });
+    document.getElementById("source-switcher").onchange = event => setWeatherSource(event.target.value);
 
     document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
