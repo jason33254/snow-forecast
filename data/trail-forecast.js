@@ -38,6 +38,18 @@ const trailForecast = (() => {
     return hit;
   }
 
+  // Use the extent of the mapped runs, not the resort office or lift pin.
+  function runExtent(bounds,lines){
+    const {left,top,size}=project(bounds,bounds.z,{x:0,y:0});
+    let west=Infinity,north=Infinity,east=-Infinity,south=-Infinity;
+    for(const line of lines)for(const [u,v] of line.xyz){
+      const x=left+u*size,y=top+v*size;
+      west=Math.min(west,x);east=Math.max(east,x);
+      north=Math.min(north,y);south=Math.max(south,y);
+    }
+    return west<=east && north<=south ? [[west,north],[east,south]] : null;
+  }
+
   function create({host,map,bounds,mesh,levels,view,choose,draw,forecastAt,snowScale,trailColor}){
     const el=map.getContainer(),parent=el.parentNode,next=el.nextSibling;
     const viewport=host.querySelector(".mt-view");
@@ -79,12 +91,27 @@ const trailForecast = (() => {
       }
     }
 
+    function focusResort(){
+      if(!active)return false;
+      const extent=runExtent(bounds,mesh.lines);
+      if(!extent)return false;
+      map.invalidateSize(false);
+      const {x,y}=map.getSize();
+      if(x<120||y<120)return false;
+      const scale=viewport.querySelector(".mt-scale");
+      const inset=Math.min(x*.32,(scale?.offsetWidth||0)+14);
+      map.fitBounds(extent.map(p=>map.unproject(p,bounds.z)),{
+        paddingTopLeft:[inset,30],paddingBottomRight:[24,30],maxZoom:16,animate:false
+      });
+      return true;
+    }
+
     function focusLine(){
       const track=mesh.lines[view.selected];
       if(!track)return;
-      const scale=256*2**bounds.z;
+      const {left,top,size}=project(bounds,bounds.z,{x:0,y:0});
       const points=track.xyz.map(([u,v])=>map.unproject([
-        (bounds.x+u*bounds.width)*scale,(bounds.y+v*bounds.width)*scale
+        left+u*size,top+v*size
       ],bounds.z));
       if(!points.some(point=>map.getBounds().contains(point))){
         map.fitBounds(points,{maxZoom:16,padding:[36,36],animate:false});
@@ -139,8 +166,8 @@ const trailForecast = (() => {
         moving:width>0 && height>0 && !view.windBlocked && frame.values.some(v=>v.speed>=.5)};
       view.wind.schedule();
     }
-    return {show,paint,focusLine};
+    return {show,paint,focusLine,focusResort};
   }
-  return {loadCoverage,create,readCoverage,project,nearest};
+  return {loadCoverage,create,readCoverage,project,nearest,runExtent};
 })();
 if(typeof module!=="undefined")module.exports=trailForecast;

@@ -237,3 +237,44 @@ snow-mountain.mt-full {
   .mt-full .mt-options {grid-row:6}
 }
 .ski-slot button {color:var(--ice);background:#173c56;border-color:#346781;font-size:14px}
+
+/* Shared 2D and 3D controls follow the dashboard even in fullscreen. */
+[data-theme=light] snow-mountain {
+  color-scheme:light;
+  --ice:var(--accent);
+  --edge:var(--border-strong);
+  --panel:var(--bg-subtle);
+  --flake:var(--accent);
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--border);
+}
+[data-theme=light] .mt-options select {color-scheme:light}
+[data-theme=light] snow-mountain button[aria-pressed=true] {
+  color:white;background:var(--ice);--flake:white;
+}
+[data-theme=light] :is(.mt-line,.mt-plan) {background:var(--surface-elevated,white);border-color:var(--edge)}
+[data-theme=light] :is(.mt-clock strong,.mt-description strong + span,.ski-sums) {color:var(--text)}
+[data-theme=light] :is(.mt-info,.mt-description,.mt-foot,.mt-map-tip,.mt-legend,.mt-breeze,
+  .mt-matrix small,.mt-key,.mt-thresholds,.ski-heading span,.ski-sums small,.ski-slot small,.ski-info) {
+  color:var(--text-secondary);
+}
+[data-theme=light] :is(.mt-wind-note,.ski-sums tbody tr:first-child,.ski-slot button) {
+  background:var(--accent-soft);color:var(--ice);border-color:var(--edge);
+}
+[data-theme=light] .ski-sums :is(th,td) {border-color:var(--border)}
+[data-theme=light] .mt-grade i {border-color:var(--border-strong)}
+[data-theme=light] snow-mountain :is(.mt-info b,.mt-description strong,[data-wind=watch]) {color:#8a4900}
+[data-theme=light] snow-mountain [data-wind=high] {color:#b3242c}
+[data-theme=light] .mt-level {
+  background:rgba(255,255,255,.95);border-left-color:var(--ice);
+}
+[data-theme=light] .mt-level :is(span,small,em) {color:var(--text-secondary)}
+[data-theme=light] .mt-level :is(strong,b) {color:var(--text)}
+[data-theme=light] .mt-level span[data-wind] {color:var(--ice)}
+[data-theme=light] .mt-level [data-wind=watch],
+[data-theme=light] .mt-level.mt-risk em {color:#8a4900}
+[data-theme=light] .mt-level [data-wind=high] {color:#b3242c}
+[data-theme=light] .mt-buttons button {background:var(--surface)}
+/* Keep the compass legible over the dark terrain canvas. */
+[data-theme=light] .mt-compass {color:white;--ice:#73e4fa}

@@ -25,3 +25,20 @@ test("run picking follows the closest segment and ignores blank map space",()=>{
   assert.equal(nearest(runs,1.5,1.5,.1),-1);
   assert.equal(nearest([],0,0,.1),-1);
 });
+
+test("the 2D initial view includes every run at its native XYZ zoom",()=>{
+  const {runExtent}=require("../data/trail-forecast.js");
+  const coverage=readCoverage(readFileSync(require.resolve("../data/terrain/coverage.csv"),"utf8"));
+  const routes=require("../data/terrain/routes.json");
+  for(const [id,[,,paths]] of Object.entries(routes)){
+    const b=coverage.get(id);
+    const lines=paths.map(([,,xy])=>({xyz:Array.from({length:xy.length/2},(_,i)=>[xy[i*2]/10000,xy[i*2+1]/10000])}));
+    const extent=runExtent(b,lines);
+    if(!paths.length){assert.equal(extent,null);continue;}
+    const [[left,top],[right,bottom]]=extent;
+    for(const {xyz} of lines)for(const [u,v] of xyz){
+      const x=(b.x+u*b.width)*256,y=(b.y+v*b.width)*256;
+      assert.ok(left<=x && x<=right && top<=y && y<=bottom,id);
+    }
+  }
+});

@@ -221,6 +221,7 @@ const dashboardMountain = (() => {
     if(!mountain?.setFlat)return;
     if(!trails.hidden && !trailMapCtrl.map)renderResortTrailMap();
     mountain.setFlat(!trails.hidden,trailMapCtrl.map);
+    if(!trails.hidden)fitTrailNetwork(mountain);
   }
   map.addEventListener("mountain-ready",syncView);
 

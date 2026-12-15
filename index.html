@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="data/mountain.css?v=6" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css?v=9" />
+  <link rel="stylesheet" href="data/mountain.css?v=7" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
   <link rel="stylesheet" href="data/lodging.css?v=2" />
@@ -3670,10 +3670,10 @@
   <script src="data/pressure-wind.js"></script>
   <script src="data/ski-forecast.js?v=6"></script>
   <script src="data/elevation.js?v=6"></script>
-  <script src="data/trail-forecast.js?v=1"></script>
+  <script src="data/trail-forecast.js?v=2"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/mountain.js?v=9"></script>
-  <script src="data/dashboard-mountain.js?v=9"></script>
+  <script src="data/dashboard-mountain.js?v=10"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
@@ -11143,6 +11143,7 @@
       pisteLayer: null,
       activeLayerKey: "topo",
       markersLayer: null,
+      fittedResortId: null,
       lastResortId: null
     };
 
@@ -11160,19 +11161,18 @@
       trailMapCtrl.baseLayers = {
         topo: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
           maxZoom: 18,
+          className: "trail-topography",
           attribution: "Tiles &copy; Esri"
         }),
         satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
           maxZoom: 18,
           attribution: "Imagery &copy; Esri"
-        }),
-        dark: L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-          maxZoom: 18,
-          subdomains: "abcd",
-          attribution: "&copy; OpenStreetMap &copy; CARTO"
         })
       };
 
+      // Dark mode styles the topo tiles only, preserving pistes and weather overlays.
+      trailMapCtrl.baseLayers.dark = trailMapCtrl.baseLayers.topo;
+      el.classList.toggle("trail-dark", trailMapCtrl.activeLayerKey === "dark");
       trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey].addTo(map);
 
       // OpenSnowMap ski pistes, slopes, chairlifts & gondolas overlay
@@ -11193,13 +11193,28 @@
       }
     }
 
+    // Terrain and Leaflet may finish in either order. Fit once per resort
+    // so weather updates and language changes preserve manual pan and zoom.
+    function fitTrailNetwork(mountain) {
+      const id = mountain?.dataset.id;
+      if (!id || id !== state.selectedId || id !== trailMapCtrl.lastResortId) return false;
+      if (trailMapCtrl.fittedResortId === id) return true;
+      if (!mountain.flatLayer?.focusResort()) return false;
+      trailMapCtrl.fittedResortId = id;
+      return true;
+    }
+
     function setTrailBaseLayer(layerKey) {
       if (!["topo","satellite","dark"].includes(layerKey)) return;
       if (trailMapCtrl.map) {
         const prev = trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey];
-        if (prev && trailMapCtrl.map.hasLayer(prev)) trailMapCtrl.map.removeLayer(prev);
-        trailMapCtrl.baseLayers[layerKey].addTo(trailMapCtrl.map);
-        if (trailMapCtrl.pisteLayer) trailMapCtrl.pisteLayer.bringToFront();
+        const next = trailMapCtrl.baseLayers[layerKey];
+        trailMapCtrl.map.getContainer().classList.toggle("trail-dark", layerKey === "dark");
+        if (prev !== next) {
+          if (prev) trailMapCtrl.map.removeLayer(prev);
+          next.addTo(trailMapCtrl.map);
+          trailMapCtrl.pisteLayer?.bringToFront();
+        }
       }
       trailMapCtrl.activeLayerKey = layerKey;
       document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
@@ -11345,11 +11360,14 @@
       }
 
       lodging.markers(trailMapCtrl.markersLayer, r);
-      document.querySelector("#mountain-view snow-mountain")?.setFlat?.(true, map);
+      const mountain = document.querySelector("#mountain-view snow-mountain");
+      mountain?.setFlat?.(true, map);
       // Center cleanly on the newly selected resort (instant setView for long jumps prevents partial tile artifacts)
       if (forceFly || trailMapCtrl.lastResortId !== r.id) {
         const isFirst = trailMapCtrl.lastResortId === null;
         trailMapCtrl.lastResortId = r.id;
+        trailMapCtrl.fittedResortId = null;
+        if (fitTrailNetwork(mountain)) return;
         map.invalidateSize(false);
         const curCenter = map.getCenter();
         const distM = isFirst ? Infinity : curCenter.distanceTo(L.latLng(r.lat, r.lon));
