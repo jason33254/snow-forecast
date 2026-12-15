@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="data/mountain.css?v=6" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css?v=7" />
-  <link rel="stylesheet" href="data/personal-dashboard.css?v=3" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=8" />
+  <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
   <link rel="stylesheet" href="data/lodging.css?v=2" />
   <style>
@@ -204,7 +204,13 @@
     #source-toggle { min-height:40px; background:var(--surface); }
     #source-toggle[aria-expanded=true] { border-color:var(--accent); color:var(--accent); }
     .options-row { flex-wrap:wrap; }
-    #display-options { padding-bottom:10px; border-bottom:1px solid var(--border); }
+    #display-options { padding:12px 16px; }
+    #display-options[hidden], #map-add-trip[hidden] { display:none; }
+    #display-options .model-picker { margin-bottom:10px; }
+    #display-options select { flex:1; min-width:0; max-width:320px; }
+    #home-lead, #map-summary { display:contents; }
+    #map-add-trip { min-height:38px; white-space:nowrap; }
+    #weather-map-section .map-controls #pref-select { flex:1; min-width:0; }
     #source-provider-hint { padding:10px 0 4px; }
     .filter-row, .filter-context { justify-content:space-between; }
     .filter-context { flex-wrap:wrap; gap:4px; }
@@ -2326,7 +2332,7 @@
     [data-theme=dark] .model-picker select { color-scheme:dark; }
     @media(max-width:760px) {
       .model-picker { width:100%; gap:5px; font-size:11px; flex-wrap:wrap; }
-      #timeframe-summary-hint { margin-right:auto; }
+      #timeframe-summary-hint { margin-left:auto; }
       .model-picker select { max-width:46%; font-size:13px; }
     }
     .detail-body .detail-head { flex-direction:column; align-items:stretch; gap:10px; }
@@ -3109,8 +3115,11 @@
         </button>
       </div>
     </div>
-    <header class="masthead">
-      <div id="display-options" hidden>
+    <div id="display-options" class="card" hidden>
+        <label class="model-picker">
+          <span data-i18n="weatherSourceLabel"></span>
+          <select id="source-switcher" aria-describedby="source-provider-hint"></select>
+        </label>
         <div class="options-row">
           <!-- Units -->
           <div class="seg-group" role="group" aria-label="Units">
@@ -3136,7 +3145,9 @@
           4-source average: JMA MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no) + JMA Official Bulletins
         </div>
         <div class="timeframe-hint" id="date-range-label"></div>
-      </div>
+    </div>
+    <div id="home-lead"></div>
+    <header class="masthead">
       <div id="refresh-status" class="status-banner hidden" role="status"></div>
 
       <div class="quick-tools">
@@ -3156,11 +3167,11 @@
         <div class="timeframe-left">
           <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
           <div class="seg-group" role="group" aria-labelledby="resort-filter-label" id="resort-filter">
-            <button type="button" class="seg-btn" aria-pressed="false" data-filter="all" data-i18n="allResorts">Show all resorts</button>
             <button type="button" class="seg-btn active" aria-pressed="true" data-filter="open" aria-describedby="opening-info lift-warning">
               <span data-i18n="openOnly">Open resorts only</span>
               <span class="num" id="open-count"></span>
             </button>
+            <button type="button" class="seg-btn" aria-pressed="false" data-filter="all" data-i18n="allResorts">Show all resorts</button>
           </div>
         </div>
         <div class="timeframe-left">
@@ -3182,11 +3193,7 @@
           <a href="https://tenki.jp/season/ski/category/sliding/" target="_blank" rel="noopener">tenki.jp</a>
           <button id="opening-retry" type="button" class="icon-btn hidden" data-i18n="openRetry">Retry</button>
         </div>
-        <label class="model-picker">
-          <span id="timeframe-summary-hint"></span>
-          <span data-i18n="weatherSourceLabel"></span>
-          <select id="source-switcher" aria-describedby="source-provider-hint"></select>
-        </label>
+        <span class="timeframe-hint" id="timeframe-summary-hint"></span>
       </div>
       <div class="timeframe-hint" id="coverage-note" role="status" hidden data-i18n="partialCoverage"></div>
       <p class="lift-warning" id="lift-warning">
@@ -3223,6 +3230,7 @@
               <select id="pref-select" class="pref-select" aria-label="Select prefecture to zoom">
                 <!-- Populated by JS -->
               </select>
+              <button type="button" id="map-add-trip" class="icon-btn primary-outline" data-panel="trip" hidden>＋ <span data-i18n="addTrip"></span></button>
               <div class="seg-group" id="map-zoom-controls" aria-label="Region zoom presets">
                 <button type="button" data-zoom="all" class="seg-btn active-subtle" style="padding:4px 8px;" data-i18n="zoomAll">All</button>
                 <button type="button" data-zoom="hokkaido" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomHokkaido">Hokkaido</button>
@@ -3233,6 +3241,7 @@
             </div>
           </div>
 
+          <button type="button" class="return-trip" data-show-prefecture hidden></button>
           <!-- Breadcrumb Navigation Bar -->
           <div class="map-breadcrumb-bar">
             <div class="breadcrumb-trail" id="map-breadcrumb">
@@ -3381,8 +3390,60 @@
             <select id="mountain-resorts" class="pref-select" aria-labelledby="mountain-title"></select>
             <button type="button" class="icon-btn" id="mountain-details"></button>
           </div>
-          <div id="mountain-sync" role="status" hidden></div>
-          <div id="mountain-view"></div>
+          <button type="button" class="return-trip" hidden></button>
+          <div id="resort-map-switch" class="seg-group" role="group" aria-labelledby="mountain-title" hidden>
+            <button type="button" class="seg-btn active" data-resort-map="2d" aria-pressed="true" aria-controls="resort-trail-section">2D</button>
+            <button type="button" class="seg-btn" data-resort-map="3d" aria-pressed="false" aria-controls="mountain-3d">3D</button>
+          </div>
+          <section class="resort-trail-card" id="resort-trail-section" aria-label="Selected Ski Resort Trail & Piste Map">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title" id="trail-map-title">Ski Resort Trail &amp; Piste Map</h2>
+                <span class="card-title-ja" id="trail-map-subtitle">OpenSnowMap Pistes &amp; Lifts</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:100%;">
+                <a id="btn-gerende-map" href="#" target="_blank" rel="noopener" class="gerende-cta-btn hidden" title="Open Official Gerende Map">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                  <span id="btn-gerende-label">Official Gerende Map</span>
+                  <span id="btn-gerende-badge" class="gerende-badge">PDF · EN</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
+                  <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;" data-i18n="layerTopo">Topo + Pistes</button>
+                  <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;" data-i18n="layerSat">Satellite</button>
+                  <button type="button" data-layer="dark" class="seg-btn" style="padding:4px 9px;" data-i18n="layerDark">Dark</button>
+                </div>
+                <button type="button" id="btn-recenter-trail" class="icon-btn" style="padding:5px 10px;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+                  <span data-i18n="recenter">Re-center</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="trail-map-meta" id="trail-map-meta">
+              <!-- Populated dynamically for selected ski resort -->
+            </div>
+
+            <div id="resort-trail-map" class="trail-map-canvas" role="region" aria-label="Interactive ski resort pistes and chairlifts map"></div>
+
+            <div class="trail-map-footer">
+              <div class="piste-legend">
+                <span style="font-weight:700; color:var(--text-secondary);" data-i18n="pisteLegendTitle">Pistes &amp; Lifts:</span>
+                <span><span class="piste-dot" style="background:#22c55e;"></span><span data-i18n="pisteEasy">Easy</span></span>
+                <span><span class="piste-dot" style="background:#3b82f6;"></span><span data-i18n="pisteInt">Intermediate</span></span>
+                <span><span class="piste-dot" style="background:#ef4444;"></span><span data-i18n="pisteAdv">Advanced</span></span>
+                <span><span class="piste-dot" style="background:#111827; border:1px solid #94a3b8;"></span><span data-i18n="pisteExp">Expert</span></span>
+                <span><span class="piste-dot" style="background:#eab308;"></span><span data-i18n="pisteLift">Lift / Gondola</span></span>
+              </div>
+              <div class="trail-ext-links" id="trail-ext-links">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </section>
+          <div id="mountain-3d" hidden>
+            <div id="mountain-sync" role="status" hidden></div>
+            <div id="mountain-view"></div>
+          </div>
         </section>
         </div>
 
@@ -3390,53 +3451,7 @@
         <aside id="detail-panel-desktop" class="card" aria-label="Selected ski resort details"></aside>
       </div>
 
-      <!-- TIER 2: LIVE SKI RESORT PISTE & TERRAIN MAP (loads selected resort automatically) -->
-      <section class="resort-trail-card" id="resort-trail-section" aria-label="Selected Ski Resort Trail & Piste Map">
-        <div class="card-header">
-          <div class="card-title-wrap">
-            <h2 class="card-title" id="trail-map-title">Ski Resort Trail &amp; Piste Map</h2>
-            <span class="card-title-ja" id="trail-map-subtitle">OpenSnowMap Pistes &amp; Lifts</span>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:100%;">
-            <a id="btn-gerende-map" href="#" target="_blank" rel="noopener" class="gerende-cta-btn hidden" title="Open Official Gerende Map">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-              <span id="btn-gerende-label">Official Gerende Map</span>
-              <span id="btn-gerende-badge" class="gerende-badge">PDF · EN</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
-              <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;" data-i18n="layerTopo">Topo + Pistes</button>
-              <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;" data-i18n="layerSat">Satellite</button>
-              <button type="button" data-layer="dark" class="seg-btn" style="padding:4px 9px;" data-i18n="layerDark">Dark</button>
-            </div>
-            <button type="button" id="btn-recenter-trail" class="icon-btn" style="padding:5px 10px;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
-              <span data-i18n="recenter">Re-center</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="trail-map-meta" id="trail-map-meta">
-          <!-- Populated dynamically for selected ski resort -->
-        </div>
-
-        <div id="resort-trail-map" class="trail-map-canvas" role="region" aria-label="Interactive ski resort pistes and chairlifts map"></div>
-
-        <div class="trail-map-footer">
-          <div class="piste-legend">
-            <span style="font-weight:700; color:var(--text-secondary);" data-i18n="pisteLegendTitle">Pistes &amp; Lifts:</span>
-            <span><span class="piste-dot" style="background:#22c55e;"></span><span data-i18n="pisteEasy">Easy</span></span>
-            <span><span class="piste-dot" style="background:#3b82f6;"></span><span data-i18n="pisteInt">Intermediate</span></span>
-            <span><span class="piste-dot" style="background:#ef4444;"></span><span data-i18n="pisteAdv">Advanced</span></span>
-            <span><span class="piste-dot" style="background:#111827; border:1px solid #94a3b8;"></span><span data-i18n="pisteExp">Expert</span></span>
-            <span><span class="piste-dot" style="background:#eab308;"></span><span data-i18n="pisteLift">Lift / Gondola</span></span>
-          </div>
-          <div class="trail-ext-links" id="trail-ext-links">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-      </section>
-
+      <div id="map-summary"></div>
       <!-- TIER 4: LIVE CAMERAS (directly below Ski Resort Trail Map) -->
       <section class="resort-livecam-card" id="resort-livecam-section" aria-label="Selected Ski Resort Live Cameras">
         <div class="card-header">
@@ -3706,7 +3721,7 @@
   <script src="data/ski-forecast.js?v=6"></script>
   <script src="data/elevation.js?v=6"></script>
   <script src="data/mountain.js?v=6"></script>
-  <script src="data/dashboard-mountain.js?v=6"></script>
+  <script src="data/dashboard-mountain.js?v=7"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
@@ -3715,7 +3730,7 @@
   <script src="data/journey-planner.js?v=2"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=4"></script>
+  <script src="data/personal-dashboard.js?v=6"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -8112,6 +8127,12 @@
       }
     }
 
+    function selectedMapStamp() {
+      if (!state.mapAnim.active) return isSingleDay() ? state.allDates[state.dayIndex] : null;
+      const idx = getMapAnimFrameIdx();
+      return mapHours ? mapHours.times[idx] : state.allDates[idx];
+    }
+
     function renderMapAnimControls() {
       const bar = document.getElementById("map-anim-bar");
       const hud = document.getElementById("map-anim-hud");
@@ -8133,8 +8154,14 @@
       const mode = state.mapAnim.mode || "daily";
       const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
 
-      dashboardMountain.mapTime(isActive ? (mapHours?mapHours.times[idx]:state.allDates[idx]) :
-        isSingleDay()?state.allDates[state.dayIndex]:null);
+      const stamp = selectedMapStamp();
+      personalDashboard.updateReturn(stamp);
+      dashboardMountain.mapTime(stamp);
+      if (state.view === "explorer" && !document.getElementById("resort-trail-section").hidden) {
+        const pill = document.getElementById("trail-snow");
+        const date = stamp?.slice(0,10) || "";
+        if (pill && pill.dataset.date !== date) updateTrailSnow(pill, date);
+      }
       bar.classList.toggle("hourly", !!mapHours);
       const period = t(mapHours ? "mapHours" : "mapDays");
       for (const el of [bar, sparkEl, slider]) el.setAttribute("aria-label", period);
@@ -10065,7 +10092,8 @@
         btn.addEventListener("click", () => {
           const modal = document.getElementById("mobile-modal");
           if (modal) modal.classList.add("hidden");
-          const sec = document.getElementById("resort-trail-section");
+          dashboardMountain.showMode("2d");
+          const sec = document.getElementById("mountain-card");
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
@@ -10691,6 +10719,7 @@
           syncViewTabs();
           if (r) selectPrefecture(r.pref, false);
           if(mode==="night"){
+            dashboardMountain.showMode("3d");
             followMountainTime(nightRank.day);
             document.getElementById("mountain-card").scrollIntoView({block:"start"});
           }
@@ -10988,7 +11017,20 @@
       });
     }
 
+    // The 2D trail layer is static. Label the full day separately from the hourly map frame.
+    function updateTrailSnow(pill, date) {
+      const r = state.resorts.find(item => item.id === state.selectedId);
+      if (!r) return;
+      const label = date ? parseDateInfo(date).short + wording(" 全日", " daily", " 日計")
+        : wording("未來 7 天", "7d", "今後7日");
+      const snow = date ? r.raw_all_17d_cm[state.allDates.indexOf(date)] : r.total_7d_cm;
+      pill.dataset.date = date;
+      pill.textContent = getSourceShort(state.weatherSource) + " · " + label + " · " +
+        (Number.isFinite(snow) ? fmtSnow(snow) : "—");
+    }
+
     function renderResortTrailMap(forceFly = false) {
+      if (state.view !== "explorer" || document.getElementById("resort-trail-section").hidden) return;
       const r = state.resorts.find(x => x.id === state.selectedId);
       if (!r) return;
 
@@ -11031,12 +11073,13 @@
           <div class="trail-resort-summary">
             <span class="crumb-active-pref">${prefLabel}</span>
             <span class="trail-stat-pill">${elevLbl} ${vertDrop == null ? "—" : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})`}</span>
-            <span class="trail-stat-pill" style="color:var(--accent);">${src7dLbl}: ${fmtSnow(r.total_7d_cm)}</span>
+            <span class="trail-stat-pill" id="trail-snow" style="color:var(--accent);"></span>
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
             <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
           </div>
           <span class="num" style="font-size:11px; color:var(--text-muted);">${r.lat.toFixed(3)}°N, ${r.lon.toFixed(3)}°E</span>
         `;
+        updateTrailSnow(document.getElementById("trail-snow"), selectedMapStamp()?.slice(0,10) || "");
       }
 
       if (extEl) {
@@ -11398,8 +11441,7 @@
       const modal = document.getElementById("mobile-modal");
       if (modal) modal.classList.add("hidden");
       if (scrollToDetailOnMobile) {
-        const detailEl = document.getElementById(resort && resortHeights(resort)
-          ? "mountain-card" : "detail-panel-desktop");
+        const detailEl = document.getElementById("mountain-card");
         if (detailEl) {
           detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
           detailEl.classList.remove("detail-focus-pulse");
@@ -11416,7 +11458,9 @@
       const isExp = state.view === "explorer";
       const isPos = state.view === "poster";
       const isMat = state.view === "matrix";
-      document.getElementById("view-explorer").classList.toggle("hidden", !isExp);
+      const explorer = document.getElementById("view-explorer");
+      const returningToMap = isExp && explorer.classList.contains("hidden");
+      explorer.classList.toggle("hidden", !isExp);
       document.getElementById("view-poster").classList.toggle("hidden", !isPos);
       const vMat = document.getElementById("view-matrix");
       if (vMat) vMat.classList.toggle("hidden", !isMat);
@@ -11441,6 +11485,7 @@
       }
       personalDashboard.render();
       if (!isMat) dashboardMountain.render();
+      if (returningToMap) renderResortTrailMap();
       if (typeof syncWindyCanvasState === "function") syncWindyCanvasState();
     }
 
@@ -11783,7 +11828,7 @@
         summary = Number.isFinite(snow) ? label + " · " + fmtSnow(snow) : "";
       }
       line.innerHTML = `${heart(r)}
-        <button class="trip-name" data-visit="${r.id}">${getResortTitle(r)}
+        <button class="trip-name" data-visit="${r.id}" ${upcoming ? `data-trip-date="${trip.date}"` : ""}>${getResortTitle(r)}
           <small>${getPrefName(r.pref, r.pref_ja)}${summary ? " · " + summary : ""}</small>
           ${trip ? "" : skiBadge(r)}
         </button>
@@ -12463,18 +12508,28 @@
         planner.close();
         quickSearch.value = "";
         renderQuickSearch();
+        if (button.dataset.tripDate) {
+          personalDashboard.focusTrip(visit,button.dataset.tripDate);
+        }
         if (state.openOnly && !state.openIds.has(visit)) setOpeningFilter(false);
         state.view = "explorer";
         syncViewTabs();
         const r = state.allResorts.find(item => item.id === visit);
         state.selectedId = visit;
+        // An explicit trip tap should also undo a previous pan at the same resort.
+        if (button.dataset.tripDate) trailMapCtrl.lastResortId = null;
         selectPrefecture(r.pref, false);
-        if (button.dataset.forecastDay) {
+        if (button.dataset.tripDate) {
+          syncTripTimeline(button.dataset.tripDate,true);
+        } else if (button.dataset.forecastDay) {
           const day = button.dataset.forecastDay;
           const stamp = tripTimeline(day,state.allDates,Date.now(),MAP_HOURS).stamp;
           followMountainTime(stamp && mapHours?.times.includes(stamp) ? stamp : day);
         }
-        selectResort(visit, true);
+        selectResort(visit, !button.hasAttribute("data-show-prefecture"));
+        if (button.hasAttribute("data-show-prefecture")) {
+          document.getElementById("weather-map-section").scrollIntoView({block:"start",behavior:"smooth"});
+        }
       } else if (view) {
         document.getElementById("tab-" + view).click();
         document.getElementById("view-" + view).scrollIntoView({ block: "start" });
@@ -12568,11 +12623,12 @@
     // Defaults follow the selected visit until the user chooses a timeline in this page.
     let manualTimeline = false;
     let autoTripKey = "";
-    function syncTripTimeline(date) {
+    function syncTripTimeline(date, explicit=false) {
+      if (explicit) manualTimeline=false;
       if (manualTimeline) return;
       const {mode,stamp} = tripTimeline(date,state.allDates,Date.now(),MAP_HOURS);
       const key = mode === "forecast" ? "" : date + "/" + mode + (stamp ? "/hours" : "");
-      if (key === autoTripKey) return;
+      if (!explicit && key === autoTripKey) return;
       autoTripKey = key;
       state.tripDate = date;
       // Switching between visits in the same hourly window reuses its snapshot.

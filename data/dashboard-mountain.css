@@ -79,3 +79,21 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
   .night-poster :is(td,th):nth-child(2) {display:none}
   body:has(#view-poster:not(.hidden) .night-poster) #back-top {display:none}
 }
+
+/* Both resort views use the same selected resort and occupy one slot. */
+#mountain-card :is(#mountain-3d,#resort-trail-section,#resort-map-switch)[hidden] {display:none}
+#mountain-card #resort-trail-section {border:0;border-radius:0;box-shadow:none}
+#resort-map-switch {display:flex;margin:0 14px 10px;align-self:flex-start}
+#resort-map-switch button {flex:1;min-width:120px;min-height:38px}
+#resort-map-switch button:disabled {opacity:.5;cursor:default}
+#mountain-card .card-header {border-top:1px solid var(--border);flex-wrap:wrap}
+#mountain-card .card-title-wrap {min-width:0;overflow-wrap:anywhere}
+@media(max-width:620px) {
+  #resort-map-switch {align-self:stretch;margin:0 10px 10px}
+  #resort-map-switch button {min-width:0;min-height:40px;font-size:13px}
+  #resort-trail-section .card-header {padding:0 10px 9px;border:0}
+  #resort-trail-section :is(.card-title-wrap,.crumb-active-pref,.trail-map-meta > .num) {display:none}
+  #resort-trail-section .trail-resort-summary {gap:5px}
+  #resort-trail-section #trail-snow {order:-1}
+  #resort-trail-section .trail-map-meta {padding:8px 10px}
+}

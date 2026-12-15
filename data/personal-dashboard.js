@@ -1,8 +1,11 @@
-// A read-only home summary of the existing browser-local planner. Map filters
-// must never hide a planned closure, or select a resort on the user's behalf.
+// Upcoming visits drive the initial map. Later manual browsing survives refreshes.
 const personalDashboard = (() => {
   const root = document.getElementById("personal-dashboard");
   const highlights = document.getElementById("kpi-strip");
+  const lead = document.getElementById("home-lead");
+  const summary = document.getElementById("map-summary");
+  const addTrip = document.getElementById("map-add-trip");
+  const returnButtons = document.querySelectorAll(".return-trip");
   const foldKey = "japan-snow-dashboard-folded";
   let folded = false, section = "", firstVisit = "", selectedVisit = "", savedDay = null;
   try { folded = localStorage.getItem(foldKey) === "1"; } catch {}
@@ -32,9 +35,8 @@ const personalDashboard = (() => {
   }
 
   function mapButton(r,date) {
-    if (!resortHeights(r) || date>japanDate(6)) return "";
-    return `<button class="brief-map" type="button" data-visit="${r.id}" data-forecast-day="${date}"
-      aria-label="${getResortTitle(r)} · ${date} · 3D">${mountain}${wording("3D 地圖","3D map","3D地図")}</button>`;
+    return `<button class="brief-map" type="button" data-visit="${r.id}" data-trip-date="${date}"
+      aria-label="${getResortTitle(r)} · ${date} · 2D / 3D">${mountain}${wording("雪場地圖","Resort map","ゲレンデマップ")}</button>`;
   }
 
   function weather(r,i) {
@@ -121,7 +123,7 @@ const personalDashboard = (() => {
     return `<article class="brief-trip">
       <div class="brief-place">
         ${heading}
-        <h2>${Number.isFinite(r.all_weather_code[i])?weatherIcon({code:r.all_weather_code[i]}):""}${getResortTitle(r)}</h2>
+        <h2>${Number.isFinite(r.all_weather_code[i])?weatherIcon({code:r.all_weather_code[i]}):""}<button class="brief-resort" data-visit="${r.id}" data-trip-date="${date}" data-show-prefecture>${getResortTitle(r)} ${arrow}</button></h2>
         <div class="brief-meta">${getPrefName(r.pref,r.pref_ja)} · ${t("planNow")} ${skiBadge(r)}
           ${rating==null?"":`<span title="${t("scoreLabel")}">${profile()} ${scoreTag(rating)}</span>`}
         </div>
@@ -202,7 +204,7 @@ const personalDashboard = (() => {
           `<span>${getResortTitle(r)} · ${amount(r.raw_all_17d_cm[i])} · ${fmtWind(r.all_wind_kmh[i])} ${skiBadge(r)}</span>`
         ).join("")||t("noBackup")}</span>`;
       }
-      return `<button type="button" class="overview-stop" data-stop="${index}">
+      return `<button type="button" class="overview-stop" data-stop="${index}" ${r?`data-visit="${r.id}" data-trip-date="${date}" data-show-prefecture`:""}>
         <span class="overview-place"><small>${dayLabel(date)}</small><b>${title}</b>${status}</span>
         ${content}${arrow}</button>`;
     });
@@ -225,11 +227,66 @@ const personalDashboard = (() => {
       ${rows.join("")}${reference}</div>`;
   }
 
+  let followedVisit="",autoResort="";
+  function focusTrip(id,date){
+    section="trip";
+    selectedVisit=followedVisit=date+"/"+id;
+    autoResort=id;
+  }
+
+  function followVisit(visit){
+    const key=visit?visitKey(visit):"";
+    if(key!==selectedVisit||state.view!=="explorer")return;
+    const resort=visit?.r;
+    if(key!==followedVisit){
+      if(resort&&state.openOnly&&!state.openingTime){
+        // The opening snapshot may still be in flight. Never widen the filter on load.
+        syncTripTimeline(visit.date);
+        return;
+      }
+      followedVisit=key;
+      if(resort&&state.resorts.includes(resort)){
+        autoResort=state.selectedId=resort.id;
+        selectPrefecture(resort.pref,false);
+      }else if(autoResort&&state.selectedId===autoResort){
+        autoResort="";
+        state.selectedId=null;
+        selectPrefecture(null,false);
+      }
+    }
+    syncTripTimeline(visit?.date);
+  }
+
+  // Only a planned resort can be a return target. Browsing other resorts leaves it intact.
+  let target;
+  function updateReturn(stamp) {
+    const r=target?.r;
+    const date=target?.date;
+    const away=!!r && !!(state.selectedId || state.selectedPref || state.resorts.includes(r)) && (
+      state.selectedId!==r.id || state.selectedPref!==r.pref ||
+      (state.allDates.includes(date) && stamp?.slice(0,10)!==date)
+    );
+    for(const button of returnButtons){
+      if(button.hidden===away)button.hidden=!away;
+      if(!away)continue;
+      const key=state.lang+"/"+visitKey(target);
+      if(button.dataset.key===key)continue;
+      button.dataset.key=key;
+      button.dataset.visit=r.id;
+      button.dataset.tripDate=date;
+      const label=wording("返回行程","Back to trip","旅程に戻る");
+      button.textContent="↩︎ "+label+" · "+getResortTitle(r)+" · "+parseDateInfo(date).short;
+    }
+  }
+
   function render() {
     const onMap=state.view==="explorer";
     root.hidden=!onMap;
     highlights.classList.remove("hidden");
-    if (!onMap) return;
+    if (!onMap) {
+      if (highlights.parentNode===summary) document.getElementById("view-explorer").before(highlights);
+      return;
+    }
     const today=japanDate();
     const all=new Map(state.allResorts.map(r=>[r.id,r]));
     const visits=personal.trips.filter(trip=>all.has(trip.resort) && /^\d{4}-\d{2}-\d{2}$/.test(trip.date) && trip.date>=today)
@@ -243,15 +300,20 @@ const personalDashboard = (() => {
     }
     if (!visits.some(v=>visitKey(v)===selectedVisit)) selectedVisit=first;
     // Finish the current render before changing the global timeframe.
-    const date=selectedVisit.split("/")[0];
-    queueMicrotask(()=>syncTripTimeline(date));
+    const visit=visits.find(v=>visitKey(v)===selectedVisit);
+    target=visit;
+    updateReturn(selectedMapStamp());
+    queueMicrotask(()=>followVisit(visit));
+    addTrip.hidden=!!visit;
+    const slot=visit ? lead : summary;
+    if(root.parentNode!==slot) slot.append(root);
+    if(highlights.parentNode!==summary) summary.append(highlights);
     const saved=personal.saved.map(id=>all.get(id)).filter(Boolean);
     root.setAttribute("aria-label",wording("我的滑雪預報","My ski forecast","マイ予報"));
     if (!visits.length && !saved.length) {
       section=selectedVisit="";
-      root.innerHTML=`<div class="brief-start">${heartIcon}
-        <span>${wording("收藏雪場或加入行程，在這裡查看個人預報。","Save a resort or plan a trip for a personal forecast here.","お気に入りや旅程を追加すると、ここに予報が表示されます。")}</span>
-        <button data-panel="trip">＋ ${t("addTrip")}</button></div>`;
+      root.hidden=true;
+      root.replaceChildren();
       return;
     }
     const tabs = [visits.length && "trip",saved.length && "saved","region"].filter(Boolean);
@@ -299,5 +361,5 @@ const personalDashboard = (() => {
     render();
     root.querySelector(selector)?.focus({preventScroll:true});
   };
-  return {render};
+  return {render,focusTrip,updateReturn};
 })();

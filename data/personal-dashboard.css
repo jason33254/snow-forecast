@@ -15,12 +15,9 @@
 }
 #personal-dashboard button:hover {background-color:var(--accent-soft)}
 #personal-dashboard svg {flex-shrink:0}
-#personal-dashboard :is(.brief-controls,.brief-actions,.brief-start,.brief-date,.brief-pager,.brief-day,.brief-footer,.brief-meta) {
+#personal-dashboard :is(.brief-controls,.brief-actions,.brief-date,.brief-pager,.brief-day,.brief-footer,.brief-meta) {
   display:flex;align-items:center;gap:7px;
 }
-.brief-start {padding:6px 14px;color:var(--text-secondary)}
-.brief-start svg {color:var(--accent)}
-.brief-start button {margin-left:auto;white-space:nowrap}
 #personal-dashboard .brief-controls {padding:5px 9px;gap:3px}
 #personal-dashboard button[aria-pressed=false] {color:var(--text-secondary)}
 #personal-dashboard button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent)}
@@ -96,7 +93,6 @@
   .brief-meta {font-size:11px}
   #personal-dashboard button {font-size:12px;padding:5px 8px;gap:4px}
   #personal-dashboard .brief-controls {padding:4px}
-  #personal-dashboard .brief-start {padding:6px 9px;font-size:12px}
   .brief-day span {text-align:right}
   .brief-footer button {white-space:nowrap}
 }
@@ -146,3 +142,12 @@
   .overview-values b {font-size:13px}
   .overview-reference>div {grid-template-columns:minmax(0,1fr) 1fr 1fr;font-size:11px}
 }
+#personal-dashboard .brief-resort {text-align:left;font:inherit;letter-spacing:inherit;min-height:36px;padding:0 2px;color:var(--text)}
+#personal-dashboard .brief-resort svg {color:var(--accent)}
+
+.return-trip {
+  margin:0 12px 10px; padding:9px 12px; min-height:40px; align-self:flex-start;
+  border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent);
+  border-radius:10px; font-weight:700; font-size:13px; overflow-wrap:anywhere; text-align:left;
+}
+.return-trip:hover {background:var(--accent);color:var(--bg)}

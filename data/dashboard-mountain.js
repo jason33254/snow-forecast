@@ -5,6 +5,10 @@ const dashboardMountain = (() => {
   const map=byId("mountain-view");
   const table=byId("elevation-data");
   const card=byId("mountain-card");
+  const trails=byId("resort-trail-section");
+  const terrain=byId("mountain-3d");
+  const switcher=byId("resort-map-switch");
+  let mode="2d";
   const section=byId("matrix-elevation");
   const mapSelect=byId("mountain-resorts");
   const tableSelect=byId("elevation-resorts");
@@ -19,11 +23,12 @@ const dashboardMountain = (() => {
     for(const entry of entries)entry.target.classList.toggle("forecast-visible",entry.isIntersecting);
   });
   observer.observe(map);
+  observer.observe(trails);
   observer.observe(table);
 
 
   function picker(select,list,resort){
-    const pool=list.filter(r=>resortHeights(r));
+    const pool=list.filter(r=>select===mapSelect||resortHeights(r));
     // Keep an explicit selection even if a search narrows the table afterwards.
     if(resort && !pool.includes(resort))pool.unshift(resort);
     const key=state.lang+'|'+pool.map(r=>r.id).join(',');
@@ -188,10 +193,25 @@ const dashboardMountain = (() => {
       return;
     }
     picker(mapSelect,getActiveMapScope()?.resorts||state.resorts,r);
-    byId("mountain-title").textContent=wording("3D 雪場地圖","3D Resort Map","3Dゲレンデマップ");
+    byId("mountain-title").textContent=wording("雪場地圖","Resort map","ゲレンデマップ");
     details.textContent=wording("雪場詳情","Details","詳細");
     details.hidden=!r;
-    if(!r)return;
+    switcher.hidden=!r;
+    const can3d=!!r&&!!resortHeights(r);
+    const show3d=mode==="3d"&&can3d;
+    trails.hidden=!r||show3d;
+    terrain.hidden=!show3d;
+    for(const btn of switcher.children){
+      const is3d=btn.dataset.resortMap==="3d";
+      btn.textContent=is3d?wording("3D 海拔預報","3D forecast","3D 予報"):wording("2D 雪道圖","2D trails","2D コース");
+      btn.disabled=is3d&&!can3d;
+      btn.setAttribute("aria-pressed",String(is3d===show3d));
+      btn.classList.toggle("active",is3d===show3d);
+    }
+    if(!show3d){
+      map.querySelector("snow-mountain")?.pauseTimeline?.();
+      return;
+    }
     ensureElevationForecast(r);
     draw(map,r,"map");
     syncMatrixLink(r);
@@ -211,6 +231,7 @@ const dashboardMountain = (() => {
     state.matrixScrollY=window.scrollY;
     state.detailReturnTarget="matrix";
     state.elevationStamp=date;
+    mode="3d";
     state.view="explorer";
     syncViewTabs();
     renderDetailPanels();
@@ -219,6 +240,18 @@ const dashboardMountain = (() => {
     scroll(card);
   }
 
+  function showMode(next){
+    mode=next==="3d"?"3d":"2d";
+    render();
+    if(!trails.hidden){
+      renderResortTrailMap();
+      trailMapCtrl.map?.invalidateSize(false);
+    }
+  }
+  switcher.onclick=event=>{
+    const btn=event.target.closest("[data-resort-map]");
+    if(btn&&!btn.disabled)showMode(btn.dataset.resortMap);
+  };
   mapSelect.onchange=()=>{
     selectResort(mapSelect.value,false);
     scroll(card);
@@ -251,7 +284,7 @@ const dashboardMountain = (() => {
       }
     });
   }
-  return {render,openElevation,rowControl,mapTime,highlightDate};
+  return {render,openElevation,rowControl,mapTime,highlightDate,showMode};
 })();
 
 function onElevationLoaded(){
