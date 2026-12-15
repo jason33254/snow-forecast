@@ -323,7 +323,7 @@ const I18N = {
       "loading": "Loading forecasts for three elevations…",
       "unavailable": "This resort has no base and summit elevations for comparison.",
       "error": "Could not load the elevation forecast. Please try again.",
-      "note": "Best Match estimates conditions at the same coordinates for three elevations. Mid is halfway between base and summit. The freezing level shows the daily range of the 0°C altitude at mid-mountain. The snow line can differ. The alert requires rain only at the base and snow only at the summit in the same hour."
+      "note": "Best Match estimates temperature and precipitation at three elevations at the same coordinates. Mid is halfway between base and summit. The freezing level shows the daily range of the 0°C altitude at mid-mountain. The snow line can differ. The alert requires rain only at the base and snow only at the summit in the same hour."
     },
     "openRetry": "Retry",
     "compareSnow": "Snowfall",
@@ -354,7 +354,7 @@ const I18N = {
       "loading": "3つの標高の予報を取得中…",
       "unavailable": "山麓と山頂の標高データがないため、比較できません。",
       "error": "標高別の予報を取得できませんでした。",
-      "note": "同じ地点で標高を変えた推定値です。中腹は山麓と山頂の標高の平均です。モデル選択にかかわらずBest Matchを使用します。0℃高度は中腹地点の1日の変動範囲で、雨雪の境界とは異なります。同じ時間帯に山麓では雨のみ、山頂では雪のみが予想される場合にお知らせします。"
+      "note": "同じ地点で標高を変えた推定値です。中腹は山麓と山頂の標高の平均です。気温・降水量はBest Matchを使用します。0℃高度は中腹地点の1日の変動範囲で、雨雪の境界とは異なります。同じ時間帯に山麓では雨のみ、山頂では雪のみが予想される場合にお知らせします。"
     },
     "openRetry": "再読み込み",
     "compareSnow": "降雪量",
@@ -385,7 +385,7 @@ const I18N = {
       "loading": "正在載入三個海拔高度的預報…",
       "unavailable": "這個雪場缺少山腳和山頂的海拔資料，暫時無法比較。",
       "error": "暫時無法載入不同海拔的預報，請稍後重試。",
-      "note": "本頁固定採用 Best Match，以雪場同一座標估算三個高度的天氣，山腰取山腳和山頂的平均海拔。零度層顯示山腰位置當天氣溫為 0°C 的海拔變化範圍，與雨雪分界可能有差異。當同一小時預報山腳只下雨、山頂只下雪時，會顯示提示。"
+      "note": "氣溫和降水採用 Best Match，以雪場同一座標估算三個高度的數值，山腰取山腳和山頂的平均海拔。零度層顯示山腰位置當天氣溫為 0°C 的海拔變化範圍，與雨雪分界可能有差異。當同一小時預報山腳只下雨、山頂只下雪時，會顯示提示。"
     },
     "openRetry": "重新載入",
     "compareSnow": "降雪量",
@@ -471,7 +471,8 @@ const elevationCache = new Map();
       return [r.base_m, Math.round((r.base_m + r.summit_m) / 2), r.summit_m];
     }
 
-    function parseElevationForecast(rows, heights, dates) {
+    function parseElevationForecast(rows, heights, dates, windData) {
+      const profiles=pressureWind.columns(windData);
       if (!Array.isArray(rows) || rows.length !== heights.length) throw new Error("Incomplete elevation response");
       const levels = heights.map(height => {
         const row = rows.find(item => item?.elevation === height);
@@ -505,21 +506,28 @@ const elevationCache = new Map();
               if (level === 0 && hour.snowfall?.[i] === 0 && hours[2]?.snowfall?.[i] > 0 &&
                   hours[2].rain?.[i] === 0 && hours[2].showers?.[i] === 0) frame.split = split = true;
             }
-            return {...windVector(hour?.wind_speed_10m?.[i],hour?.wind_direction_10m?.[i]),
+            const wind=level===0 ? windVector(hour?.wind_speed_10m?.[i],hour?.wind_direction_10m?.[i])
+              : pressureWind.atHeight(profiles.get(stamp),heights[level]);
+            return {...wind,
               code:hour?.weather_code?.[i], isDay:hour?.is_day?.[i], snow:hour?.snowfall?.[i], high:hour?.temperature_2m?.[i],
               rain:rain>0 || showers>0, rainComplete:Number.isFinite(rain) && Number.isFinite(showers)};
           });
           frames.push(frame);
         }
-        // One simultaneous wind field for the whole mountain. Do not combine
-        // wind maxima from different times or average compass bearings.
-        const peak=frames.filter(f=>Number.isFinite(f.values[1].speed))
-          .sort((a,b)=>b.values[1].speed-a.values[1].speed)[0];
-        if(peak)values.forEach((v,k)=>{
-          const wind=peak.values[k];
-          Object.assign(v,windVector(wind.speed,wind.bearing));
+        // The map must show simultaneous vectors. The table reports individual
+        // maxima so an earlier summit wind event is still visible.
+        const peaks=values.map((v,k)=>frames.reduce((best,frame)=>{
+          const {speed}=frame.values[k];
+          return Number.isFinite(speed) && (!best || speed>best.values[k].speed) ? frame : best;
+        },null));
+        const peakLevel=[1,2,0].find(k=>peaks[k]);
+        const peak=peaks[peakLevel];
+        values.forEach((v,k)=>{
+          const wind=peak?.values[k];
+          if(wind)Object.assign(v,windVector(wind.speed,wind.bearing));
+          if(peaks[k])v.maximum={...peaks[k].values[k],time:peaks[k].date.slice(11)};
         });
-        return {date, values, split, windTime:peak?.date.slice(11), hours:frames, freezing: freezing.length === 24
+        return {date, values, split, peakLevel, windTime:peak?.date.slice(11), hours:frames, freezing: freezing.length === 24
           ? [Math.min(...freezing), Math.max(...freezing)] : null};
       });
       if (!days.some(day => day.values.some(v => Number.isFinite(v.snow)))) throw new Error("Missing snowfall");
@@ -537,15 +545,26 @@ const elevationCache = new Map();
           forecast_days: "7", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
           hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day"
         });
-        const response = await fetch("https://api.open-meteo.com/v1/forecast?" + query, {signal:controller.signal});
-        if (!response.ok) throw new Error("Elevation HTTP " + response.status);
-        entry.days = parseElevationForecast(await response.json(), heights, dates);
+        // Weather remains usable if the extra profile endpoint is unavailable.
+        const [rows,windData]=await Promise.all([
+          fetch("https://api.open-meteo.com/v1/forecast?" + query, {signal:controller.signal}).then(response=>{
+            if (!response.ok) throw new Error("Elevation HTTP " + response.status);
+            return response.json();
+          }),
+          pressureWind.fetchProfile(r,controller.signal).catch(error=>{
+            console.warn("GFS wind profile unavailable",error);
+            return null;
+          })
+        ]);
+        entry.days = parseElevationForecast(rows, heights, dates, windData);
+        entry.profileUnavailable=!entry.days.some(day=>day.values.slice(1).some(v=>v.maximum));
         entry.status = "ready";
       } catch (error) {
         entry.status = "error";
         console.warn("Elevation forecast unavailable", error);
       } finally {
         clearTimeout(timer);
+        controller.abort();
       }
       if (mode==="live" && state.selectedId === r.id && state.detailChartMode === "elevation" && elevationCache.get(r.id) === entry) {
         renderDetailPanels();
@@ -585,9 +604,12 @@ const elevationCache = new Map();
           .map(m => m.toLocaleString()).join("–") + (imperial ? " ft" : " m") : "—";
         const cells = order.map(i => {
           const v = values[i];
+          const peak=v.maximum, alert=windAlert(peak?.speed);
+          const peakText=peak ? windText(peak)+'<small>'+windAlertText(alert)+' '+peak.time+'</small>' : '—';
           return `<td><strong data-grade="${snowGrade(v.snow, "day") ?? ""}">${snow(v.snow)}</strong>
             <small>${temp(v.high)} / ${temp(v.low)}</small>
-            <span class="elev-phase">${weatherIcon(v,true)}</span></td>`;
+            <span class="elev-phase">${weatherIcon(v,true)}</span>
+            <span class="elev-max" data-wind="${alert}">${peakText}</span></td>`;
         }).join("");
         return `<tbody data-date="${date}"><tr><th scope="rowgroup">${info.short}<small>${getDowLabel(info)}</small></th>${cells}</tr>
           <tr><td colspan="4"><div class="elev-note"><span>${copy.freezing} ${range}</span>
@@ -595,9 +617,11 @@ const elevationCache = new Map();
       }).join("");
       const initialDay = Math.max(0,entry.days.findIndex(day=>day.date===state.date));
       return `<snow-mountain data-id="${r.id}" data-heights="${heights}" data-index="${initialDay}"></snow-mountain>
+        ${entry.profileUnavailable?`<div class="elev-status">${wording("高空風資料不足","Upper winds unavailable","上空の風データなし")} <button data-elev-retry>${t("openRetry")}</button></div>`:""}
         <section class="elev-panel">
-        <div class="elev-title"><strong>${copy.title}</strong><span>Open-Meteo Best Match · JST</span></div>
+        <div class="elev-title"><strong>${copy.title}</strong><span>Open-Meteo · JST</span></div>
         <p>${t("compareSnow")} (${unit}) · ${t("planTemp")} (${imperial ? "°F" : "°C"})</p>
+        <p>${wording("下排為各高度的全日最高小時風速及時間","Bottom row shows peak hourly wind and time at each elevation","下段は標高別の最大風速とその時刻")}</p>
         <table aria-label="${copy.title}"><thead><tr><th scope="col">${copy.date}</th>${header}</tr></thead>${rows}</table>
         <p>${copy.note}</p>
       </section>`;

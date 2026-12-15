@@ -121,9 +121,9 @@ const matrix = (() => {
     el('model').replaceChildren(...Object.entries(models).map(([k,v])=>
       new Option(k==='consensus'?wording('綜合平均','Consensus','統合平均'):v,k)));
     el('model').value=state.model;
-    el('matrix-help').textContent=wording('點選每日降雪量查看 3D 預報。模型只影響 Matrix，三個高度採用 Best Match。',
-      'Tap a daily total for 3D. Model changes apply to Matrix only. Elevations use Best Match.',
-      '日別の降雪量をタップして3Dへ。モデル選択は一覧表のみ。標高別はBest Matchです。');
+    el('matrix-help').textContent=wording('點選每日降雪量查看 3D 預報。模型只影響 Matrix，分層風採用 Best Match 和 GFS。',
+      'Tap a daily total for 3D. Model changes apply to Matrix only. Wind uses Best Match and GFS.',
+      '日別の降雪量をタップして3Dへ。モデル選択は一覧表のみ。風はBest MatchとGFSです。');
     if(!el('matrix').open)el('matrix').showModal();
     draw();
   }

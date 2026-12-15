@@ -222,7 +222,7 @@
       ctx.fillStyle="#103451";ctx.fill();ctx.stroke();
     });
     view.projection={W,H,dpr,s,c,st,ct,unit,mid,ox,oy,depth,values:frame.values,
-      moving:frame.values.some(v=>v.speed>=.5)};
+      moving:!view.windBlocked && frame.values.some(v=>v.speed>=.5)};
     view.wind.schedule();
     view.needle.style.transform="rotate("+yaw+"rad)";
   }
@@ -265,7 +265,7 @@
         const speed=Math.hypot(east,south);
         if(speed<.5)continue;
         // Motion speed is illustrative. Direction comes from interpolated vectors.
-        const factor=Math.min(.32,.021+speed*.004)/speed;
+        const factor=Math.min(.36,.018+speed*.0035)/speed;
         const du=east*factor,dv=south*factor;
         p.u+=dt*du;p.v+=dt*dv;p.age+=dt;
         if(p.u<0||p.u>1||p.v<0||p.v>1||p.age>p.life){reset(p);continue;}
@@ -283,7 +283,7 @@
           }
           if(prev){
             context.globalAlpha=opacity*j*.174;
-            context.strokeStyle="#dcffff";
+            context.strokeStyle=speed>=50?"#ffd9aa":speed>=30?"#fff7ce":"#dcffff";
             context.lineWidth=dpr*(.45+.17*j);
             context.beginPath();context.moveTo(prev.x,prev.y);context.lineTo(x,y);context.stroke();
           }
@@ -372,6 +372,7 @@
           </div>`).join("")}</div>
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
+        <div class="mt-wind-note"></div>
         <div class="mt-map-tip">${copy.hint}</div>
         <div class="mt-legend"><span></span><div></div></div>
         <div class="mt-info"><span></span><b>${e.split}</b></div>
@@ -391,6 +392,11 @@
           <select aria-label="${copy.trails}"></select>
         </div>
         <div class="mt-description"><strong></strong><span></span> ${copy.caveat}</div>
+        <div class="mt-thresholds">
+          <b data-wind="watch">${windAlertText('watch')} ≥ ${state.unit==='metric'?'30 km/h':'18.6 mph'}</b>
+          <b data-wind="high">${windAlertText('high')} ≥ ${state.unit==='metric'?'50 km/h':'31.1 mph'}</b>
+          <div>${wording('網站風速提示，纜車運行以雪場公告為準。','Planning thresholds only. Check resort lift reports.','サイトの目安です。リフト運行は公式情報をご確認ください。')}</div>
+        </div>
         <div class="mt-foot"><span>${copy.terrain} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
           <span><a href="https://maps.gsi.go.jp/development/ichiran.html#dem" target="_blank" rel="noopener">${copy.source}</a> ·
           <a href="https://openskimap.org/" target="_blank" rel="noopener">OpenSkiMap</a> ·
@@ -447,13 +453,21 @@
           el.querySelector("strong").textContent=fmtSnowfall(v.snow);
           temp.textContent=hourly?fmtTemp(v.high):[fmtTemp(v.high),fmtTemp(v.low)].join(" / ");
           el.querySelector("i").innerHTML=weatherIcon(v);
-          phase.textContent=windText(v);
+          const risk=windAlert(v.speed);
+          phase.dataset.wind=risk;
+          phase.textContent=(risk?'⚠︎ ':'')+windText(v);
+          phase.setAttribute('aria-label',windAlertText(risk)+' '+windText(v));
         });
-        $(".mt-wind").disabled=!f.values.some(v=>Number.isFinite(v.speed));
-        $(".mt-breeze span").textContent=$(".mt-wind").disabled
-          ? wording('暫無風場資料','Wind unavailable','風データなし')
-          : hourly ? wording('每小時風向及風速','Hourly wind','時間別の風')
-            : f.windTime ? wording('山腰風速最高時','Peak mid wind','中腹の最大風速時')+' · '+f.windTime+' JST' : '—';
+        const available=f.values.map(v=>Number.isFinite(v.speed));
+        view.windBlocked=!available[1] || (!available[0] && !available[2]);
+        $(".mt-wind").disabled=view.windBlocked;
+        const peakName=e.levels[f.peakLevel]||'';
+        $(".mt-breeze span").textContent=hourly ? wording('每小時風向及風速','Hourly wind','時間別の風')
+          : f.windTime ? wording(peakName+'風速最高時','Peak wind · '+peakName,peakName+'の最大風速時')+' · '+f.windTime+' JST'
+          : wording('暫無風場資料','Wind unavailable','風データなし');
+        const missing=e.levels.filter((_,i)=>!available[i]).join(' / ');
+        const source=wording('山頂・山腰為高空風估算，山腳為近地風','Summit & mid: winds aloft · Base: 10 m wind','山頂・中腹は上空の推定風、山麓は地上10m風');
+        $(".mt-wind-note").textContent=source+(missing?' · '+missing+wording(' 缺資料',' unavailable',' 欠測'):'');
         this.dispatchEvent(new CustomEvent("mountain-time",{bubbles:true,
           detail:{date:f.date.slice(0,10),stamp:f.date,hourly}}));
         $(".mt-info span").textContent=e.freezing+" "+(f.freezing?[...new Set(f.freezing.map(fmtElev))].join(" – "):"—");

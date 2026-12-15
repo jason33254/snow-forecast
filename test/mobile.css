@@ -296,3 +296,15 @@ body:has(#matrix[open]) {overflow:hidden}
  .mt-level {padding:4px}
  .mt-level b {font-size:10px}
 }
+.mt-wind-note,.mt-thresholds {color:#c2deec;font-size:11px;text-align:center;padding:3px 8px}
+.mt-wind-note {background:#14324b;color:#d3eeff}
+.mt-thresholds {border-top:1px solid var(--edge);padding:7px}
+.mt-thresholds b {display:inline-block;margin:0 6px 3px}
+.mt-level [data-wind="watch"]:last-child,.mt-thresholds [data-wind="watch"] {color:#ffdb89}
+.mt-level [data-wind="high"]:last-child,.mt-thresholds [data-wind="high"] {color:#ff9e93}
+.mt-level [data-wind]:last-child {font-weight:650;line-height:1.45}
+.mt-wind:disabled {opacity:.55}
+.elev-max {display:block;font-size:11px;font-weight:650;border-top:1px solid var(--border-strong);margin:4px 2px 0;padding-top:3px}
+.elev-max[data-wind="watch"] {color:var(--peak)}
+.elev-max[data-wind="high"] {color:var(--danger)}
+.elev-max small {color:inherit}
