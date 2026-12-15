@@ -29,7 +29,7 @@
       source:"Adapted from GSI Japan DEM", unknown:"Insufficient data", zoom:"Reset view"
     }
   };
-  let routes;
+  let routes, lastTrail;
   async function loadTerrain(id) {
     const files = window.mountainPreview;
     if (!routes) routes = files ? Promise.resolve(files.routes) : fetch(new URL("routes.json",terrainURL))
@@ -463,7 +463,7 @@
       const combined=["niseko","niseko_annupuri","niseko_hanazono","niseko_village"].includes(id);
       picker.add(new Option(combined?copy.shared:copy.all,"-1"));
       lines.forEach((line,i)=>{
-        const name=line.name || copy.unnamed;
+        const name=trailNames.display(line.name,state.lang,copy.unnamed);
         picker.add(new Option(`${i+1}. ${name} · ${trailName(line.difficulty)} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i));
       });
       let frames=days, index=clamp(Number(this.dataset.index)||0,0,6);
@@ -614,11 +614,15 @@
       $(".mt-next").onclick=()=>{pause();step(index+1);};
       slider.oninput=()=>{pause();step(Number(slider.value));};
       const choose=i=>{
+        lastTrail={id,index:i};
         view.selected=i;picker.value=i;
         if(i>=0)view.showLines=true;
         $(".mt-trails").setAttribute("aria-pressed",view.showLines);
         updateTrail();draw();
       };
+      // Language and unit changes rebuild this element, keeping route indices stable.
+      if(lastTrail?.id===id && lines[lastTrail.index])choose(lastTrail.index);
+      else if(lastTrail?.id!==id)lastTrail=null;
       picker.onchange=()=>{
         choose(Number(picker.value));
         if(view.flat)this.flatLayer?.focusLine();
