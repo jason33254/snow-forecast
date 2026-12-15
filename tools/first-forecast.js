@@ -1,4 +1,4 @@
-// The Pages build runs this small interactive forecast before downloading the
+// The Pages build runs this small interactive forecast while downloading the
 // full dashboard. Use the same rows, map geometry and translations in both.
 let firstForecast = (() => {
   const el = id => document.getElementById(id);
@@ -41,12 +41,13 @@ let firstForecast = (() => {
   el("all-count").textContent = "(" + RAW_ROWS.length + ")";
   el("map-add-trip").hidden = !!visit;
   el("map-breadcrumb").parentElement.classList.add("hidden");
+  const title = row => lang === "en" ? row[2] : lang === "zh" ? RESORT_NAMES_ZH[row[0]] || row[1] : row[1];
   const summary = document.createElement("div");
   summary.className = "card";
   summary.style.cssText = "padding:12px 16px;font-weight:700";
   if (visit) {
     const row = byId.get(visit.resort), i = dates.indexOf(visit.date);
-    const name = lang === "en" ? row[2] : lang === "zh" ? RESORT_NAMES_ZH[row[0]] || row[1] : row[1];
+    const name = title(row);
     const snow = row[12][0][i], wind = row[17][i];
     summary.textContent = [visit.date, name, Number.isFinite(snow) && snow+" cm",
       Number.isFinite(wind) && wind+" km/h", i<0 && t.planOutside].filter(Boolean).join(" · ");
@@ -60,6 +61,36 @@ let firstForecast = (() => {
   let pref = null, zoom = "all", pending;
   const actions = new Map();
   const prefecture = p => lang === "en" ? p.en : lang === "zh" ? PREF_NAMES_ZH[p.en] || p.ja : p.ja;
+  // Keep search usable even if the main bundle is still in flight.
+  const search = el("quick-search"), results = el("quick-results");
+  function searchNow() {
+    const query = search.value.trim().toLowerCase();
+    results.replaceChildren();
+    results.hidden = !query;
+    if (!query) return;
+    for (const row of RAW_ROWS) {
+      if (openOnly && !open.has(row[0])) continue;
+      const [id,ja,en,region,regionJa,area,areaJa] = row;
+      if (![en,ja,RESORT_NAMES_ZH[id],region,regionJa,area,areaJa,PREF_NAMES_ZH[area]]
+        .join(" ").toLowerCase().includes(query)) continue;
+      const line = document.createElement("div"), button = document.createElement("button");
+      line.className = "trip-line";
+      button.className = "trip-name";
+      button.type = "button";
+      button.dataset.visit = id;
+      button.textContent = title(row) + " · " + prefecture({en:area,ja:areaJa});
+      line.append(button);
+      results.append(line);
+      if (results.childElementCount === 10) break;
+    }
+    if (!results.childElementCount) results.textContent = openOnly && !fresh ? t.openLoading : t.noMatches;
+  }
+  search.addEventListener("input", searchNow, options);
+  search.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") { search.value = ""; searchNow(); }
+    if (event.key === "Enter") { event.preventDefault(); results.querySelector("button")?.click(); }
+  }, options);
   function draw() {
     const start = date ? dates.indexOf(date) : first;
     const end = date ? start+1 : first+7;
@@ -110,8 +141,21 @@ let firstForecast = (() => {
     const button = event.target.closest("button");
     if (!button) return;
     const d = button.dataset;
+    if (d.visit && results.contains(button)) {
+      const row = byId.get(d.visit);
+      search.value = "";
+      searchNow();
+      choose(row[5]);
+      // The full app replaces the results. Replay through its normal visit handler.
+      actions.set("area",()=>{
+        el("quick-results").append(button);
+        button.click();
+      });
+      return;
+    }
     if (d.filter) {
       openOnly = d.filter==="open";
+      searchNow();
       actions.set("filter",()=>button.click());
     } else if (d.zoom) {
       pref = null;

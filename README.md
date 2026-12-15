@@ -28,7 +28,7 @@ Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan pref
 
 Run `python3 tools/build_dashboard.py _site` then `cp -r data test snow_data.json japan_prefectures.json _site/` for the same dashboard assets as Pages. Serve that directory with `python3 -m http.server --directory _site`. Keep editing the root sources. The original `index.html` still works without a build.
 
-The first map uses the embedded consensus forecast and opening snapshot. The build bundles the dashboard scripts and styles, stores daily model spread alongside consensus, and defers individual forecasts to a snapshot-specific JSON file. Selecting a resort, comparing resorts, switching models or refreshing requests that file. If it fails, the consensus remains available with a retry button.
+The first map and quick search use the embedded consensus forecast and opening snapshot. While the dashboard loads, search shows up to ten matches and remembers the selected resort. Full search displays twelve results at a time. Japanese and Chinese text uses device fonts to avoid downloading extra font files. The build bundles the dashboard scripts and styles, stores daily model spread alongside consensus, and defers individual forecasts to a snapshot-specific JSON file. Selecting a resort, comparing resorts, switching models or refreshing requests that file. If it fails, the consensus remains available with a retry button.
 
 ## 2D and 3D forecasts by elevation
 

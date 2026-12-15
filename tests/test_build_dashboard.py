@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def embedded(html, key):
-    return json.JSONDecoder().raw_decode(html.split(f"const {key} = ", 1)[1])[0]
+    source = html.split(f"const {key} = ", 1)[1]
+    if source.startswith("JSON.parse("):
+        return json.loads(json.JSONDecoder().raw_decode(source[len("JSON.parse("):])[0])
+    return json.JSONDecoder().raw_decode(source)[0]
 
 
 class DashboardBuildTest(unittest.TestCase):
@@ -34,7 +37,9 @@ class DashboardBuildTest(unittest.TestCase):
                 self.assertEqual(spread, daily_spread(models[row[0]], len(meta["all_dates"])))
             self.assertEqual(rows, embedded(original, "RAW_ROWS"))
             bundles = re.findall(r'(?:src|href)="(data/(?:app|dashboard)-[a-f0-9]+\.(?:js|css))"', html)
-            self.assertEqual(len(bundles), 2)
+            self.assertEqual(len(set(bundles)), 2)
+            script = re.search(r'id="dashboard-app" src="([^"]+)"', html)[1]
+            self.assertEqual(html.count(f'rel="preload" href="{script}" as="script"'), 1)
             for path in bundles:
                 self.assertTrue((site / path).is_file())
             self.assertIn('name="maps-resolver" content=""', html)

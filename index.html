@@ -8,7 +8,7 @@
   <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 281 resorts in 22 prefectures." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="data/mountain.css?v=6" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=9" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
@@ -65,7 +65,7 @@
       --radius-lg: 16px;
       --radius-xl: 20px;
 
-      --font-sans: "Plus Jakarta Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "PingFang TC", "Noto Sans CJK JP", "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
@@ -12088,7 +12088,21 @@
       if (!query) return;
       box.scrollTop = 0;
       const matches = state.resorts.filter(r => matchesResort(r, query));
-      for (const r of matches) box.append(resortLine(r));
+      // A region can match hundreds of resorts. Only build the visible batch.
+      let offset = 0;
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "icon-btn";
+      const appendBatch = () => {
+        const rows = matches.slice(offset, offset + 12);
+        offset += rows.length;
+        more.before(...rows.map(r => resortLine(r)));
+        if (offset >= matches.length) more.remove();
+        else more.textContent = wording("顯示更多","Show more","もっと見る") + " (" + (matches.length-offset) + ")";
+      };
+      more.onclick = appendBatch;
+      box.append(more);
+      appendBatch();
       if (!matches.length) box.textContent = state.resorts.length ? t("noMatches") : emptyOpeningMessage();
     }
 

@@ -63,8 +63,11 @@ def build(source, output):
         row[12] = [consensus]
         row.append(daily_spread(models, len(meta["all_dates"])))
     meta["models_path"] = asset(output, "models", "json", compact(extra))
+    # Parse the numeric arrays as data rather than compiling thousands of JS
+    # literals. Encode again to quote the JSON string safely in the inline script.
+    encoded_rows = compact(compact(rows))
     html = (html[:start] + f"    const SNAPSHOT_META = {compact(meta)};\n"
-            + f"    const RAW_ROWS = {compact(rows)};\n" + html[end:])
+            + f"    const RAW_ROWS = JSON.parse({encoded_rows});\n" + html[end:])
     # The small map is useful while the full application is still downloading.
     # Both stages share the same declarations, so no data travels twice.
     head, script = html.split("  <script>\n", 1)
@@ -88,6 +91,10 @@ def build(source, output):
     # Load the full, cacheable application after the initial forecast. Keep the
     # snapshot in the page, so weather refreshes need no new application bundle.
     app = asset(output, "app", "js", helpers + "\n;\n" + script + "\nfirstForecast(); firstForecast = null;")
+    # Start fetching the controls once the page shell has arrived. Preloading
+    # in the head competes with the first map on slower mobile connections.
+    head += f'<link rel="preload" href="{app}" as="script" fetchpriority="low" />'
+
     html = (head.rstrip() + "\n  <script>\n" + first_script +
             f'\n</script>\n  <script id="dashboard-app" src="{app}"></script>' + tail)
     (output / "index.html").write_text(html, encoding="utf-8")
