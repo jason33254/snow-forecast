@@ -278,3 +278,40 @@ snow-mountain.mt-full {
 [data-theme=light] .mt-buttons button {background:var(--surface)}
 /* Keep the compass legible over the dark terrain canvas. */
 [data-theme=light] .mt-compass {color:white;--ice:#73e4fa}
+
+/* Shared daily cards and per-day hourly scrubber. */
+.forecast-days,.forecast-times {display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin}
+.forecast-days button,.forecast-times button {
+  flex:1 0 37px;min-width:0;min-height:34px;padding:5px 1px;border:0;border-radius:7px;
+  background:transparent;color:inherit;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;
+}
+.forecast-days button[aria-pressed=true],.forecast-times button[aria-pressed=true] {
+  color:var(--accent,#78e5ff);background:color-mix(in srgb,currentColor 12%,transparent);
+  box-shadow:inset 0 0 0 1.5px currentColor;
+}
+.forecast-days button>span {display:flex;align-items:end;height:22px;margin:3px auto;width:14px}
+.forecast-days i {width:100%;background:var(--accent,#66d8ee);border-radius:3px}
+.forecast-days .wx-icon {display:block;margin:3px auto;height:18px;width:18px}
+.forecast-times button {font-size:12px}
+.forecast-times[hidden],.mt-slider[hidden],#map-anim-slider[hidden] {display:none}
+#map-anim-bar .map-anim-timeline {order:4;flex:1 0 100%;min-width:0;max-width:100%}
+#map-anim-bar .map-anim-transport {flex:1 0 100%;order:3}
+#map-anim-bar .map-anim-options {order:2;margin:0;display:flex;flex-wrap:wrap}
+#map-anim-bar .map-period {order:1;width:auto;flex:1 1 auto}
+#map-anim-status {margin-right:auto;color:var(--text);font-size:13px;font-weight:700}
+#map-anim-prev {order:1}
+#map-anim-play {order:2}
+#map-anim-next {order:3}
+#map-anim-caption {text-align:center;color:var(--text-muted);font-size:11px}
+#map-anim-sparkline {height:auto;display:flex;gap:3px}
+#map-anim-slider {width:100%;height:30px}
+#map-anim-sparkline button {font-size:11px}
+.mt-full .forecast-times {display:none}
+@media(max-height:740px){
+  .mt-full .mt-days.forecast-days {display:flex}
+  .mt-full .mt-days.forecast-days :is(span,svg) {display:none}
+  .mt-full .mt-days.forecast-days button {flex-basis:34px;font-size:10px}
+}
+.mt-line .forecast-days button {flex:1 0 37px}
+.mt-line .forecast-days button[aria-pressed=true] {color:var(--ice);background:color-mix(in srgb,var(--ice) 12%,transparent)}
+.mt-line .forecast-days i {background:var(--ice)}

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="data/mountain.css?v=7" />
+  <link rel="stylesheet" href="data/mountain.css?v=8" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
@@ -2141,8 +2141,8 @@
     [data-chart="columns"] .snow-chart-bar::after {height:var(--amount);width:100%}
     #resort-table[data-chart="axis"] {min-width:0}
     .snow-axis {display:grid;grid-template-columns:1fr 4em;gap:10px;align-items:center;min-width:155px;text-align:right;font-variant-numeric:tabular-nums}
-    .snow-scale {position:relative;height:14px}
-    .snow-scale span {position:absolute;transform:translateX(-50%)}
+    .matrix-scale {position:relative;height:14px}
+    .matrix-scale span {position:absolute;transform:translateX(-50%)}
     .snow-axis-track {background:repeating-linear-gradient(to right,var(--border) 0 1px,transparent 1px 25%);border-right:1px solid var(--border);padding:9px 0}
     .snow-axis-track i {display:block;height:12px;border-radius:0 4px 4px 0}
     #resort-table[data-chart="axis"] td:nth-child(3) {width:60%}
@@ -2222,6 +2222,7 @@
         radial-gradient(110% 75% at 88% 8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
         linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--surface) 60%, color-mix(in srgb, var(--past) 9%, var(--surface)) 100%);
     }
+    #poster-yotei {width:640px;max-width:96%;bottom:25px;opacity:.22}
     .poster-bg-svg {
       position: absolute;
       right: -10px;
@@ -3322,6 +3323,7 @@
               <span id="map-hour-note" role="status"></span>
             </div>
             <div class="map-anim-transport">
+              <div id="map-anim-status" class="map-anim-status"></div>
               <button type="button" id="map-anim-play" class="anim-play-btn" aria-pressed="false">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
                 <span data-i18n="animPlay">Play</span>
@@ -3335,9 +3337,9 @@
             </div>
 
             <div class="map-anim-timeline">
-              <div id="map-anim-sparkline" class="map-anim-sparkline" role="group" aria-label="17-day snowfall intensity bars"></div>
+              <div id="map-anim-sparkline" class="forecast-days" role="group" aria-label="17-day snowfall intensity bars"></div>
               <input type="range" id="map-anim-slider" class="map-anim-slider" min="0" max="16" value="3" step="1" aria-label="17-day map timeline scrubber" />
-              <div id="map-anim-status" class="map-anim-status"></div>
+              <div class="forecast-times"></div><div id="map-anim-caption"></div>
             </div>
 
             <div class="map-anim-options">
@@ -3578,6 +3580,11 @@
 
       <div class="night-tools" id="poster-night" hidden><select class="pref-select night-day"></select></div>
       <div class="poster-card">
+        <svg id="poster-yotei" class="poster-bg-svg" viewBox="0 0 500 250" aria-hidden="true" hidden>
+          <path fill="var(--accent)" d="M0 234Q54 211 104 186L156 154 198 118 243 65 267 24 285 20 299 24 318 22 333 31 360 81 392 125 430 158 500 196V250H0Z"/>
+          <path fill="var(--surface)" d="M104 186L156 154 198 118 243 65 267 24 285 20 299 24 318 22 333 31 360 81 392 125 430 158 365 111 338 76 356 120 313 57 325 114 301 74 288 103 295 46 257 135 267 76 229 128 250 82 193 148 221 103Z"/>
+          <path fill="none" stroke="var(--surface)" stroke-width="3" d="M281 57L246 140 180 211M321 97L345 152 391 202M156 194L203 161 224 135M301 99L282 163 245 230"/>
+        </svg>
         <svg id="poster-bg-map" viewBox="0 0 600 540" class="poster-bg-svg" aria-hidden="true"></svg>
 
         <div class="poster-inner">
@@ -3710,7 +3717,8 @@
   <script src="data/elevation.js?v=6"></script>
   <script src="data/trail-forecast.js?v=2"></script>
   <script src="data/trail-names.js?v=1"></script>
-  <script src="data/mountain.js?v=9"></script>
+  <script src="data/timeline.js?v=1"></script>
+  <script src="data/mountain.js?v=10"></script>
   <script src="data/dashboard-mountain.js?v=10"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
@@ -5094,7 +5102,7 @@
         animPause: "Pause",
         animTitle: "17-Day Map Playback · Press Play or drag",
         animDaily: "Daily",
-        mapDays: "Daily · 17 days",
+        mapDays: "Daily · 7 days",
         mapHours: "Hourly · 72h",
         animHour: "1h snow",
         snowGrades: ["No snow", "Light", "Moderate", "Heavy", "Very heavy", "Extreme"],
@@ -5366,7 +5374,7 @@
         animPause: "一時停止",
         animTitle: "17日間 降雪マップ再生 · 再生またはドラッグ",
         animDaily: "日別",
-        mapDays: "日別 · 17日間",
+        mapDays: "日別 · 7日間",
         mapHours: "1時間ごと · 72時間",
         animHour: "1時間降雪",
         snowGrades: ["降雪なし", "小雪", "中雪", "大雪", "強い大雪", "極端な降雪"],
@@ -5638,7 +5646,7 @@
         animPause: "暫停",
         animTitle: "17 天降雪預報與紀錄 · 可播放或拖動時間軸",
         animDaily: "單日",
-        mapDays: "每日 · 17 天",
+        mapDays: "每日 · 7 天",
         mapHours: "每小時 · 72 小時",
         animHour: "每小時降雪",
         snowGrades: ["無降雪", "小雪", "中雪", "大雪", "特大雪", "極端降雪"],
@@ -7421,8 +7429,32 @@
       markWindyDirty(true);
       renderJapanMap(false);
     }
-    hourlyButton.onclick = () => loadMapHours();
-    document.getElementById("map-days").onclick = () => setMapInterval(null);
+    function playbackDays() {
+      const index = state.mapAnim.active && !mapHours ? getMapAnimFrameIdx() : getDefaultAnimStartIdx();
+      if (!mapHours && index < state.pastDays) return getPastDates();
+      return state.timeframe==="forecast14" || index>=state.pastDays+7 ? getForecast14Dates() : getForecastDates();
+    }
+    function wrapPlayback(frame) {
+      const days=mapHours ? mapHours.times : playbackDays();
+      const start=mapHours ? 0 : state.allDates.indexOf(days[0]);
+      return start+((frame-start+days.length)%days.length);
+    }
+    function upcomingHours(){
+      const start=Math.floor(Date.now()/HOUR_MS)+1+9;
+      return Array.from({length:MAP_HOURS},(_,i)=>new Date((start+i)*HOUR_MS).toISOString().slice(0,16));
+    }
+    hourlyButton.onclick = () => {
+      if(mapHours)return;
+      const times=upcomingHours();
+      const date=selectedMapStamp() || times[0].slice(0,10);
+      requestedHour=times[forecastTimeline.closest(times,date)] || null;
+      loadMapHours();
+    };
+    document.getElementById("map-days").onclick = () => {
+      const day=selectedMapStamp()?.slice(0,10);
+      const i=state.allDates.indexOf(day);
+      setMapInterval(null,i<0?null:i);
+    };
 
     function hourWindText(resort, idx) {
       const row = mapHours.rows.get(resort.id);
@@ -7767,7 +7799,9 @@
       const maxInfluence = new Float32Array(size);
 
       const coords = ensureWindyResortCoords();
-      const frameF = state.mapAnim.playing ? state.mapAnim.frameFloat : getMapAnimFrameIdx();
+      const frameF = state.mapAnim.playing && !mapHours
+        ? Math.min(state.mapAnim.frameFloat,state.allDates.indexOf(playbackDays().at(-1)))
+        : getMapAnimFrameIdx();
       const mode = state.mapAnim.mode || "daily";
       const globalMax = Math.max(1, getMapScaleMax());
       const scaleInv = 1 / globalMax;
@@ -7931,7 +7965,7 @@
         const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
         const total = mapFrameCount();
         let nextF = (state.mapAnim.frameFloat || 0) + dtSec * spd.framesPerSec;
-        if (nextF >= total) nextF -= total;
+        nextF = wrapPlayback(nextF);
         state.mapAnim.frameFloat = nextF;
         const nextDay = Math.min(total - 1, Math.floor(nextF));
         if (nextDay !== state.mapAnim.frameIdx) {
@@ -8123,8 +8157,7 @@
           state.mapAnim.timerId = null;
           return;
         }
-        const total = mapFrameCount();
-        state.mapAnim.frameIdx = (getMapAnimFrameIdx() + 1) % total;
+        state.mapAnim.frameIdx = wrapPlayback(getMapAnimFrameIdx() + 1);
         state.mapAnim.frameFloat = state.mapAnim.frameIdx;
         renderJapanMap(false);
       }, intervalMs);
@@ -8184,7 +8217,6 @@
     }
 
     function stepMapAnim(delta) {
-      const total = mapFrameCount();
       pauseMapAnim();
       if (!state.mapAnim.active) {
         state.mapAnim.active = true;
@@ -8192,7 +8224,7 @@
         state.mapAnim.frameIdx = startIdx;
         state.mapAnim.frameFloat = startIdx;
       } else {
-        const nextIdx = (getMapAnimFrameIdx() + delta + total) % total;
+        const nextIdx = wrapPlayback(getMapAnimFrameIdx() + delta);
         state.mapAnim.frameIdx = nextIdx;
         state.mapAnim.frameFloat = nextIdx;
       }
@@ -8282,7 +8314,6 @@
 
       const total = mapFrameCount();
       const idx = getMapAnimFrameIdx();
-      const pDays = state.pastDays || 3;
       const isActive = state.mapAnim.active;
       const isPlaying = state.mapAnim.playing;
       const windyOn = Boolean(isActive && state.mapAnim.windy);
@@ -8331,12 +8362,6 @@
         document.querySelector("#mountain-view snow-mountain")?.wind?.sync();
       }
 
-      // Slider range & value
-      slider.min = "0";
-      slider.max = String(total - 1);
-      slider.value = String(isActive ? idx : getDefaultAnimStartIdx());
-      slider.setAttribute("aria-valuetext", mapHours ? hourLabel(idx)+" JST" : state.allDates[slider.value]);
-
       // Mode buttons
       document.querySelectorAll("#map-anim-mode-switcher button").forEach(b => {
         if (b.dataset.animMode === "daily") b.textContent = mapModeLabel("daily");
@@ -8352,7 +8377,7 @@
       const scope = getActiveMapScope();
       const pool = scope ? scope.resorts : state.resorts;
       const dayPeaks = [];
-      let sparkMax = mode === "depth" ? 20 : 2;
+
       for (let dIdx = 0; dIdx < total; dIdx++) {
         let best = null;
         for (const r of pool) {
@@ -8360,68 +8385,32 @@
           if (v !== null && (best === null || v > best)) best = v;
         }
         dayPeaks.push(best);
-        if (best !== null && best > sparkMax) sparkMax = best;
+
       }
 
       const periodKey = mapHours ? "hour" : "day";
       renderSnowTracker(pool,dayPeaks,idx,periodKey);
-      sparkEl.style.gridTemplateColumns = `repeat(${total}, minmax(0, 1fr))`;
-      sparkEl.innerHTML = dayPeaks.map((v, dIdx) => {
-        const isPast = !mapHours && dIdx < pDays;
-        const isToday = !mapHours && dIdx === pDays;
-        const isCur = isActive && dIdx === idx;
-        const isNull = v === null;
-        const pct = isNull ? 18 : Math.max(12, Math.round((v / sparkMax) * 100));
-        const dStr = state.allDates[dIdx] || "";
-        const info = dStr ? parseDateInfo(dStr) : null;
-        const valTip = isNull ? t("animNoData") : mapHours ? fmtMapVal(v) : (mode === "depth" ? fmtDepth(v) : fmtSnow(v));
-        const grade = mode === "daily" ? snowGrade(v,periodKey) : null;
-        const tip = (mapHours ? hourLabel(dIdx)+" JST · "+valTip : info ? `${info.short} (${getDowLabel(info)}): ${valTip}` : valTip)
-          + (grade === null ? "" : " · "+t("snowGrades")[grade]);
-        const cls = [
-          "anim-spark-bar",
-          isPast ? "is-past" : "is-fcst",
-          isToday ? "is-today" : "",
-          isCur ? "is-current" : "",
-          isNull ? "is-null" : "",
-          mode === "depth" ? "is-depth" : (mode === "cum" ? "is-cum" : "")
-        ].filter(Boolean).join(" ");
-        return `<button type="button" class="${cls}" data-spark-idx="${dIdx}" data-grade="${grade ?? ""}" title="${tip}" aria-label="${tip}"><span style="height:${pct}%;"></span></button>`;
-      }).join("");
-
-      sparkEl.querySelectorAll("[data-spark-idx]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const targetIdx = parseInt(btn.getAttribute("data-spark-idx"), 10);
-          if (!isNaN(targetIdx)) {
-            pauseMapAnim();
-            state.mapAnim.active = true;
-            state.mapAnim.frameIdx = targetIdx;
-            state.mapAnim.frameFloat = targetIdx;
-            markWindyDirty(true);
-            renderJapanMap(false);
-          }
-        });
-      });
-
-      // Status caption row (start date · active frame / idle hint · end date)
-      const firstInfo = state.allDates[0] ? parseDateInfo(state.allDates[0]) : null;
-      const lastInfo = state.allDates[total - 1] ? parseDateInfo(state.allDates[total - 1]) : null;
-      const date = mapHours ? mapHours.times[idx].slice(0,10) : state.allDates[idx];
-      const curInfo = date ? parseDateInfo(date) : null;
-      if (statusEl && mapHours) {
-        statusEl.innerHTML = `<span>+1h</span><span class="anim-status-cur num">${hourLabel(idx)} JST · +${idx+1}h</span><span>+72h</span>`;
-      } else if (statusEl) {
-        const startLbl = firstInfo ? firstInfo.short : "";
-        const endLbl = lastInfo ? lastInfo.short : "";
-        let centerHtml = "";
-        if (isActive && curInfo) {
-          const ph = getAnimPhaseMeta(idx);
-          centerHtml = `<span class="anim-status-cur"><strong style="color:${ph.tone};">${ph.label}</strong> · ${curInfo.short} (${getDowLabel(curInfo)})</span>`;
-        } else {
-          centerHtml = `<span class="anim-status-idle">${t("animTitle")}</span>`;
-        }
-        statusEl.innerHTML = `<span class="num">${startLbl}</span>${centerHtml}<span class="num">${endLbl}</span>`;
-      }
+      const times=mapHours ? mapHours.times : playbackDays();
+      const date=mapHours ? times[idx].slice(0,10) : state.allDates[isActive?idx:getDefaultAnimStartIdx()];
+      const curInfo=date?parseDateInfo(date):null;
+      const position=mapHours ? idx : times.indexOf(date);
+      const dailyLabel=times.length===7 || mapHours ? t("mapDays") :
+        times.length===14 ? t("tfForecast14") : t("tfPast72");
+      document.getElementById("map-days").textContent=dailyLabel;
+      sparkEl.setAttribute("aria-label",mapHours?t("mapHours"):dailyLabel);
+      const selected=selectedMapStamp();
+      hourlyButton.disabled=!!hourlyRequest || (!mapHours && !!selected &&
+        forecastTimeline.closest(upcomingHours(),selected)<0);
+      hourlyButton.title=hourlyButton.disabled && !hourlyRequest ?
+        wording("超出 72 小時","Outside 72 hours","72時間の範囲外"):"";
+      forecastTimeline.draw({strip:sparkEl,slider,times,index:Math.max(0,position),hourly:!!mapHours,
+        pick:i=>followMountainTime(times[i]),values:mapHours?[]:times.map(d=>dayPeaks[state.allDates.indexOf(d)]),
+        format:v=>Number(mode==="depth"?fmtDepth(v,false):fmtSnow(v,false))});
+      if(!selected) sparkEl.querySelector('[aria-pressed=true]')?.setAttribute("aria-pressed","false");
+      statusEl.textContent=mapHours ? hourLabel(idx)+" JST" : selected ? curInfo.short+" JST" : getWindowTitleShort();
+      document.getElementById("map-anim-caption").textContent=mapHours ?
+        wording("日本時間 · 每小時","Hourly · Japan time","日本時間 · 1時間ごと") :
+        wording("區內最高","Area maximum","エリア最大")+" · "+mapModeLabel(mode)+(state.unit==="imperial"?" (in)":" (cm)");
 
       // Floating Top-Right Live HUD Pill (shown only when playback/scrubbing is active)
       if (!isActive || !curInfo) {
@@ -10543,7 +10532,7 @@
 
       const refLbl = state.lang === "zh" ? "參考" : state.lang === "ja" ? "参考" : "ref";
       document.getElementById("day-subheader-row").innerHTML = `
-        <th></th><th></th><th>${axis ? `<div class="snow-axis"><div class="snow-scale">${[0,1,2,3,4].map(i=>`<span style="left:${25*i}%">${chart.step*i}</span>`).join("")}</div>${unitStr}</div>` : ""}</th><th class="center" style="font-size:10.5px;">${refLbl}</th>
+        <th></th><th></th><th>${axis ? `<div class="snow-axis"><div class="matrix-scale">${[0,1,2,3,4].map(i=>`<span style="left:${25*i}%">${chart.step*i}</span>`).join("")}</div>${unitStr}</div>` : ""}</th><th class="center" style="font-size:10.5px;">${refLbl}</th>
         ${axis ? "" : activeDates.map((d, i) => {
           const info = parseDateInfo(d);
           const isIn = activeDaySet.has(i);
@@ -10746,19 +10735,38 @@
       };
     }
     function posterScopes() {
-      const visit = personalDashboard.currentVisit();
-      const map = getActiveMapScope();
-      const scopes = [];
-      if (visit && visit.date >= japanDate()) {
-        const j = visit.j || journeys.forDay(visit.date);
-        const area = j ? journeys.title(j) : getPrefName(visit.r.pref,visit.r.pref_ja);
-        scopes.push({id:"trip",label:t("navTrip")+" · "+area,date:visit.date,
-          list:state.resorts.filter(r=>j ? tripAreas.includes(j.areas,r) : r.pref===visit.r.pref)});
+      const today=japanDate(), current=personalDashboard.currentVisit();
+      const all=new Map(state.allResorts.map(r=>[r.id,r]));
+      const visits=personal.trips.map(v=>({r:all.get(v.resort),date:v.date})).filter(v=>v.r && v.date>=today)
+        .concat(journeys.unassigned(today)).sort((a,b)=>a.date.localeCompare(b.date));
+      if(current && current.date>=today && visits.some(v=>v.date===current.date &&
+        v.r?.id===current.r?.id && v.j?.id===current.j?.id)) visits.unshift(current);
+      const scopes=[],seen=new Set();
+      const signature=pool=>pool.map(r=>r.id).sort().join(",");
+      const areas=new Set();
+      for(const visit of visits){
+        const j=visit.j || journeys.forDay(visit.date);
+        const keys=j?.areas || [visit.r.pref];
+        const id="trip:"+[...keys].sort().join("|");
+        if(seen.has(id))continue;
+        seen.add(id);
+        const matches=r=>tripAreas.includes(keys,r);
+        const region=state.allResorts.filter(matches);
+        const key=signature(region);
+        if(!region.length || areas.has(key))continue;
+        areas.add(key);
+        const label=j ? journeys.title(j) : getPrefName(visit.r.pref,visit.r.pref_ja);
+        scopes.push({id,label:t("navTrip")+" · "+label,date:visit.date,
+          list:state.resorts.filter(matches),hokkaido:region.every(r=>r.pref==="Hokkaido")});
       }
-      const sameArea = visit?.r && !journeys.forDay(visit.date) && map?.kind==="pref" && map.id===visit.r.pref;
-      if ((map && !sameArea) || state.search.trim()) scopes.push({id:"map",
-        label:wording("地圖","Map","地図")+" · "+[map?.labelDisplay,state.search.trim()].filter(Boolean).join(" · "),
-        list:getFilteredResorts()});
+      const map=getActiveMapScope();
+      const query=state.search.trim().toLowerCase();
+      if(map || query){
+        const region=state.allResorts.filter(r=>(!map || map.prefSet.has(r.pref)) && (!query || matchesResort(r,query)));
+        if(!areas.has(signature(region))) scopes.push({id:"map",
+          label:wording("地圖","Map","地図")+" · "+[map?.labelDisplay,state.search.trim()].filter(Boolean).join(" · "),
+          list:getFilteredResorts(),hokkaido:region.length>0 && region.every(r=>r.pref==="Hokkaido")});
+      }
       scopes.push({id:"all",label:wording("全日本","All Japan","全国"),list:state.resorts});
       return scopes;
     }
@@ -10793,13 +10801,19 @@
       const title=scope.label+" · "+labels[mode]+" · Top 10";
       const kicker=(night?"Open-Meteo · Best Match":getSourceShort(state.weatherSource))+
         (state.openOnly?" · "+t("openOnly"):"");
-      const subtitle=night ? nightInfo() : state.generatedAt;
+      const outside=scope.date && !state.allDates.includes(scope.date);
+      const subtitle=(outside ? parseDateInfo(scope.date).short+" · "+
+        wording("未有行程日預報，以下為所選時段參考","Trip forecast pending. Showing the selected period","旅行日の予報は未発表。選択期間の参考値")+" · " : "")+
+        (night ? nightInfo() : state.generatedAt);
       return {rows:rows.slice(0,10),title,kicker,subtitle,badge,scopes,scope,labels};
     }
 
     function renderPosterCard() {
       if (state.view !== "poster") return;
       const {rows,title,kicker,subtitle,badge,scopes,scope,labels}=getPosterData();
+      const hokkaido=scope.hokkaido;
+      document.getElementById("poster-yotei").style.display=hokkaido?"block":"none";
+      document.getElementById("poster-bg-map").style.display=hokkaido?"none":"block";
       const mode=state.posterMode, overnight=mode==="night";
       const el=id=>document.getElementById("poster-"+id);
       el("scopes").replaceChildren(...scopes.map(s=>{
@@ -10812,7 +10826,7 @@
           state.posterScope=s.id;
           if (s.date) {
             if (state.allDates.includes(s.date)) syncTripTimeline(s.date,true);
-            else state.posterMode="7day";
+            else showTimeframe("forecast");
           }
           renderPosterCard();
         };

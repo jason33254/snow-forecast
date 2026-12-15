@@ -431,8 +431,9 @@
             <button class="mt-play">${t("animPlay")}</button>
             <button class="mt-next" aria-label="${copy.later}">▶︎</button>
           </div></div>
+          <div class="mt-days forecast-days"></div>
           <input class="mt-slider" type="range" min="0" step="1" aria-label="${t("timelineLabel")}">
-          <div class="mt-days"></div>
+          <div class="forecast-times"></div>
           <div class="mt-key">${wording("時間軸圖示為山腰天氣","Timeline icons show mid-mountain weather","時間軸のアイコンは中腹の天気")}</div>
         </div>
         <div class="mt-plan"></div>
@@ -462,10 +463,29 @@
       $(".mt-head strong").textContent=getResortTitle(resort);
       const combined=["niseko","niseko_annupuri","niseko_hanazono","niseko_village"].includes(id);
       picker.add(new Option(combined?copy.shared:copy.all,"-1"));
+      const unnamed=document.createElement("optgroup");
+      unnamed.label=wording("未有名稱資料的路段","Segments without name data","名称データのない区間");
+      const groups=new Map();
       lines.forEach((line,i)=>{
-        const name=trailNames.display(line.name,state.lang,copy.unnamed);
-        picker.add(new Option(`${i+1}. ${name} · ${trailName(line.difficulty)} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i));
+        const name=trailNames.display(line.name,state.lang,"");
+        const label=name || wording("路段","Segment","区間")+" "+(i+1);
+        const option=new Option(`${label} · ${trailName(line.difficulty)} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i);
+        if(!name)unnamed.append(option);
+        else {
+          if(!groups.has(name))groups.set(name,[]);
+          groups.get(name).push(option);
+        }
       });
+      for(const [name,options] of groups){
+        if(options.length===1)picker.add(options[0]);
+        else {
+          const group=document.createElement("optgroup");
+          group.label=name+" ("+options.length+")";
+          group.append(...options);
+          picker.append(group);
+        }
+      }
+      if(unnamed.children.length)picker.append(unnamed);
       let frames=days, index=clamp(Number(this.dataset.index)||0,0,6);
       const draw=(fast=false)=>{
         cancelAnimationFrame(this.pending);
@@ -505,7 +525,15 @@
         const f=frames[index], hourly=frames===hours;
         const stamp=f.date.slice(5).replace("-","/").replace("T"," ")+(hourly?"":" "+getDowLabel(parseDateInfo(f.date)));
         $(".mt-clock strong").textContent=stamp+" JST";
-        slider.max=frames.length-1;slider.value=index;slider.setAttribute("aria-valuetext",stamp+" JST");
+        forecastTimeline.draw({strip:$(".mt-days"),slider,times:frames.map(f=>f.date),index,hourly,
+          pick:i=>{pause();step(i);},values:hourly?[]:days.map(d=>d.values[1].snow),
+          icons:hourly?[]:days.map(d=>weatherIcon(d.values[1])),format:v=>Number(fmtSnow(v,false))});
+        const unit=state.unit==="imperial"?"in":"cm";
+        $(".mt-key").textContent=hourly?wording("日本時間 · 每小時","Hourly · Japan time","日本時間 · 1時間ごと"):
+          wording("山腰天氣及每日新雪","Mid-mountain weather and daily snow","中腹の天気と日別降雪量")+" ("+unit+")";
+        const hourIndex=forecastTimeline.closest(hours.map(h=>h.date),f.date.slice(0,10));
+        $(".mt-hour").disabled=!hourly && hourIndex<0;
+        $(".mt-hour").title=hourIndex<0?wording("超出 72 小時","Outside 72 hours","72時間の範囲外"):"";
         view.labels.forEach((el,k)=>{
           const v=f.values[k], [temp,phase]=el.querySelectorAll("span");
           const snow=fmtSnowfall(v.snow);
@@ -546,10 +574,6 @@
           detail:{date:f.date.slice(0,10),stamp:f.date,hourly,following}}));
         $(".mt-info span").textContent=e.freezing+" "+(f.freezing?[...new Set(f.freezing.map(fmtElev))].join(" – "):"—");
         $(".mt-info b").hidden=!f.split;
-        for(const button of $(".mt-days").children){
-          button.setAttribute("aria-pressed",hourly?
-            Math.floor(index/12)===Number(button.value)/12:Number(button.value)===index);
-        }
         updateTrail();draw();
       };
       const pause=()=>{
@@ -579,26 +603,15 @@
         $(".mt-day").setAttribute("aria-pressed",frames===days);
         $(".mt-hour").setAttribute("aria-pressed",frames===hours);
         legend();
-        $(".mt-days").replaceChildren();
-        frames.forEach((f,i)=>{
-          if(frames===hours&&i%12!==0)return;
-          const button=document.createElement("button");
-          button.value=i;
-          button.textContent=frames===days?parseDateInfo(f.date).short:"+"+(i+1)+"h";
-          const description=e.levels[1]+' · '+button.textContent;
-          button.title=description;
-          button.insertAdjacentHTML("afterbegin",weatherIcon(f.values[1]));
-          button.setAttribute("aria-label",description+' · '+button.querySelector("svg").getAttribute("aria-label"));
-          button.onclick=()=>{pause();step(i);};
-          $(".mt-days").append(button);
-        });
         step(index);
       };
       $(".mt-day").onclick=()=>{index=Math.max(0,days.findIndex(d=>frames[index].date.startsWith(d.date)));period(days);};
       $(".mt-hour").onclick=()=>{
         if(frames!==hours){
           const date=frames[index].date;
-          index=Math.max(0,hours.findIndex(h=>h.date.startsWith(date)));
+          const next=forecastTimeline.closest(hours.map(h=>h.date),date);
+          if(next<0)return;
+          index=next;
         }
         period(hours);
       };
