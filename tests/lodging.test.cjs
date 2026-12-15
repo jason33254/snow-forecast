@@ -23,7 +23,17 @@ test("driving links send only route endpoints and prefer explicit coordinates",(
   assert.equal(url.searchParams.get("travelmode"),"driving");
   assert(!url.href.includes("private"));
 });
-const {results,searchUrl}=require("../data/stay-location.js");
+const {displayName,results,searchUrl}=require("../data/stay-location.js");
+test("use the display name, then address, then a localised label for a valid pin",()=>{
+  const pin=[39,141];
+  assert.equal(displayName(" Hotel A ","Iwate",pin,"My stay"),"Hotel A");
+  assert.equal(displayName("  "," 岩手縣 ",pin,"我的住宿"),"岩手縣");
+  assert.equal(displayName("","",pin,"我的住宿"),"我的住宿");
+  assert.equal(displayName("","",pin,"宿泊先"),"宿泊先");
+  assert.equal(displayName("","",null,"My stay"),"");
+  assert.equal(displayName("","",[141,39],"My stay"),"");
+  assert.equal(displayName("","a".repeat(150),pin,"My stay").length,120);
+});
 test("no driving link from plain text, stale pins or invalid coordinates",()=>{
   for(const s of [a,{...a,pin:[39,141]},{...a,pin:[141,39],confirmed:true},{...a,confirmed:true,pin:[null,null]}]){
     assert.equal(place(s),null);

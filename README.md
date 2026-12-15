@@ -48,7 +48,15 @@ Trips with one destination expand the area resort list automatically. Use Lodgin
 
 Search by hotel name or address, pin the entrance on the map, or paste coordinates. Running a search sends the selected field to Photon (OpenStreetMap). Expanding the map loads Esri tiles for the visible area. Notes stay in the browser.
 
-Check the branch and entrance before confirming the location. Unconfirmed stays are drafts with no driving links. Changing the name, address or pin requires confirmation again. Once confirmed, you can preview drives for scheduled visits before saving. Opening a route sends the hotel coordinates and the resort's Japanese name and prefecture to Google Maps. Check the route, travel time and winter road closures separately. The dashboard does not verify road access.
+Check the branch and entrance before confirming the location. A display name is optional. If a pin has no name, the app uses the address or “My stay”. Renaming a stay preserves its pin. Changing the address or location requires confirmation again. Unconfirmed stays are drafts with no driving links. Once confirmed, you can preview drives for scheduled visits before saving. Opening a route sends the hotel coordinates and the resort's Japanese name and prefecture to Google Maps. Check the route, travel time and winter road closures separately. The dashboard does not verify road access.
+
+### Find a place from a screenshot
+
+In Lodging, select **Find in screenshot** and choose a PNG, JPEG or WebP (up to 20 MB). A crop of the name or address works best. Choose a suggestion, correct any misread characters and press **Find place**. Trip-area matches appear first. Dates stay as selected in the calendar. Selecting another suggestion clears the old pin and requires confirmation again.
+
+The first scan loads about 10 MB of Tesseract.js and Japanese, Traditional Chinese and English recognition data from this site. Images and raw OCR text are processed locally and are not stored by the app. The selected text can be saved in the form. Check it before searching, as recognition and contact-detail filtering can make mistakes. **Drop a pin** works independently for any location in Japan, including homes and landmarks.
+
+For local screenshot recognition run `npm ci --prefix tools/place-scan --ignore-scripts` followed by `node tools/place-scan/build.mjs`. Pages builds these static assets automatically. The generated files in `data/place-ocr/` are ignored by Git.
 
 ### Google Maps lodging links
 

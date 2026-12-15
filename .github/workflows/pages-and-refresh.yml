@@ -55,6 +55,12 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare local screenshot recognition assets
+        working-directory: tools/place-scan
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node build.mjs
+
       - name: Stage static site artifact
         env:
           MAPS_RESOLVER_URL: ${{ vars.MAPS_RESOLVER_URL }}

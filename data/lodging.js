@@ -95,8 +95,10 @@ const lodging = (() => {
       <div class="stay-list">${group.map((s,i)=>`<button class="icon-btn" data-stay="${i}" aria-pressed="${s.id===stay?.id}">${place(s)?"":"⚠ "}${escape(s.name)} · ${format(s)}</button>`).join("")}
       ${stay?`<button id="stay-add" class="icon-btn">＋ ${add}</button>`:""}</div>
       <form id="stay-form">
+        ${placeScan.html()}
+        <small>${wording("截圖只在此裝置辨認，不會上傳或儲存原圖。建議裁剪至地點名稱或地址。","Screenshots are read on this device, never uploaded or saved. Crop to the name or address for best results.","画像はこの端末内で認識し、送信・保存しません。地名や住所だけに切り抜くと効果的です。")}</small>
         ${locationCheck.linkHtml()}
-        <label>${wording("酒店或住宿名稱","Hotel or lodging name","宿泊施設名")}<input id="stay-name" required maxlength="120" autocomplete="off"></label>
+        <label>${wording("地點或住宿名稱（選填）","Place or lodging name (optional)","地名・宿泊先名（任意）")}<input id="stay-name" maxlength="120" autocomplete="off"></label>
         <div class="stay-dates">
           <label>${wording("入住","Check-in","チェックイン")}<input id="stay-start" type="date" required></label>
           <label>${wording("退房","Check-out","チェックアウト")}<input id="stay-end" type="date" required></label>
@@ -126,9 +128,13 @@ const lodging = (() => {
     function save(remove) {
       const error=field("error");
       const item={id:stay?.id||crypto.getRandomValues(new Uint32Array(4)).join("-"),start:field("start").value,end:field("end").value,
-        name:field("name").value.trim(),address:field("address").value.trim(),notes:field("notes").value.trim(),...locationEditor.value()};
-      if(!remove&&(!item.name||item.start>=item.end)){
-        error.textContent=wording("請填寫住宿名稱，退房日期須在入住日期之後。","Enter a name and a check-out after check-in.","施設名を入力し、チェックアウトをチェックインより後にしてください。");
+        address:field("address").value.trim(),notes:field("notes").value.trim(),...locationEditor.value()};
+      if(!remove&&!item.name){
+        error.textContent=wording("請先標記位置，或輸入名稱或地址暫存。","Select a location or enter a name or address for a draft.","位置を指定するか、下書き用に名前または住所を入力してください。");
+        return;
+      }
+      if(!remove&&item.start>=item.end){
+        error.textContent=wording("退房日期須在入住日期之後。","Check-out must be after check-in.","チェックアウトはチェックインより後にしてください。");
         return;
       }
       if(!changePlans(data=>{

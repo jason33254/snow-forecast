@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 _site/
 SNOW_FORECAST_Antigravity_Handoff.md
+tools/place-scan/node_modules/
+data/place-ocr/

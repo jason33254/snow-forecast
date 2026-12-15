@@ -1,0 +1,31 @@
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const {candidates}=require("../data/place-scan.js");
+
+test("join a wrapped calendar title and remove duplicate spellings",()=>{
+  const rows=candidates("Stay at 森の温泉　あお\nぞらの宿\n森の温泉 _ あお ぞらの宿\n日本\nCheck-in\nMonday, 1 Jan 2024");
+  assert.deepEqual(rows,["森の温泉あおぞらの宿","あおぞらの宿"]);
+});
+
+test("offer a non-hotel landmark, private home or Japanese address",()=>{
+  assert.deepEqual(candidates("Place: Oak Ridge House\nMorioka Station\n岩手 県 八幡 平 市 松尾 寄木"),[
+    "Oak Ridge House","Morioka Station","岩手県八幡平市松尾寄木"
+  ]);
+  assert.deepEqual(candidates("綠野公寓"),["綠野公寓"]);
+  assert.deepEqual(candidates("位置不明\n住所：長野県北安曇郡白馬村"),["長野県北安曇郡白馬村"]);
+  assert.deepEqual(candidates("Nature Point"),["Nature Point"]);
+});
+
+test("ignore non-place booking fields and avoid suggesting contact details",()=>{
+  for(const line of ["訂 單 編 號: TEST12345","電話 +81 123 456 789","Hotel booking number: AB123456",
+    "contact@example.org","確認碼: ABC123","住客姓名: A Person","Check-out 10:00","酒店住宿體驗保障",
+    "Standard Single room", "Hotel info https://example.org","日本",""]){
+    assert.deepEqual(candidates(line),[]);
+  }
+});
+
+test("prefer place labels and limit suggestions on a long screenshot",()=>{
+  const rows=candidates("Hotel Pine\nLake Hotel\nMaple Inn\nPine Villa\nOak Lodge\nRiver House\nStay at Sun Terrace");
+  assert.equal(rows.length,5);
+  assert.equal(rows[0],"Sun Terrace");
+});
