@@ -165,6 +165,65 @@ const personalDashboard = (() => {
     </div>`;
   }
 
+  let overviewKeys=[];
+  function snowOverview(visits) {
+    const selected=visits.find(v=>visitKey(v)===selectedVisit) || visits[0];
+    const stops=tripOverview.itinerary(visits,selected,journeys.forDay);
+    const references=new Map();
+    const amount=cm=>Number.isFinite(cm)?fmtSnow(cm):"—";
+    overviewKeys=stops.map(visitKey);
+    const rows=stops.map((v,index)=>{
+      const {date,r,j}=v;
+      const i=state.allDates.indexOf(date);
+      const title=r?getResortTitle(r):journeys.title(j);
+      const pool=r?[r]:state.allResorts.filter(other=>tripAreas.includes(j.areas,other));
+      const available=i>=state.pastDays && pool.some(other=>Number.isFinite(other.raw_all_17d_cm[i]));
+      const status=r?`<small>${t("planNow")} ${skiBadge(r)}</small>`:"";
+      let content;
+      if (!available) {
+        const key=r?r.pref:j.id;
+        if(!references.has(key))references.set(key,{
+          label:r?getPrefName(r.pref,r.pref_ja):title,
+          pool:r?state.allResorts.filter(other=>other.pref===r.pref):pool,
+          resorts:new Set()
+        });
+        if(r)references.get(key).resorts.add(r);
+        content=`<small class="overview-pending">${wording("行程日預報尚未提供","Trip forecast not yet available","当日の予報は未発表です")}</small>`;
+      } else if(r) {
+        const risk=liftRisk(r,i);
+        content=`<span class="overview-values">
+          <span>${t("planSnow")}<b>${amount(r.raw_all_17d_cm[i])}</b></span>
+          <span>${t("planWind")}<b data-risk="${risk}">${risk>=1?"⚠ ":""}${risk<0?"—":fmtWind(r.all_wind_kmh[i])}</b></span>
+        </span>`;
+      } else {
+        const picks=journeys.picks(j,date);
+        content=`<span class="overview-picks">${picks.length?`<small>${t("planSnow")} · ${t("planWind")} · ${t("compareNow")}</small>`:""}${picks.map(({r})=>
+          `<span>${getResortTitle(r)} · ${amount(r.raw_all_17d_cm[i])} · ${fmtWind(r.all_wind_kmh[i])} ${skiBadge(r)}</span>`
+        ).join("")||t("noBackup")}</span>`;
+      }
+      return `<button type="button" class="overview-stop" data-stop="${index}">
+        <span class="overview-place"><small>${dayLabel(date)}</small><b>${title}</b>${status}</span>
+        ${content}${arrow}</button>`;
+    });
+    const range=dates=>dates.length?parseDateInfo(dates[0]).short+"–"+parseDateInfo(dates.at(-1)).short:"";
+    const past=getPastDates(), week=getForecastDates();
+    const reference=[...references.values()].map(({label,pool,resorts})=>{
+      const recent=(name,group)=>`<div><span>${name}</span>
+        <b>${amount(tripOverview.meanSnow(group,state.pastDays-3,3))}</b>
+        <b>${amount(tripOverview.meanSnow(group,state.pastDays,7))}</b></div>`;
+      return `<section class="overview-reference">
+        <strong>${wording("近期降雪參考","Recent snow and outlook","直近の降雪と見通し")} · ${label}</strong>
+        <div><span>${t("planSnow")}</span><span>${t("tfPast72")}<small>${range(past.slice(-3))}</small></span>
+        <span>${t("tfForecast")}<small>${range(week)}</small></span></div>
+        ${[...resorts].map(r=>recent(getResortTitle(r),[r])).join("")}
+        ${recent(wording("區內雪場平均","Area average","エリア平均"),pool)}</section>`;
+    }).join("");
+    return `<div class="brief-overview">
+      <div class="overview-heading">${calendar} ${wording("行程雪況","Trip conditions","旅程の雪情報")}
+        <small>${getSourceShort(state.weatherSource)} · JST</small></div>
+      ${rows.join("")}${reference}</div>`;
+  }
+
   function render() {
     const onMap=state.view==="explorer";
     root.hidden=!onMap;
@@ -198,9 +257,10 @@ const personalDashboard = (() => {
     if (!tabs.includes(section)) section=tabs[0];
     const title=labels();
     const toggle=folded?wording("展開","Expand","開く"):wording("收起","Collapse","閉じる");
-    const personalView=!folded && section!=="region";
+    const personalView=!folded && (section!=="region" || visits.length>0);
     highlights.classList.toggle("hidden",folded || personalView);
-    const body=personalView?(section==="trip"?tripCard(visits):savedCard(saved)):"";
+    const body=!personalView ? "" : section==="trip" ? tripCard(visits) :
+      section==="region" ? snowOverview(visits) : savedCard(saved);
     root.innerHTML=`<div class="brief-controls">
       ${tabs.map(key=>`<button data-brief="${key}" aria-pressed="${section===key}">
         ${key==="trip"?calendar:key==="saved"?heartIcon:""}${title[key]}</button>`).join("")}
@@ -216,7 +276,11 @@ const personalDashboard = (() => {
       document.getElementById("map-anim-bar").scrollIntoView({block:"center",behavior:"smooth"});
       return;
     }
-    if(btn.dataset.brief){
+    if(btn.hasAttribute("data-stop")){
+      selectedVisit=overviewKeys[Number(btn.dataset.stop)];
+      section="trip";
+      selector='[data-brief="trip"]';
+    }else if(btn.dataset.brief){
       section=btn.dataset.brief;
       folded=false;
       selector=`[data-brief="${section}"]`;
