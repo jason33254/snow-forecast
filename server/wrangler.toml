@@ -1,0 +1,7 @@
+name = "snow-forecast-maps"
+main = "maps.mjs"
+compatibility_date = "2025-05-01"
+workers_dev = true
+
+[vars]
+SITE_ORIGIN = "https://jason33254.github.io"

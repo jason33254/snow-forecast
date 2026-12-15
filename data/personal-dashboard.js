@@ -131,6 +131,7 @@ const personalDashboard = (() => {
       </div>
       ${hourlyBrief(r,date)}
       ${advice(r,date,i)}
+      ${lodging.routes(date,r)}
       <div class="brief-actions">${mapButton(r,date)}
         <button data-panel="trip" data-ski-date="${date}" ${changes?"data-show-changes":""}>${changes?t("alerts")+" · "+changes:wording("查看行程","View trips","旅程を見る")}${arrow}</button>
       </div>

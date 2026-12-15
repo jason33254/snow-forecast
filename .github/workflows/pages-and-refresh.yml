@@ -56,10 +56,16 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Stage static site artifact
+        env:
+          MAPS_RESOLVER_URL: ${{ vars.MAPS_RESOLVER_URL }}
         run: |
           mkdir -p _site
           cp index.html snow_data.json japan_prefectures.json _site/
           cp -r data test _site/
+          if [ -n "$MAPS_RESOLVER_URL" ]; then
+            [[ "$MAPS_RESOLVER_URL" =~ ^https://[a-zA-Z0-9.-]+/maps-place$ ]] || exit 1
+            sed -i "s|name=\"maps-resolver\" content=\"\"|name=\"maps-resolver\" content=\"$MAPS_RESOLVER_URL\"|" _site/index.html
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

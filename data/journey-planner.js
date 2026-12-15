@@ -73,6 +73,7 @@ const journeys=(()=>{
     if(j)tools.insertAdjacentHTML("beforeend",`<p class="trip-muted">${j.days[0]} – ${j.days.at(-1)} · ${count(j.days.length)} · ${resorts(j.areas).length} ${wording("個雪場","resorts","スキー場")}</p>`);
     paint(j?.days||plans().flatMap(x=>x.days));
     const dayPlan=forDay(calendarDay);
+    lodging.calendar(calendarDay);
     if(dayPlan) recommend(dayPlan);
   }
   function areaForm(){
@@ -203,7 +204,7 @@ const journeys=(()=>{
       ${candidates.map(({r,score})=>`<button class="journey-pick" data-pick="${r.id}"><span>${getResortTitle(r)} ${skiBadge(r)}
       <small>${getPrefName(r.pref,r.pref_ja)} · ${fmtSnow(r.models.consensus[i])} · ${fmtWind(r.all_wind_kmh[i])}</small></span>${scoreTag(score)} ＋</button>`).join("") ||
       `<p class="trip-muted">${i<state.pastDays?t("planOutside"):t("noBackup")}</p>`}
-      <details><summary>${wording("瀏覽區內所有雪場","Browse all resorts in these areas","エリア内の全スキー場")} (${pool.length})</summary>${rows}</details>`;
+      <details ${j.areas.length===1?"open":""}><summary>${wording("瀏覽區內所有雪場","Browse all resorts in these areas","エリア内の全スキー場")} (${pool.length})</summary>${rows}</details>`;
     choices.onclick=e=>{
       const id=e.target.closest("[data-pick]")?.dataset.pick;
       if(id){calendarEditing=true;fillPlan(id,null,date);renderPlans();}

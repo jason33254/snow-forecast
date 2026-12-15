@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <meta name="maps-resolver" content="" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Japan Ski Resorts — Multi-Source Snow Forecast &amp; Trail Map | 全国スキー場 降雪予報</title>
   <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 281 resorts in 22 prefectures." />
@@ -14,6 +15,7 @@
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=7" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=3" />
   <link rel="stylesheet" href="data/journey-planner.css" />
+  <link rel="stylesheet" href="data/lodging.css" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -3672,6 +3674,7 @@
         <strong id="agenda-date"></strong>
         <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
       </div>
+      <div id="stay-summary"></div>
       <div id="journey-choices"></div>
       </div>
     </section>
@@ -3697,6 +3700,7 @@
     <div id="smart-plan" hidden></div>
   </dialog>
 
+  <dialog id="stay-editor" aria-labelledby="stay-title"></dialog>
   <script src="data/weather.js"></script>
   <script src="data/pressure-wind.js"></script>
   <script src="data/ski-forecast.js?v=6"></script>
@@ -3705,10 +3709,12 @@
   <script src="data/dashboard-mountain.js?v=6"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
-  <script src="data/journey-planner.js"></script>
+  <script src="data/stay-location.js"></script>
+  <script src="data/lodging.js"></script>
+  <script src="data/journey-planner.js?v=2"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=3"></script>
+  <script src="data/personal-dashboard.js?v=4"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -11102,6 +11108,7 @@
         }
       }
 
+      lodging.markers(trailMapCtrl.markersLayer, r);
       // Center cleanly on the newly selected resort (instant setView for long jumps prevents partial tile artifacts)
       if (forceFly || trailMapCtrl.lastResortId !== r.id) {
         const isFirst = trailMapCtrl.lastResortId === null;
@@ -11500,9 +11507,10 @@
 
     function applyPlans(next) {
       const previous = personalPins();
+      const staysChanged = JSON.stringify(personal.stays) !== JSON.stringify(next.stays);
       personal = next;
       const current = personalPins();
-      if (state.allResorts.length && (previous.size !== current.size ||
+      if (state.allResorts.length && (staysChanged || previous.size !== current.size ||
           [...current].some(([id, kind]) => previous.get(id) !== kind))) {
         requestAnimationFrame(() => {
           renderJapanMap(false);

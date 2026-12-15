@@ -44,6 +44,22 @@ In **My trips**, choose New trip and tap the first and last ski dates or drag ac
 
 On a planned day, the calendar suggests up to three currently open or partially open resorts in the selected areas, ranked by your ski preferences and excluding high wind risk. Browse all resorts in those areas to plan beyond the forecast window. The calendar export covers scheduled resort visits only. Dates, areas and visits stay in the current browser.
 
+Trips with one destination expand the area resort list automatically. Use Lodging on the calendar to save a hotel for a range of nights. Check-in starts the first night and check-out ends the last one. On a hotel change day the morning route uses the previous stay and the after-ski route uses the new one. Stays are saved separately by date, including rest days. Removing a calendar plan leaves the stays available on their original dates.
+
+Search by hotel name or address, pin the entrance on the map, or paste coordinates. Running a search sends the selected field to Photon (OpenStreetMap). Expanding the map loads Esri tiles for the visible area. Notes stay in the browser.
+
+Check the branch and entrance before confirming the location. Unconfirmed stays are drafts with no driving links. Changing the name, address or pin requires confirmation again. Once confirmed, you can preview drives for scheduled visits before saving. Opening a route sends the hotel coordinates and the resort's Japanese name and prefecture to Google Maps. Check the route, travel time and winter road closures separately. The dashboard does not verify road access.
+
+### Google Maps lodging links
+
+Paste a single place link and select **Locate**. Explicit pin coordinates work directly in the browser. A camera centre, directions link or ambiguous result cannot confirm a location. Check the marker before saving. Check-out on the final ski day needs no further lodging.
+
+Mobile short links and numeric Google place identifiers require a resolver because GitHub Pages serves static files. On request, the browser sends only the short code and host or numeric place identifier to the resolver. The resolver queries fixed Google Maps endpoints and does not store requests. Google's embedded place format can change. Missing or mismatched results leave the pin unconfirmed and manual entry available.
+
+For local testing, run `python3 -m http.server 3100 --bind 127.0.0.1` and `node server/local.mjs` (Node 22+), then visit `http://127.0.0.1:3100/`. Use `node --test tests/*.test.cjs` for offline checks.
+
+For hosted short-link lookup, deploy the worker from `server/` with `npx wrangler deploy` under the site's own Cloudflare account. Set the GitHub Actions repository variable `MAPS_RESOLVER_URL` to the resulting HTTPS endpoint ending in `/maps-place` before the next Pages build. For a custom site origin, change `SITE_ORIGIN` in `server/wrangler.toml` to match the origin without a trailing slash. Configure request limits with the host before public use. Without the variable, Pages still supports direct coordinate links, hotel and address lookup, and manual pins.
+
 The **home dashboard** reads trips and favourites stored in this browser. It starts with your next trip by Japan date, including any closures hidden by the map filter. A current opening report cannot guarantee lift operations on your trip date. Use the arrows for other visits or choose Highlights to see the regional overview.
 
 With an upcoming trip, **Highlights** shows each stop on its own ski date. The first trip is selected by default. The trip arrows switch the overview to the selected trip. Calendar trips keep their rest days, while independent visits on consecutive dates are grouped together. For days without an assigned resort, only picks from the selected areas are shown. When trip snowfall is unavailable, dated reference totals compare the resort with the mean for its prefecture, or the selected areas for an unassigned day. Only resorts with complete data for the displayed period count toward each mean.

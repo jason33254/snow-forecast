@@ -1,0 +1,161 @@
+// A stay covers nights [check-in, check-out) in Japanese civil dates.
+// The morning after a night belongs to the departing hotel, even on a move day.
+const lodging = (() => {
+  const legs=(stays,day)=>({
+    from:stays.find(s=>s.start<day && day<=s.end),
+    to:stays.find(s=>s.start<=day && day<s.end)
+  });
+  const overlaps=(a,b)=>a.start<b.end && b.start<a.end;
+  const locationCheck=typeof module==="undefined"?stayLocation:require("./stay-location.js");
+  const place=s=>locationCheck.confirmed(s)?s.pin.join(","):null;
+  const directions=(origin,destination)=>!origin||!destination?null:"https://www.google.com/maps/dir/?"+new URLSearchParams({
+    api:"1",origin,destination,travelmode:"driving"
+  });
+  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const stays=()=>personal.stays||[];
+  const byId=id=>document.getElementById(id);
+  const hotelLabel=()=>wording("住宿","Lodging","宿泊先");
+  const format=s=>s.start.slice(5).replace("-","/")+" – "+s.end.slice(5).replace("-","/");
+  function pending(date,s){
+    return `<button type="button" class="stay-pending" data-check-stay="${stays().indexOf(s)}" data-check-day="${date}">⚠ ${escape(s.name)} · ${wording("確認位置後才能導航","Confirm location to get directions","経路には位置の確認が必要です")} ›</button>`;
+  }
+  function routes(date,r,list=stays()){
+    const {from,to}=legs(list,date);
+    if(!from&&!to)return "";
+    // A weather station may be on the summit. Let Maps resolve the ski area by its official name.
+    const resort=[r.name_ja,r.pref_ja,"日本"].join(" ");
+    const link=(label,stay,url)=>!url?pending(date,stay):`<a href="${escape(url)}" rel="noopener noreferrer" target="_blank">
+      <span>${label} ↗</span><b>${escape(stay.name)}</b></a>`;
+    if(from&&from===to&&!place(from))return pending(date,from);
+    return `<div class="stay-routes"><small>${wording("預覽自駕路線與車程","Preview driving routes and times","車の経路・所要時間を確認")} · Google Maps</small>
+      <div>${from?link(wording("出發前往雪場","Drive to resort","ゲレンデへ"),from,directions(place(from),resort)):""}
+      ${to?link(from&&from!==to?wording("滑雪後去新住宿","Drive to new stay","次の宿へ"):wording("滑雪後回住宿","Drive to lodging","宿泊先へ"),to,directions(resort,place(to))):""}</div>
+    </div>`;
+  }
+
+  function preview(stay){
+    if(!place(stay)||!stay.start||!stay.end||stay.start>=stay.end)return "";
+    const rows=personal.trips.filter(v=>stay.start<=v.date&&v.date<=stay.end)
+      .sort((a,b)=>a.date.localeCompare(b.date))
+      .map(v=>{
+        const resort=state.allResorts.find(r=>r.id===v.resort);
+        if(!resort)return "";
+        return `<strong class="stay-resort">${escape(v.date)} · ${escape(getResortTitle(resort))}</strong>`+routes(v.date,resort,[stay]);
+      }).filter(Boolean);
+    if(!rows.length)return `<small>${wording("為住宿期間安排雪場後，即可預覽行車路線。","Schedule a resort during this stay to preview the drive.","宿泊期間中のスキー場を選ぶと経路を確認できます。")}</small>`;
+    if(rows.length===1)return rows[0];
+    return rows[0]+`<details><summary>${wording("其他行車路線","More driving routes","その他の経路")} (${rows.length-1})</summary>${rows.slice(1).join("")}</details>`;
+  }
+
+  function calendar(date){
+    const box=byId("stay-summary");
+    const {from,to}=legs(stays(),date);
+    const active=[...new Set([from,to].filter(Boolean))];
+    const visits=personal.trips.filter(v=>v.date===date).map(v=>state.allResorts.find(r=>r.id===v.resort)).filter(Boolean);
+    box.innerHTML=`<button id="manage-stays" type="button"><strong>${hotelLabel()}</strong>
+      <span>${active.map(s=>escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
+      ${!visits.length?active.filter(s=>!place(s)).map(s=>pending(date,s)).join(""):""}
+      ${active.length?visits.map(r=>`<strong class="stay-resort">${getResortTitle(r)}</strong>`+routes(date,r)).join(""):""}`;
+    byId("manage-stays").onclick=()=>open(date,active[0]);
+  }
+  function pinOn(map,s){
+    const label=document.createElement("span");
+    label.textContent=s.name;
+    return L.circleMarker(s.pin,{radius:9,color:"#fff",weight:2,fillColor:"#9434c7",fillOpacity:1})
+      .bindTooltip(label,{permanent:true,direction:"top",offset:[0,-8]}).addTo(map);
+  }
+  function markers(layer,r){
+    const dates=personal.trips.filter(v=>v.resort===r.id&&v.date>=japanDate()).map(v=>v.date).sort();
+    const selected=state.elevationStamp?.slice(0,10);
+    const day=dates.includes(selected)?selected:dates[0];
+    if(!day)return;
+    for (const s of new Set(Object.values(legs(stays(),day)))) if(s&&place(s))pinOn(layer,s);
+  }
+
+  let locationEditor;
+  function dispose(){locationEditor?.dispose();locationEditor=null;}
+  if(typeof document!=="undefined")document.addEventListener("click",e=>{
+    const button=e.target.closest("[data-check-stay]");
+    if(!button)return;
+    const stay=stays()[Number(button.dataset.checkStay)];
+    if(stay)open(button.dataset.checkDay,stay);
+  });
+  function open(day,stay){
+    dispose();
+    const dialog=byId("stay-editor");
+    const j=journeys.forDay(day);
+    const first=j?.days[0]||day, last=j?.days.at(-1)||day;
+    const group=stays().filter(s=>s.start<=last&&s.end>=first);
+    const tonight=legs(stays(),day).to;
+    const start=tonight?.end||day;
+    const next=new Date(Date.parse(start)+86400000).toISOString().slice(0,10);
+    const suggestedEnd=last>start ? last : next;
+    const add=wording("新增住宿","Add stay","宿泊先を追加");
+    dialog.innerHTML=`<div class="stay-top"><h2 id="stay-title">${hotelLabel()}</h2><button class="icon-btn" id="stay-close">${t("planClose")}</button></div>
+      <div class="stay-list">${group.map((s,i)=>`<button class="icon-btn" data-stay="${i}" aria-pressed="${s.id===stay?.id}">${place(s)?"":"⚠ "}${escape(s.name)} · ${format(s)}</button>`).join("")}
+      ${stay?`<button id="stay-add" class="icon-btn">＋ ${add}</button>`:""}</div>
+      <form id="stay-form">
+        ${locationCheck.linkHtml()}
+        <label>${wording("酒店或住宿名稱","Hotel or lodging name","宿泊施設名")}<input id="stay-name" required maxlength="120" autocomplete="off"></label>
+        <div class="stay-dates">
+          <label>${wording("入住","Check-in","チェックイン")}<input id="stay-start" type="date" required></label>
+          <label>${wording("退房","Check-out","チェックアウト")}<input id="stay-end" type="date" required></label>
+        </div>
+        <small>${wording("退房當天可入住另一間酒店。","You can change hotels on check-out day.","チェックアウト日に次の宿へ移れます。")}</small>
+        <label>${wording("地址（選填）","Address (optional)","住所（任意）")}<input id="stay-address" maxlength="240" autocomplete="off"></label>
+        ${locationCheck.html()}
+        <label>${wording("備註（選填）","Notes (optional)","メモ（任意）")}<textarea id="stay-notes" rows="2" maxlength="400"></textarea></label>
+        <small>${wording("住宿資料保存在此瀏覽器。點選導航才會將起點和終點交給 Google Maps，請確認雪場入口和冬季路況。",
+        "Saved in this browser. Route links send endpoints to Google Maps when opened. Check resort access and winter road closures.",
+        "このブラウザに保存します。経路を開くと出発地と目的地を Google マップに送ります。入口と冬の通行規制をご確認ください。")}</small>
+        <div id="stay-error" role="alert"></div>
+        <div class="stay-actions">${stay?`<button type="button" id="stay-delete" class="icon-btn">${t("planRemove")}</button>`:""}
+        <button class="plan-submit" id="stay-save">${stay?t("saveChanges"):add}</button></div>
+      </form>`;
+    const field=id=>byId("stay-"+id);
+    field("name").value=stay?.name||"";
+    field("address").value=stay?.address||"";
+    field("start").value=stay?.start||start;
+    field("end").value=stay?.end||suggestedEnd;
+    field("notes").value=stay?.notes||"";
+    locationEditor=locationCheck.setup(dialog,day,j,stay,pinOn,preview);
+    dialog.onclose=()=>{if(!dialog.open)dispose();};
+    field("close").onclick=()=>dialog.close();
+    dialog.querySelectorAll("[data-stay]").forEach(button=>button.onclick=()=>open(day,group[button.dataset.stay]));
+    if(stay)field("add").onclick=()=>open(day);
+    function save(remove) {
+      const error=field("error");
+      const item={id:stay?.id||crypto.getRandomValues(new Uint32Array(4)).join("-"),start:field("start").value,end:field("end").value,
+        name:field("name").value.trim(),address:field("address").value.trim(),notes:field("notes").value.trim(),...locationEditor.value()};
+      if(!remove&&(!item.name||item.start>=item.end)){
+        error.textContent=wording("請填寫住宿名稱，退房日期須在入住日期之後。","Enter a name and a check-out after check-in.","施設名を入力し、チェックアウトをチェックインより後にしてください。");
+        return;
+      }
+      if(!changePlans(data=>{
+        const list=data.stays||[];
+        if(stay && JSON.stringify(list.find(s=>s.id===stay.id))!==JSON.stringify(stay)){
+          error.textContent=t("changedTrip");return false;
+        }
+        const others=list.filter(s=>s.id!==item.id);
+        if(!remove && others.some(s=>overlaps(s,item))){
+          error.textContent=wording("住宿日期重疊，請調整入住或退房日期。","Stays overlap. Adjust your dates.","宿泊日が重複しています。");return false;
+        }
+        data.stays=(remove?others:[...others,item]).sort((a,b)=>a.start.localeCompare(b.start));
+        return true;
+      })){
+        if(!error.textContent)error.textContent=t("storageError");
+        return;
+      }
+      dialog.close();
+      if(planner.open)renderPlans();
+    }
+    if(stay)field("delete").onclick=()=>{
+      if(confirm(t("planRemove")+" · "+stay.name+"?"))save(true);
+    };
+    field("form").onsubmit=e=>{e.preventDefault();save(false);};
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  return {legs,overlaps,place,directions,calendar,routes,markers};
+})();
+if(typeof module!=="undefined")module.exports=lodging;

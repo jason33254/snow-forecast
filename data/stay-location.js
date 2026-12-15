@@ -1,0 +1,273 @@
+// A map result is a candidate until the traveller explicitly confirms it.
+const stayLocation=(()=>{
+  const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&
+    p[0]>=20&&p[0]<=46&&p[1]>=122&&p[1]<=154;
+  const confirmed=s=>s?.confirmed===true&&valid(s.pin);
+  const searchUrl=q=>"https://photon.komoot.io/api/?"+new URLSearchParams({
+    q,limit:10,bbox:"122,20,154,46"
+  });
+  function results(data,areas){
+    if(!Array.isArray(data?.features))throw new Error("Invalid search response");
+    return data.features.flatMap(f=>{
+      const a=f?.properties,xy=f?.geometry?.coordinates;
+      if(a?.countrycode!=="JP"||f.geometry?.type!=="Point"||!Array.isArray(xy))return [];
+      const pin=[xy[1],xy[0]];
+      if(!valid(pin))return [];
+      const address=[...new Set([a.state,a.city,a.district,a.locality,a.street,a.housenumber,a.postcode].filter(Boolean))].join(" ");
+      if(!a.name&&!address)return [];
+      const hotel=a.osm_key==="tourism"&&["hotel","guest_house","hostel","motel","chalet","apartment"].includes(a.osm_value);
+      return [{name:a.name||address,address:a.name?address:"",pin,local:areas.has(a.state),hotel}];
+    }).sort((a,b)=>Number(b.local)-Number(a.local));
+  }
+
+  function linkHtml(){
+    return `<div id="stay-link-box">
+      <label for="stay-link">${wording("從 Google Maps 加入住宿","Add from Google Maps","Google マップから追加")}</label>
+      <div><input id="stay-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="${wording("貼上酒店分享連結","Paste a place link","宿の共有リンクを貼り付け")}">
+        <button id="read-link" class="icon-btn" type="button">${wording("讀取位置","Locate","位置を取得")}</button></div>
+      <small>${wording("在 Google Maps 選擇住宿 → 分享 → 複製連結。按「讀取位置」後，短網址代碼或地點編號會經本站服務送至 Google 查詢。",
+        "Choose a place in Google Maps → Share → Copy link. Locate sends only the short code or place ID to Google through our service.",
+        "Google マップで宿を選択 → 共有 → リンクをコピー。位置取得時は短縮コードまたは地点 ID のみを当サービス経由で Google に送信します。")}</small>
+      <div id="link-status" role="status"></div>
+    </div>`;
+  }
+
+  function html(){
+    return `<section id="location-box">
+      <div class="stay-find">
+        <button class="icon-btn" id="find-name" type="button">${wording("搜尋酒店","Find hotel","宿を検索")}</button>
+        <button class="icon-btn" id="find-address" type="button">${wording("搜尋地址","Find address","住所を検索")}</button>
+      </div>
+      <small>${wording("按搜尋才會將該欄文字傳送至 Photon。建議使用訂房確認信上的日文名稱或地址。",
+       "Search sends only the chosen field to Photon. Try the Japanese name or address on your booking.",
+       "検索時に選択した欄だけを Photon に送信します。予約票の日本語名や住所をお試しください。")}</small>
+      <p id="find-message" role="status"></p><div id="find-results"></div>
+      <small id="find-credit" hidden>Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
+      <details id="stay-pin"><summary>${wording("在地圖標記住宿入口","Pin the entrance on the map","地図で入口を指定")}</summary>
+        <div id="stay-map"></div>
+        <label>${wording("或貼上緯度、經度","Or paste latitude, longitude","または緯度、経度を入力")}
+          <input id="stay-coords" placeholder="39.70276, 141.13573" autocomplete="off"></label>
+        <button type="button" class="icon-btn" id="use-coords">${wording("使用座標","Use coordinates","座標を使用")}</button>
+      </details>
+      <div id="pin-review" hidden>
+        <strong id="pin-name"></strong><small id="pin-address"></small>
+        <div id="pin-distance"></div>
+        <a id="pin-preview" target="_blank" rel="noopener noreferrer">${wording("用 Google Maps 核對位置","Check in Google Maps","Google マップで確認")} ↗</a>
+        <button type="button" class="icon-btn" id="clear-pin">${wording("移除","Clear","削除")}</button>
+        <button type="button" class="plan-submit" id="confirm-pin">${wording("我已核對住宿位置","I checked the location","位置を確認しました")}</button>
+      </div>
+      <div id="pin-status" role="status"></div>
+      <div id="stay-preview"></div>
+    </section>`;
+  }
+
+  function setup(dialog,day,journey,stay,mark,preview){
+    const el=id=>dialog.querySelector("#"+id);
+    const field=key=>el("stay-"+key);
+    const name=field("name"), address=field("address"), message=el("find-message");
+    const visits=personal.trips.filter(v=>v.date===day);
+    const local=state.allResorts.filter(r=>visits.some(v=>v.resort===r.id) || (journey&&tripAreas.includes(journey.areas,r)));
+    const areas=new Set(local.map(r=>r.pref_ja));
+    const center=local.find(r=>r.id===visits[0]?.resort)||local[0];
+    let pin=valid(stay?.pin)?stay.pin:null, checked=confirmed(stay), match=stay?.match||"";
+    let map, marker, request, source=stay?.source||"";
+    const link=field("link"),linkStatus=el("link-status");
+    const coords=()=>pin?.map(v=>v.toFixed(6)).join(", ")||"";
+    const searching=busy=>{el("read-link").disabled=el("find-name").disabled=el("find-address").disabled=busy;};
+    function cancelSearch(){
+      request?.abort();
+      request=null;
+      searching(false);
+      message.textContent="";
+      linkStatus.textContent="";
+      el("find-results").replaceChildren();
+      el("find-credit").hidden=!match||source==="google";
+    }
+    function show(){
+      el("pin-review").hidden=!pin;
+      el("pin-status").dataset.ready=String(checked);
+      el("pin-status").textContent=checked?
+        wording("✓ 已確認住宿位置。出發前請預覽行車路線。","✓ Location confirmed. Preview the drive before departure.","✓ 位置確認済み。出発前に経路をご確認ください。"):
+        wording("⚠ 位置未確認，只可暫存，導航尚未啟用。","⚠ Location unconfirmed. Draft only, directions unavailable.","⚠ 位置未確認。下書きのみで経路は使えません。");
+      field("save").textContent=checked?(stay?t("saveChanges"):wording("新增住宿","Add stay","宿泊先を追加")):
+        wording("暫存未確認住宿","Save as draft","下書き保存");
+      el("confirm-pin").hidden=checked;
+      field("preview").innerHTML=checked?preview({
+        start:field("start").value,end:field("end").value,name:name.value.trim(),pin,confirmed:true
+      }):"";
+      marker?.remove();
+      if(pin){
+        el("pin-name").textContent=match||name.value;
+        el("pin-address").textContent=(source==="google"?"Google Maps · ":"")+coords();
+        const far=local.length && local.every(r=>Math.hypot((r.lat-pin[0])*111,(r.lon-pin[1])*111*Math.cos(pin[0]*Math.PI/180))>80);
+        el("pin-distance").textContent=far?wording("⚠ 距離行程區內雪場超過約 80 公里，請核對地區。","⚠ Over 80 km from planned ski areas. Check the region.","⚠ 予定エリアのスキー場から約80 km以上離れています。地域を確認してください。"):"";
+        el("pin-preview").href="https://www.google.com/maps/search/?"+new URLSearchParams({api:"1",query:pin.join(",")});
+        if(map)marker=mark(map,{pin,name:name.value||coords()});
+      }
+    }
+    function pick(point,description="",provider=""){
+      if(point&&!valid(point)){
+        message.textContent=wording("請輸入日本境內的緯度、經度。","Enter latitude and longitude in Japan.","日本国内の緯度・経度を入力してください。");
+        return;
+      }
+      match=description;pin=point;checked=false;source=provider;
+      cancelSearch();
+      field("coords").value=coords();
+      if(pin){
+        field("pin").open=true;
+        if(map)map.setView(pin,Math.max(16,map.getZoom()));
+      }
+      show();
+    }
+    function invalidate(){
+      cancelSearch();
+      if(pin)pick(null);
+    }
+    name.oninput=()=>{
+      if(pin&&!checked&&!match){show();return;}
+      invalidate();
+    };
+    address.oninput=invalidate;
+    link.oninput=invalidate;
+    field("start").onchange=field("end").onchange=show;
+    field("coords").value=coords();
+    field("coords").oninput=()=>{
+      const text=field("coords").value;
+      invalidate();
+      field("coords").value=text;
+    };
+    el("use-coords").onclick=()=>{
+      const values=field("coords").value.trim().split(/[,，\s]+/).map(Number);
+      pick(values);
+    };
+    el("clear-pin").onclick=()=>pick(null);
+    el("confirm-pin").onclick=()=>{
+      if(!valid(pin))return;
+      if(!name.value.trim()){name.focus();name.reportValidity();return;}
+      checked=true;
+      field("pin").open=false;
+      show();
+    };
+    field("pin").ontoggle=()=>{
+      if(!field("pin")?.open||!dialog.open)return;
+      if(map){map.invalidateSize();return;}
+      if(!window.L){
+        field("map").textContent=wording("地圖載入失敗，可貼上座標並用 Google Maps 核對。","Map unavailable. Paste coordinates and check in Google Maps.","地図を表示できません。座標を入力し Google マップで確認してください。");
+        return;
+      }
+      map=L.map(field("map")).setView(pin || (center?[center.lat,center.lon]:[37.5,138.5]),pin?16:center?10:5);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles &copy; Esri",maxZoom:18}).addTo(map);
+      map.on("click",e=>pick([e.latlng.lat,e.latlng.lng]));
+      show();
+    };
+    async function search(input){
+      const q=input.value.trim();
+      if(!q){input.focus();return;}
+      pick(null);
+      const controller=request=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),10000);
+      searching(true);
+      message.textContent=wording("搜尋中…","Searching…","検索中…");
+      try{
+        const response=await fetch(searchUrl(q),{signal:controller.signal,referrerPolicy:"no-referrer"});
+        if(!response.ok)throw new Error("Search unavailable");
+        const items=results(await response.json(),areas);
+        if(request!==controller)return;
+        el("find-credit").hidden=false;
+        message.textContent=items.length?
+          wording("請核對分館和地址，再選擇位置。","Check the branch and address before choosing.","支店名と住所を照合して選んでください。"):
+          wording("找不到相符位置。請核對拼寫、改用日文地址或手動標記。","No match. Check the spelling, try a Japanese address or pin the entrance.","該当なし。表記や住所を確認するか、地図で指定してください。");
+        for(const item of items){
+          const btn=document.createElement("button");
+          btn.type="button";
+          btn.textContent=item.name;
+          const small=document.createElement("small");
+          small.textContent=(item.local?"★ ":"")+item.address;
+          btn.append(small);
+          btn.onclick=()=>{
+            if(!name.value.trim()||(input===name&&item.hotel))name.value=item.name.slice(0,name.maxLength);
+            pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "));
+            el("pin-review").scrollIntoView({block:"nearest"});
+          };
+          el("find-results").append(btn);
+        }
+      }catch{
+        if(request===controller)message.textContent=wording("搜尋服務暫時無法使用。請重試或手動標記。","Search unavailable. Retry or pin manually.","検索できません。再試行または地図で指定してください。");
+      }finally{
+        clearTimeout(timer);
+        if(request===controller){request=null;searching(false);}
+      }
+    }
+    async function readLink(){
+      const input=link.value.trim();
+      if(!input){link.focus();return;}
+      pick(null);
+      const controller=request=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),10000);
+      searching(true);
+      linkStatus.textContent=wording("正在讀取位置…","Locating…","位置を取得中…");
+      const fallback=wording("無法確認住宿標記。請分享單一地點，或貼上座標、手動標記入口。",
+        "No verified pin. Share a single place, paste coordinates or mark the entrance.",
+        "地点を確認できません。施設単体のリンクか座標を入力するか、入口を指定してください。");
+      try{
+        const {parseLink}=await import("./maps-link.mjs");
+        if(request!==controller)return;
+        let item=parseLink(input);
+        if(!item){linkStatus.textContent=fallback;return;}
+        if(!item.pin){
+          const endpoint=document.querySelector('meta[name="maps-resolver"]')?.content ||
+            (location.origin==="http://127.0.0.1:3100"?"http://127.0.0.1:8787/maps-place":"");
+          if(!endpoint){
+            linkStatus.textContent=wording("此網站尚未啟用短連結查詢。請貼上包含地點座標的完整連結或手動標記。",
+              "Link lookup is not enabled. Paste a full link with place coordinates or pin manually.",
+              "短縮リンク検索は未設定です。地点の座標を含む完全なリンクを貼るか地図で指定してください。");
+            return;
+          }
+          const res=await fetch(endpoint,{method:"POST",body:JSON.stringify(item),headers:{"Content-Type":"application/json"},
+            credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:controller.signal});
+          if(!res.ok)throw new Error("No place");
+          item=await res.json();
+        }
+        if(request!==controller)return;
+        if(!valid(item?.pin)){
+          linkStatus.textContent=wording("請選擇日本境內的住宿位置。","Choose lodging in Japan.","日本国内の宿を選んでください。");
+          return;
+        }
+        if(item.name){
+          name.value=item.name.slice(0,name.maxLength);
+          address.value=item.label?.startsWith(item.name+", ")?item.label.slice(item.name.length+2, item.name.length+2+address.maxLength):"";
+        }
+        link.value="";
+        pick(item.pin,item.label||item.name||"","google");
+        (name.value.trim()?el("pin-review"):name).scrollIntoView({block:"nearest"});
+        if(!name.value.trim())name.focus();
+      }catch{
+        if(request===controller)linkStatus.textContent=fallback;
+      }finally{
+        clearTimeout(timer);
+        if(request===controller){request=null;searching(false);}
+      }
+    }
+    el("read-link").onclick=readLink;
+    el("find-name").onclick=()=>search(name);
+    el("find-address").onclick=()=>search(address);
+    field("form").addEventListener("keydown",e=>{
+      if(e.key==="Enter" && [link,name,address,field("coords")].includes(e.target)){
+        e.preventDefault();
+        if(e.target===link)readLink();
+        else if(e.target===field("coords"))el("use-coords").click();
+        else search(e.target);
+      }
+    });
+    el("find-credit").hidden=!match||source==="google";
+    show();
+    return {value:()=>({pin,confirmed:checked,match,source}),dispose:()=>{
+      request?.abort();request=null;
+      field("pin").ontoggle=null;
+      map?.remove();
+    }};
+  }
+  return {confirmed,results,searchUrl,setup,html,linkHtml};
+})();
+if(typeof module!=="undefined")module.exports=stayLocation;
