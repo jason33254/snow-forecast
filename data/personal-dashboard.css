@@ -1,0 +1,107 @@
+#personal-dashboard {
+  min-width:0;
+  color:var(--text);
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+#personal-dashboard button {
+  min-height:38px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  font-weight:650; font-size:13px; border-radius:9px; padding:5px 11px;
+  color:var(--accent); line-height:1.3;
+}
+#personal-dashboard button:hover {background-color:var(--accent-soft)}
+#personal-dashboard svg {flex-shrink:0}
+#personal-dashboard :is(.brief-controls,.brief-actions,.brief-start,.brief-date,.brief-pager,.brief-day,.brief-footer,.brief-meta) {
+  display:flex;align-items:center;gap:7px;
+}
+.brief-start {padding:6px 14px;color:var(--text-secondary)}
+.brief-start svg {color:var(--accent)}
+.brief-start button {margin-left:auto;white-space:nowrap}
+#personal-dashboard .brief-controls {padding:5px 9px;gap:3px}
+#personal-dashboard button[aria-pressed=false] {color:var(--text-secondary)}
+#personal-dashboard button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent)}
+#personal-dashboard .brief-fold {margin-left:auto;padding:4px;width:38px}
+.brief-fold svg {transform:rotate(90deg)}
+.brief-fold[aria-expanded=true] svg {transform:rotate(-90deg)}
+#brief-body:not(:empty) {
+  border-top:1px solid var(--border);
+  background:linear-gradient(115deg,var(--accent-soft),transparent 65%);
+  border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.brief-trip {
+  padding:14px 18px;display:grid;gap:12px 20px;
+  grid-template-columns:minmax(0,1fr) minmax(330px,1.15fr) auto;align-items:center;
+}
+#personal-dashboard .brief-date {color:var(--accent);font-weight:700;flex-wrap:wrap}
+#personal-dashboard .brief-pager {margin-left:auto;gap:2px;color:var(--text-secondary);font-size:11px}
+#personal-dashboard .brief-pager button {min-height:32px;width:32px;padding:0}
+.brief-pager button:first-child svg {transform:rotate(180deg)}
+.brief-place h2 {
+  display:flex;align-items:center;gap:8px;margin:4px 0 6px;font-size:19px;
+  line-height:1.35;overflow-wrap:anywhere;
+}
+.brief-place .wx-icon {height:26px;width:26px}
+#personal-dashboard .brief-meta {color:var(--text-secondary);font-size:12px;flex-wrap:wrap}
+#personal-dashboard .ski-status {color:var(--text-secondary)}
+#personal-dashboard .score-tag {background:var(--bg-subtle);font-size:11px;padding:3px 6px}
+.brief-values {text-align:center}
+.brief-weather {
+  display:grid;grid-template-columns:1fr 1.4fr 1fr;padding:9px 0;
+  border-radius:10px;background:var(--bg-subtle);color:var(--text-secondary);font-size:12px;
+}
+.brief-weather>div+div {border-left:1px solid var(--border-strong)}
+.brief-weather b {display:block;color:var(--text);font-size:16px;margin-top:5px}
+.brief-weather>div:first-child b {color:var(--accent)}
+.brief-values small,.brief-footer small {color:var(--text-secondary);font-size:11px}
+.brief-values small {display:block;margin-top:5px}
+.brief-unavailable {font-size:13px;color:var(--text-secondary);margin:0}
+#personal-dashboard [data-risk="1"] {color:var(--peak)}
+#personal-dashboard [data-risk="2"] {color:var(--danger)}
+.brief-warning {
+  grid-column:1/-1;background:var(--peak-soft);border-radius:9px;
+  font-size:12px;line-height:1.5;padding:8px 11px;
+}
+.brief-warning strong {margin-right:5px}
+#personal-dashboard .brief-backup {display:block;text-align:left;min-height:32px;padding:4px 0;font-size:12px}
+.brief-backup small {display:block;margin-top:3px;font-size:12px}
+.brief-actions {grid-area:1/3;flex-wrap:wrap}
+#personal-dashboard .brief-actions button {border:1px solid var(--border-strong)}
+#personal-dashboard .brief-map {background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+#personal-dashboard .brief-map:hover {background:var(--accent-strong)}
+#personal-dashboard .brief-saved {padding:6px 14px}
+.brief-day span,.brief-footer button {margin-left:auto}
+.brief-day span {font-size:12px;color:var(--text-secondary)}
+#personal-dashboard .brief-day button {min-height:34px;font-size:12px}
+.brief-favourite {display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+#personal-dashboard .brief-favourite [data-visit] {display:block;flex:1;min-width:0;text-align:left;padding:0;color:var(--text)}
+.brief-favourite b {font-size:14px;overflow-wrap:anywhere}
+.brief-favourite small {display:flex;align-items:center;gap:8px;margin-top:3px;font-size:12px;color:var(--text-secondary)}
+.brief-favourite>span {font-weight:700;text-align:right;color:var(--accent);font-size:15px}
+.brief-favourite>span small {justify-content:flex-end}
+#personal-dashboard .brief-favourite [data-plan] {border:1px solid var(--border-strong);font-size:18px;width:38px}
+@media (max-width:1080px) {
+  .brief-trip {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .brief-actions {grid-area:auto;grid-column:1/-1}
+  .brief-actions button {flex:1}
+}
+@media (max-width:700px) {
+  .brief-trip {display:flex;flex-direction:column;gap:10px;align-items:stretch;padding:10px 12px 12px}
+  .brief-place h2 {font-size:17px;margin:2px 0 5px}
+  .brief-weather {font-size:11px}
+  .brief-weather b {font-size:14px}
+  .brief-meta {font-size:11px}
+  #personal-dashboard button {font-size:12px;padding:5px 8px;gap:4px}
+  #personal-dashboard .brief-controls {padding:4px}
+  #personal-dashboard .brief-start {padding:6px 9px;font-size:12px}
+  .brief-day span {text-align:right}
+  .brief-footer button {white-space:nowrap}
+}
+@media (max-width:380px) {
+  .brief-controls [data-brief] svg {display:none}
+  .brief-weather b {font-size:12px}
+  #personal-dashboard .brief-controls button {font-size:11px;padding-inline:6px}
+}

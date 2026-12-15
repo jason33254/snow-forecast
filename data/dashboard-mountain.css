@@ -71,13 +71,9 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
 .night-tools {display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
 .night-tools [hidden],.night-tools[hidden] {display:none}
 .night-tools .night-day {width:auto;min-height:36px}
-#home-period {text-align:right}
-#home-ranking .card-title {flex-shrink:0}
 .snow-periods {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-block:8px}
 .snow-periods button {background:var(--bg-subtle);border:1px solid var(--border);padding:5px 2px;border-radius:8px;font-size:12px;font-weight:650}
 .snow-periods button[aria-pressed=true] {border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-#home-ranking:has(#home-night.active) .card-header {flex-wrap:wrap}
-#home-ranking:has(#home-night.active) #home-period {text-align:left}
 @media(max-width:660px) {
   .night-poster :is(td,th):nth-child(2) {display:none}
   body:has(#view-poster:not(.hidden) .night-poster) #back-top {display:none}

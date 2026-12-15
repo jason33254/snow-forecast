@@ -12,6 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="data/mountain.css?v=6" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=6" />
+  <link rel="stylesheet" href="data/personal-dashboard.css" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -409,7 +410,7 @@
       gap: 16px;
       align-items: stretch;
     }
-    #view-explorer:not(.no-resort-selected) #home-ranking { grid-column:1/-1; }
+    .no-resort-selected .map-stack { grid-column:1/-1; }
     .map-settings summary {
       cursor:pointer; color:var(--text-secondary); padding:8px 16px;
       font-size:12px; font-weight:600; border-bottom:1px solid var(--border);
@@ -418,20 +419,13 @@
     #weather-map-section .card-title-ja { display:none; }
     #weather-map-section .card-header { gap:8px; }
     #weather-map-section .map-controls { flex:1; justify-content:flex-end; }
-    #home-top .trip-line { padding:11px 0; }
-    #home-top .trip-actions .icon-btn, #quick-results .trip-actions .icon-btn { font-size:12px; }
-    #home-top .trip-name, #quick-results .trip-name { font-size:13px; }
+    #quick-results .trip-actions .icon-btn { font-size:12px; }
+    #quick-results .trip-name { font-size:13px; }
     .kpi-card:first-child { background:var(--accent-soft); border-color:transparent; }
     .kpi-card:first-child .kpi-value { color:var(--accent); }
     .kpi-card .kpi-sub { width:100%; }
     .kpi-value { font-variant-numeric:tabular-nums; }
     #lang-switcher button { min-height:30px; }
-    @media (min-width:1081px) {
-      #home-top { display:flex; flex-direction:column; flex:1; }
-      #home-top .trip-line { flex:1; gap:6px; }
-      #home-top .trip-name { flex:1 1 120px; }
-      #home-top .trip-line .ski-status { font-size:11px; }
-    }
     .no-resort-selected #detail-panel-desktop,
     .no-resort-selected #resort-trail-section,
     .no-resort-selected #resort-livecam-section { display: none; }
@@ -2847,9 +2841,6 @@
     .plan-submit { border-radius:9px; padding:8px 14px; }
     .trip-remove { color:var(--danger); }
     #mobile-nav { display:none; }
-    #home-top { padding:0 16px; }
-    #home-top .trip-line:last-child { border:0; }
-    #home-top .rank-badge { flex-shrink:0; }
     :is(#planner, #comparison) { scroll-padding-top:68px; }
     :is(#planner, #comparison) .trip-header { box-shadow:0 -22px var(--surface); }
     #plan-upcoming { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
@@ -2932,7 +2923,6 @@
       #opening-info, #timeframe-summary-hint { font-size:11px; }
       .trip-line .trip-name { flex-basis:120px; }
       .trip-line .trip-actions { gap:5px; }
-      #home-top { padding:0 10px; }
     }
     .detail-head-actions { flex-shrink:1; }
     .masthead .lift-warning { margin:0; color:var(--text-secondary); font-size:12px; }
@@ -2989,8 +2979,7 @@
       #timeframe-switcher:not(.expanded) #more-dates ~ .seg-btn { display:none; }
       #timeframe-switcher:has(#more-dates ~ [aria-pressed=true]) #more-dates { color:var(--accent); background:var(--accent-soft); }
       .options-row { gap:6px; }
-      #home-top .rank-badge { display:inline-flex; }
-      #home-top .trip-line, #quick-results .trip-line { gap:5px; }
+      #quick-results .trip-line { gap:5px; }
     }
 
     #compare-pair, .compare-actions, .compare-row {
@@ -3068,6 +3057,7 @@
     #trip-preferences select { min-height:36px; padding:6px; border:1px solid var(--border); background:var(--surface); border-radius:8px; }
     #save-profile:disabled { opacity:.45; }
     #planner .backups { width:100%; }
+    .rest-suggestion { margin:6px 0 0; line-height:1.55; }
     .backup { padding:8px 0; }
     .backup a { color:var(--accent); }
     #month-grid button[data-tone] { border-bottom:4px solid var(--grade); }
@@ -3208,6 +3198,7 @@
     <!-- =====================================================================
          KPI HIGHLIGHTS STRIP
          ===================================================================== -->
+    <section id="personal-dashboard" hidden></section>
     <section id="kpi-strip" class="kpi-grid" aria-label="Snowfall highlights"></section>
 
     <!-- =====================================================================
@@ -3396,17 +3387,6 @@
 
         <!-- Live Selected Resort Detail Panel -->
         <aside id="detail-panel-desktop" class="card" aria-label="Selected ski resort details"></aside>
-        <section class="card" id="home-ranking">
-          <div class="card-header">
-            <h2 class="card-title" data-i18n="tabPoster"></h2>
-            <span id="home-period" class="trip-muted"></span>
-          </div>
-          <div class="night-tools">
-            <button type="button" class="filter-pill" id="home-night" aria-pressed="false"></button>
-            <select class="pref-select night-day" hidden></select>
-          </div>
-          <div id="home-top"></div>
-        </section>
       </div>
 
       <!-- TIER 2: LIVE SKI RESORT PISTE & TERRAIN MAP (loads selected resort automatically) -->
@@ -3722,6 +3702,8 @@
   <script src="data/elevation.js?v=6"></script>
   <script src="data/mountain.js?v=6"></script>
   <script src="data/dashboard-mountain.js?v=6"></script>
+  <script src="data/nearby-resorts.js"></script>
+  <script src="data/personal-dashboard.js"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -5902,13 +5884,6 @@
         ${days.map(i => `<div><span>${state.allDates[i].slice(5).replace("-", "/")}</span>
           <span>${fmtWind(r.all_wind_kmh[i])}</span>${riskBadge(liftRisk(r,i))}</div>`).join("")}
       </details>`;
-    }
-
-    function directKm(a,b) {
-      const rad = Math.PI / 180;
-      const h = Math.sin((b.lat-a.lat)*rad/2)**2 +
-        Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;
-      return 12742 * Math.asin(Math.sqrt(Math.min(1,h)));
     }
 
     function tripWindAdvice(r,date) {
@@ -10494,7 +10469,7 @@
     // 11. RENDER TOP 10 POWDER RANKING CARD VIEW
     // =========================================================================
     // One shared Best Match snapshot for the entire overnight ranking.
-    const nightRank={home:false,day:null,loading:false,failed:false,snapshot:null,totals:new Map()};
+    const nightRank={day:null,loading:false,failed:false,snapshot:null,totals:new Map()};
     const nightLabel=()=>"☾ "+snowPeriods().night;
     function updateNights(data){
       const indices=new Map(data.time.map((stamp,i)=>[stamp,i]));
@@ -10508,7 +10483,7 @@
       if(!nightRank.day)return;
       clearTimeout(nightRank.expiry);
       nightRank.expiry=setTimeout(()=>{
-        if(nightRank.home||state.posterMode==="night")loadNights();
+        if(state.posterMode==="night")loadNights();
       },Date.parse(nightRank.day+"T08:00+09:00")-Date.now()+100);
       for(const [id,row] of Object.entries(data.resorts)){
         const cm=skiForecast.total(nightRank.day,"night",s=>row.snowfall?.[indices.get(s)]);
@@ -10537,7 +10512,7 @@
       }finally{
         clearTimeout(timer);
         nightRank.loading=false;
-        renderHomeRanking();renderPosterCard();
+        renderPosterCard();
       }
     }
     function nightTop(pool){
@@ -10560,15 +10535,9 @@
       select.onchange=()=>{
         nightRank.day=select.value;
         updateNights(nightRank.snapshot);
-        renderHomeRanking();renderPosterCard();
+        renderPosterCard();
       };
     }
-    document.getElementById("home-night").onclick=()=>{
-      nightRank.home=!nightRank.home;
-      if(nightRank.home)loadNights();
-      renderHomeRanking();
-    };
-
     function getPosterData() {
       const mode = state.posterMode;
       const list = [...state.resorts];
@@ -11448,6 +11417,7 @@
       } else if (trailMapCtrl.map) {
         setTimeout(() => trailMapCtrl.map.invalidateSize(), 60);
       }
+      personalDashboard.render();
       if (!isMat) dashboardMountain.render();
       if (typeof syncWindyCanvasState === "function") syncWindyCanvasState();
     }
@@ -11478,7 +11448,6 @@
         }
       }
       renderQuickSearch();
-      renderHomeRanking();
       checkForecastChanges();
       if (comparison.open) renderComparison();
       if (planner.open) renderPlans();
@@ -11845,36 +11814,6 @@
       return line;
     }
 
-    function renderHomeRanking() {
-      const list = document.getElementById("home-top");
-      const scope = getActiveMapScope();
-      const pool = scope ? scope.resorts : state.resorts;
-      const night=nightRank.home;
-      const tab=document.getElementById("home-night");
-      tab.textContent=nightLabel();
-      tab.setAttribute("aria-pressed",String(night));
-      tab.classList.toggle("active",night);
-      nightPicker(document.querySelector("#home-ranking .night-day"),night);
-      const top = night?nightTop(pool):[...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a)).slice(0, 10);
-      document.getElementById("home-period").textContent = night?nightInfo():
-        [scope?.labelDisplay, getWindowTitleShort(), getSourceShort(state.weatherSource)].filter(Boolean).join(" · ");
-      list.replaceChildren();
-      top.forEach((resort, index) => {
-        const line = resortLine(resort);
-        if(night){
-          line.querySelector(".trip-name small").textContent=getPrefName(resort.pref,resort.pref_ja)+" · "+
-            fmtElev(resort.forecast_elev_m)+" · "+fmtSnow(nightRank.totals.get(resort.id));
-          line.querySelector(".trip-name").dataset.night=nightRank.day;
-        }
-        const rank = document.createElement("span");
-        rank.className = "rank-badge rank-" + (index < 3 ? index + 1 : "other");
-        rank.textContent = index + 1;
-        line.prepend(rank);
-        list.append(line);
-      });
-      if (!top.length) list.textContent = night && pool.length ? t("noForecast") : emptyOpeningMessage();
-    }
-
     function renderQuickSearch() {
       const box = document.getElementById("quick-results");
       const query = quickSearch.value.trim().toLowerCase();
@@ -11977,16 +11916,28 @@
       const radius = prefs().radius;
       return state.openResorts.flatMap(other => {
         if (r.id === other.id || other.base_m == null || alreadyPlanned(other.id,date)) return [];
-        const km = directKm(r,other);
+        const km = nearbyResorts.distance(r,other,radius);
+        if (km === null) return [];
         const wind = other.all_wind_kmh[i], snow = other.models.consensus[i];
-        if (!(km <= radius) || !Number.isFinite(wind) || wind < 0 || wind >= WIND_HIGH) return [];
+        if (!Number.isFinite(wind) || wind < 0 || wind >= WIND_HIGH) return [];
         if (liftRisk(r,i) >= 1 && (wind > r.all_wind_kmh[i]-5 || liftRisk(other,i) >= liftRisk(r,i))) return [];
         const score = skiScore(other,date);
         if (score == null) return [];
         const saved = personal.saved.includes(other.id);
         const rank = score + (saved ? 10 : 0) - 12*km/radius - wind/4;
-        return [{other,wind,snow,score,km,saved,rank}];
-      }).sort((a,b)=>b.rank-a.rank).slice(0,3);
+        return [{other,wind,snow,score,km,saved,rank,local:r.pref===other.pref}];
+      }).sort(nearbyResorts.compare).slice(0,3);
+    }
+
+    function restDaySuggestion(r,i) {
+      if (i < state.pastDays || !state.openingTime) return "";
+      const status = openingStatus(r.id);
+      if (status !== "closed" && status !== "suspended" && liftRisk(r,i) < 1) return "";
+      return `<p class="rest-suggestion">${wording(
+        "附近暫時找不到合適的備選雪場。不妨在家或住處喝杯熱飲，休息一下，改天再滑。",
+        "No suitable backup nearby right now. How about a hot drink at home or at your lodge and a ski day another time?",
+        "近くに条件に合うゲレンデが見つかりません。自宅や宿で温かい飲み物を楽しんで、別の日に滑るのはいかがですか。"
+      )}</p>`;
     }
 
     function alternatives(r,date) {
@@ -11995,17 +11946,25 @@
       const options = backups(r,date);
       const units = state.unit === "imperial" ? "mi" : "km";
       const distance = km => (units === "mi" ? km*0.621371 : km).toFixed(1) + " " + units;
+      const limit = distance(nearbyResorts.borderLimit(prefs().radius));
+      const rule = r.pref==="Hokkaido"
+        ? wording("限北海道內。","Within Hokkaido only.","北海道内のみ。")
+        : wording(`優先推薦同一縣的雪場，鄰縣限陸地相連且直線距離在 ${limit} 內。`,
+            `Same prefecture first. Neighbouring prefectures must share a land border and the resort must be within ${limit}.`,
+            `同じ県を優先。陸続きの隣県は直線距離 ${limit} 以内のみ。`);
       const links = options.map(({other,wind,snow,score,km,saved}) => {
         const url = "https://www.google.com/maps/dir/?api=1&origin=" + r.lat + "," + r.lon + "&destination=" + other.lat + "," + other.lon;
         return `<div class="backup">
           <button class="wind-option" data-visit="${other.id}">${saved ? "♥ " : ""}${getResortTitle(other)} · ${score}/100
           <small>${t("planSnow")} ${fmtSnow(snow)} · ${fmtWind(wind)} · ${distance(km)}</small>
-          <small>${t("planNow")} ${skiBadge(other)}</small></button>
+          <small>${getPrefName(other.pref,other.pref_ja)} · ${t("planNow")} ${skiBadge(other)}</small></button>
           <a target="_blank" rel="noopener noreferrer" href="${url}">Google Maps ↗</a></div>`;
       }).join("");
-      return `<details class="backups" ${liftRisk(r,i)>=1 && links ? "open" : ""}>
+      const rest = links ? "" : restDaySuggestion(r,i);
+      return `<details class="backups" ${rest || (liftRisk(r,i)>=1 && links) ? "open" : ""}>
         <summary>${t("backups")} · ${options.length} · ${t("directDistance")} ≤ ${distance(prefs().radius)}</summary>
-        ${links || t("noBackup")}</details>`;
+        <small class="trip-muted">${rule}</small>
+        ${links || rest || t("noBackup")}</details>`;
     }
 
     // A day with multiple visits contributes one mean score and one mean snowfall.
@@ -12032,7 +11991,7 @@
       for (const [i,a] of candidates.entries()) for (const b of candidates.slice(i+1)) {
         const x=a.trip.date, y=b.trip.date;
         if (a.resort===b.resort || Date.parse(y)-Date.parse(x)>6*86400000 ||
-          directKm(a.resort,b.resort)>prefs().radius) continue;
+          nearbyResorts.distance(a.resort,b.resort,prefs().radius)===null) continue;
         const skip=[a.trip.id,b.trip.id];
         if (alreadyPlanned(a.resort.id,y,skip) || alreadyPlanned(b.resort.id,x,skip)) continue;
         const pairs = [[a.resort,x,y],[b.resort,y,x]].map(([r,from,to])=>({
@@ -12121,8 +12080,9 @@
         const raw=JSON.stringify(snapshot);
         if (localStorage.getItem(alertKey)!==raw) localStorage.setItem(alertKey,raw);
       } catch {}
+      personalDashboard.render();
       const pending = personal.trips.some(trip=>trip.date >= today && needsCheck(trip.resort));
-      document.querySelectorAll('[data-panel="trip"]').forEach(btn=>btn.classList.toggle("trip-alert",pending || alerts.length>0));
+      document.querySelectorAll('[data-panel="trip"]:not(#personal-dashboard button)').forEach(btn=>btn.classList.toggle("trip-alert",pending || alerts.length>0));
     }
 
     function alertCard() {
@@ -12507,6 +12467,13 @@
         if (comparison.open) comparison.close();
         const date = button.dataset.skiDate || (plan && isSingleDay() ? state.allDates[state.dayIndex] : undefined);
         openPlanner(mode || "trip", plan, date);
+        if (button.hasAttribute("data-show-changes")) {
+          const changes = planner.querySelector(".change-card");
+          if (changes) {
+            changes.open = true;
+            changes.scrollIntoView({block:"center"});
+          }
+        }
       } else if (visit) {
         planner.close();
         quickSearch.value = "";
@@ -12517,7 +12484,7 @@
         const r = state.allResorts.find(item => item.id === visit);
         state.selectedId = visit;
         selectPrefecture(r.pref, false);
-        if(button.dataset.night)followMountainTime(button.dataset.night);
+        if (button.dataset.forecastDay) followMountainTime(button.dataset.forecastDay);
         selectResort(visit, true);
       } else if (view) {
         document.getElementById("tab-" + view).click();
@@ -12528,7 +12495,8 @@
     function syncPlans() {
       try { applyPlans(readPlans()); } catch { return; }
       updateHearts();
-      if (planner.open) { checkForecastChanges(); renderPlans(); }
+      checkForecastChanges();
+      if (planner.open) renderPlans();
     }
     window.addEventListener("storage", event => {
       if (!event.key || event.key === storageKey) syncPlans();
@@ -12537,6 +12505,9 @@
 
     // Keep relative dates and the upcoming trip list aligned with midnight in Japan.
     function scheduleNewDay() {
+      // Refresh the default Favourites date for a map left open after skiing.
+      const afternoon = Date.parse(japanDate() + "T16:00:00+09:00") - Date.now();
+      if (afternoon > 0) setTimeout(personalDashboard.render, afternoon + 100);
       const midnight = Date.parse(japanDate(1) + "T00:00:00+09:00");
       setTimeout(() => {
         renderAll(false);

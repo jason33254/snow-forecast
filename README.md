@@ -40,6 +40,12 @@ The browser reuses forecasts for up to 30 minutes on the same Japanese calendar 
 
 ## Ski day planning
 
+The **home dashboard** reads trips and favourites stored in this browser. It starts with your next trip by Japan date, including any closures hidden by the map filter. A current opening report cannot guarantee lift operations on your trip date. Use the arrows for other visits or choose Highlights to see the regional overview.
+
+With no upcoming trips, the dashboard shows up to three favourites for today, switching to tomorrow from 16:00 JST by default. Confirmed open and partially open resorts come first. The ski score uses consensus snowfall and the preferences saved in My trips. Displayed snowfall follows the selected forecast model. Opening the dashboard leaves the map selection unchanged and makes no extra weather requests.
+
+Nearby alternatives prioritise the same prefecture within your chosen radius (50 km by default). Other prefectures must share a land border and are capped at 30 km or your radius, whichever is smaller. Suggested date swaps use the same distance limits. Hokkaido and Honshu are always separate. Distances are straight-line estimates. Check driving times and winter road closures before travelling.
+
 Use **Full** in the 3D map for a viewport layout with persistent playback controls. Browsers that support native fullscreen can also hide browser chrome. Choose Snow, Temp or Wind for the terrain colours. Daily temperature uses the high. Daily wind uses simultaneous winds at the midpoint peak hour, with summit then base as fallbacks. Trail colours use OpenSkiMap difficulty where available. Green indicates easy, red intermediate, black advanced and white other or unknown. Yellow marks the selected segment.
 
 The two map timelines follow each other for shared Japan-time timestamps. Selecting a day in Matrix opens that day on the maps. A new 3D selection defaults to 72 hours unless a date or hour is already selected. The region map's daily forecast may use a different model from the elevation panel.
