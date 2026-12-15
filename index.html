@@ -970,6 +970,40 @@
     .map-anim-bar.hourly .map-anim-timeline { flex-basis:100%; order:3; }
     .map-anim-bar.hourly .map-anim-options { margin-left:auto; }
     .map-anim-bar.hourly .map-anim-status { font-size:11px; }
+    .snow-key {
+      padding:0 12px; font-size:12px; border-block:1px solid var(--border);
+      background:var(--surface); color:var(--text-secondary);
+    }
+    .snow-key summary { cursor:pointer; padding:10px 0; font-weight:650; color:var(--text); }
+    .snow-key summary::marker { color:var(--text-muted); }
+    .snow-key .snow-limits { display:inline-flex; gap:4px 10px; flex-wrap:wrap; margin-left:6px; }
+    .snow-key .snow-limits b { color:var(--accent); font-variant-numeric:tabular-nums; }
+    .snow-scale { display:grid; grid-template-columns:1.1fr 1fr 1fr; align-items:center; gap:6px 4px;
+      font-variant-numeric:tabular-nums; padding:10px; background:var(--bg-subtle); border-radius:8px; }
+    .snow-scale > :not(:nth-child(3n+1)) { text-align:right; }
+    .snow-key p { margin:8px 0 12px; line-height:1.55; }
+    .snow-grade { font:600 10.5px/1.45 var(--font-sans); color:var(--text-muted); }
+    [data-grade="1"] { --snow-ink:var(--accent); }
+    [data-grade="2"] { --snow-ink:var(--past); }
+    [data-grade="3"] { --snow-ink:#fdba74; }
+    [data-theme="light"] [data-grade="3"] { --snow-ink:#b45309; }
+    [data-grade="4"] { --snow-ink:var(--danger); }
+    [data-grade="5"] { --snow-ink:#f0abfc; }
+    [data-theme="light"] [data-grade="5"] { --snow-ink:#a21caf; }
+    .snow-grade[data-grade] { color:var(--snow-ink,var(--text-muted)); }
+    .snow-scale .snow-grade { font-size:12px; }
+    .snow-grade:is([data-grade="3"], [data-grade="4"], [data-grade="5"]) { font-weight:800; }
+    .anim-spark-bar:is([data-grade="3"], [data-grade="4"], [data-grade="5"]) > span {
+      background:var(--snow-ink) !important;
+    }
+    #snow-tracker:not([hidden]) {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      gap:4px 8px; padding:6px 0; border-top:1px solid var(--border);
+    }
+    #snow-tracker .snow-grade { font-size:12px; }
+    #snow-jump { font-size:11.5px; font-weight:700; color:var(--accent); min-height:30px; }
+    #table-intensity-legend { display:flex; gap:5px 12px; flex-wrap:wrap; }
+    #table-intensity-legend .snow-grade { font-size:11.5px; }
     .map-anim-transport {
       display: flex;
       align-items: center;
@@ -3274,6 +3308,18 @@
             </div>
           </div>
 
+          <div class="snow-key">
+            <div id="snow-tracker" hidden>
+              <span id="snow-reading"></span>
+              <button type="button" id="snow-jump" hidden></button>
+            </div>
+            <details id="snow-guide">
+              <summary></summary>
+              <div class="snow-scale"></div>
+              <p data-i18n="snowGuideNote"></p>
+            </details>
+          </div>
+
           <!-- When viewing All Japan: Quick Prefecture Jump Chips -->
           <div id="pref-quick-strip" class="pref-quick-strip thin-scroll"></div>
 
@@ -3424,7 +3470,7 @@
 
         <div class="table-footer">
           <span data-i18n="tableFooterHint">Click any row to inspect charts &amp; load its ski trail map below · Click a prefecture badge to zoom the Japan map directly to that prefecture.</span>
-          <div style="display:flex; align-items:center; gap:10px;" id="table-intensity-legend"></div>
+          <div id="table-intensity-legend"></div>
         </div>
       </section>
     </section>
@@ -4844,6 +4890,13 @@
         mapDays: "Daily · 17 days",
         mapHours: "Hourly · 72h",
         animHour: "1h snow",
+        snowGrades: ["No snow", "Light", "Moderate", "Heavy", "Very heavy", "Extreme"],
+        snowGuide: "Heavy snow",
+        snowHour: "1 hour",
+        snowDay: "1 day",
+        newSnow: "New snow",
+        nextHeavy: "Next heavy snow",
+        snowGuideNote: "Site guide for fresh snowfall. Hours end at the time shown. Days run from midnight JST. Orange, red and purple bars mark heavy snowfall or above at one or more resorts in this area. The extreme grade applies only to hourly snowfall. Snow depth and multi-day totals are excluded. Official warning criteria vary by region.",
         hourWind: "Wind",
         prevHour: "Previous hour",
         nextHour: "Next hour",
@@ -5105,6 +5158,13 @@
         mapDays: "日別 · 17日間",
         mapHours: "1時間ごと · 72時間",
         animHour: "1時間降雪",
+        snowGrades: ["降雪なし", "小雪", "中雪", "大雪", "強い大雪", "極端な降雪"],
+        snowGuide: "大雪の目安",
+        snowHour: "1時間",
+        snowDay: "1日",
+        newSnow: "新雪量",
+        nextHeavy: "次の大雪",
+        snowGuideNote: "当サイト独自の降雪量の目安です。表示時刻までの1時間、または日本時間の午前0時からの1日で判定します。オレンジ・赤・紫の棒は対象エリアに大雪以上のスキー場がある時間帯を示します。「極端な降雪」は1時間の降雪量のみが対象です。積雪深や複数日の累計は対象外です。気象庁の警報基準は地域により異なります。",
         hourWind: "風速",
         prevHour: "1時間前",
         nextHour: "1時間後",
@@ -5201,7 +5261,7 @@
         moreDates: "更多",
         compare: "比較",
         compareTitle: "比較雪場",
-        compareHint: "選擇兩個雪場，比較同一日的預報。",
+        compareHint: "選擇兩個雪場，比較同一天的預報。",
         compareNow: "目前開放狀態",
         compareSnow: "降雪量",
         prevDay: "前一天",
@@ -5212,8 +5272,8 @@
         shortSearch: "搜尋雪場或地區",
         shortOpen: "包括部分開放",
         tabExplorer: "地圖與雪場總覽",
-        tabPoster: "Top 10 排行榜",
-        tabMatrix: "降雪矩陣",
+        tabPoster: "前 10 名",
+        tabMatrix: "降雪預報表",
         navMap: "地圖",
         navRanking: "排行榜",
         navSaved: "收藏",
@@ -5223,10 +5283,10 @@
         zoomIn: "放大",
         zoomOut: "縮小",
         zoomReset: "重設地圖視角",
-        zoomTip: "雙指縮放，放大後拖動地圖",
-        zoomKeys: "地圖。按 + 或 − 縮放，方向鍵移動，0 重設。",
+        zoomTip: "雙指縮放，放大後可拖動地圖",
+        zoomKeys: "按 + 或 − 縮放地圖，用方向鍵移動，按 0 重設。",
         planClose: "關閉",
-        localNote: "行程及收藏只會儲存在此瀏覽器。",
+        localNote: "行程和收藏只儲存在這個瀏覽器中。",
         planDate: "滑雪日期（日本時間）",
         planResort: "滑雪場",
         chooseResort: "選擇滑雪場",
@@ -5236,13 +5296,13 @@
         planEdit: "編輯",
         planRemove: "刪除",
         removePrompt: "確定刪除此行程？",
-        emptySaved: "按雪場名稱旁的 ♡ 即可加入收藏。",
-        emptyTrip: "暫時未有滑雪行程。",
+        emptySaved: "點選雪場名稱旁的 ♡ 即可加入收藏。",
+        emptyTrip: "目前沒有滑雪行程。",
         history: "過往行程",
         saveChanges: "儲存修改",
         addTrip: "加入行程",
-        duplicateTrip: "當日已加入此雪場。",
-        changedTrip: "另一分頁已修改此行程，請重新開啟。",
+        duplicateTrip: "當天的行程已包含這個雪場。",
+        changedTrip: "這個行程已在其他分頁修改，請重新開啟。",
         storageError: "無法儲存，請檢查瀏覽器的儲存權限。",
         saveResort: "加入收藏",
         unsave: "取消收藏",
@@ -5253,52 +5313,52 @@
         planUpcoming: "即將出發",
         planCalendar: "匯出日曆 (.ics)",
         health: "行程概覽",
-        rated: "已評分日數",
-        bestDay: "最佳日子",
-        totalSnow: "累計新雪",
-        estimate: "綜合預報估算。同日多個雪場取平均，只計有資料的日子。",
+        rated: "已評分天數",
+        bestDay: "最佳滑雪日",
+        totalSnow: "累積降雪量",
+        estimate: "根據預報估算，只計算有資料的日期。同一天安排多個雪場時，取各雪場的平均值。",
         preferences: "滑雪偏好",
         balanced: "平衡",
-        powder: "追粉雪",
+        powder: "粉雪優先",
         beginner: "初學者",
         family: "親子",
         custom: "自訂",
         radius: "搜尋半徑",
-        scoreHelp: "各項按比例計分。初學及親子模式偏好較少降雪及溫和氣溫。中風險最高 69 分，高風險最高 39 分。未計能見度及車程，請核對纜車運作。",
+        scoreHelp: "各項分數按設定比例計算。初學者和親子模式優先考慮降雪較少、氣溫較溫和的日子。纜車停駛風險為中等時，最高 69 分，風險高時，最高 39 分。評分未考慮能見度和交通時間，出發前請確認纜車是否運行。",
         snowTemp: "氣溫",
-        backups: "附近後備雪場",
-        noBackup: "附近未有符合條件且確認開放的雪場。",
+        backups: "附近的備選雪場",
+        noBackup: "附近沒有符合條件且已確認開放的雪場。",
         swap: "建議交換日期",
-        checkTravel: "顯示調動前後的平均分，只計已評分日子。備註會跟雪場移動，請先核對交通及預訂。",
+        checkTravel: "平均分只計算已評分的日期。交換日期時，備註會隨雪場一起移動。請先確認交通和預訂安排。",
         applySwap: "套用建議",
         ignoreSwap: "忽略",
-        confirmSwap: "確認交換以下日期的雪場及備註？",
+        confirmSwap: "確定要交換以下兩天的雪場和備註嗎？",
         alerts: "預報變化",
         markRead: "標為已讀",
         lockDate: "鎖定日期",
         unlockDate: "解除鎖定",
         keyDays: "🟢 75 分以上 · 🟡 50–74 · 🔴 低於 50 · ⚪ 未評分 · 🏆 最佳 · 🔒 鎖定",
         scoreLabel: "滑雪評分",
-        liftRisk: "強風停纜風險",
+        liftRisk: "強風導致纜車停駛的風險",
         windLow: "低",
         windWatch: "中",
         windHigh: "高",
         windUnknown: "未能評估",
-        windHelp: "按離地 10 米每日最大預報風速估算。達 {a} 為中，達 {b} 為高。分級只供參考，實際運作以雪場官方公告為準。",
-        windWarning: "強風可能影響纜車運作，出發前請查看雪場官方公告。",
-        windBackup: "附近風較弱的雪場",
+        windHelp: "根據離地 10 m 的每日最大預報風速估算。風速達 {a} 為中等風險，達 {b} 為高風險。分級僅供參考，纜車是否運行以雪場公告為準。",
+        windWarning: "強風可能影響纜車運行，出發前請查看雪場公告。",
+        windBackup: "附近風速較低的雪場",
         directDistance: "直線距離",
-        calmerDay: "同一雪場風較弱的日子",
+        calmerDay: "同一雪場風速較低的日期",
         windAlert: "注意強風",
         windMethod: "風險分級方法",
         viewList: "列表",
         viewMonth: "月曆",
         prevMonth: "上一個月",
         nextMonth: "下一個月",
-        emptyDay: "當日未有行程。",
+        emptyDay: "當天沒有行程。",
         planSki: "滑雪",
         planOutside: "此日期超出目前的預報範圍",
-        noForecast: "暫無預報",
+        noForecast: "暫時沒有預報",
         noMatches: "找不到符合條件的雪場",
         today: "今日",
         tomorrow: "明日",
@@ -5308,37 +5368,37 @@
         ski_closed: "未開放",
         notice_closed: "目前未開放",
         notice_suspended: "目前暫停營業",
-        notice_unknown: "暫時未能確認開放狀態",
-        checkOpening: "請查看雪場官網，確認滑雪當日會否開放。",
-        saveAnyway: "仍然儲存",
-        checkTrips: "需確認雪場開放狀態",
+        notice_unknown: "暫時無法確認開放狀態",
+        checkOpening: "請查看雪場官方網站，確認滑雪當天是否開放。",
+        saveAnyway: "仍要儲存",
+        checkTrips: "請確認雪場開放狀態",
         ski_unknown: "未確認",
         themeLight: "淺色",
         themeDark: "深色",
         refreshLive: "即時更新",
         resortFilter: "滑雪場",
-        outdoorForecast: "室內雪場周邊的室外天氣預報",
-        liftWarning: "當日因強風、大雪而臨時停駛嘅纜車，未必即時反映。出發前請查看雪場官方最新纜車運行資訊。",
+        outdoorForecast: "室內雪場附近的戶外天氣預報",
+        liftWarning: "強風或大雪可能導致纜車臨時停駛，本站資訊可能有延遲。出發前請查看雪場最新公告。",
         allResorts: "顯示全部雪場",
         openOnly: "只看已開放",
         openLoading: "正在查詢雪場開放狀態…",
         openUnavailable: "暫時無法確認開放狀態",
         openRetry: "重新載入",
-        noneOpen: "暫無確認開放的雪場",
-        timelineLabel: "時間區間",
-        tfForecast: "未來7天預報",
-        tfForecast14: "未來14天預報",
-        tfPast72: "過去72小時",
-        tfCombined: "過去3天＋未來7天",
-        top14d: "未來14天最多降雪",
-        weatherSourceLabel: "降雪模型",
+        noneOpen: "目前沒有確認開放的雪場",
+        timelineLabel: "預報期間",
+        tfForecast: "未來 7 天預報",
+        tfForecast14: "未來 14 天預報",
+        tfPast72: "過去 72 小時",
+        tfCombined: "過去 3 天＋未來 7 天",
+        top14d: "未來 14 天最高累積降雪量",
+        weatherSourceLabel: "預報模型",
         agreement: "模型一致度",
         highAgreement: "高",
         midAgreement: "中",
         lowAgreement: "低",
         insufficient: "資料不足",
-        agreementHelp: "只計算涵蓋整段日期的模型。差距在 {a} 以內為高，至 {b} 為中，超過則為低。一致度不代表預報準確度。",
-        partialCoverage: "此模型缺少部分日期的預報。排名只累計有資料的日子，一致度只比較資料完整的模型。",
+        agreementHelp: "只比較整段期間都有預報的模型。降雪量差距在 {a} 以內，一致度為高。差距超過 {b}，一致度為低。其餘為中。一致度高不代表預報一定準確。",
+        partialCoverage: "這個模型缺少部分日期的預報。排名只計算有資料的日期，模型一致度只比較資料完整的模型。",
         dailyCompare: "每日降雪量",
         bulletinTitle: "日本氣象廳預報",
         spread: "差距",
@@ -5348,72 +5408,79 @@
         srcGfs: "美國 GFS",
         srcMetno: "挪威氣象",
         mapTitle: "日本都道府縣降雪地圖",
-        mapSub: "22 個滑雪都道府縣互動式降雪地圖",
+        mapSub: "涵蓋日本 22 個都道府縣的互動降雪地圖",
         zoomAll: "全日本",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
         zoomAlps: "信越・北陸",
         zoomWest: "西日本",
-        mapHint: "點擊亮色都道府縣即可縮放並選擇滑雪場",
+        mapHint: "點選地圖上的都道府縣，再選擇雪場",
         mapShowLabel: "地圖顯示",
         mapRankSnow: "降雪量",
         mapRankSize: "雪場規模",
         mapAllBtn: "全部",
         animPlay: "播放",
         animPause: "暫停",
-        animTitle: "17 天降雪動態回放 · 按播放或拖曳時間軸",
+        animTitle: "17 天降雪預報與紀錄 · 可播放或拖動時間軸",
         animDaily: "單日",
         mapDays: "每日 · 17 天",
-        mapHours: "逐小時 · 72h",
+        mapHours: "每小時 · 72 小時",
         animHour: "每小時降雪",
+        snowGrades: ["無降雪", "小雪", "中雪", "大雪", "特大雪", "極端降雪"],
+        snowGuide: "大雪門檻（本站）",
+        snowHour: "1 小時",
+        snowDay: "單日",
+        newSnow: "降雪等級",
+        nextHeavy: "下一次大雪",
+        snowGuideNote: "本站按降雪量分級，僅供滑雪參考。每小時預報中，10:00 代表 09:00 至 10:00 的降雪量。單日降雪量從日本時間零時起算。時間軸上的橙色、紅色或紫色長條表示區內至少一個雪場達到大雪或以上等級。「極端降雪」只適用於每小時降雪量。積雪深度和多日累積降雪量不適用此分級。日本氣象廳的大雪警報標準因地區而異。",
         hourWind: "風速",
         prevHour: "上一小時",
         nextHour: "下一小時",
-        hourLoading: "正在載入逐小時預報…",
-        hourError: "暫時未能取得完整 72 小時預報，請按「逐小時」重試。",
+        hourLoading: "正在載入每小時預報…",
+        hourError: "暫時無法取得完整的 72 小時預報，請點選「每小時」重試。",
         hourUpdated: "更新",
         animCum: "累積",
-        animDepth: "積雪深",
+        animDepth: "積雪深度",
         animPast: "過去",
         animToday: "今日",
         animForecast: "預報",
-        animExit: "結束動態",
+        animExit: "結束播放",
         animNoData: "無資料",
-        animPeak: "最多",
-        animWindy: "風雪流",
-        rankingTitle: "降雪排行榜與每日矩陣",
-        rankingSub: "各雪場每日降雪明細",
+        animPeak: "最高",
+        animWindy: "風雪動畫",
+        rankingTitle: "降雪排行榜與每日預報",
+        rankingSub: "各雪場每日降雪量",
         searchPlaceholder: "搜尋滑雪場或都道府縣...",
         sortLabel: "排序：",
-        sortActive: "目前區間降雪量",
-        sort7d: "未來7天總降雪",
-        sortPast72: "過去72小時實績",
-        sortPeak: "單日最大降雪",
-        sortSnowpack: "預測最大積雪深",
-        sortGain: "7天積雪增量",
-        tableFooterHint: "點擊任一雪場即可查看圖表並於下方載入雪道圖；點擊都道府縣標籤可直接縮放地圖。",
+        sortActive: "所選期間降雪量",
+        sort7d: "未來 7 天總降雪量",
+        sortPast72: "過去 72 小時降雪量",
+        sortPeak: "單日最高降雪量",
+        sortSnowpack: "預測最大積雪深度",
+        sortGain: "7 天積雪增加量",
+        tableFooterHint: "點選雪場可查看預報圖表和雪道圖。點選都道府縣名稱可放大該地區的地圖。",
         layerTopo: "地形圖＋雪道",
         layerSat: "衛星影像",
         layerDark: "深色地圖",
-        recenter: "重新置中",
+        recenter: "回到雪場位置",
         pisteLegendTitle: "雪道與纜車：",
         pisteEasy: "初級",
         pisteInt: "中級",
         pisteAdv: "高級",
         pisteExp: "專家",
         pisteLift: "纜車 / 吊椅",
-        posterWeekday: "平日粉雪 (週一至五)",
-        poster7d: "未來7天預報",
-        posterPast72: "過去72小時實績",
-        posterPeak: "單日最大降雪",
-        posterSnowpack: "最深預測積雪",
-        copyTop10: "複製 Top 10 文字",
+        posterWeekday: "平日粉雪（週一至週五）",
+        poster7d: "未來 7 天預報",
+        posterPast72: "過去 72 小時降雪量",
+        posterPeak: "單日最高降雪量",
+        posterSnowpack: "預測最大積雪深度",
+        copyTop10: "複製前 10 名",
         copied: "已複製！",
         colRank: "排名",
-        colPeak: "高峰日",
+        colPeak: "降雪量最高日",
         colSkiArea: "滑雪場",
         colForecast: "降雪預報",
-        posterFooterHint: "點擊任一滑雪場即可跳轉至地圖並查看完整預報圖表",
+        posterFooterHint: "點選雪場即可在地圖上查看位置和詳細預報。",
         mobileDrawerTitle: "滑雪場詳細預報",
         closeBtn: "關閉",
         allJapan: "全日本",
@@ -5424,29 +5491,29 @@
         officialCoursePage: "官方雪道頁面",
         trailMapJump: "互動雪道圖 ↓",
         trailMapCardSuffix: "雪道與纜車地圖",
-        past72hLabel: "過去72小時",
-        baseToPeak: "目前→7日積雪",
+        past72hLabel: "過去 72 小時",
+        baseToPeak: "目前積雪 → 7 天內最深",
         modelElev: "預報海拔",
         snowfallTimeline: "降雪趨勢",
         snowpackDepth: "積雪深度",
-        top7d: "未來7天最多降雪",
-        topPast72: "過去72小時最多實績",
-        top10d: "過去3天＋未來7天 最多",
-        topUpcoming7d: "未來7天最多預報",
-        biggestDump: "單日最大暴雪",
-        deepestBase: "最深預測積雪",
-        deepestCurrentBase: "目前最深積雪",
-        freshSnow72: "新雪雪場 (過去72h ≥3cm)",
-        winPast72Total: "過去3天總計",
-        win10dCombined: "過去3天＋未來7天",
-        winOnlyPast: "僅過去3天",
-        winOnlyForecast: "僅未來7天",
-        win7dTotal: "7天總計",
-        winWeekdays: "平日 (週一至五)",
-        winWeekend: "週末 (週六日)",
-        resortsUnit: "座雪場",
+        top7d: "未來 7 天最高累積降雪量",
+        topPast72: "過去 72 小時最高降雪量",
+        top10d: "過去 3 天及未來 7 天最高累積降雪量",
+        topUpcoming7d: "未來 7 天最高預報降雪量",
+        biggestDump: "單日最高降雪量",
+        deepestBase: "預測最大積雪深度",
+        deepestCurrentBase: "目前最大積雪深度",
+        freshSnow72: "過去 72 小時降雪達 3 cm 的雪場",
+        winPast72Total: "過去 3 天總計",
+        win10dCombined: "過去 3 天＋未來 7 天",
+        winOnlyPast: "僅過去 3 天",
+        winOnlyForecast: "僅未來 7 天",
+        win7dTotal: "7 天總計",
+        winWeekdays: "平日（週一至週五）",
+        winWeekend: "週末（週六、週日）",
+        resortsUnit: "個雪場",
         srcDesc: {
-          consensus: "4 模型平均：日本氣象廳 MSM/GSM + ECMWF IFS + NOAA GFS + MET Norway (Yr.no) + JMA 官方特報",
+          consensus: "綜合 4 個模型的預報（日本氣象廳 MSM/GSM、ECMWF IFS、NOAA GFS、MET Norway），另附日本氣象廳官方預報",
           jma: "日本氣象廳 (JMA MSM/GSM) 日本高解析度降雪模型",
           ecmwf: "歐洲中期天氣預報中心 (ECMWF IFS 0.25°)",
           gfs: "美國國家海洋暨大氣總署 (NOAA GFS Seamless)",
@@ -5774,13 +5841,57 @@
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Cloudy"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
     }
 
+    // Site-specific fresh snow bands in cm. Never grade depth or a multi-day total.
+    const SNOW_BANDS = {hour:[1, 3, 5, 8], day:[10, 20, 40]};
+    function snowGrade(cm, period) {
+      if (!Number.isFinite(cm) || cm < 0) return null;
+      if (cm === 0) return 0;
+      return 1 + SNOW_BANDS[period].filter(min => cm >= min).length;
+    }
+
+    function snowBadge(cm, period) {
+      const grade = snowGrade(cm, period);
+      return grade === null ? "" : `<span class="snow-grade" data-grade="${grade}">${t("snowGrades")[grade]}</span>`;
+    }
+
+    function snowLimit(cm) {
+      return state.unit === "metric" ? cm+" cm" : (cm/2.54).toFixed(2)+" in";
+    }
+
+    function snowRange(grade, period) {
+      const bands = SNOW_BANDS[period];
+      if (grade === 0) return "0";
+      const limit = cm => state.unit === "metric" ? cm : (cm/2.54).toFixed(2);
+      if (grade === 1) {
+        const end = limit(bands[0]);
+        return state.lang === "zh" ? "大於 0 至不足 "+end : state.lang === "ja" ? "0超〜"+end+"未満" : ">0 to <"+end;
+      }
+      if (grade > bands.length + 1) return "—";
+      if (grade === bands.length + 1) return "≥ "+limit(bands[bands.length - 1]);
+      const low = limit(bands[grade-2]), high = limit(bands[grade-1]);
+      if (state.lang === "zh") return low+" 至不足 "+high;
+      if (state.lang === "ja") return low+"〜"+high+"未満";
+      return low+" to <"+high;
+    }
+
+    function renderSnowGuide() {
+      const guide = document.getElementById("snow-guide");
+      const unit = state.unit === "metric" ? "cm" : "≈ in";
+      guide.querySelector("summary").innerHTML = `${t("snowGuide")}<span class="snow-limits">
+        <span>${t("snowHour")} <b>≥ ${snowLimit(SNOW_BANDS.hour[1])}</b></span>
+        <span>${t("snowDay")} <b>≥ ${snowLimit(SNOW_BANDS.day[1])}</b></span></span>`;
+      guide.querySelector(".snow-scale").innerHTML = `<strong>${t("newSnow")}</strong>
+        <strong>${t("snowHour")} (${unit})</strong><strong>${t("snowDay")} (${unit})</strong>`+
+        t("snowGrades").map((label, grade) => `
+          <span class="snow-grade" data-grade="${grade}">${label}</span>
+          <span>${snowRange(grade,"hour")}</span><span>${snowRange(grade,"day")}</span>`).join("");
+    }
+
     function snowCellBg(cm, isPastCol = false) {
-      const colorVar = isPastCol ? "var(--past)" : "var(--accent)";
-      if (cm <= 0) return "transparent";
-      if (cm < 1.5) return `color-mix(in srgb, ${colorVar} 14%, transparent)`;
-      if (cm < 4.0) return `color-mix(in srgb, ${colorVar} 28%, transparent)`;
-      if (cm < 8.0) return `color-mix(in srgb, ${colorVar} 46%, transparent)`;
-      return `color-mix(in srgb, ${colorVar} 68%, transparent)`;
+      const grade = snowGrade(cm, "day");
+      if (!grade) return "transparent";
+      const color = grade >= 3 ? "var(--snow-ink)" : isPastCol ? "var(--past)" : "var(--accent)";
+      return `color-mix(in srgb, ${color} ${[0,15,32,28,38][grade]}%, transparent)`;
     }
 
     function activeToneVar() {
@@ -7792,6 +7903,29 @@
       renderJapanMap(false);
     }
 
+    function renderSnowTracker(pool, peaks, index, period) {
+      const tracker = document.getElementById("snow-tracker");
+      tracker.hidden = !state.mapAnim.active || state.mapAnim.mode !== "daily";
+      if (tracker.hidden) return;
+      const selected = pool.find(r => r.id === state.selectedId);
+      const valueAt = i => selected ? getMapResortVal(selected,i) : peaks[i];
+      const cm = valueAt(index);
+      const leader = cm > 0 && !selected ? pool.find(r => getMapResortVal(r,index) === cm) : null;
+      const label = selected ? shortResortMapName(selected) : leader
+        ? t("animPeak")+" · "+shortResortMapName(leader) : t("animPeak");
+      document.getElementById("snow-reading").innerHTML =
+        `${label} · <strong>${fmtMapVal(cm)}</strong> ${snowBadge(cm,period)}`;
+      const jump = document.getElementById("snow-jump");
+      const next = peaks.findIndex((_,i) => i > index && (mapHours || i >= state.pastDays)
+        && snowGrade(valueAt(i),period) >= 3);
+      jump.hidden = next < 0;
+      if (next >= 0) {
+        const date = mapHours ? hourLabel(next) : parseDateInfo(state.allDates[next]).short;
+        jump.textContent = t("nextHeavy")+" · "+date+" →";
+        jump.onclick = () => stepMapAnim(next-index);
+      }
+    }
+
     function renderMapAnimControls() {
       const bar = document.getElementById("map-anim-bar");
       const hud = document.getElementById("map-anim-hud");
@@ -7878,6 +8012,8 @@
         if (best !== null && best > sparkMax) sparkMax = best;
       }
 
+      const periodKey = mapHours ? "hour" : "day";
+      renderSnowTracker(pool,dayPeaks,idx,periodKey);
       sparkEl.style.gridTemplateColumns = `repeat(${total}, minmax(0, 1fr))`;
       sparkEl.innerHTML = dayPeaks.map((v, dIdx) => {
         const isPast = !mapHours && dIdx < pDays;
@@ -7888,7 +8024,9 @@
         const dStr = state.allDates[dIdx] || "";
         const info = dStr ? parseDateInfo(dStr) : null;
         const valTip = isNull ? t("animNoData") : mapHours ? fmtMapVal(v) : (mode === "depth" ? fmtDepth(v) : fmtSnow(v));
-        const tip = mapHours ? hourLabel(dIdx)+" JST · "+valTip : info ? `${info.short} (${getDowLabel(info)}): ${valTip}` : valTip;
+        const grade = mode === "daily" ? snowGrade(v,periodKey) : null;
+        const tip = (mapHours ? hourLabel(dIdx)+" JST · "+valTip : info ? `${info.short} (${getDowLabel(info)}): ${valTip}` : valTip)
+          + (grade === null ? "" : " · "+t("snowGrades")[grade]);
         const cls = [
           "anim-spark-bar",
           isPast ? "is-past" : "is-fcst",
@@ -7897,7 +8035,7 @@
           isNull ? "is-null" : "",
           mode === "depth" ? "is-depth" : (mode === "cum" ? "is-cum" : "")
         ].filter(Boolean).join(" ");
-        return `<button type="button" class="${cls}" data-spark-idx="${dIdx}" title="${tip}" aria-label="${tip}"><span style="height:${pct}%;"></span></button>`;
+        return `<button type="button" class="${cls}" data-spark-idx="${dIdx}" data-grade="${grade ?? ""}" title="${tip}" aria-label="${tip}"><span style="height:${pct}%;"></span></button>`;
       }).join("");
 
       sparkEl.querySelectorAll("[data-spark-idx]").forEach(btn => {
@@ -8155,7 +8293,7 @@
         document.getElementById("btn-back-japan").addEventListener("click", () => selectPrefecture(null));
 
         hintEl.textContent = state.lang === "zh"
-          ? "點擊地圖標記或下方雪場按鈕，即可檢視預報並載入互動雪道圖"
+          ? "點選地圖標記或下方的雪場名稱，查看預報和互動雪道圖"
           : state.lang === "ja"
           ? "地図ピンまたは下のスキー場をクリックすると詳細とゲレンデ図を表示します"
           : "Click any ski resort pin on the map or below to inspect & load its trail map";
@@ -8163,7 +8301,7 @@
         const jmaHtml = renderJmaBulletinHtml(jmaB);
 
         // When viewing a multi-prefecture region, show quick prefecture drill-down chips inside the tray
-        const drillLabel = state.lang === "zh" ? "縮放都道府縣：" : state.lang === "ja" ? "県別ズーム:" : "Zoom Prefecture:";
+        const drillLabel = state.lang === "zh" ? "選擇都道府縣" : state.lang === "ja" ? "県別ズーム:" : "Zoom Prefecture:";
         const regionPrefChipsHtml = activeScope.kind === "region" ? `
           <div class="region-pref-substrip thin-scroll">
             <span class="pref-quick-label" style="margin-right:2px;">${drillLabel}</span>
@@ -8367,7 +8505,7 @@
         }
       } else {
         const allJapanCrumb = state.lang === "zh"
-          ? `全日本 (${skiPrefs.length} 個滑雪都道府縣 · ${state.resorts.length} 座雪場)`
+          ? `全日本 (${skiPrefs.length} 個都道府縣 · ${state.resorts.length} 個雪場)`
           : state.lang === "ja"
           ? `全国 (${skiPrefs.length}道府県 · ${state.resorts.length}スキー場)`
           : `All Japan (${skiPrefs.length} ski prefectures · ${state.resorts.length} resorts)`;
@@ -8720,8 +8858,8 @@
             const topLbl = state.lang === "zh" ? `最多 (${activeTitle})：` : state.lang === "ja" ? `最多 (${activeTitle}):` : `Top (${activeTitle}):`;
             const leaderLbl = state.lang === "zh" ? "領先雪場：" : state.lang === "ja" ? "トップ:" : "Leader:";
             const ctaTxt = isSel
-              ? (state.lang === "zh" ? "已選擇 · 點擊標記檢視預報" : state.lang === "ja" ? "選択中 · ピンをクリックして詳細表示" : "Selected · Click a pin to inspect")
-              : (state.lang === "zh" ? "點擊縮放並選擇滑雪場 →" : state.lang === "ja" ? "クリックして拡大・スキー場を選択 →" : "Click to zoom & select ski resorts →");
+              ? (state.lang === "zh" ? "已選取 · 點選標記查看預報" : state.lang === "ja" ? "選択中 · ピンをクリックして詳細表示" : "Selected · Click a pin to inspect")
+              : (state.lang === "zh" ? "點選地圖放大，再選擇雪場 →" : state.lang === "ja" ? "クリックして拡大・スキー場を選択 →" : "Click to zoom & select ski resorts →");
             tooltip.innerHTML = `
               <div class="tt-title">${prefTitle}</div>
               <div class="tt-sub">${sp.resorts.length} ${t("resortsUnit")}</div>
@@ -8736,7 +8874,7 @@
               <div class="tt-cta">${ctaTxt}</div>
             `;
           } else {
-            const noResTxt = filtered ? emptyOpeningMessage() : state.lang === "zh" ? "此都道府縣暫無追蹤滑雪場" : state.lang === "ja" ? "この都道府県には対象スキー場がありません" : "No tracked ski resorts in this prefecture";
+            const noResTxt = filtered ? emptyOpeningMessage() : state.lang === "zh" ? "本站目前沒有這個地區的雪場資料" : state.lang === "ja" ? "この都道府県には対象スキー場がありません" : "No tracked ski resorts in this prefecture";
             tooltip.innerHTML = `
               <div class="tt-title">${prefTitle}</div>
               <div class="tt-sub" style="margin-bottom:0;">${noResTxt}</div>
@@ -8769,7 +8907,7 @@
         if (!r) return;
         el.addEventListener("mouseenter", ev => {
           ev.stopPropagation();
-          const pinCta = state.lang === "zh" ? "點擊檢視雪場詳細預報" : state.lang === "ja" ? "クリックして詳細予報を表示" : "Click to inspect resort forecast";
+          const pinCta = state.lang === "zh" ? "點選查看雪場詳細預報" : state.lang === "ja" ? "クリックして詳細予報を表示" : "Click to inspect resort forecast";
           const animRow = state.mapAnim.active ? `
             <div class="tt-row">
               <span class="tt-row-label">${activeTitle}:</span>
@@ -8781,6 +8919,7 @@
             <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
             ${savedPins.has(rid) ? `<div class="tt-sub">${pinLabel(savedPins.get(rid))}</div>` : ""}
             ${animRow}
+            ${state.mapAnim.active && state.mapAnim.mode === "daily" ? snowBadge(getMapResortVal(r),mapHours ? "hour" : "day") : ""}
             ${mapHours ? `<div class="tt-row"><span class="tt-row-label">${t("hourWind")}</span><span class="tt-row-val">${hourWindText(r,getMapAnimFrameIdx())}</span></div>` : ""}
             <div class="tt-row">
               <span class="tt-row-label">${t("tfForecast")}:</span>
@@ -9188,7 +9327,7 @@
 
       const splitIdx = Math.min(9, n);
       const splitX = padL + splitIdx * stepW;
-      const zone1Lbl = state.lang === "zh" ? "第 1–9 天 (4模型)" : state.lang === "ja" ? "1〜9日目 (4モデル)" : "DAYS 1–9 (4 MODELS)";
+      const zone1Lbl = state.lang === "zh" ? "第 1–9 天（4 個模型）" : state.lang === "ja" ? "1〜9日目 (4モデル)" : "DAYS 1–9 (4 MODELS)";
       const zone2Lbl = state.lang === "zh" ? "第 10–14 天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日目 (ECMWF+GFS)" : "DAYS 10–14 (ECMWF+GFS)";
       const zoneBg = splitIdx < n ? `
         <rect x="${splitX.toFixed(1)}" y="${padT}" width="${(w - padR - splitX).toFixed(1)}" height="${plotH}" fill="var(--combined)" opacity="0.06" rx="4" />
@@ -9275,14 +9414,14 @@
 
       const unitStr = state.unit === "imperial" ? "in" : "cm";
       const pDays = state.pastDays;
-      const pastTag = state.lang === "zh" ? "實績" : state.lang === "ja" ? "実績" : "Past";
+      const pastTag = state.lang === "zh" ? "過去" : state.lang === "ja" ? "実績" : "Past";
       const todayTag = state.lang === "zh" ? "今日" : state.lang === "ja" ? "今日" : "Today";
       const fmtDayNumTag = (dayNum) =>
         state.lang === "zh" ? `第${dayNum}天` : state.lang === "ja" ? `${dayNum}日目` : `Day ${dayNum}`;
 
       const extendedTabsHtml = `
         <button type="button" data-chart-mode="hourly72" class="seg-btn ${activeChartMode === "hourly72" ? "active" : ""}" style="padding:4px 9px;">
-          ${state.lang === "zh" ? "72h 逐時" : state.lang === "ja" ? "72h (1時間)" : "72h Hourly"}
+          ${state.lang === "zh" ? "72 小時" : state.lang === "ja" ? "72h (1時間)" : "72h Hourly"}
         </button>
         <button type="button" data-chart-mode="extended14" class="seg-btn ${activeChartMode === "extended14" ? "active" : ""}" style="padding:4px 9px;">
           ${state.lang === "zh" ? "14 天預報" : state.lang === "ja" ? "14日間予報" : "14-Day"}
@@ -9299,7 +9438,7 @@
           ? buildSnowfallTimelineSvg(r)
           : buildSnowpackTimelineSvg(r);
 
-        const l7d = state.lang === "zh" ? "未來7天" : state.lang === "ja" ? "今後7日" : "7d";
+        const l7d = state.lang === "zh" ? "未來 7 天" : state.lang === "ja" ? "今後7日" : "7d";
         chartLegendHtml = `
           <span class="legend-item"><span class="legend-bar" style="background:var(--past);"></span>${t("tfPast72")}</span>
           <span class="legend-item"><span class="legend-bar" style="background:${activeChartMode === "snowfall" ? "var(--accent)" : "var(--combined)"};"></span>${l7d}</span>
@@ -9324,6 +9463,7 @@
               <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
               <div>${weatherIconSvg(r.all_weather_code[i], 17)}</div>
               <div class="day-snow ${snow <= 0 ? "zero" : ""}">${snow > 0 ? fmtSnow(snow, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span></div>
+              ${snowBadge(r.raw_all_17d_cm[i],"day")}
               <div class="day-temp">${fmtTemp(r.all_tmax_c[i])}/${fmtTemp(r.all_tmin_c[i])}</div>
               <div class="day-wind">${fmtWind(r.all_wind_kmh[i])}</div>
             </div>
@@ -9336,7 +9476,7 @@
           ? "過去72時間＋今後7日間の日別気象"
           : "Past 72h + 7-Day Conditions";
         const tot10Lbl = state.lang === "zh"
-          ? `過去3天＋未來7天：${fmtSnow(r.total_10d_cm)}`
+          ? `過去 3 天＋未來 7 天：${fmtSnow(r.total_10d_cm)}`
           : state.lang === "ja"
           ? `過去3日＋今後7日: ${fmtSnow(r.total_10d_cm)}`
           : `Past 3d + 7d: ${fmtSnow(r.total_10d_cm)}`;
@@ -9360,10 +9500,10 @@
 
         if (!hourlyEntry || hourlyEntry.status === "loading") {
           const rName = getResortTitle(r);
-          const loadTxt = state.lang === "zh" ? `正在載入 ${rName} 未來 72 小時逐時預報…` : state.lang === "ja" ? `${rName}の今後72時間（1時間毎）予報を取得中…` : `Loading ${rName} 72h hourly forecast…`;
+          const loadTxt = state.lang === "zh" ? `正在載入 ${rName} 未來 72 小時的每小時預報…` : state.lang === "ja" ? `${rName}の今後72時間（1時間毎）予報を取得中…` : `Loading ${rName} 72h hourly forecast…`;
           chartSvg = `<div class="trial-loading">${loadTxt}</div>`;
         } else if (hourlyEntry.status === "error") {
-          const errTxt = state.lang === "zh" ? "暫時無法載入逐時資料，請稍後重試。" : state.lang === "ja" ? "時間別予報の取得に失敗しました。" : "Could not load hourly forecast.";
+          const errTxt = state.lang === "zh" ? "暫時無法載入每小時預報，請稍後重試。" : state.lang === "ja" ? "時間別予報の取得に失敗しました。" : "Could not load hourly forecast.";
           chartSvg = `<div class="trial-loading">${errTxt} <button type="button" data-retry-trial class="seg-btn" style="margin-left:8px; padding:3px 8px;">Retry</button></div>`;
         } else {
           const hd = hourlyEntry.hourly;
@@ -9385,7 +9525,7 @@
           }).join("");
 
           const metNote = state.weatherSource === "metno"
-            ? (state.lang === "zh" ? " · 逐時採 Open-Meteo 3模型平均" : state.lang === "ja" ? " · 時間別はOpen-Meteo 3モデル平均" : " · Uses Open-Meteo 3-model consensus")
+            ? (state.lang === "zh" ? " · 每小時預報採用 Open-Meteo 3 個模型的平均值" : state.lang === "ja" ? " · 時間別はOpen-Meteo 3モデル平均" : " · Uses Open-Meteo 3-model consensus")
             : "";
           chartSubHtml = `<div class="hourly-day-tabs">${dayTabsHtml}</div>`;
 
@@ -9409,6 +9549,7 @@
                 <div class="day-date num">${hrStr}</div>
                 <div>${weatherIconSvg(hd.wcode[i], 16)}</div>
                 <div class="day-snow ${sn <= 0 ? "zero" : ""}">${sn > 0 ? fmtSnow(sn, false) : "0"} <span style="font-size:9.5px; font-weight:500;">${unitStr}</span></div>
+                ${snowBadge((hd.models[hourlyModelKey] || hd.models.consensus)[i],"hour")}
                 <div class="day-temp">${fmtTemp(hd.temp[i])}</div>
                 <div class="day-wind">${fmtWind(hd.wind[i])}</div>
               </div>
@@ -9416,7 +9557,7 @@
           }
 
           const stripHead = state.lang === "zh"
-            ? `逐時明細 · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`
+            ? `每小時預報 · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`
             : state.lang === "ja"
             ? `1時間毎の詳細 · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`
             : `Hour-by-Hour · ${selDate ? `${selDate.short} (${getDowLabel(selDate)})` : ""}${metNote}`;
@@ -9435,8 +9576,8 @@
           `;
         }
       } else if (activeChartMode === "extended14") {
-        const d19Lbl = state.lang === "zh" ? "1–9天" : state.lang === "ja" ? "1〜9日" : "Days 1–9";
-        const d1014Lbl = state.lang === "zh" ? "10–14天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日 (ECMWF+GFS)" : "Days 10–14 (ECMWF+GFS)";
+        const d19Lbl = state.lang === "zh" ? "第 1–9 天" : state.lang === "ja" ? "1〜9日" : "Days 1–9";
+        const d1014Lbl = state.lang === "zh" ? "第 10–14 天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日 (ECMWF+GFS)" : "Days 10–14 (ECMWF+GFS)";
         chartLegendHtml = `
           <span class="legend-item"><span class="legend-bar" style="background:var(--accent);"></span>${d19Lbl}</span>
           <span class="legend-item"><span class="legend-bar" style="background:var(--combined);"></span>${d1014Lbl}</span>
@@ -9453,10 +9594,10 @@
         for (let i = 1; i < nums.length; i++) if (nums[i] > nums[peak14]) peak14 = i;
         const peakInfo = dates14[peak14] ? parseDateInfo(dates14[peak14]) : null;
 
-        const l14 = state.lang === "zh" ? "14天總計" : state.lang === "ja" ? "14日間合計" : "14d Total";
+        const l14 = state.lang === "zh" ? "14 天總計" : state.lang === "ja" ? "14日間合計" : "14d Total";
         const lw1 = state.lang === "zh" ? "第 1–7 天" : state.lang === "ja" ? "1〜7日目" : "Days 1–7";
         const lw2 = state.lang === "zh" ? "第 8–14 天" : state.lang === "ja" ? "8〜14日目" : "Days 8–14";
-        const lpk = state.lang === "zh" ? "最強降雪日" : state.lang === "ja" ? "ピーク日" : "Peak Day";
+        const lpk = state.lang === "zh" ? "降雪量最高日" : state.lang === "ja" ? "ピーク日" : "Peak Day";
         chartSubHtml = `
           <div class="ext14-summary">
             <div class="ext14-pill"><span>${l14}</span><strong class="num" style="color:var(--combined);">${fmtSnow(sum14)}</strong></div>
@@ -9483,6 +9624,7 @@
               <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
               <div>${weatherIconSvg(r.all_weather_code[allIdx], 17)}</div>
               <div class="day-snow ${(!hasV || sn <= 0) ? "zero" : ""}">${hasV ? `${sn > 0 ? fmtSnow(sn, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span>` : outOfRangeTxt}</div>
+              ${snowBadge(rawV,"day")}
               <div class="day-temp">${fmtTemp(r.all_tmax_c[allIdx])}/${fmtTemp(r.all_tmin_c[allIdx])}</div>
               <div class="day-wind">${fmtWind(r.all_wind_kmh[allIdx])}</div>
             </div>
@@ -9550,14 +9692,14 @@
         : `${getRegionDisplayLabel(regObj) || r.region_ja} (${r.region})`;
 
       const metric7dLbl = state.lang === "zh"
-        ? `未來7天 (${getSourceShort(state.weatherSource)})`
+        ? `未來 7 天 (${getSourceShort(state.weatherSource)})`
         : state.lang === "ja"
         ? `今後7日 (${getSourceShort(state.weatherSource)})`
         : `7d (${getSourceShort(state.weatherSource)})`;
-      const legend7dLbl = state.lang === "zh" ? "未來7天" : state.lang === "ja" ? "今後7日" : "7d";
+      const legend7dLbl = state.lang === "zh" ? "未來 7 天" : state.lang === "ja" ? "今後7日" : "7d";
       const isFromMatrix = state.detailReturnTarget === "matrix";
       const returnBtnLabel = isFromMatrix
-        ? (state.lang === "zh" ? "返回矩陣" : state.lang === "ja" ? "マトリクスへ戻る" : "Back to Matrix")
+        ? (state.lang === "zh" ? "返回預報表" : state.lang === "ja" ? "マトリクスへ戻る" : "Back to Matrix")
         : (state.lang === "zh" ? "返回地圖" : state.lang === "ja" ? "地図へ戻る" : "Back to Map");
       const returnBtnIconSm = isFromMatrix
         ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`
@@ -9612,7 +9754,7 @@
               <div class="mini-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</div>
             </div>
             <div class="mini-metric ${(isSingleDay() || state.timeframe === "forecast" || state.timeframe === "forecast14") ? "highlight-forecast" : ""}">
-              <div class="mini-label">${isSingleDay() ? getWindowTitleShort() : state.timeframe === "forecast14" ? (state.lang === "zh" ? `未來14天 (${getSourceShort(state.weatherSource)})` : state.lang === "ja" ? `今後14日 (${getSourceShort(state.weatherSource)})` : `14d (${getSourceShort(state.weatherSource)})`) : metric7dLbl}</div>
+              <div class="mini-label">${isSingleDay() ? getWindowTitleShort() : state.timeframe === "forecast14" ? (state.lang === "zh" ? `未來 14 天 (${getSourceShort(state.weatherSource)})` : state.lang === "ja" ? `今後14日 (${getSourceShort(state.weatherSource)})` : `14d (${getSourceShort(state.weatherSource)})`) : metric7dLbl}</div>
               <div class="mini-val" style="color:var(--accent);">${activeSnow === null ? "—" : fmtSnow(activeSnow)}</div>
             </div>
             <div class="mini-metric">
@@ -10091,9 +10233,10 @@
               const isPeak = cm > 0 && dayIdx === peakObj.idx;
               const dividerCls = (isCombined && dayIdx === pDays) ? "today-divider" : "";
               const ringCls = isPeak ? (isPastCol ? "peak-ring-past" : "peak-ring") : "";
+              const grade = snowGrade(cm,"day");
               return `
                 <td class="center ${dividerCls}" style="padding:5px 3px;">
-                  <span class="snow-cell ${inWin ? "" : "dim"} ${ringCls}" style="background:${snowCellBg(cm, isPastCol)};">
+                  <span data-grade="${grade}" title="${grade ? t("snowGrades")[grade] : ""}" class="snow-cell ${inWin ? "" : "dim"} ${ringCls}" style="background:${snowCellBg(cm, isPastCol)};">
                     ${cm > 0 ? fmtSnow(cm, false) : `<span style="color:var(--text-muted); opacity:0.45;">–</span>`}
                   </span>
                 </td>
@@ -10133,14 +10276,10 @@
       });
 
       // Intensity legend in table footer
-      const legColor = isPastMode ? "var(--past)" : "var(--accent)";
-      const intensityLbl = state.lang === "zh" ? "單日降雪強度：" : state.lang === "ja" ? "日別降雪強度:" : "Daily intensity:";
-      document.getElementById("table-intensity-legend").innerHTML = `
-        <span>${intensityLbl}</span>
-        <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:11px; height:11px; border-radius:3px; display:inline-block; background:color-mix(in srgb, ${legColor} 16%, transparent); border:1px solid var(--border);"></span>1–3</span>
-        <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:11px; height:11px; border-radius:3px; display:inline-block; background:color-mix(in srgb, ${legColor} 38%, transparent); border:1px solid var(--border);"></span>4–7</span>
-        <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:11px; height:11px; border-radius:3px; display:inline-block; background:color-mix(in srgb, ${legColor} 68%, transparent); border:1px solid var(--border);"></span>8+ cm</span>
-      `;
+      const unit = state.unit === "metric" ? "cm" : "≈ in";
+      document.getElementById("table-intensity-legend").innerHTML = `<span>${t("snowDay")} (${unit})</span>`+
+        t("snowGrades").slice(0, SNOW_BANDS.day.length + 2).map((label,grade) => grade ?
+          `<span class="snow-grade" data-grade="${grade}">${label} ${snowRange(grade,"day")}</span>` : "").join("");
     }
 
     // =========================================================================
@@ -10169,23 +10308,23 @@
         list.sort((a, b) => getForecastWeekdaySnow(b) - getForecastWeekdaySnow(a));
         kicker = state.lang === "zh" ? "全日本 — 平日粉雪降雪預報" : state.lang === "ja" ? "全国 — 平日パウダースノー予報" : "National — Weekday Powder Snow Forecast";
         title = state.lang === "en" ? "Japan Weekday Powder Snow Top 10" : state.lang === "zh" ? "全日本平日粉雪降雪排行榜" : "全国 平日パウダースノーランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Mon–Fri Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 平日（週一至五）降雪預報` : `${state.generatedAt} 発表 | 平日（月〜金）の降雪予報`;
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Mon–Fri Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 平日（週一至週五）降雪預報` : `${state.generatedAt} 発表 | 平日（月〜金）の降雪予報`;
         badge = `${wkStart.short} – ${wkEnd.short}`;
         valHeader = t("colForecast");
       } else if (mode === "7day") {
         list.sort((a, b) => b.total_7d_cm - a.total_7d_cm);
         kicker = state.lang === "zh" ? "全日本 — 未來 7 天累計降雪量" : state.lang === "ja" ? "全国 — 今後7日間 累計降雪量" : "National — 7-Day Cumulative Snowfall";
-        title = state.lang === "en" ? "Japan 7-Day Cumulative Snowfall Top 10" : state.lang === "zh" ? "全日本未來7天累計降雪排行榜" : "全国 7日間 累計降雪量ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Total Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來7天總計降雪預報` : `${state.generatedAt} 発表 | 7日間合計の降雪予報`;
+        title = state.lang === "en" ? "Japan 7-Day Cumulative Snowfall Top 10" : state.lang === "zh" ? "全日本未來 7 天累積降雪量排行榜" : "全国 7日間 累計降雪量ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Total Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來 7 天累積降雪量預報` : `${state.generatedAt} 発表 | 7日間合計の降雪予報`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
         valHeader = t("win7dTotal");
       } else if (mode === "past72") {
         list.sort((a, b) => b.past_72h_cm - a.past_72h_cm);
         const pStart = parseDateInfo(pastD[0]);
         const pEnd = parseDateInfo(pastD[pastD.length - 1]);
-        kicker = state.lang === "zh" ? "全日本 — 過去 72 小時實際降雪" : state.lang === "ja" ? "全国 — 過去72時間 降雪実績" : "National — Past 72h Snowfall Actuals";
-        title = state.lang === "en" ? "Japan Past 72h Actual Snowfall Top 10" : state.lang === "zh" ? "全日本過去72小時降雪實績排行榜" : "全国 過去72時間 降雪実績ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Past 3-Day Actuals (Open-Meteo)` : state.lang === "zh" ? `${state.generatedAt} 統計 | 過去3天實際降雪量 (Open-Meteo)` : `${state.generatedAt} 集計 | 過去3日間の降雪量 (Open-Meteo)`;
+        kicker = state.lang === "zh" ? "全日本 — 過去 72 小時降雪" : state.lang === "ja" ? "全国 — 過去72時間 降雪実績" : "National — Past 72h Snowfall Actuals";
+        title = state.lang === "en" ? "Japan Past 72h Actual Snowfall Top 10" : state.lang === "zh" ? "全日本過去 72 小時降雪量排行榜" : "全国 過去72時間 降雪実績ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Past 3-Day Actuals (Open-Meteo)` : state.lang === "zh" ? `${state.generatedAt} 統計 | 過去 3 天降雪量 (Open-Meteo)` : `${state.generatedAt} 集計 | 過去3日間の降雪量 (Open-Meteo)`;
         badge = `${pStart.short} – ${pEnd.short}`;
         valHeader = t("tfPast72");
       } else if (mode === "peak") {
@@ -10198,8 +10337,8 @@
       } else {
         list.sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm);
         kicker = state.lang === "zh" ? "全日本 — 預測最大積雪深度" : state.lang === "ja" ? "全国 — 予想最大積雪深" : "National — Projected Snowpack Depth";
-        title = state.lang === "en" ? "Japan Deepest Projected Snowpack Top 10" : state.lang === "zh" ? "全日本預測最大積雪深排行榜" : "全国 予想積雪深ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Peak Snowpack Depth` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來7天最大積雪深度` : `${state.generatedAt} 発表 | 7日間の最大積雪深`;
+        title = state.lang === "en" ? "Japan Deepest Projected Snowpack Top 10" : state.lang === "zh" ? "全日本預測最大積雪深度排行榜" : "全国 予想積雪深ランキング";
+        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Peak Snowpack Depth` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來 7 天最大積雪深度` : `${state.generatedAt} 発表 | 7日間の最大積雪深`;
         badge = `${firstInfo.short} – ${lastInfo.short}`;
         valHeader = t("snowpackDepth");
       }
@@ -10280,7 +10419,7 @@
 
       btn.disabled = true;
       icon.classList.add("spin");
-      label.textContent = "Fetching...";
+      label.textContent = state.lang === "zh" ? "更新中…" : "Fetching...";
       status.classList.add("hidden");
 
       try {
@@ -10378,16 +10517,18 @@
         state.generatedAt = nowStr;
         state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
 
-        status.innerHTML = `<span>Live multi-model forecast (JMA · ECMWF · NOAA GFS) updated (${nowStr}) for all ${state.allResorts.length} resorts.</span>`;
+        if (state.lang === "zh") status.textContent = `已更新 ${state.allResorts.length} 個雪場的預報（${nowStr}）。`;
+        else status.innerHTML = `<span>Live multi-model forecast (JMA · ECMWF · NOAA GFS) updated (${nowStr}) for all ${state.allResorts.length} resorts.</span>`;
         status.classList.remove("hidden");
         renderAll(false);
       } catch (err) {
-        status.innerHTML = `<span>Showing preloaded multi-source snapshot (${state.generatedAt}). Live fetch unavailable here — open on GitHub Pages to refresh live.</span>`;
+        if (state.lang === "zh") status.textContent = `暫時無法更新，正在顯示 ${state.generatedAt} 的預報。`;
+        else status.innerHTML = `<span>Showing preloaded multi-source snapshot (${state.generatedAt}). Live fetch unavailable here — open on GitHub Pages to refresh live.</span>`;
         status.classList.remove("hidden");
       } finally {
         btn.disabled = false;
         icon.classList.remove("spin");
-        label.textContent = "Refresh Live";
+        label.textContent = t("refreshLive");
       }
     }
 
@@ -10576,7 +10717,7 @@
       const prefLabel = state.lang === "en" ? r.pref : `${getPrefName(r.pref, r.pref_ja)} ${r.pref}`;
       const pistesSub = state.lang === "zh" ? "OpenSnowMap 雪道與纜車" : state.lang === "ja" ? "OpenSnowMap コース＆リフト" : "OpenSnowMap Pistes & Lifts";
       const elevLbl = state.lang === "zh" ? "海拔：" : state.lang === "ja" ? "標高:" : "Elev:";
-      const src7dLbl = state.lang === "zh" ? `${getSourceShort(state.weatherSource)} 未來7天` : state.lang === "ja" ? `${getSourceShort(state.weatherSource)} 今後7日` : `${getSourceShort(state.weatherSource)} 7d`;
+      const src7dLbl = state.lang === "zh" ? `${getSourceShort(state.weatherSource)} 未來 7 天` : state.lang === "ja" ? `${getSourceShort(state.weatherSource)} 今後7日` : `${getSourceShort(state.weatherSource)} 7d`;
       if (titleEl) titleEl.textContent = `${primaryName} · ${t("trailMapCardSuffix")}`;
       if (subEl) subEl.textContent = `${secondaryName} (${prefLabel}) · ${pistesSub}`;
 
@@ -10760,7 +10901,7 @@
       if (subEl) {
         if (cams.length) {
           subEl.textContent = state.lang === "zh"
-            ? `${cams.length} 支官方即時攝影機 / 串流`
+            ? `${cams.length} 個官方即時影像來源`
             : state.lang === "ja"
             ? `公式ライブカメラ ${cams.length} 件`
             : `${cams.length} official live camera${cams.length > 1 ? "s" : ""}`;
@@ -10776,7 +10917,7 @@
       if (refreshBtn) {
         refreshBtn.classList.toggle("hidden", !hasImgCam);
         if (refreshLbl) {
-          refreshLbl.textContent = state.lang === "zh" ? "重新整理影像" : state.lang === "ja" ? "画像を更新" : "Refresh Cams";
+          refreshLbl.textContent = state.lang === "zh" ? "更新影像" : state.lang === "ja" ? "画像を更新" : "Refresh Cams";
         }
       }
 
@@ -10802,7 +10943,7 @@
         const gm = getGerendeMapInfo(r.id);
         const fallbackUrl = (gm && (gm.pageUrl || gm.primaryUrl)) || null;
         const emptyTxt = state.lang === "zh"
-          ? `${getResortTitle(r)} 目前未提供公開可嵌入的官方即時攝影機。`
+          ? `${getResortTitle(r)} 目前沒有可在本站播放的官方即時影像。`
           : state.lang === "ja"
           ? `${getResortTitle(r)} は現在公開中の公式ライブカメラが登録されていません。`
           : `${getResortTitle(r)} does not currently publish an official live camera feed.`;
@@ -10891,7 +11032,7 @@
             }
             // Portal / direct link card
             const portalDesc = state.lang === "zh"
-              ? "點擊直接前往雪場官方即時攝影機頁面查看最新現場畫面。"
+              ? "前往雪場官方網站查看最新影像。"
               : state.lang === "ja"
               ? "公式ライブカメラページを開いて現在のゲレンデ状況を確認できます。"
               : "Open the resort's official live camera portal to view current slope conditions.";
@@ -11019,7 +11160,7 @@
       const fCount = document.getElementById("footer-count-label");
       if (fCount) {
         fCount.textContent = state.lang === "zh"
-          ? `${state.resorts.length} 座日本滑雪場 · ${skiPrefCount} 個都道府縣 · 日本時間 (JST)`
+          ? `${state.resorts.length} 個日本滑雪場 · ${skiPrefCount} 個都道府縣 · 日本時間 (JST)`
           : state.lang === "ja"
           ? `全国 ${state.resorts.length} スキー場 · ${skiPrefCount} 道府県 · 日本時間 (Asia/Tokyo)`
           : `${state.resorts.length} Japanese Ski Resorts · ${skiPrefCount} Prefectures · Asia/Tokyo`;
@@ -11041,6 +11182,7 @@
       if (planner.open) renderPlans();
       syncHeaderMeta();
       renderKPIs();
+      renderSnowGuide();
       renderControls();
       renderTable();
       renderJapanMap(applyMapViewBox);
@@ -11322,7 +11464,7 @@
         row.innerHTML = `<span>${t(i < state.pastDays ? "planOutside" : "noForecast")}</span>`;
       } else {
         row.innerHTML = `
-          <span>${t("planSnow")}<strong>${Number.isFinite(snow) ? fmtSnow(snow) : "—"}</strong></span>
+          <span>${t("planSnow")}<strong>${Number.isFinite(snow) ? fmtSnow(snow) : "—"}</strong>${snowBadge(snow,"day")}</span>
           <span>${t("planTemp")}<strong>${fmtTemp(high)} / ${fmtTemp(low)}</strong></span>
           <span>${t("planWind")}<strong>${fmtWind(wind)}</strong></span>`;
       }
