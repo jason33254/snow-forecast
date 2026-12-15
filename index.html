@@ -995,6 +995,10 @@
     .snow-scale tr[data-grade] { --stripe:var(--snow-ink,var(--text-muted)); }
     .snow-scale tbody th { border-left:4px solid var(--stripe); }
     .snow-scale tbody tr:nth-child(even) { background:var(--surface-elevated); }
+    .snow-scale tr:has(.is-reading) th {
+      background:color-mix(in srgb, var(--stripe) 16%, var(--surface));
+      color:var(--text);
+    }
     .snow-scale td.is-reading {
       font-weight:800; color:var(--text); border-radius:5px;
       background:color-mix(in srgb, var(--stripe) 16%, var(--surface));
@@ -5006,7 +5010,7 @@
         trailMapJump: "Trail Map ↓",
         trailMapCardSuffix: "Trail & Piste Map",
         past72hLabel: "Past 72h",
-        pastDailyPeak: "Past 72h · Highest daily snowfall",
+        dailyPeak: "Highest daily snowfall",
         baseToPeak: "Base → 7d Peak",
         modelElev: "Model Elev",
         snowfallTimeline: "Snowfall Timeline",
@@ -5276,7 +5280,7 @@
         trailMapJump: "ゲレンデ図 ↓",
         trailMapCardSuffix: "ゲレンデ・コースマップ",
         past72hLabel: "過去72h実績",
-        pastDailyPeak: "過去72時間の最大日降雪量",
+        dailyPeak: "最大日降雪量",
         baseToPeak: "現在→最大積雪",
         modelElev: "予報標高",
         snowfallTimeline: "日別降雪推移",
@@ -5546,7 +5550,7 @@
         trailMapJump: "互動雪道圖 ↓",
         trailMapCardSuffix: "雪道與纜車地圖",
         past72hLabel: "過去 72 小時",
-        pastDailyPeak: "過去 72 小時 · 單日最高降雪量",
+        dailyPeak: "單日最高降雪量",
         baseToPeak: "目前積雪 → 7 天內最深",
         modelElev: "預報海拔",
         snowfallTimeline: "降雪趨勢",
@@ -7941,7 +7945,7 @@
       if (exitActive) {
         state.mapAnim.active = false;
         clearMapHours();
-        if (state.timeframe === "past72") state.mapAnim.mode = "daily";
+        state.mapAnim.mode = "daily";
       }
       syncWindyCanvasState();
       if (rerender) renderJapanMap(false);
@@ -7964,10 +7968,28 @@
       renderJapanMap(false);
     }
 
+    // The static map shows window totals. Use the corresponding daily frames for grades.
+    function windowSnowReading(valueAt) {
+      const dates = getActiveDates();
+      const days = getActiveDayIndices();
+      let peak = null;
+      for (const day of days) {
+        // Window positions are relative to the selected dates, not the full timeline.
+        const index = state.allDates.indexOf(dates[day]);
+        if (index < 0) continue;
+        const cm = valueAt(index);
+        if (Number.isFinite(cm) && cm >= 0 && (!peak || cm >= peak.cm)) {
+          peak = {index, cm, date:parseDateInfo(dates[day]).short};
+        }
+      }
+      if (!peak) return null;
+      const title = days.length > 1 ? t("dailyPeak") : t("snowDay");
+      return {...peak, label:title + " · " + peak.date};
+    }
+
     function renderSnowTracker(pool, peaks, index, period) {
       const tracker = document.getElementById("snow-tracker");
-      const pastSummary = !state.mapAnim.active && state.timeframe === "past72";
-      tracker.hidden = (!state.mapAnim.active && !pastSummary) || state.mapAnim.mode !== "daily";
+      tracker.hidden = state.mapAnim.mode !== "daily";
       document.querySelector(".snow-scale .is-reading")?.classList.remove("is-reading");
       if (tracker.hidden) return;
       const selected = pool.find(r => r.id === state.selectedId);
@@ -7975,24 +7997,17 @@
       const reading = document.getElementById("snow-reading");
       const jump = document.getElementById("snow-jump");
       let context = "";
-      if (pastSummary) {
-        // Keep the map total intact. Grade only the peak day in the selected past window.
+      if (!state.mapAnim.active) {
         jump.hidden = true;
-        const days = getActiveDayIndices();
-        let best = -1;
-        for (const day of days) {
-          const value = valueAt(day);
-          if (Number.isFinite(value) && value >= best) {
-            best = value;
-            index = day;
-          }
-        }
-        if (best < 0) {
-          reading.textContent = t("past72hLabel") + " · " + t("animNoData");
+        const summary = windowSnowReading(valueAt);
+        if (!summary) {
+          reading.textContent = getWindowTitleShort() + " · " + t("animNoData");
           return;
         }
-        const date = parseDateInfo(state.allDates[index]).short;
-        context = (days.length > 1 ? t("pastDailyPeak") : t("snowDay")) + " · " + date;
+        index = summary.index;
+        context = isSingleDay() ? getWindowTitleShort() + " · " + summary.date
+          : state.windowMode.startsWith("day:") ? summary.label
+          : getWindowTitleShort() + " · " + summary.label;
       }
       const cm = valueAt(index);
       const grade = snowGrade(cm, period);
@@ -8004,7 +8019,7 @@
       const label = [context || (selected ? "" : t("animPeak")), resort && shortResortMapName(resort)]
         .filter(Boolean).join(" · ");
       reading.innerHTML = `${label} · <strong>${fmtMapVal(cm)}</strong> ${snowBadge(cm,period)}`;
-      if (pastSummary) return;
+      if (!state.mapAnim.active) return;
       const next = peaks.findIndex((_,i) => i > index && (mapHours || i >= state.pastDays)
         && snowGrade(valueAt(i),period) >= 3);
       jump.hidden = next < 0;
@@ -8997,18 +9012,20 @@
         el.addEventListener("mouseenter", ev => {
           ev.stopPropagation();
           const pinCta = state.lang === "zh" ? "點選查看雪場詳細預報" : state.lang === "ja" ? "クリックして詳細予報を表示" : "Click to inspect resort forecast";
-          const animRow = state.mapAnim.active ? `
+          const summary = state.mapAnim.active ? null : windowSnowReading(i => getMapResortVal(r, i, "daily"));
+          const value = state.mapAnim.active ? getMapResortVal(r) : summary?.cm;
+          const snowRow = state.mapAnim.active || summary ? `
             <div class="tt-row">
-              <span class="tt-row-label">${activeTitle}:</span>
-              <span class="tt-row-val" style="color:${tone};">${fmtMapVal(getMapResortVal(r))}</span>
+              <span class="tt-row-label">${summary ? summary.label : activeTitle}</span>
+              <span class="tt-row-val" style="color:${tone};">${fmtMapVal(value)}</span>
             </div>
+            ${state.mapAnim.mode === "daily" ? snowBadge(value, mapHours ? "hour" : "day") : ""}
           ` : "";
           tooltip.innerHTML = `
             <div class="tt-title">${getResortTitle(r)}</div>
             <div class="tt-sub">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)} · ${fmtElev(r.summit_m)}</div>
             ${savedPins.has(rid) ? `<div class="tt-sub">${pinLabel(savedPins.get(rid))}</div>` : ""}
-            ${animRow}
-            ${state.mapAnim.active && state.mapAnim.mode === "daily" ? snowBadge(getMapResortVal(r),mapHours ? "hour" : "day") : ""}
+            ${snowRow}
             ${mapHours ? `<div class="tt-row"><span class="tt-row-label">${t("hourWind")}</span><span class="tt-row-val">${hourWindText(r,getMapAnimFrameIdx())}</span></div>` : ""}
             <div class="tt-row">
               <span class="tt-row-label">${t("tfForecast")}:</span>
@@ -10211,7 +10228,7 @@
 
       document.querySelectorAll("[data-window]").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (state.timeframe === "past72" && (state.mapAnim.active || hourlyRequest)) stopMapAnim(true, false);
+          if (state.mapAnim.active || hourlyRequest) stopMapAnim(true, false);
           state.windowMode = btn.getAttribute("data-window");
           renderAll();
         });
@@ -12366,7 +12383,6 @@
         if (state.mapAnim.active || hourlyRequest) stopMapAnim(true, false);
         const nextTf = btn.getAttribute("data-tf");
         state.timeframe = nextTf;
-        if (nextTf === "past72") state.mapAnim.mode = "daily";
         expandDates(!["today", "tomorrow", "forecast"].includes(nextTf));
         if (isSingleDay()) {
           state.posterMode = "day";
