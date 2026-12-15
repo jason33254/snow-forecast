@@ -1,0 +1,460 @@
+// Orthographic heightfield renderer. Coordinates inside a tile are east/south in [0,1].
+// All DEM and track files are static. Only the forecast changes with the timeline.
+(() => {
+  const N = 161, last = N - 1, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo,v));
+  const labels = {
+    zh: {
+      title:"3D 雪場預報", day:"7 天", hour:"72 小時", hint:"拖動可旋轉及調整視角，雙指可縮放", pick:"點選雪道查看預報",
+      trails:"雪道", all:"全部雪道", none:"暫無可配對的雪道路線", unnamed:"未命名雪道", shared:"二世谷聯合雪場",
+      estimate:"沿線預測降雪量", caveat:"雪道開放情況及實際雪況請以雪場公告為準。",
+      terrain:"立體地形已放大高度差", loading:"正在載入地形…", fail:"地形暫時無法載入，請參考下方預報表。",
+      older:"上一個時段", later:"下一個時段", help:"以方向鍵旋轉和調整仰角", bands:"單日降雪量", hourly:"每小時降雪量",
+      source:"日本國土地理院標高資料加工", unknown:"資料不足", zoom:"還原視角"
+    },
+    ja: {
+      title:"3Dゲレンデ予報", day:"7日間", hour:"72時間", hint:"ドラッグで回転・傾斜、ピンチで拡大", pick:"コースを選んで予報を表示",
+      trails:"コース", all:"全コース", none:"対応するコースデータがありません", unnamed:"名称不明", shared:"ニセコ全山",
+      estimate:"標高別の推定降雪量", caveat:"営業状況や実際の雪質はスキー場の発表をご確認ください。",
+      terrain:"地形の高低差を強調", loading:"地形を読み込み中…", fail:"地形を読み込めません。下の予報表をご覧ください。",
+      older:"前へ", later:"次へ", help:"矢印キーで回転・傾斜", bands:"日降雪量", hourly:"1時間降雪量",
+      source:"国土地理院の標高タイルを加工", unknown:"データ不足", zoom:"視点をリセット"
+    },
+    en: {
+      title:"3D mountain forecast", day:"7 days", hour:"72 hours", hint:"Drag to rotate or tilt · Pinch to zoom", pick:"Select a trail for its forecast",
+      trails:"Trails", all:"All trails", none:"No matched trail lines", unnamed:"Unnamed trail", shared:"Niseko United",
+      estimate:"Estimated snowfall by elevation", caveat:"Check resort reports for trail openings and actual surface conditions.",
+      terrain:"Vertical relief exaggerated", loading:"Loading terrain…", fail:"Terrain unavailable. See the forecast table below.",
+      older:"Previous", later:"Next", help:"Arrow keys rotate and tilt", bands:"Daily snow", hourly:"Hourly snow",
+      source:"Adapted from GSI Japan DEM", unknown:"Insufficient data", zoom:"Reset view"
+    }
+  };
+  let routes;
+  async function loadTerrain(id) {
+    const files = window.mountainPreview;
+    if (!routes) routes = files ? Promise.resolve(files.routes) : fetch("data/terrain/routes.json")
+      .then(r => r.json()).catch(err => { routes = null; throw err; });
+    const [tile, size, paths] = (await routes)[id];
+    const img = new Image(), sheet = Math.floor(tile/20);
+    img.src = files ? files.sheets[sheet] : "data/terrain/" + sheet + ".png";
+    await img.decode();
+    const tmp = document.createElement("canvas");
+    tmp.width = tmp.height = N;
+    const ctx = tmp.getContext("2d");
+    ctx.drawImage(img, -(tile%5)*N,-(Math.floor(tile/5)%4)*N);
+    const raw = ctx.getImageData(0,0,N,N).data;
+    const heights = Float32Array.from({length:N*N}, (_,i)=>raw[i*4]*256+raw[i*4+1]-1000);
+    return {heights, paths, size};
+  }
+
+  function sample(field,u,v) {
+    const x = clamp(u*last,0,last-.0001), y = clamp(v*last,0,last-.0001);
+    const i = (y|0)*N + (x|0), a=x%1, b=y%1;
+    return (field[i]*(1-a)+field[i+1]*a)*(1-b)+(field[i+N]*(1-a)+field[i+N+1]*a)*b;
+  }
+
+  function buildMesh({heights,paths,size}) {
+    const low = Math.min(...heights), high = Math.max(...heights);
+    const relief = clamp(.36*size/(high-low),1.2,4);
+    const shade = heights.map((h,i)=>{
+      const x=i%N, y=Math.floor(i/N), k=last/size*relief*.5;
+      const dx=(heights[i+(x<last?1:0)]-heights[i-(x?1:0)])*k;
+      const dy=(heights[i+(y<last?N:0)]-heights[i-(y?N:0)])*k;
+      return clamp((.83+dx*.59+dy*.38)/Math.hypot(1,dx,dy),-.5,1);
+    });
+    // Subdivide sparse OSM segments before sampling heights so lines follow gullies.
+    let east=0, south=0, count=0;
+    const lines = paths.map(([name,difficulty,coords])=>{
+      const xyz = [];
+      let min=Infinity,max=-Infinity;
+      for(let k=2;k<coords.length;k+=2) {
+        const u=coords[k-2]/10000,v=coords[k-1]/10000;
+        const du=coords[k]/10000-u,dv=coords[k+1]/10000-v;
+        const steps=Math.ceil(Math.hypot(du,dv)*320)||1;
+        for(let j=k===2?0:1;j<=steps;j++) {
+          const x=u+du*j/steps,y=v+dv*j/steps,h=sample(heights,x,y);
+          min=Math.min(min,h);max=Math.max(max,h);
+          xyz.push([x,y,h]);
+        }
+      }
+      if (xyz.length) {
+        const a=xyz[0], b=xyz.at(-1), fall=a[2]-b[2];
+        east+=(b[0]-a[0])*fall; south+=(b[1]-a[1])*fall; count++;
+      }
+      return {name,difficulty,xyz,min,max};
+    }).filter(l=>l.xyz.length>1).sort((a,b)=>b.max-b.min-(a.max-a.min));
+    if(!count) {
+      const peak=heights.indexOf(high), trough=heights.indexOf(low);
+      east=trough%N-peak%N; south=Math.floor(trough/N)-Math.floor(peak/N);
+    }
+    return {heights,shade,lines,low,high,scale:relief/size,yaw:Math.atan2(east,south)+.20};
+  }
+
+  function forecastAt(z,levels,values,field="snow") {
+    const i=z<=levels[1]?0:1;
+    const f=clamp((z-levels[i])/(levels[i+1]-levels[i]),0,1);
+    const a=values[i][field], b=values[i+1][field];
+    if(f===0)return a;
+    if(f===1)return b;
+    return Number.isFinite(a)&&Number.isFinite(b)?a+(b-a)*f:null;
+  }
+
+  // Reuse the map's snowfall thresholds as stops on a continuous color scale.
+  function snowScale(hourly) {
+    const stops=[0,...SNOW_BANDS[hourly?"hour":"day"]];
+    const ramp=[[38,132,144],[94,174,236],[155,137,249],[212,126,229],[255,174,193]];
+    if (!hourly) ramp.splice(3,1);
+    return {
+      stops, ramp,
+      color(amount) {
+        if(!Number.isFinite(amount))return [130,130,130];
+        const i=stops.findIndex(stop=>stop>amount);
+        if(i<0)return ramp.at(-1);
+        if(i===0)return ramp[0];
+        const fraction=(amount-stops[i-1])/(stops[i]-stops[i-1]);
+        return ramp[i].map((v,k)=>ramp[i-1][k]+fraction*(v-ramp[i-1][k]));
+      }
+    };
+  }
+
+  // Sample front to back along each screen column. Keep the visible depth for
+  // trail occlusion, so a piste behind a ridge cannot be picked through the hill.
+  function paint(view, mesh, frame, levels, hourly, coarse) {
+    const {canvas,yaw,pitch,zoom,selected,showLines}=view;
+    const {heights,shade,low,high,scale,lines}=mesh;
+    const dpr=coarse ? 1 : Math.min(2, Math.max(1.5,window.devicePixelRatio));
+    const W=canvas.width=Math.round(canvas.clientWidth*dpr),H=canvas.height=Math.round(canvas.clientHeight*dpr);
+    if(!W||!H)return;
+    const ctx=canvas.getContext("2d"), image=ctx.createImageData(W,H), pixels=image.data;
+    const depth=new Float32Array(W*H).fill(-2);
+    const s=Math.sin(yaw), c=Math.cos(yaw), st=Math.sin(pitch),ct=Math.cos(pitch);
+    const extent=Math.abs(s)+Math.abs(c), mid=(high+low)*.5;
+    const unit=Math.min(W*.875/extent,H*.81/(st*extent+(high-low)*scale*ct))*zoom;
+    const ox=W*.56,oy=H*.54;
+    const interval=high-low>450?100:high-low>150?50:20;
+    const colors=[], palette=snowScale(hourly);
+    for(let z=low;z<=high;z++){
+      colors.push(palette.color(forecastAt(z,levels,frame.values)));
+    }
+    const anchors=levels.map(()=>({score:Infinity}));
+    const step=(coarse?1.5:.72)/unit;
+    for(let X=0;X<W;X++) {
+      const p=(X-ox)/unit;
+      let near=1,far=-1;
+      if(Math.abs(s)>.00001){
+        const a=(-.5-p*c)/s,b=(.5-p*c)/s;
+        near=Math.min(near,Math.max(a,b));far=Math.max(far,Math.min(a,b));
+      } else if(Math.abs(p)>.5)continue;
+      if(Math.abs(c)>.00001){
+        const a=(-.5+p*s)/c,b=(.5+p*s)/c;
+        near=Math.min(near,Math.max(a,b));far=Math.max(far,Math.min(a,b));
+      } else if(Math.abs(p)>.5)continue;
+      if(near<far)continue;
+      let top=Math.min(H,Math.round(oy+(near*st+((mid-low)*scale+.045)*ct)*unit));
+      let previous=null;
+      for(let q=near;q>=far;q-=step) {
+        const u=.5+p*c+q*s, v=.5-p*s+q*c;
+        const z=sample(heights,u,v);
+        const y=Math.max(0,Math.round(oy+(q*st-(z-mid)*scale*ct)*unit));
+        const wall=q===near;
+        const contour=previous!==null && Math.floor(previous/interval)!==Math.floor(z/interval);
+        previous=z;
+        if(y>=top)continue;
+        const shadeFactor=.57+.54*sample(shade,u,v);
+        const rgb=colors[clamp(Math.round(z-low),0,colors.length-1)];
+        for(let yy=y;yy<top;yy++){
+          const i=yy*W+X,j=i*4;
+          if(wall && yy>y+1) {
+            const b=.52+.48*(top-yy)/(top-y);
+            pixels[j]=29*b;pixels[j+1]=75*b;pixels[j+2]=101*b;
+          } else {
+            const f=shadeFactor*(contour && yy===y ? .76 : 1);
+            pixels[j]=rgb[0]*f;pixels[j+1]=rgb[1]*f;pixels[j+2]=rgb[2]*f;
+            depth[i]=q;
+          }
+          pixels[j+3]=255;
+        }
+        if(X>W*.37&&X<W*.78&&y>0&&y<H&& !wall){
+          for(let k=0;k<3;k++){
+            const score=Math.abs(z-levels[k])/(high-low)*6+Math.abs(y/H-(.79-.28*k))*.55+(X/W-.37);
+            if(score<anchors[k].score)anchors[k]={score,x:X,y,z};
+          }
+        }
+        top=y;
+        if(!top)break;
+      }
+    }
+    ctx.putImageData(image,0,0);
+    ctx.lineJoin="round";ctx.lineCap="round";
+    view.hits=[];
+    if(showLines) {
+      const paths=[new Path2D(),new Path2D()];
+      lines.forEach((l,id)=>{
+        const path=paths[id===selected?1:0];
+        let draw=false;
+        for(const [u,v,z] of l.xyz){
+          const q=(u-.5)*s+(v-.5)*c;
+          const x=Math.round(ox+((u-.5)*c-(v-.5)*s)*unit);
+          const y=Math.round(oy+(q*st-(z-mid)*scale*ct)*unit);
+          if(x<0||x>=W||y<0||y>=H||depth[y*W+x]>q+3/unit){draw=false;continue;}
+          if(draw)path.lineTo(x,y);else path.moveTo(x,y);
+          draw=true;
+          view.hits.push([x/dpr,y/dpr,id]);
+        }
+      });
+      const stroke=(p,color,w)=>{ctx.strokeStyle=color;ctx.lineWidth=w*dpr;ctx.stroke(p);};
+      stroke(paths[0],"#082642cc",3.1);
+      stroke(paths[0],selected<0?"#eaffff":"#b6e1e6a8",1.35);
+      if(selected>=0){
+        stroke(paths[1],"#192535",5);
+        stroke(paths[1],"#ffce54",3);
+      }
+    }
+    const rect=canvas.getBoundingClientRect();
+    view.labels.forEach((label,k)=>{
+      const target=anchors[k];
+      if(target.x==null||Math.abs(target.z-levels[k])>Math.max(18,(high-low)*.055))return;
+      const box=label.getBoundingClientRect();
+      const a=(box.right-rect.left)*dpr,b=(box.top+box.height/2-rect.top)*dpr;
+      ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+6*dpr,b);ctx.lineTo(target.x,target.y);
+      ctx.lineWidth=2.6*dpr;ctx.strokeStyle="#081a2caa";ctx.stroke();
+      ctx.lineWidth=dpr;ctx.strokeStyle="#d9f6ff";ctx.stroke();
+      ctx.beginPath();ctx.arc(target.x,target.y,3*dpr,0,Math.PI*2);
+      ctx.fillStyle="#103451";ctx.fill();ctx.stroke();
+    });
+    view.needle.style.transform="rotate("+yaw+"rad)";
+  }
+
+  function hourlyFrames(days,from) {
+    const all=days.flatMap(day=>day.hours || []);
+    const start=all.findIndex(hour=>Date.parse(hour.date+"+09:00")>from);
+    return start>=0 && all.length>=start+72 ? all.slice(start,start+72) : [];
+  }
+
+  class Mountain extends HTMLElement {
+    disconnectedCallback(){
+      clearInterval(this.timer);
+      cancelAnimationFrame(this.pending);
+      this.observer?.disconnect();
+    }
+    async connectedCallback() {
+      if(this.closest("#detail-panel-mobile") && !this.clientWidth){
+        this.observer=new ResizeObserver(()=>{
+          if(!this.clientWidth)return;
+          this.observer.disconnect();
+          this.connectedCallback();
+        });
+        this.observer.observe(this);
+        return;
+      }
+      const id=this.dataset.id, copy=labels[state.lang], e=t("elevation");
+      const days=elevationCache.get(id)?.days;
+      const levels=this.dataset.heights.split(",").map(Number);
+      if(!days)return;
+      const hours=hourlyFrames(days,Number(this.dataset.start)||Date.now());
+      this.innerHTML=`<span class="mt-status">${copy.loading}</span>`;
+      let mesh;
+      try { mesh=buildMesh(await loadTerrain(id)); }
+      catch(error) {
+        this.innerHTML=`<span class="mt-status">${copy.fail} <button>${t("openRetry")}</button></span>`;
+        this.querySelector("button").onclick=()=>this.connectedCallback();
+        return;
+      }
+      if(!this.isConnected)return;
+      const {lines}=mesh;
+      const initial={yaw:mesh.yaw,pitch:.63,zoom:1};
+      this.innerHTML=`
+        <div class="mt-head"><strong>${copy.title}</strong><div>
+          <button class="mt-day" aria-pressed="true">${copy.day}</button>
+          <button class="mt-hour" aria-pressed="false" ${hours.length?"":"hidden"}>${copy.hour}</button>
+        </div></div>
+        <div class="mt-map-tip">${copy.hint}</div>
+        <div class="mt-view">
+          <canvas tabindex="0" aria-label="${copy.title} · ${copy.help}"></canvas>
+          <div class="mt-buttons">
+            <button class="mt-minus" aria-label="${t("zoomOut")}">−</button>
+            <button class="mt-plus" aria-label="${t("zoomIn")}">+</button>
+            <button class="mt-reset" aria-label="${copy.zoom}">↺</button>
+          </div>
+          <div class="mt-scale">${[2,1,0].map(k=>`<div class="mt-level" style="--band:${["#75ead6","#89d5ff","#e5efff"][k]}">
+            <b>${e.levels[k]}</b> <small>${fmtElev(levels[k])}</small><strong></strong><span></span><span></span>
+          </div>`).join("")}</div>
+          <div class="mt-compass"><i>↑</i>N</div>
+        </div>
+        <div class="mt-legend"><span></span><div></div></div>
+        <div class="mt-info"><span></span><b>${e.split}</b></div>
+        <div class="mt-line">
+          <div class="mt-clock"><strong></strong><div>
+            <button class="mt-prev" aria-label="${copy.older}">◀︎</button>
+            <button class="mt-play">${t("animPlay")}</button>
+            <button class="mt-next" aria-label="${copy.later}">▶︎</button>
+          </div></div>
+          <input class="mt-slider" type="range" min="0" step="1" aria-label="${t("timelineLabel")}">
+          <div class="mt-days"></div>
+        </div>
+        <div class="mt-options" ${lines.length?"":"hidden"}>
+          <button class="mt-trails" aria-pressed="true">${copy.trails}</button>
+          <select aria-label="${copy.trails}"></select>
+        </div>
+        <div class="mt-description"><strong></strong><span></span> ${copy.caveat}</div>
+        <div class="mt-foot"><span>${copy.terrain} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
+          <span><a href="https://maps.gsi.go.jp/development/ichiran.html#dem" target="_blank" rel="noopener">${copy.source}</a> ·
+          <a href="https://openskimap.org/" target="_blank" rel="noopener">OpenSkiMap</a> ·
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span>
+        </div>`;
+      const $=s=>this.querySelector(s);
+      const canvas=$("canvas"), picker=$("select"), slider=$(".mt-slider");
+      const view={...initial,canvas,needle:$(".mt-compass i"),hits:[],showLines:true,selected:-1,
+        labels:[...this.querySelectorAll(".mt-level")].reverse()};
+      const combined=["niseko","niseko_annupuri","niseko_hanazono","niseko_village"].includes(id);
+      picker.add(new Option(combined?copy.shared:copy.all,"-1"));
+      lines.forEach((line,i)=>{
+        const name=line.name || copy.unnamed;
+        picker.add(new Option(`${i+1}. ${name} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i));
+      });
+      let frames=days, index=clamp(Number(this.dataset.index)||0,0,6);
+      const draw=(fast=false)=>{
+        cancelAnimationFrame(this.pending);
+        this.pending=requestAnimationFrame(()=>paint(view,mesh,frames[index],levels,frames===hours,fast));
+      };
+      const fmtSnowfall=v=>{
+        if(!Number.isFinite(v))return "—";
+        const amount=state.unit==="imperial"?v/2.54:v, unit=state.unit==="imperial"?" in":" cm";
+        const min=frames===hours ? .01 : .1;
+        return (amount>0 && amount<min?"<"+min:Number(amount.toFixed(frames===hours?2:1)))+unit;
+      };
+      const range=(vals,format)=>{
+        if(!vals.every(Number.isFinite))return "—";
+        return [...new Set([Math.min(...vals),Math.max(...vals)].map(format))].join(" – ");
+      };
+      function updateTrail(){
+        const track=lines[view.selected];
+        const title=$(".mt-description strong"), msg=$(".mt-description span");
+        title.hidden=!track;
+        if(!track){msg.textContent=lines.length?copy.pick+" · ":copy.none+" · ";return;}
+        const values=frames[index].values;
+        const samples=[track.min,track.max,...levels.filter(z=>z>track.min&&z<track.max)];
+        const along=field=>samples.map(z=>forecastAt(z,levels,values,field));
+        const temps=frames===hours ? [range(along("high"),fmtTemp)]
+          : [range(along("high"),fmtTemp),range(along("low"),fmtTemp)];
+        title.textContent=picker.selectedOptions[0].textContent;
+        msg.textContent=copy.estimate+" "+range(along("snow"),fmtSnowfall)+"\n"+
+          (frames===hours?t("snowTemp"):t("planTemp"))+" "+temps.join(" / ")+"\n";
+      }
+      function update(){
+        const f=frames[index], hourly=frames===hours;
+        const stamp=f.date.slice(5).replace("-","/").replace("T"," ")+(hourly?"":" "+getDowLabel(parseDateInfo(f.date)));
+        $(".mt-clock strong").textContent=stamp+" JST";
+        slider.max=frames.length-1;slider.value=index;slider.setAttribute("aria-valuetext",stamp+" JST");
+        view.labels.forEach((el,k)=>{
+          const v=f.values[k], [temp,phase]=el.querySelectorAll("span");
+          el.querySelector("strong").textContent=fmtSnowfall(v.snow);
+          temp.textContent=hourly?fmtTemp(v.high):[fmtTemp(v.high),fmtTemp(v.low)].join(" / ");
+          phase.textContent=!Number.isFinite(v.snow)||(!v.rain&&!v.rainComplete)?"—":
+            v.rain?(v.snow>0?e.both:e.rain):(v.snow>0?e.snow:e.dry);
+        });
+        $(".mt-info span").textContent=e.freezing+" "+(f.freezing?[...new Set(f.freezing.map(fmtElev))].join(" – "):"—");
+        $(".mt-info b").hidden=!f.split;
+        for(const button of $(".mt-days").children){
+          button.setAttribute("aria-pressed",hourly?
+            Math.floor(index/12)===Number(button.value)/12:Number(button.value)===index);
+        }
+        updateTrail();draw();
+      }
+      const pause=()=>{
+        clearInterval(this.timer);this.timer=null;$(".mt-play").textContent=t("animPlay");
+      };
+      const step=next=>{index=(next+frames.length)%frames.length;update();};
+      const period=next=>{
+        pause();frames=next;
+        $(".mt-day").setAttribute("aria-pressed",frames===days);
+        $(".mt-hour").setAttribute("aria-pressed",frames===hours);
+        const hourly=frames===hours, {stops,ramp}=snowScale(hourly);
+        $(".mt-legend span").textContent=(hourly?copy.hourly:copy.bands)+(state.unit==="imperial"?" (in)":" (cm)");
+        const key=$(".mt-legend div");
+        key.style.backgroundImage="linear-gradient(to right,"+ramp.map(rgb=>"rgb("+rgb+")").join(",")+")";
+        key.replaceChildren(...stops.map((v,i)=>{
+          const label=document.createElement("small");
+          label.textContent=Number(fmtSnow(v,false))+(i===stops.length-1?"+":"");
+          return label;
+        }));
+        $(".mt-days").replaceChildren();
+        frames.forEach((f,i)=>{
+          if(frames===hours&&i%12!==0)return;
+          const button=document.createElement("button");
+          button.value=i;
+          button.textContent=frames===days?parseDateInfo(f.date).short:"+"+(i+1)+"h";
+          button.onclick=()=>{pause();step(i);};
+          $(".mt-days").append(button);
+        });
+        step(index);
+      };
+      $(".mt-day").onclick=()=>{index=Math.max(0,days.findIndex(d=>frames[index].date.startsWith(d.date)));period(days);};
+      $(".mt-hour").onclick=()=>{if(frames!==hours)index=0;period(hours);};
+      $(".mt-play").onclick=()=>{
+        if(this.timer)return pause();
+        $(".mt-play").textContent=t("animPause");
+        this.timer=setInterval(()=>{
+          if(document.hidden || !canvas.clientWidth)return pause();
+          step(index+1);
+        },frames===days?1700:850);
+      };
+      $(".mt-prev").onclick=()=>{pause();step(index-1);};
+      $(".mt-next").onclick=()=>{pause();step(index+1);};
+      slider.oninput=()=>{pause();step(Number(slider.value));};
+      const choose=i=>{
+        view.selected=i;picker.value=i;
+        if(i>=0)view.showLines=true;
+        $(".mt-trails").setAttribute("aria-pressed",view.showLines);
+        updateTrail();draw();
+      };
+      picker.onchange=()=>choose(Number(picker.value));
+      $(".mt-trails").onclick=()=>{view.showLines=!view.showLines;choose(-1);};
+      const zoom=ratio=>{view.zoom=clamp(view.zoom*ratio,.7,3);draw();};
+      $(".mt-minus").onclick=()=>zoom(1/1.25);
+      $(".mt-plus").onclick=()=>zoom(1.25);
+      $(".mt-reset").onclick=()=>{Object.assign(view,initial);draw();};
+      const rotate=(a,b)=>{view.yaw+=a;view.pitch=clamp(view.pitch+b,.12,1.5);draw(true);};
+      const pointers=new Map();
+      const distance=()=>{
+        const [a,b]=pointers.values();
+        return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+      };
+      let moved=0;
+      canvas.onpointerdown=ev=>{
+        canvas.setPointerCapture(ev.pointerId);
+        pointers.set(ev.pointerId,ev);moved=pointers.size>1?10:0;
+      };
+      canvas.onpointermove=ev=>{
+        const last=pointers.get(ev.pointerId);
+        if(!last)return;
+        const dist=pointers.size>1?distance():0;
+        pointers.set(ev.pointerId,ev);
+        const dx=ev.clientX-last.clientX,dy=ev.clientY-last.clientY;
+        moved+=Math.hypot(dx,dy);
+        if(dist)zoom(distance()/dist);else rotate(-dx*.009,dy*.006);
+      };
+      canvas.onpointerup=canvas.onpointercancel=ev=>{
+        pointers.delete(ev.pointerId);
+        if(moved<6&&ev.type==="pointerup"&&view.showLines) {
+          const box=canvas.getBoundingClientRect();
+          let best=13,hit=-1;
+          for(const [x,y,id] of view.hits){
+            const d=Math.hypot(ev.clientX-box.left-x,ev.clientY-box.top-y);
+            if(d<best){best=d;hit=id;}
+          }
+          choose(hit);
+        }
+        draw();
+      };
+      canvas.onkeydown=ev=>{
+        if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(ev.key))return;
+        ev.preventDefault();ev.stopPropagation();
+        rotate(ev.key==="ArrowLeft"?-.2:ev.key==="ArrowRight" ? .2 : 0,ev.key==="ArrowUp" ? .1 : ev.key==="ArrowDown" ? -.1 : 0);draw();
+      };
+      this.observer=new ResizeObserver(()=>draw());
+      this.observer.observe(canvas);
+      period(days);
+    }
+  }
+  customElements.define("snow-mountain",Mountain);
+})();

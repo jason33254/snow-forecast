@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-Hant" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>3D 雪場預報 · 互動測試</title>
+<link rel="stylesheet" href="mobile.css">
+<main><header><h1>3D 雪場預報 · 測試版</h1>
+<div><select id="lang" aria-label="語言"><option value="zh">繁中</option><option value="en">EN</option><option value="ja">日本語</option></select>
+<button id="units">cm / °C</button> <button id="theme">深色</button></div></header>
+<nav><button id="appi">安比高原</button><button id="kiroro">Kiroro</button><button id="live">即時查詢</button></nav>
+<select id="resorts" aria-label="選擇其他雪場" hidden></select>
+<div id="source">安比高原 · 2026/12/15–12/21 預報範例</div>
+<div id="panel"><noscript>請用瀏覽器開啟並啟用 JavaScript。</noscript></div>
+<aside>安比高原和 Kiroro 的範例已儲存在本頁。選擇「即時查詢」可連線至 <a href="https://open-meteo.com/">Open-Meteo</a>，查看其他雪場的最新預報。</aside></main>
+<script src="forecast.js"></script>
+<script src="mountain.js"></script>
+<script src="examples.js"></script>
+<script src="mobile.js"></script>
+</html>

@@ -1,0 +1,224 @@
+:root,
+    html[data-theme="dark"] {
+      --bg: #08101c;
+      --bg-subtle: #0c1727;
+      --surface: #101e33;
+      --surface-elevated: #152640;
+      --surface-hover: #1a2f4f;
+      --border: rgba(148, 179, 214, 0.16);
+      --border-strong: rgba(148, 179, 214, 0.30);
+      --text: #f1f6fc;
+      --text-secondary: #c2d4e8;
+      --text-muted: #7f98b8;
+
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-contrast: #041322;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+
+      --past: #818cf8;
+      --past-strong: #6366f1;
+      --past-contrast: #ffffff;
+      --past-soft: rgba(129, 140, 248, 0.16);
+
+      --combined: #2dd4bf;
+      --combined-soft: rgba(45, 212, 191, 0.15);
+
+      --peak: #f59e0b;
+      --peak-soft: rgba(245, 158, 11, 0.16);
+      --success: #34d399;
+      --danger: #f87171;
+
+      --map-ocean: #07111e;
+      --map-land: #13233b;
+      --map-land-muted: #0e1b2f;
+      --map-land-stroke: rgba(148, 179, 214, 0.24);
+      --map-pref-hover: #1d3557;
+      --map-halo: #07111e;
+
+      --shadow-sm: 0 2px 8px rgba(2, 8, 18, 0.28);
+      --shadow-md: 0 12px 32px rgba(2, 8, 18, 0.44);
+      --shadow-lg: 0 20px 48px rgba(2, 8, 18, 0.58);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+
+      --font-sans: "Plus Jakarta Sans", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f2f6fb;
+      --bg-subtle: #e9f0f8;
+      --surface: #ffffff;
+      --surface-elevated: #f8fbff;
+      --surface-hover: #eef4fb;
+      --border: rgba(15, 38, 66, 0.11);
+      --border-strong: rgba(15, 38, 66, 0.22);
+      --text: #0c192c;
+      --text-secondary: #2d4360;
+      --text-muted: #5a718f;
+
+      --accent: #036eae;
+      --accent-strong: #0369a1;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+
+      --past: #4f46e5;
+      --past-strong: #4338ca;
+      --past-contrast: #ffffff;
+      --past-soft: rgba(79, 70, 229, 0.11);
+
+      --combined: #0d9488;
+      --combined-soft: rgba(13, 148, 136, 0.12);
+
+      --peak: #d97706;
+      --peak-soft: rgba(217, 119, 6, 0.12);
+      --success: #059669;
+      --danger: #dc2626;
+
+      --map-ocean: #e4eef8;
+      --map-land: #ffffff;
+      --map-land-muted: #eef3f9;
+      --map-land-stroke: rgba(15, 38, 66, 0.18);
+      --map-pref-hover: #dbeafe;
+      --map-halo: #ffffff;
+
+      --shadow-sm: 0 1px 4px rgba(15, 38, 66, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 38, 66, 0.09);
+      --shadow-lg: 0 20px 44px rgba(15, 38, 66, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; max-width: 100%; }
+    body {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    [data-grade="1"] { --snow-ink:var(--accent); }
+    [data-grade="2"] { --snow-ink:var(--past); }
+    [data-grade="3"] { --snow-ink:#fdba74; }
+    [data-theme="light"] [data-grade="3"] { --snow-ink:#b45309; }
+    [data-grade="4"] { --snow-ink:var(--danger); }
+    [data-grade="5"] { --snow-ink:#f0abfc; }
+    [data-theme="light"] [data-grade="5"] { --snow-ink:#a21caf; }
+    .elev-panel, .elev-status { color:var(--text-secondary); font-size:12px; line-height:1.5; }
+    .elev-status { padding:16px 4px; text-align:center; }
+    .elev-status button { margin:6px; }
+    .elev-title, .elev-note {
+      display:flex; align-items:center; justify-content:space-between; gap:4px 10px; flex-wrap:wrap;
+    }
+    .elev-title strong { color:var(--text); font-size:14px; }
+    .elev-panel p { margin:6px 0; }
+    .elev-panel table { width:100%; table-layout:fixed; border-spacing:0; font-variant-numeric:tabular-nums; }
+    .elev-panel th, .elev-panel td { padding:6px 1px; text-align:center; }
+    .elev-panel th { color:var(--text); }
+    .elev-panel thead th:first-child { width:17%; }
+    .elev-panel thead th { background:var(--accent-soft); }
+    .elev-panel tbody tr:first-child { background:var(--surface); }
+    .elev-panel td strong { color:var(--snow-ink,var(--text-secondary)); font-size:15px; }
+    .elev-panel small, .elev-phase { display:block; font-size:11px; color:var(--text-secondary); font-weight:500; }
+    .elev-note { font-size:11px; text-align:left; padding:0 4px; }
+    .elev-note b { color:var(--text); background:var(--peak-soft); padding:2px 6px; border-radius:5px; }
+snow-mountain {
+  display:block; margin:0 0 14px; border-radius:13px; overflow:hidden;
+  background:#0b1d30; color:#e1f2fc; font-size:12px; line-height:1.45;
+  font-variant-numeric:tabular-nums; container-type:inline-size;
+  --ice:#73e4fa; --panel:#10283e; --edge:#294457;
+}
+snow-mountain [hidden] {display:none!important}
+snow-mountain button, snow-mountain select {
+  font:inherit; font-weight:650; color:inherit; cursor:pointer; padding:5px 9px;
+  border:1px solid var(--edge); background:var(--panel); border-radius:8px;
+  min-height:34px; min-width:0; touch-action:manipulation;
+}
+snow-mountain button:is(:hover,:focus-visible) {border-color:var(--ice)}
+snow-mountain button[aria-pressed=true] {background:var(--ice); color:#052133; border-color:transparent}
+.mt-head, .mt-options, .mt-clock, .mt-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;
+}
+.mt-head { padding:10px 10px 4px; }
+.mt-head strong { font-size:15px; letter-spacing:.02em; }
+.mt-view { position:relative; isolation:isolate; height:clamp(323px, 83cqw, 460px); overflow:hidden;
+  background:radial-gradient(ellipse at 65% 55%,#244860 0%,#102942 47%,#0b1d30 80%); }
+.mt-view canvas {width:100%; height:100%; display:block; touch-action:none; cursor:grab;}
+.mt-view canvas:active {cursor:grabbing}
+.mt-buttons {position:absolute; top:6px; right:8px; display:flex; gap:4px}
+.mt-buttons button {font:600 18px/1 sans-serif; width:34px; padding:0; background:#0b2035dc}
+.mt-scale {position:absolute; inset:9px auto 15px 8px; display:flex; flex-direction:column;
+  justify-content:space-evenly; pointer-events:none; max-width:32%; }
+.mt-level {background:#081a2cec; padding:6px 9px; border-left:3px solid var(--band); border-radius:3px 9px 9px 3px;
+  box-shadow:0 5px 15px #07182744; line-height:1.4;}
+.mt-level span,.mt-level small {display:block; color:#c9e2f5; font-size:11px}
+.mt-level strong {display:block; font-size:17px; color:white; line-height:1.3}
+.mt-level b {color:var(--band); font-size:12px;}
+.mt-view .mt-compass {position:absolute; bottom:6px; right:12px; font-weight:700; pointer-events:none; text-align:center;}
+.mt-compass i {display:block; font:18px/1 sans-serif; color:var(--ice);}
+.mt-info {padding:5px 10px; display:flex;justify-content:space-between; flex-wrap:wrap; gap:3px 8px;
+  color:#c5daea; font-size:11px;}
+.mt-info b {font-weight:650; color:#ffda97}
+.mt-line {background:#0f263b; border-block:1px solid var(--edge); padding:9px 10px;}
+.mt-clock strong {color:white; font-size:14px;}
+.mt-clock button {min-width:32px; padding:3px 8px}
+.mt-slider {width:100%; accent-color:var(--ice); margin:0; cursor:pointer; height:24px; display:block;}
+.mt-days {display:flex;justify-content:space-between; gap:2px;}
+.mt-days button {flex:1; padding:3px 0; border:0; font-size:11px; background:transparent;}
+.mt-days small {display:block; font-size:10px;}
+.mt-options {padding:10px 10px 4px}
+.mt-options select {flex:1; color-scheme:dark; text-overflow:ellipsis; width:0;}
+.mt-description {padding:4px 10px 8px; color:#c9def1; font-size:11px}
+.mt-description strong {font-size:12px;color:#ffde88;display:block;margin-bottom:4px;}
+.mt-foot {padding:7px 10px; border-top:1px solid var(--edge); font-size:10px; color:#b0c6da}
+.mt-foot a {color:inherit;text-decoration:underline}
+.mt-status {display:block; padding:16px 10px; text-align:center}
+.mt-map-tip {font-size:11px;color:#b5d1e5;padding:4px 10px}
+@container (max-width:360px) {
+  .mt-level {padding:5px}
+  .mt-level strong {font-size:15px}
+  .mt-level span,.mt-level small {font-size:10px}
+  .mt-clock strong {font-size:12px}
+  .mt-head strong {font-size:13px}
+  .mt-head button,.mt-clock button {font-size:11px; padding:4px 6px}
+  .mt-days button {font-size:10px}
+}
+.mt-legend {display:flex; gap:12px; align-items:center; font-size:11px; color:#d6e8f3; padding:5px 10px 1px}
+.mt-legend div {flex:1; display:flex; justify-content:space-between; background-size:100% 5px; background-repeat:no-repeat; border-radius:3px;}
+.mt-legend small {font-size:10px; padding-top:7px}
+.mt-description span {white-space:pre-line}
+.mt-description strong:not([hidden]) + span {display:block; color:#e6f7ff; font-size:12px; margin-bottom:5px}
+
+main {max-width:600px;margin:auto;padding:14px 10px 32px}header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}button,select{background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:8px 10px;font-size:13px;max-width:100%;min-height:38px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}nav button{flex:auto;font-weight:700}button[aria-pressed=true]{color:var(--accent-contrast);background:var(--accent)}
+#resorts{width:100%}#source{color:var(--accent);font-size:12px;font-weight:600;margin:10px 2px}
+#panel{padding:12px 9px 4px;border-radius:13px;border:1px solid var(--border-strong);background:var(--bg-subtle)}
+aside{margin-top:12px;font-size:12px;color:var(--text-secondary)}a{color:var(--accent)}
+
+@media (pointer:coarse) {
+  select, snow-mountain select {font-size:16px}
+  button,select, snow-mountain button, snow-mountain select {min-height:40px}
+  .mt-buttons button, .mt-clock button {min-width:40px}
+  .mt-slider {height:32px}
+  main {padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+}
