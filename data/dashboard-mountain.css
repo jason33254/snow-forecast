@@ -15,7 +15,8 @@
 #mountain-view:not(:empty) {padding:0 8px 8px}
 #mountain-view snow-mountain {margin:0}
 #mountain-view .mt-view {height:clamp(390px,96cqw,530px)}
-#mountain-view .mt-view canvas {max-width:none}
+/* Switching render resolution during a drag must not resize the desktop grid. */
+#mountain-view .mt-view canvas {position:absolute;inset:0;max-width:none}
 #matrix-elevation {background:var(--bg-subtle);border-block:1px solid var(--border)}
 #matrix-elevation .mountain-toolbar {max-width:none}
 #elevation-data {padding:0 14px 12px;max-width:none}
