@@ -20,7 +20,7 @@ const personalDashboard = (() => {
   const arrow = symbol("m9 5 7 7-7 7");
   const profile = () => t(prefs().mode);
   const score = (r,date) => needsCheck(r.id) ? null : skiScore(r,date);
-  const visitKey = item => item.date + "/" + item.r.id;
+  const visitKey = item => item.date + "/" + (item.r?.id || item.j.id);
 
   function dayLabel(date) {
     const info = parseDateInfo(date);
@@ -72,21 +72,55 @@ const personalDashboard = (() => {
     return "";
   }
 
+  function hourlyBrief(r,date) {
+    const source = mapHours?.snapshot;
+    const row = source?.resorts[r.id];
+    if (!row || !mapHours.times.some(stamp=>stamp.startsWith(date))) return "";
+    const read = stamp => row.snowfall[source.time.indexOf(stamp)];
+    const amount = period => {
+      const cm = skiForecast.total(date,period,read);
+      return cm===null ? "—" : fmtSnow(cm);
+    };
+    const hour = tripTimeline(date,state.allDates,Date.now(),MAP_HOURS).stamp;
+    if (!hour) return "";
+    const wind = row.wind_speed_10m[source.time.indexOf(hour)];
+    const periods = snowPeriods();
+    return `<div class="brief-hours">
+      <button type="button" data-brief-hours>${t("mapHours")} · Best Match ${arrow}</button>
+      <div class="brief-hour-values">
+        <span>${periods.night}<b>${amount("night")}</b></span>
+        <span>${hour.slice(11)} ${wording("風速","wind","風速")}<b>${Number.isFinite(wind)&&wind>=0?fmtWind(wind):"—"}</b></span>
+        <span>${periods.morning} → ${periods.afternoon} · ${t("planSnow")}<b>${amount("morning")} → ${amount("afternoon")}</b></span>
+      </div>
+    </div>`;
+  }
+
   function tripCard(visits) {
     const pos = Math.max(0,visits.findIndex(v=>visitKey(v)===selectedVisit));
-    const {r,date}=visits[pos], i=state.allDates.indexOf(date);
-    const rating=score(r,date);
+    const {r,date,j}=visits[pos], i=state.allDates.indexOf(date);
     const step = delta => {
       const next = visits[(pos+delta+visits.length)%visits.length];
       return `<button type="button" data-shift="${delta}" data-next="${visitKey(next)}"
-        aria-label="${next.date} · ${getResortTitle(next.r)}">${arrow}</button>`;
+        aria-label="${next.date} · ${next.r?getResortTitle(next.r):journeys.title(next.j)}">${arrow}</button>`;
     };
+    const heading=`<div class="brief-date">${calendar} ${dayLabel(date)}
+          ${visits.length>1?`<div class="brief-pager">${step(-1)}${pos+1}/${visits.length}${step(1)}</div>`:""}
+        </div>`;
+    if(j){
+      const picks=journeys.picks(j,date);
+      return `<article class="brief-trip">
+        <div class="brief-place">${heading}<h2>${journeys.title(j)}</h2>
+          <small>${wording("尚未選定雪場","Resort undecided","スキー場は未定")}</small></div>
+        <div class="brief-unavailable">${picks.length ? wording("區內推薦","Area picks","エリアの候補")+" · "+picks.map(v=>getResortTitle(v.r)).join(" / ")
+          : i<state.pastDays?t("planOutside"):t("noBackup")}</div>
+        <div class="brief-actions"><button class="brief-map" data-panel="trip" data-ski-date="${date}">${t("chooseResort")}${arrow}</button></div>
+      </article>`;
+    }
+    const rating=score(r,date);
     const changes = alerts.filter(a=>a.resort.id===r.id && a.date===date).length;
     return `<article class="brief-trip">
       <div class="brief-place">
-        <div class="brief-date">${calendar} ${dayLabel(date)}
-          ${visits.length>1?`<div class="brief-pager">${step(-1)}${pos+1}/${visits.length}${step(1)}</div>`:""}
-        </div>
+        ${heading}
         <h2>${Number.isFinite(r.all_weather_code[i])?weatherIcon({code:r.all_weather_code[i]}):""}${getResortTitle(r)}</h2>
         <div class="brief-meta">${getPrefName(r.pref,r.pref_ja)} · ${t("planNow")} ${skiBadge(r)}
           ${rating==null?"":`<span title="${t("scoreLabel")}">${profile()} ${scoreTag(rating)}</span>`}
@@ -95,6 +129,7 @@ const personalDashboard = (() => {
       <div class="brief-values">${weather(r,i)}
         ${i>=state.pastDays?`<small>${t("planSnow")} · ${getSourceShort(state.weatherSource)} · ${fmtElev(r.forecast_elev_m)} · JST</small>`:""}
       </div>
+      ${hourlyBrief(r,date)}
       ${advice(r,date,i)}
       <div class="brief-actions">${mapButton(r,date)}
         <button data-panel="trip" data-ski-date="${date}" ${changes?"data-show-changes":""}>${changes?t("alerts")+" · "+changes:wording("查看行程","View trips","旅程を見る")}${arrow}</button>
@@ -138,7 +173,7 @@ const personalDashboard = (() => {
     const today=japanDate();
     const all=new Map(state.allResorts.map(r=>[r.id,r]));
     const visits=personal.trips.filter(trip=>all.has(trip.resort) && /^\d{4}-\d{2}-\d{2}$/.test(trip.date) && trip.date>=today)
-      .map(trip=>({r:all.get(trip.resort),date:trip.date})).sort((a,b)=>a.date.localeCompare(b.date));
+      .map(trip=>({r:all.get(trip.resort),date:trip.date})).concat(journeys.unassigned(today)).sort((a,b)=>a.date.localeCompare(b.date));
     // Follow a new earliest trip, preserving manual paging on normal weather refreshes.
     const first=visits.length ? visitKey(visits[0]) : "";
     if (first!==firstVisit) {
@@ -146,6 +181,10 @@ const personalDashboard = (() => {
       firstVisit=first;
       selectedVisit=first;
     }
+    if (!visits.some(v=>visitKey(v)===selectedVisit)) selectedVisit=first;
+    // Finish the current render before changing the global timeframe.
+    const date=selectedVisit.split("/")[0];
+    queueMicrotask(()=>syncTripTimeline(date));
     const saved=personal.saved.map(id=>all.get(id)).filter(Boolean);
     root.setAttribute("aria-label",wording("我的滑雪預報","My ski forecast","マイ予報"));
     if (!visits.length && !saved.length) {
@@ -173,6 +212,10 @@ const personalDashboard = (() => {
     const btn=event.target.closest("button");
     if(!btn || !root.contains(btn))return;
     let selector;
+    if(btn.hasAttribute("data-brief-hours")){
+      document.getElementById("map-anim-bar").scrollIntoView({block:"center",behavior:"smooth"});
+      return;
+    }
     if(btn.dataset.brief){
       section=btn.dataset.brief;
       folded=false;

@@ -12,7 +12,8 @@
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="data/mountain.css?v=6" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=6" />
-  <link rel="stylesheet" href="data/personal-dashboard.css" />
+  <link rel="stylesheet" href="data/personal-dashboard.css?v=2" />
+  <link rel="stylesheet" href="data/journey-planner.css" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -2860,8 +2861,6 @@
       .plan-forecast strong { font-size:12px; }
       #plan-export { padding:7px 9px; }
     }
-    #plan-views { width:100%; margin-bottom:10px; }
-    #plan-views button { flex:1; min-height:36px; }
     .month-bar { display:flex; align-items:center; gap:6px; margin:8px 0; }
     .month-bar button { min-height:40px; min-width:40px; justify-content:center; }
     #month-label { flex:1; text-align:center; font-size:16px; }
@@ -3655,12 +3654,9 @@
       <button class="icon-btn" id="plan-close" data-i18n="planClose"></button>
     </div>
     <p class="trip-muted" data-i18n="localNote"></p>
-    <div id="plan-views" class="seg-group">
-      <button class="seg-btn" data-plan-view="list" data-i18n="viewList"></button>
-      <button class="seg-btn" data-plan-view="month" data-i18n="viewMonth"></button>
-    </div>
-    <div id="smart-plan" hidden></div>
-    <section id="trip-calendar" hidden aria-labelledby="month-label">
+    <section id="trip-calendar" hidden aria-labelledby="plan-title">
+      <div id="journey-tools"></div>
+      <div id="journey-month">
       <div class="month-bar">
         <button class="icon-btn" id="month-prev">‹</button>
         <strong id="month-label" aria-live="polite"></strong>
@@ -3670,9 +3666,13 @@
       <div id="month-grid"></div>
       <div id="month-key" data-i18n="keyDays"></div>
       <div id="wind-legend" class="trip-muted" hidden></div>
+      </div>
+      <div id="journey-agenda">
       <div class="month-bar">
         <strong id="agenda-date"></strong>
         <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
+      </div>
+      <div id="journey-choices"></div>
       </div>
     </section>
     <form id="plan-form">
@@ -3694,6 +3694,7 @@
       </button>
     </div>
     <div id="plan-list" aria-live="polite"></div>
+    <div id="smart-plan" hidden></div>
   </dialog>
 
   <script src="data/weather.js"></script>
@@ -3703,7 +3704,10 @@
   <script src="data/mountain.js?v=6"></script>
   <script src="data/dashboard-mountain.js?v=6"></script>
   <script src="data/nearby-resorts.js"></script>
-  <script src="data/personal-dashboard.js"></script>
+  <script src="data/trip-areas.js"></script>
+  <script src="data/journey-planner.js"></script>
+  <script src="data/trip-timeline.js"></script>
+  <script src="data/personal-dashboard.js?v=2"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -5794,6 +5798,7 @@
     }
 
     function getWindowTitleShort() {
+      if (state.timeframe === "trip") return parseDateInfo(state.tripDate).short;
       if (isSingleDay()) return t(state.timeframe);
       if (state.windowMode === "all_active") {
         if (state.timeframe === "past72") return t("tfPast72");
@@ -7172,7 +7177,7 @@
         }
         rows.set(id, row);
       }
-      return rows.size ? {times, rows, maxima, generated:data.generated_at, end} : null;
+      return rows.size ? {times, rows, maxima, generated:data.generated_at, end, snapshot:data} : null;
     }
 
     const hourlyButton = document.getElementById("map-hours");
@@ -7197,6 +7202,7 @@
         hourlyTimer = setTimeout(() => loadMapHours(true), Math.max(1000,hours.end-Date.now()+100));
       }
       state.mapAnim.frameIdx = state.mapAnim.frameFloat = index ?? getDefaultAnimStartIdx();
+      personalDashboard.render();
       markWindyDirty(true);
       renderJapanMap(false);
     }
@@ -7270,6 +7276,7 @@
 
     function getDefaultAnimStartIdx() {
       if (mapHours) return 0;
+      if (isSingleDay()) return state.dayIndex;
       const total = Math.max(1, state.allDates.length);
       if (state.timeframe === "past72" || state.timeframe === "combined") return 0;
       return Math.min(total - 1, state.pastDays || 0);
@@ -8012,7 +8019,10 @@
         state.mapAnim.mode = "daily";
       }
       syncWindyCanvasState();
-      if (rerender) renderJapanMap(false);
+      if (rerender) {
+        personalDashboard.render();
+        renderJapanMap(false);
+      }
     }
 
     function stepMapAnim(delta) {
@@ -10188,7 +10198,9 @@
       });
 
       const extra = document.querySelector("#more-dates ~ [aria-pressed=true]");
-      document.querySelector("#more-dates span").textContent = extra
+      const tripDate = state.timeframe === "trip";
+      moreDates.classList.toggle("active", tripDate);
+      moreDates.querySelector("span").textContent = tripDate ? getWindowTitleShort() : extra
         ? ({ forecast14: t("twoWeeks"), past72: t("tfPast72"), combined: t("shortCombined") })[state.timeframe]
         : t("moreDates");
 
@@ -10296,6 +10308,7 @@
       document.querySelectorAll("[data-window]").forEach(btn => {
         btn.addEventListener("click", () => {
           if (state.mapAnim.active || hourlyRequest) stopMapAnim(true, false);
+          manualTimeline = true;
           state.windowMode = btn.getAttribute("data-window");
           renderAll();
         });
@@ -11441,7 +11454,8 @@
 
     function renderAll(applyMapViewBox = true) {
       if (isSingleDay()) {
-        state.dayIndex = state.allDates.indexOf(japanDate(state.timeframe === "tomorrow" ? 1 : 0));
+        state.dayIndex = state.allDates.indexOf(state.timeframe === "trip"
+          ? state.tripDate : japanDate(state.timeframe === "tomorrow" ? 1 : 0));
         if (state.dayIndex < 0) {
           state.timeframe = "forecast";
           if (state.posterMode === "day") state.posterMode = "7day";
@@ -11518,7 +11532,7 @@
     }
 
     function isSingleDay() {
-      return state.timeframe === "today" || state.timeframe === "tomorrow";
+      return ["today","tomorrow","trip"].includes(state.timeframe);
     }
 
     function openingStatus(id) {
@@ -11550,7 +11564,11 @@
         t(caution ? "saveAnyway" : editing ? "saveChanges" : "addTrip");
     }
     planResort.addEventListener("change", updatePlanOpening);
-    planDate.addEventListener("input", updatePlanOpening);
+    planDate.addEventListener("input", () => {
+      const r=state.allResorts.find(r=>r.id===planResort.value);
+      journeys.populate(planDate.value,r && journeys.allowed(planDate.value,r) ? r.id : "");
+      updatePlanOpening();
+    });
 
     function skiBadge(r) {
       const status = openingStatus(r.id);
@@ -11795,7 +11813,7 @@
           line.append(note);
         }
         line.querySelector("[data-edit]").onclick = () => {
-          calendarEditing = monthView;
+          calendarEditing = true;
           fillPlan(r.id, trip);
           renderPlans();
           planDate.focus();
@@ -11868,8 +11886,6 @@
     }
 
     const tripCalendar = document.getElementById("trip-calendar");
-    const planViews = document.getElementById("plan-views");
-    let monthView = false;
     let calendarDay;
     let calendarEditing = false;
 
@@ -11916,6 +11932,7 @@
       const radius = prefs().radius;
       return state.openResorts.flatMap(other => {
         if (r.id === other.id || other.base_m == null || alreadyPlanned(other.id,date)) return [];
+        if (!journeys.allowed(date,other)) return [];
         const km = nearbyResorts.distance(r,other,radius);
         if (km === null) return [];
         const wind = other.all_wind_kmh[i], snow = other.models.consensus[i];
@@ -11991,6 +12008,7 @@
       for (const [i,a] of candidates.entries()) for (const b of candidates.slice(i+1)) {
         const x=a.trip.date, y=b.trip.date;
         if (a.resort===b.resort || Date.parse(y)-Date.parse(x)>6*86400000 ||
+          !journeys.allowed(x,b.resort) || !journeys.allowed(y,a.resort) ||
           nearbyResorts.distance(a.resort,b.resort,prefs().radius)===null) continue;
         const skip=[a.trip.id,b.trip.id];
         if (alreadyPlanned(a.resort.id,y,skip) || alreadyPlanned(b.resort.id,x,skip)) continue;
@@ -12238,8 +12256,9 @@
         cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
       const legend = document.getElementById("wind-legend");
-      legend.hidden = !alertCount;
-      legend.textContent = "⚠ " + t("windAlert") + " · " + alertCount;
+      document.getElementById("month-key").hidden = !visits.length || journeys.editing();
+      legend.hidden = !alertCount || journeys.editing();
+      legend.textContent = legend.hidden ? "" : "⚠ " + t("windAlert") + " · " + alertCount;
       document.getElementById("agenda-date").textContent = longDate.format(new Date(calendarDay + "T00:00:00Z"));
     }
 
@@ -12261,14 +12280,9 @@
     document.getElementById("month-grid").onclick = event => {
       const cell = event.target.closest("[data-day]");
       if (!cell) return;
+      if (journeys.select(cell.dataset.day)) return;
       chooseDay(cell.dataset.day);
       tripCalendar.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
-    };
-    planViews.onclick = event => {
-      const button = event.target.closest("[data-plan-view]");
-      if (!button) return;
-      monthView = button.dataset.planView === "month";
-      renderPlans();
     };
     document.getElementById("agenda-add").onclick = () => {
       calendarEditing = true;
@@ -12282,13 +12296,7 @@
       updatePlanOpening();
       smartBox.hidden = true;
       smartBox.replaceChildren();
-      const calendar = panel === "trip" && monthView && !calendarEditing;
-      planViews.classList.toggle("hidden", panel !== "trip" || calendarEditing || !!editing);
-      for (const button of planViews.children) {
-        const active = (button.dataset.planView === "month") === monthView;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
-      }
+      const calendar = panel === "trip" && !calendarEditing;
       tripCalendar.hidden = !calendar;
       planForm.classList.toggle("hidden", panel !== "trip" || calendar);
       document.getElementById("plan-cancel").classList.toggle("hidden", !editing && !calendarEditing);
@@ -12308,76 +12316,43 @@
       const visits = trips.map(trip => ({ trip, resort:state.allResorts.find(r => r.id === trip.resort) }))
         .filter(v => v.resort);
       const upcoming = visits.filter(v => v.trip.date >= today);
-      if (upcoming.length && !calendarEditing) {
+      if (upcoming.length && !calendarEditing && !journeys.editing()) {
         toolbar.classList.remove("hidden");
         document.getElementById("plan-count").textContent = upcoming.length;
         document.getElementById("plan-export").onclick = () => exportTripCalendar(upcoming);
       }
       if (calendarEditing) return;
-      const analysis = upcoming.length && !editing ? renderSmart(upcoming) : null;
-      if (calendar) {
-        renderMonth(visits, today, analysis);
+      const analysis = upcoming.length && !journeys.editing() ? renderSmart(upcoming) : null;
+      renderMonth(visits, today, analysis);
+      journeys.render();
+      if (!journeys.editing()) {
         for (const {trip, resort} of visits) {
           if (trip.date === calendarDay) list.append(resortLine(resort, trip));
         }
-        if (!list.children.length) list.textContent = t("emptyDay");
-        planner.append(toolbar);
-        return;
+        if (!list.children.length && !journeys.forDay(calendarDay)) list.textContent = t("emptyDay");
       }
-      list.before(toolbar);
-      if (!upcoming.length) list.textContent = t("emptyTrip");
-      const history = document.createElement("details");
-      const summary = document.createElement("summary");
-      summary.textContent = t("history");
-      history.append(summary);
-      let lastDate = "";
-      for (const {trip, resort:r} of visits) {
-        const target = trip.date < today ? history : list;
-        if (lastDate !== trip.date) {
-          const heading = document.createElement("h3");
-          heading.className = "plan-date";
-          heading.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {
-            year: "numeric", month: "short", day: "numeric", weekday: "short", timeZone: "Asia/Tokyo"
-          }).format(new Date(trip.date + "T00:00:00+09:00"));
-          target.append(heading);
-          lastDate = trip.date;
-        }
-        target.append(resortLine(r, trip));
-      }
-      if (history.children.length > 1) list.append(history);
+      planner.append(toolbar);
     }
 
     function fillPlan(id = "", trip = null, date = japanDate()) {
       editing = trip;
       planMessage.textContent = "";
       planDate.value = trip?.date || date;
-      planResort.value = id;
+      journeys.populate(planDate.value,id);
       planNotes.value = trip?.notes || "";
       updatePlanOpening();
       document.getElementById("plan-cancel").classList.toggle("hidden", !trip);
       planner.scrollTop = 0;
     }
 
-    function openPlanner(mode, id = "", date = japanDate()) {
+    function openPlanner(mode, id = "", date) {
       panel = mode;
       document.getElementById("plan-title").textContent = t(mode === "trip" ? "navTrip" : "navSaved");
-      monthView = false;
-      calendarEditing = false;
-      calendarDay = date;
+      calendarEditing = !!id;
+      calendarDay = journeys.reset(date || (id ? japanDate() : undefined));
       document.getElementById("month-prev").setAttribute("aria-label", t("prevMonth"));
       document.getElementById("month-next").setAttribute("aria-label", t("nextMonth"));
-      planResort.replaceChildren(new Option(t("chooseResort"), ""));
-      const groups = new Map();
-      for (const r of state.allResorts) {
-        if (!groups.has(r.pref)) {
-          const group = document.createElement("optgroup");
-          group.label = getPrefName(r.pref, r.pref_ja);
-          groups.set(r.pref, group);
-          planResort.append(group);
-        }
-        groups.get(r.pref).append(new Option(getResortTitle(r), r.id));
-      }
-      fillPlan(id, null, date);
+      fillPlan(id, null, calendarDay);
       renderPlans();
       if (!planner.open) planner.showModal();
       planner.scrollTop = 0;
@@ -12484,7 +12459,11 @@
         const r = state.allResorts.find(item => item.id === visit);
         state.selectedId = visit;
         selectPrefecture(r.pref, false);
-        if (button.dataset.forecastDay) followMountainTime(button.dataset.forecastDay);
+        if (button.dataset.forecastDay) {
+          const day = button.dataset.forecastDay;
+          const stamp = tripTimeline(day,state.allDates,Date.now(),MAP_HOURS).stamp;
+          followMountainTime(stamp && mapHours?.times.includes(stamp) ? stamp : day);
+        }
         selectResort(visit, true);
       } else if (view) {
         document.getElementById("tab-" + view).click();
@@ -12556,28 +12535,51 @@
       renderResortLiveCams(true);
     });
 
+    function showTimeframe(nextTf, keepHours = false) {
+      if (!keepHours && (state.mapAnim.active || hourlyRequest)) stopMapAnim(true, false);
+      state.timeframe = nextTf;
+      expandDates(!["today", "tomorrow", "forecast","trip"].includes(nextTf));
+      if (isSingleDay()) {
+        state.posterMode = "day";
+        state.sortBy = "active_window";
+        document.getElementById("sort-select").value = state.sortBy;
+      } else if (state.posterMode === "day") {
+        state.posterMode = nextTf === "past72" ? "past72" : "7day";
+      }
+      state.windowMode = "all_active";
+      if (nextTf === "forecast14") {
+        state.detailChartMode = "extended14";
+      } else if (state.detailChartMode === "extended14") {
+        state.detailChartMode = "snowfall";
+      }
+      renderAll(false);
+    }
+
+    // Defaults follow the selected visit until the user chooses a timeline in this page.
+    let manualTimeline = false;
+    let autoTripKey = "";
+    function syncTripTimeline(date) {
+      if (manualTimeline) return;
+      const {mode,stamp} = tripTimeline(date,state.allDates,Date.now(),MAP_HOURS);
+      const key = mode === "forecast" ? "" : date + "/" + mode + (stamp ? "/hours" : "");
+      if (key === autoTripKey) return;
+      autoTripKey = key;
+      state.tripDate = date;
+      // Switching between visits in the same hourly window reuses its snapshot.
+      showTimeframe(mode, stamp && (hourlyRequest || mapHours?.times.includes(stamp)));
+      if (stamp) followMountainTime(stamp);
+    }
     document.querySelectorAll("#timeframe-switcher [data-tf]").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (state.mapAnim.active || hourlyRequest) stopMapAnim(true, false);
-        const nextTf = btn.getAttribute("data-tf");
-        state.timeframe = nextTf;
-        expandDates(!["today", "tomorrow", "forecast"].includes(nextTf));
-        if (isSingleDay()) {
-          state.posterMode = "day";
-          state.sortBy = "active_window";
-          document.getElementById("sort-select").value = state.sortBy;
-        } else if (state.posterMode === "day") {
-          state.posterMode = nextTf === "past72" ? "past72" : "7day";
-        }
-        state.windowMode = "all_active";
-        if (nextTf === "forecast14") {
-          state.detailChartMode = "extended14";
-        } else if (state.detailChartMode === "extended14") {
-          state.detailChartMode = "snowfall";
-        }
-        renderAll(false);
+        manualTimeline = true;
+        showTimeframe(btn.dataset.tf);
       });
     });
+    for (const event of ["click","input"]) {
+      document.getElementById("map-anim-bar").addEventListener(event, e => {
+        if (e.target.closest("button,input,.anim-spark-bar")) manualTimeline = true;
+      }, true);
+    }
 
     document.getElementById("map-anim-play").addEventListener("click", () => {
       toggleMapAnimPlay();
@@ -12778,6 +12780,7 @@
         if (!modal.classList.contains("hidden")) {
           modal.classList.add("hidden");
         } else if (state.mapAnim.active) {
+          manualTimeline = true;
           stopMapAnim(true, true);
         } else if (state.selectedPref) {
           selectPrefecture(null);

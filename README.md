@@ -40,9 +40,15 @@ The browser reuses forecasts for up to 30 minutes on the same Japanese calendar 
 
 ## Ski day planning
 
+In **My trips**, choose New trip and tap the first and last ski dates or drag across the calendar. Tap individual dates to add or remove days. Select one or more prefectures and ski areas for the whole trip. You can save a plan before choosing any resorts. Edit the trip to change its scope. Removing a plan or changing its destinations preserves visits already saved.
+
+On a planned day, the calendar suggests up to three currently open or partially open resorts in the selected areas, ranked by your ski preferences and excluding high wind risk. Browse all resorts in those areas to plan beyond the forecast window. The calendar export covers scheduled resort visits only. Dates, areas and visits stay in the current browser.
+
 The **home dashboard** reads trips and favourites stored in this browser. It starts with your next trip by Japan date, including any closures hidden by the map filter. A current opening report cannot guarantee lift operations on your trip date. Use the arrows for other visits or choose Highlights to see the regional overview.
 
-With no upcoming trips, the dashboard shows up to three favourites for today, switching to tomorrow from 16:00 JST by default. Confirmed open and partially open resorts come first. The ski score uses consensus snowfall and the preferences saved in My trips. Displayed snowfall follows the selected forecast model. Opening the dashboard leaves the map selection unchanged and makes no extra weather requests.
+With no upcoming trips, the dashboard shows up to three favourites for today, switching to tomorrow from 16:00 JST by default. Confirmed open and partially open resorts come first. The ski score uses consensus snowfall and the preferences saved in My trips. Displayed snowfall follows the selected forecast model. Opening the dashboard leaves the resort selection unchanged.
+
+For a trip in forecast range, the home map opens on the ski date. When 09:00 JST falls in the next 72 hourly frames, the map and trip summary use the site's stored hourly Best Match snapshot. After 09:00 on the ski date, the map starts at the next full hour on that date. The summary shows overnight snow, wind at the target hour and morning versus afternoon snow. Missing hours give a dash. If hourly data is unavailable, the daily forecast stays visible. Dates outside the forecast retain the seven-day overview. A manual timeline selection takes precedence until the page reloads.
 
 Nearby alternatives prioritise the same prefecture within your chosen radius (50 km by default). Other prefectures must share a land border and are capped at 30 km or your radius, whichever is smaller. Suggested date swaps use the same distance limits. Hokkaido and Honshu are always separate. Distances are straight-line estimates. Check driving times and winter road closures before travelling.
 
@@ -55,7 +61,7 @@ The two map timelines follow each other for shared Japan-time timestamps. Select
 - **Suggested ski window** compares future three-hour periods starting on the hour from 08:00 to 13:00 JST. Exclusions include winds ≥50 km/h, rain, hourly snow ≥3 cm, temperatures ≤−25°C, freezing rain, thunderstorms and known mid-mountain visibility below 500 m. The heuristic favours lighter winds, moderate temperatures, lighter snowfall and better visibility. Missing visibility is flagged and penalised. Missing core weather data, a closure or suspended operation can suppress the suggestion. This does not predict opening hours, safety or actual lift service.
 - **Snow estimates** refer to the selected hour or 09:00 for daily views. Snowfall at or below −5°C can indicate powder and at or above 0°C can indicate wet snow. Rain or temperatures above freezing in the previous six hours followed by freezing conditions without fresh precipitation can indicate refreezing. Check actual surface conditions locally.
 
-Run the calculation tests with `node --test tests/ski-forecast.test.cjs`.
+Run the calculation tests with `node --test tests/*.test.cjs`.
 
 ## Windy map playback
 

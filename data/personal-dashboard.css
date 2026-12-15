@@ -105,3 +105,15 @@
   .brief-weather b {font-size:12px}
   #personal-dashboard .brief-controls button {font-size:11px;padding-inline:6px}
 }
+.brief-hours {grid-column:1/-1;border-top:1px solid var(--border)}
+#personal-dashboard .brief-hours button {font-size:12px;min-height:34px;padding:4px 0}
+.brief-hour-values {
+  display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:5px;
+  color:var(--text-secondary);font-size:12px;text-align:center;
+}
+.brief-hour-values b {display:block;color:var(--text);font-size:14px;margin-top:3px}
+.brief-hour-values span+span {border-left:1px solid var(--border)}
+@media(max-width:700px){
+  .brief-hour-values {font-size:11px}
+  .brief-hour-values b {font-size:12px}
+}
