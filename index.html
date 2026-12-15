@@ -260,11 +260,6 @@
       color: var(--past-contrast);
       box-shadow: 0 1px 3px rgba(0,0,0,0.18);
     }
-    .seg-btn.active-combined {
-      background: var(--combined);
-      color: #041d1a;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
-    }
     .seg-btn.active-subtle {
       background: var(--surface-elevated);
       color: var(--text);
@@ -2140,6 +2135,25 @@
       display: inline-block;
       text-align: center;
     }
+    .snow-chart-bar {display:block;margin-top:4px;height:5px;border-radius:3px;background:var(--border)}
+    .snow-chart-bar::after {content:"";display:block;border-radius:inherit;width:var(--amount);height:100%;background:var(--bar-color)}
+    [data-chart="columns"] .snow-chart-bar {display:flex;align-items:end;margin:4px auto 0;width:14px;height:36px}
+    [data-chart="columns"] .snow-chart-bar::after {height:var(--amount);width:100%}
+    #resort-table[data-chart="axis"] {min-width:0}
+    .snow-axis {display:grid;grid-template-columns:1fr 4em;gap:10px;align-items:center;min-width:155px;text-align:right;font-variant-numeric:tabular-nums}
+    .snow-scale {position:relative;height:14px}
+    .snow-scale span {position:absolute;transform:translateX(-50%)}
+    .snow-axis-track {background:repeating-linear-gradient(to right,var(--border) 0 1px,transparent 1px 25%);border-right:1px solid var(--border);padding:9px 0}
+    .snow-axis-track i {display:block;height:12px;border-radius:0 4px 4px 0}
+    #resort-table[data-chart="axis"] td:nth-child(3) {width:60%}
+    @media(max-width:700px){
+      #resort-table[data-chart="axis"] :is(th,td):is(:first-child,:nth-last-child(-n+2)){display:none}
+      #resort-table[data-chart="axis"] td[colspan]{display:table-cell}
+      #resort-table[data-chart="axis"] td:nth-child(2){min-width:0!important;overflow-wrap:anywhere}
+      #resort-table[data-chart="axis"] :is(td,th){padding:6px 5px;white-space:normal}
+      #resort-table[data-chart="axis"] .resort-cell-meta{flex-wrap:wrap}
+      #resort-table[data-chart="axis"] .resort-cell-meta span{display:none}
+    }
     .snow-cell.dim { opacity: 0.34; }
     .snow-cell.peak-ring { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 700; }
     .snow-cell.peak-ring-past { box-shadow: inset 0 0 0 1.5px var(--past); font-weight: 700; }
@@ -2170,6 +2184,31 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+    #poster-scopes,#poster-mode-buttons {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    #poster-scopes {width:100%;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    #poster-scopes button {white-space:normal}
+    #poster-more {max-width:180px}
+    #view-poster .poster-card {width:100%}
+    .poster-meta {font-size:12px;color:var(--text-muted);margin-top:3px}
+    .poster-table.single-period tr>:nth-child(2),#poster-mode-buttons [hidden] {display:none}
+    @media(min-width:641px){.poster-mobile-peak {display:none}}
+    .poster-meter {display:flex;justify-content:space-between;font:11px var(--font-mono);margin-top:6px}
+    .poster-track {height:10px;margin-top:5px;background:repeating-linear-gradient(to right,var(--border) 0 1px,transparent 1px 25%),var(--bg-subtle);border-right:1px solid var(--border)}
+    .poster-track i {display:block;height:100%;background:var(--accent);border-radius:0 5px 5px 0}
+    #poster-val-header {width:35%;white-space:normal!important}
+    @media(max-width:640px){
+      body:has(#view-poster:not(.hidden)) #back-top {display:none}
+      #view-poster .poster-inner {padding:12px 8px}
+      #view-poster .poster-header {gap:5px;padding-bottom:8px}
+      #poster-mode-buttons {display:contents}
+      #poster-more {width:auto;max-width:45%}
+      .poster-controls {justify-content:flex-start}
+      .poster-table :is(th,td):nth-child(2) {display:none}
+      #view-poster .poster-table :is(th,td) {padding:9px 4px}
+      #view-poster .poster-val {font-size:16px}
+      #poster-val-header {min-width:108px}
+      #view-poster .poster-controls {padding:10px}
     }
     .poster-card {
       max-width: 820px;
@@ -3147,7 +3186,6 @@
             <button type="button" id="more-dates" class="seg-btn" aria-expanded="false"><span data-i18n="moreDates"></span><span aria-hidden="true">⌄</span></button>
             <button type="button" data-tf="forecast14" class="seg-btn" data-i18n="tfForecast14">14-Day Forecast</button>
             <button type="button" data-tf="past72" class="seg-btn" data-i18n="tfPast72">Past 72h</button>
-            <button type="button" data-tf="combined" class="seg-btn" data-i18n="tfCombined">Past 3d + 7d</button>
           </div>
         </div>
       </div>
@@ -3459,6 +3497,7 @@
             <span id="table-count" class="num" style="font-size:12px; color:var(--text-muted);">281 resorts</span>
           </div>
 
+          <label><span id="matrix-display-label"></span> <select class="pref-select" id="matrix-display"></select></label>
           <!-- Region Tabs -->
           <div id="region-tabs" class="pill-strip thin-scroll" role="tablist" aria-label="Filter by region"></div>
 
@@ -3520,14 +3559,13 @@
          ===================================================================== -->
     <section id="view-poster" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Top 10 Powder Snow Ranking">
       <div class="poster-controls">
-        <div class="pill-strip thin-scroll" id="poster-mode-buttons">
-          <button type="button" data-mode="day" class="filter-pill hidden"></button>
+        <div id="poster-scopes"></div>
+        <div id="poster-mode-buttons">
+          <button type="button" data-mode="day" class="filter-pill"></button>
+          <button type="button" data-mode="tomorrow" class="filter-pill" data-i18n="tomorrow"></button>
           <button type="button" data-mode="night" class="filter-pill"></button>
-          <button type="button" data-mode="weekday" class="filter-pill active" data-i18n="posterWeekday">Weekday Powder (Mon–Fri)</button>
-          <button type="button" data-mode="7day" class="filter-pill" data-i18n="poster7d">7-Day Forecast</button>
-          <button type="button" data-mode="past72" class="filter-pill" data-i18n="posterPast72">Past 72h Actuals</button>
-          <button type="button" data-mode="peak" class="filter-pill" data-i18n="posterPeak">Single-Day Peak</button>
-          <button type="button" data-mode="snowpack" class="filter-pill" data-i18n="posterSnowpack">Deepest Snowpack</button>
+          <button type="button" data-mode="7day" class="filter-pill" data-i18n="poster7d"></button>
+          <select id="poster-more" class="pref-select"></select>
         </div>
 
         <div style="display:flex; align-items:center; gap:8px;">
@@ -3682,7 +3720,7 @@
   <script src="data/journey-planner.js?v=2"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=7"></script>
+  <script src="data/personal-dashboard.js?v=8"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -4734,7 +4772,6 @@
       const cumAll = [];
       let sAll = 0;
       for (const v of allSnow10) { sAll = Math.round((sAll + v) * 10) / 10; cumAll.push(sAll); }
-      const total10d = cumAll[cumAll.length - 1] || 0;
 
       let peakIdx = 0;
       for (let i = 1; i < fcstSnow.length; i++) {
@@ -4767,7 +4804,6 @@
       resort.all_daily_snow_17d_cm = allSnowFull;
       resort.raw_all_17d_cm = rawAll;
       resort.all_cumulative_snow_cm = cumAll;
-      resort.total_10d_cm = total10d;
       resort.peak_day_idx = peakIdx;
       resort.peak_day_date = fcstDates[peakIdx];
       resort.peak_day_cm = fcstSnow[peakIdx] || 0;
@@ -4847,7 +4883,7 @@
       get resorts() { return this.openOnly ? this.openResorts : this.allResorts; },
       allResorts: RAW_ROWS.map(r => hydrateResort(r, SNAPSHOT_META, "consensus")),
       view: "explorer",            // "explorer" | "poster"
-      timeframe: "forecast",       // "forecast" | "past72" | "combined"
+      timeframe: "forecast",       // "forecast" | "past72"
       unit: "metric",              // "metric" | "imperial"
       theme: "dark",               // "dark" | "light"
       lang: "en",                  // "en" | "ja" | "zh"
@@ -4884,7 +4920,8 @@
         speedIdx: 1,               // 0: 0.5x | 1: 1x | 2: 2x
         timerId: null
       },
-      posterMode: "weekday"        // "weekday" | "7day" | "past72" | "peak" | "snowpack"
+      posterScope: "auto",
+      posterMode: "7day"        // "weekday" | "7day" | "past72" | "peak" | "snowpack"
     };
 
     const I18N = {
@@ -4893,7 +4930,6 @@
         settings: "Settings",
         weekShort: "7 days",
         twoWeeks: "14 days",
-        shortCombined: "3d + 7d",
         moreDates: "More",
         compare: "Compare",
         compareTitle: "Compare resorts",
@@ -5025,7 +5061,6 @@
         tfForecast: "7-Day Forecast",
         tfForecast14: "14-Day Forecast",
         tfPast72: "Past 72h",
-        tfCombined: "Past 3d + 7d",
         top14d: "Top 14-Day Forecast",
         weatherSourceLabel: "Snow model",
         agreement: "Model agreement",
@@ -5144,16 +5179,12 @@
         snowpackDepth: "Snowpack Depth",
         top7d: "Top 7-Day Forecast",
         topPast72: "Top Past 72h Actuals",
-        top10d: "Top Past 3d + 7d",
         topUpcoming7d: "Top Upcoming 7-Day",
         biggestDump: "Biggest Single-Day Dump",
         deepestBase: "Deepest Projected Base",
         deepestCurrentBase: "Deepest Current Base",
         freshSnow72: "Fresh Snow (≥3 cm Past 72h)",
         winPast72Total: "Past 72h Total",
-        win10dCombined: "Past 3d + 7d",
-        winOnlyPast: "Past 72h Only",
-        winOnlyForecast: "Next 7 Days Only",
         win7dTotal: "7-Day Total",
         winWeekdays: "Weekdays (Mon–Fri)",
         winWeekend: "Weekend (Sat–Sun)",
@@ -5171,7 +5202,6 @@
         settings: "設定",
         weekShort: "7日間",
         twoWeeks: "14日間",
-        shortCombined: "3+7日",
         moreDates: "その他",
         compare: "比較",
         compareTitle: "スキー場を比較",
@@ -5303,7 +5333,6 @@
         tfForecast: "今後7日間",
         tfForecast14: "今後14日間",
         tfPast72: "過去72時間",
-        tfCombined: "過去3日＋今後7日",
         top14d: "今後14日間 最多降雪",
         weatherSourceLabel: "降雪モデル",
         agreement: "モデル一致度",
@@ -5422,16 +5451,12 @@
         snowpackDepth: "積雪深推移",
         top7d: "今後7日間 最多降雪",
         topPast72: "過去72時間 最多実績",
-        top10d: "過去3日＋今後7日 最多",
         topUpcoming7d: "今後7日間 最多予報",
         biggestDump: "最大日降雪ピーク",
         deepestBase: "最大予想積雪深",
         deepestCurrentBase: "現在最大積雪深",
         freshSnow72: "新雪エリア (過去72h ≥3cm)",
         winPast72Total: "過去3日間合計",
-        win10dCombined: "過去3日＋今後7日",
-        winOnlyPast: "過去3日間のみ",
-        winOnlyForecast: "今後7日間のみ",
         win7dTotal: "7日間合計",
         winWeekdays: "平日 (月〜金)",
         winWeekend: "週末 (土日)",
@@ -5449,7 +5474,6 @@
         settings: "設定",
         weekShort: "7 天",
         twoWeeks: "14 天",
-        shortCombined: "3+7 天",
         moreDates: "更多",
         compare: "比較",
         compareTitle: "比較雪場",
@@ -5581,7 +5605,6 @@
         tfForecast: "未來 7 天預報",
         tfForecast14: "未來 14 天預報",
         tfPast72: "過去 72 小時",
-        tfCombined: "過去 3 天＋未來 7 天",
         top14d: "未來 14 天最高累積降雪量",
         weatherSourceLabel: "預報模型",
         agreement: "模型一致度",
@@ -5700,16 +5723,12 @@
         snowpackDepth: "積雪深度",
         top7d: "未來 7 天最高累積降雪量",
         topPast72: "過去 72 小時最高降雪量",
-        top10d: "過去 3 天及未來 7 天最高累積降雪量",
         topUpcoming7d: "未來 7 天最高預報降雪量",
         biggestDump: "單日最高降雪量",
         deepestBase: "預測最大積雪深度",
         deepestCurrentBase: "目前最大積雪深度",
         freshSnow72: "過去 72 小時降雪達 3 cm 的雪場",
         winPast72Total: "過去 3 天總計",
-        win10dCombined: "過去 3 天＋未來 7 天",
-        winOnlyPast: "僅過去 3 天",
-        winOnlyForecast: "僅未來 7 天",
         win7dTotal: "7 天總計",
         winWeekdays: "平日（週一至週五）",
         winWeekend: "週末（週六、週日）",
@@ -5882,7 +5901,6 @@
       if (isSingleDay()) return [state.allDates[state.dayIndex]];
       if (state.timeframe === "past72") return getPastDates();
       if (state.timeframe === "forecast14") return getForecast14Dates();
-      if (state.timeframe === "combined") return getAll10Dates();
       return getForecastDates();
     }
 
@@ -5890,7 +5908,6 @@
       if (isSingleDay()) return [resort.all_daily_snow_17d_cm[state.dayIndex]];
       if (state.timeframe === "past72") return resort.past_daily_snow_cm;
       if (state.timeframe === "forecast14") return resort.daily_snow_14d_cm;
-      if (state.timeframe === "combined") return resort.all_daily_snow_cm;
       return resort.daily_snow_cm;
     }
 
@@ -5899,8 +5916,6 @@
       if (mode === "all_active") return dates.map((_, i) => i);
       if (mode === "weekday") return dates.map((d, i) => ({ d, i })).filter(x => !parseDateInfo(x.d).isWeekend).map(x => x.i);
       if (mode === "weekend") return dates.map((d, i) => ({ d, i })).filter(x => parseDateInfo(x.d).isWeekend).map(x => x.i);
-      if (mode === "only_past" && state.timeframe === "combined") return Array.from({ length: state.pastDays }, (_, i) => i);
-      if (mode === "only_forecast" && state.timeframe === "combined") return Array.from({ length: Math.min(7, state.forecastDays) }, (_, i) => i + state.pastDays);
       if (mode.startsWith("day:")) {
         const idx = Number(mode.split(":")[1]);
         if (idx >= 0 && idx < dates.length) return [idx];
@@ -5955,7 +5970,6 @@
       if (state.windowMode === "all_active") {
         if (state.timeframe === "past72") return t("tfPast72");
         if (state.timeframe === "forecast14") return t("tfForecast14");
-        if (state.timeframe === "combined") return t("tfCombined");
         return t("tfForecast");
       }
       if (state.windowMode === "weekday") return t("winWeekdays");
@@ -6154,7 +6168,6 @@
 
     function activeToneVar() {
       if (state.timeframe === "past72") return "var(--past)";
-      if (state.timeframe === "combined") return "var(--combined)";
       return "var(--accent)";
     }
 
@@ -6588,13 +6601,6 @@
           { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--combined)" },
           { label: t("biggestDump"), value: fmtSnow(topPeak14.peak_14d_cm), sub: `${getResortTitle(topPeak14)} (${pk14Info.short} ${getDowLabel(pk14Info)})`, id: topPeak14.id, dot: "var(--peak)" },
           { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
-        ];
-      } else if (state.timeframe === "combined") {
-        cards = [
-          { label: `${t("top10d")} · ${scopeLabel}`, value: fmtSnow(topActive.total_10d_cm), sub: `${getResortTitle(topActive)} (${fmtSnow(topActive.past_72h_cm, false)} + ${fmtSnow(topActive.total_7d_cm)})`, id: topActive.id, dot: "var(--combined)" },
-          { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
-          { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${getPrefName(byDepth.pref, byDepth.pref_ja)}`, id: byDepth.id, dot: "var(--success)" }
         ];
       } else {
         const topPeak = [...pool].sort((a, b) => b.peak_day_cm - a.peak_day_cm)[0] || state.resorts[0];
@@ -7430,7 +7436,7 @@
       if (mapHours) return 0;
       if (isSingleDay()) return state.dayIndex;
       const total = Math.max(1, state.allDates.length);
-      if (state.timeframe === "past72" || state.timeframe === "combined") return 0;
+      if (state.timeframe === "past72") return 0;
       return Math.min(total - 1, state.pastDays || 0);
     }
 
@@ -9825,22 +9831,11 @@
           `;
         }).join("");
 
-        const dsTitle = state.lang === "zh"
-          ? "過去 72 小時＋未來 7 天每日天氣"
-          : state.lang === "ja"
-          ? "過去72時間＋今後7日間の日別気象"
-          : "Past 72h + 7-Day Conditions";
-        const tot10Lbl = state.lang === "zh"
-          ? `過去 3 天＋未來 7 天：${fmtSnow(r.total_10d_cm)}`
-          : state.lang === "ja"
-          ? `過去3日＋今後7日: ${fmtSnow(r.total_10d_cm)}`
-          : `Past 3d + 7d: ${fmtSnow(r.total_10d_cm)}`;
-
+        const dsTitle = wording("每日天氣走勢","Daily weather","日別の天気");
         stripSectionHtml = `
           <div>
             <div class="day-strip-head">
               <span>${dsTitle}</span>
-              <span class="num" style="font-size:11px;">${tot10Lbl}</span>
             </div>
             <div class="day-strip thin-scroll">${dayCards}</div>
           </div>
@@ -10363,7 +10358,7 @@
         btn.setAttribute("aria-pressed", String(tf === state.timeframe));
         btn.className = "seg-btn" + (
           tf === state.timeframe
-            ? (tf === "past72" ? " active-past" : tf === "combined" ? " active-combined" : " active")
+            ? (tf === "past72" ? " active-past" : " active")
             : ""
         );
       });
@@ -10372,7 +10367,7 @@
       const tripDate = state.timeframe === "trip";
       moreDates.classList.toggle("active", tripDate);
       moreDates.querySelector("span").textContent = tripDate ? getWindowTitleShort() : extra
-        ? ({ forecast14: t("twoWeeks"), past72: t("tfPast72"), combined: t("shortCombined") })[state.timeframe]
+        ? ({ forecast14: t("twoWeeks"), past72: t("tfPast72") })[state.timeframe]
         : t("moreDates");
 
       const picker = document.getElementById("source-switcher");
@@ -10445,12 +10440,6 @@
             return { id: `day:${idx}`, label: `${info.short} (${getDowLabel(info)})` };
           })
         ];
-      } else if (state.timeframe === "combined") {
-        pills = [
-          { id: "all_active", label: t("win10dCombined") },
-          { id: "only_past", label: t("winOnlyPast") },
-          { id: "only_forecast", label: t("winOnlyForecast") }
-        ];
       } else {
         pills = [
           { id: "all_active", label: t("win7dTotal") },
@@ -10483,6 +10472,42 @@
       });
     }
 
+    const matrixDisplay = document.getElementById("matrix-display");
+    const matrixStorage = "japan-snow-matrix-display";
+    let matrixPreference = "auto";
+    try { matrixPreference = localStorage.getItem(matrixStorage) || "auto"; } catch {}
+    matrixDisplay.onchange = () => {
+      matrixPreference = matrixDisplay.value;
+      try { localStorage.setItem(matrixStorage, matrixPreference); } catch {}
+      renderTable();
+    };
+
+    function matrixChart(days, list) {
+      const [label, ...labels] = {
+        zh:["顯示方式","自動","細橫棒","直柱","共用橫軸","色塊"],
+        en:["Display","Auto","Mini bars","Columns","Shared axis","Heatmap"],
+        ja:["表示形式","自動","横棒","縦棒","共通軸","色分け"]
+      }[state.lang];
+      const modes = ["auto","bars","columns","axis","heat"];
+      if (!modes.includes(matrixPreference)) matrixPreference = "auto";
+      const auto = days.size === 1 ? "axis" : "bars";
+      const mode = matrixPreference === "auto" ? auto : matrixPreference;
+      document.getElementById("matrix-display-label").textContent = label;
+      labels[0] += " · " + labels[modes.indexOf(auto)];
+      matrixDisplay.innerHTML = modes.map((key,i)=>`<option value="${key}">${labels[i]}</option>`).join("");
+      matrixDisplay.value = matrixPreference;
+      const table = document.getElementById("resort-table");
+      if(table.dataset.chart !== mode) table.parentElement.scrollLeft = 0;
+      table.dataset.chart = mode;
+      // Keep one daily scale across dates, including Today and Tomorrow.
+      const unit = state.unit === "imperial" ? 2.54 : 1;
+      const totals = mode === "axis" && days.size > 1;
+      const high = Math.max(0,...list.map(r=>totals ? getWindowSnow(r) :
+        Math.max(0,...r.all_daily_snow_17d_cm))) / unit;
+      const step = Math.max(1,Math.ceil(high/4));
+      return {mode,step,percent:cm=>100*cm/(4*step*unit)};
+    }
+
     function renderTable() {
       // syncViewTabs renders the matrix on entry, with the latest filters.
       if (state.view !== "matrix") return;
@@ -10492,40 +10517,39 @@
       const activeDaySet = new Set(getActiveDayIndices());
       const unitStr = state.unit === "imperial" ? "in" : "cm";
       const tone = activeToneVar();
-      const isCombined = state.timeframe === "combined";
       const isPastMode = state.timeframe === "past72";
-      const pDays = state.pastDays;
-
       document.getElementById("table-count").textContent = state.lang === "en"
         ? `${list.length} of ${state.resorts.length} ${t("resortsUnit")}`
         : `${list.length} / ${state.resorts.length} ${t("resortsUnit")}`;
 
+      const dateIndices = activeDates.map(d=>state.allDates.indexOf(d));
+      const chart = matrixChart(activeDaySet, list);
+      const axis = chart.mode === "axis";
+      const day = activeDaySet.size === 1 ? [...activeDaySet][0] : null;
+      const dateAttr = day === null ? "" : `data-matrix-date="${activeDates[day]}"`;
       const compColTitle = isPastMode ? t("tfForecast") : t("tfPast72");
       const daysGroupTitle = isSingleDay() ? getActiveDates()[0] : isPastMode
         ? `${t("tfPast72")} (${unitStr})`
-        : isCombined
-        ? `${t("tfCombined")} (${unitStr})`
-        : `${t("tfForecast")} (${unitStr})`;
+        : `${t(state.timeframe==="forecast14"?"tfForecast14":"tfForecast")} (${unitStr})`;
 
       document.getElementById("table-main-head").innerHTML = `
         <th class="center" style="width:42px;">#</th>
         <th>${t("colSkiArea")}</th>
         <th class="right">${getWindowTitleShort()} (${unitStr})</th>
         <th class="center">${compColTitle}</th>
-        <th class="center" colspan="${activeDates.length}">${daysGroupTitle}</th>
+        ${axis ? "" : `<th class="center" colspan="${activeDates.length}">${daysGroupTitle}</th>`}
         <th class="right" style="padding-right:14px;">${t("snowpackDepth")}</th>
       `;
 
       const refLbl = state.lang === "zh" ? "參考" : state.lang === "ja" ? "参考" : "ref";
       document.getElementById("day-subheader-row").innerHTML = `
-        <th></th><th></th><th></th><th class="center" style="font-size:10.5px;">${refLbl}</th>
-        ${activeDates.map((d, i) => {
+        <th></th><th></th><th>${axis ? `<div class="snow-axis"><div class="snow-scale">${[0,1,2,3,4].map(i=>`<span style="left:${25*i}%">${chart.step*i}</span>`).join("")}</div>${unitStr}</div>` : ""}</th><th class="center" style="font-size:10.5px;">${refLbl}</th>
+        ${axis ? "" : activeDates.map((d, i) => {
           const info = parseDateInfo(d);
           const isIn = activeDaySet.has(i);
-          const isPastCol = isPastMode || (isCombined && i < pDays);
-          const dividerCls = (isCombined && i === pDays) ? "today-divider" : "";
+          const isPastCol = isPastMode;
           return `
-            <th data-matrix-date="${d}" class="center num ${dividerCls}" style="padding:5px 4px; opacity:${isIn ? 1 : 0.36};">
+            <th data-matrix-date="${d}" class="center num" style="padding:5px 4px; opacity:${isIn ? 1 : 0.36};">
               <div style="color:${isPastCol ? "var(--past)" : "var(--text)"};">${info.short}</div>
               <div style="font-size:10px; font-weight:500;">${getDowLabel(info)}</div>
             </th>
@@ -10545,7 +10569,7 @@
           ? "条件に一致するスキー場がありません。"
           : "No ski resorts match your filter.";
         document.getElementById("resort-tbody").innerHTML = `
-          <tr><td colspan="${5 + activeDates.length}" class="center" style="padding:36px; color:var(--text-muted);">${emptyMsg}</td></tr>
+          <tr><td colspan="${axis ? 5 : 5 + activeDates.length}" class="center" style="padding:36px; color:var(--text-muted);">${emptyMsg}</td></tr>
         `;
         return;
       }
@@ -10557,6 +10581,8 @@
         const pct = Math.min(100, Math.round((winVal / maxWindowVal) * 100));
         const isSel = r.id === state.selectedId;
         const dailyArr = getActiveDailySnow(r);
+        const readings = dateIndices.map(i=>r.raw_all_17d_cm[i]);
+        const complete = [...activeDaySet].every(i=>Number.isFinite(readings[i]));
         const peakObj = getWindowPeak(r);
         const steadyTxt = state.lang === "zh" ? "持平" : state.lang === "ja" ? "横ばい" : "steady";
         const gainTxt = r.depth_gain_cm > 0 ? `+${fmtDepth(r.depth_gain_cm, false)} ${unitStr}` : steadyTxt;
@@ -10578,24 +10604,25 @@
                 ${dashboardMountain.rowControl(r)}
               </div>
             </td>
+            ${axis ? `<td ${dateAttr}><div class="snow-axis"><div class="snow-axis-track"><i style="width:${complete ? chart.percent(winVal) : 0}%;background:${tone}"></i></div><strong>${complete ? fmtSnow(winVal,false) : "—"}</strong></div></td>` : `
             <td class="right" style="white-space:nowrap;">
               <div class="win-total-val">${fmtSnow(winVal, false)}</div>
               <div class="win-bar-track">
                 <div class="win-bar-fill" style="width:${pct}%; background:${tone};"></div>
               </div>
-            </td>
+            </td>`}
             <td class="center">${compHtml}</td>
-            ${dailyArr.map((cm, dayIdx) => {
+            ${axis ? "" : dailyArr.map((cm, dayIdx) => {
               const inWin = activeDaySet.has(dayIdx);
-              const isPastCol = isPastMode || (isCombined && dayIdx < pDays);
+              const isPastCol = isPastMode;
               const isPeak = cm > 0 && dayIdx === peakObj.idx;
-              const dividerCls = (isCombined && dayIdx === pDays) ? "today-divider" : "";
               const ringCls = isPeak ? (isPastCol ? "peak-ring-past" : "peak-ring") : "";
               const grade = snowGrade(cm,"day");
               return `
-                <td data-matrix-date="${activeDates[dayIdx]}" class="center ${dividerCls}" style="padding:5px 3px;">
-                  <span data-grade="${grade}" title="${grade ? t("snowGrades")[grade] : ""}" class="snow-cell ${inWin ? "" : "dim"} ${ringCls}" style="background:${snowCellBg(cm, isPastCol)};">
-                    ${cm > 0 ? fmtSnow(cm, false) : `<span style="color:var(--text-muted); opacity:0.45;">–</span>`}
+                <td data-matrix-date="${activeDates[dayIdx]}" class="center" style="padding:5px 3px;">
+                  <span data-grade="${grade}" title="${grade ? t("snowGrades")[grade] : ""}" class="snow-cell ${inWin ? "" : "dim"} ${ringCls}" style="background:${chart.mode === "heat" ? snowCellBg(cm, isPastCol) : "transparent"};">
+                    ${Number.isFinite(readings[dayIdx]) ? fmtSnow(cm, false) : "—"}
+                    ${chart.mode === "heat" ? "" : `<i class="snow-chart-bar" style="--amount:${chart.percent(cm)}%;--bar-color:var(--${isPastCol ? "past" : "accent"})"></i>`}
                   </span>
                 </td>
               `;
@@ -10619,6 +10646,7 @@
           }
           const day=event.target.closest("[data-matrix-date]")?.dataset.matrixDate;
           if(day && day>=japanDate() && day<=japanDate(6))followMountainTime(day);
+          state.detailChartMode = state.timeframe === "forecast14" ? "extended14" : "snowfall";
           state.matrixScrollY = window.scrollY || 0;
           state.view = "explorer";
           syncViewTabs();
@@ -10698,10 +10726,6 @@
         renderPosterCard();
       }
     }
-    function nightTop(pool){
-      return pool.filter(r=>nightRank.totals.has(r.id))
-        .sort((a,b)=>nightRank.totals.get(b.id)-nightRank.totals.get(a.id)).slice(0,10);
-    }
     function nightInfo(){
       if(nightRank.loading)return t("hourLoading");
       if(nightRank.failed||!nightRank.day)return wording("夜間資料不足，請稍後再試","Overnight data unavailable. Try again later.","夜間のデータが不足しています");
@@ -10721,129 +10745,120 @@
         renderPosterCard();
       };
     }
-    function getPosterData() {
-      const mode = state.posterMode;
-      const list = [...state.resorts];
-      const fcstD = getForecastDates();
-      const pastD = getPastDates();
-      const firstInfo = parseDateInfo(fcstD[0]);
-      const lastInfo = parseDateInfo(fcstD[fcstD.length - 1]);
-      const wkDates = fcstD.filter(d => !parseDateInfo(d).isWeekend);
-      const wkStart = parseDateInfo(wkDates[0] || fcstD[0]);
-      const wkEnd = parseDateInfo(wkDates[wkDates.length - 1] || fcstD[fcstD.length - 1]);
-
-      let kicker, title, subtitle, badge, valHeader;
-      if(mode==="night")return {
-        top10:nightTop(list),kicker:"Open-Meteo · Best Match",
-        title:t("tabPoster")+" · "+snowPeriods().night,subtitle:nightInfo(),
-        badge:nightRank.day||"—",valHeader:snowPeriods().night
-      };
-      if (mode === "day") {
-        list.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
-        kicker = getSourceShort(state.weatherSource);
-        title = `${t("tabPoster")} · ${getWindowTitleShort()}`;
-        subtitle = state.generatedAt;
-        badge = getActiveDates()[0];
-        valHeader = t("colForecast");
-      } else if (mode === "weekday") {
-        list.sort((a, b) => getForecastWeekdaySnow(b) - getForecastWeekdaySnow(a));
-        kicker = state.lang === "zh" ? "全日本 — 平日粉雪降雪預報" : state.lang === "ja" ? "全国 — 平日パウダースノー予報" : "National — Weekday Powder Snow Forecast";
-        title = state.lang === "en" ? "Japan Weekday Powder Snow Top 10" : state.lang === "zh" ? "全日本平日粉雪降雪排行榜" : "全国 平日パウダースノーランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Mon–Fri Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 平日（週一至週五）降雪預報` : `${state.generatedAt} 発表 | 平日（月〜金）の降雪予報`;
-        badge = `${wkStart.short} – ${wkEnd.short}`;
-        valHeader = t("colForecast");
-      } else if (mode === "7day") {
-        list.sort((a, b) => b.total_7d_cm - a.total_7d_cm);
-        kicker = state.lang === "zh" ? "全日本 — 未來 7 天累計降雪量" : state.lang === "ja" ? "全国 — 今後7日間 累計降雪量" : "National — 7-Day Cumulative Snowfall";
-        title = state.lang === "en" ? "Japan 7-Day Cumulative Snowfall Top 10" : state.lang === "zh" ? "全日本未來 7 天累積降雪量排行榜" : "全国 7日間 累計降雪量ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Total Forecast` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來 7 天累積降雪量預報` : `${state.generatedAt} 発表 | 7日間合計の降雪予報`;
-        badge = `${firstInfo.short} – ${lastInfo.short}`;
-        valHeader = t("win7dTotal");
-      } else if (mode === "past72") {
-        list.sort((a, b) => b.past_72h_cm - a.past_72h_cm);
-        const pStart = parseDateInfo(pastD[0]);
-        const pEnd = parseDateInfo(pastD[pastD.length - 1]);
-        kicker = state.lang === "zh" ? "全日本 — 過去 72 小時降雪" : state.lang === "ja" ? "全国 — 過去72時間 降雪実績" : "National — Past 72h Snowfall Actuals";
-        title = state.lang === "en" ? "Japan Past 72h Actual Snowfall Top 10" : state.lang === "zh" ? "全日本過去 72 小時降雪量排行榜" : "全国 過去72時間 降雪実績ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Past 3-Day Actuals (Open-Meteo)` : state.lang === "zh" ? `${state.generatedAt} 統計 | 過去 3 天降雪量 (Open-Meteo)` : `${state.generatedAt} 集計 | 過去3日間の降雪量 (Open-Meteo)`;
-        badge = `${pStart.short} – ${pEnd.short}`;
-        valHeader = t("tfPast72");
-      } else if (mode === "peak") {
-        list.sort((a, b) => b.peak_day_cm - a.peak_day_cm);
-        kicker = state.lang === "zh" ? "全日本 — 單日最大降雪量" : state.lang === "ja" ? "全国 — 単日最大降雪量" : "National — Single-Day Powder Dump";
-        title = state.lang === "en" ? "Japan Biggest Single-Day Dump Top 10" : state.lang === "zh" ? "全日本單日最大降雪排行榜" : "全国 最大日降雪ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · Peak Single-Day Snowfall` : state.lang === "zh" ? `${state.generatedAt} 更新 | 期間內單日最高降雪` : `${state.generatedAt} 発表 | 期間中の単日ピーク降雪`;
-        badge = `${firstInfo.short} – ${lastInfo.short}`;
-        valHeader = t("posterPeak");
-      } else {
-        list.sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm);
-        kicker = state.lang === "zh" ? "全日本 — 預測最大積雪深度" : state.lang === "ja" ? "全国 — 予想最大積雪深" : "National — Projected Snowpack Depth";
-        title = state.lang === "en" ? "Japan Deepest Projected Snowpack Top 10" : state.lang === "zh" ? "全日本預測最大積雪深度排行榜" : "全国 予想積雪深ランキング";
-        subtitle = state.lang === "en" ? `Updated ${state.generatedAt} · 7-Day Peak Snowpack Depth` : state.lang === "zh" ? `${state.generatedAt} 更新 | 未來 7 天最大積雪深度` : `${state.generatedAt} 発表 | 7日間の最大積雪深`;
-        badge = `${firstInfo.short} – ${lastInfo.short}`;
-        valHeader = t("snowpackDepth");
+    function posterScopes() {
+      const visit = personalDashboard.currentVisit();
+      const map = getActiveMapScope();
+      const scopes = [];
+      if (visit && visit.date >= japanDate()) {
+        const j = visit.j || journeys.forDay(visit.date);
+        const area = j ? journeys.title(j) : getPrefName(visit.r.pref,visit.r.pref_ja);
+        scopes.push({id:"trip",label:t("navTrip")+" · "+area,date:visit.date,
+          list:state.resorts.filter(r=>j ? tripAreas.includes(j.areas,r) : r.pref===visit.r.pref)});
       }
-      return { top10: list.slice(0, 10), kicker, title, subtitle, badge, valHeader };
+      const sameArea = visit?.r && !journeys.forDay(visit.date) && map?.kind==="pref" && map.id===visit.r.pref;
+      if ((map && !sameArea) || state.search.trim()) scopes.push({id:"map",
+        label:wording("地圖","Map","地図")+" · "+[map?.labelDisplay,state.search.trim()].filter(Boolean).join(" · "),
+        list:getFilteredResorts()});
+      scopes.push({id:"all",label:wording("全日本","All Japan","全国"),list:state.resorts});
+      return scopes;
+    }
+
+    function getPosterData() {
+      const scopes=posterScopes();
+      const scope=scopes.find(s=>s.id===state.posterScope) || scopes[0];
+      const mode=state.posterMode;
+      const daily=mode==="day", night=mode==="night", depth=mode==="snowpack";
+      const day=getActiveDates()[0];
+      const week=getForecastDates();
+      const dates=night ? [nightRank.day] : daily ? [day] : mode==="past72" ? getPastDates()
+        : mode==="weekday" ? week.filter(d=>!parseDateInfo(d).isWeekend) : week;
+      const indices=dates.map(d=>state.allDates.indexOf(d));
+      const labels={day:getWindowTitleShort(),night:nightLabel(),"7day":t("poster7d"),
+        past72:t("posterPast72"),peak:t("posterPeak"),snowpack:t("posterSnowpack"),
+        weekday:wording("平日新雪","Weekday snow","平日の降雪")};
+      const rows=[];
+      for(const r of scope.list) {
+        const values=night ? [nightRank.totals.get(r.id)] :
+          indices.map(i=>depth ? r.all_daily_depth_cm[i] : r.raw_all_17d_cm[i]);
+        if (!values.length || !values.every(Number.isFinite)) continue;
+        const max=Math.max(...values);
+        const amount=depth || mode==="peak" ? max : values.reduce((a,b)=>a+b,0);
+        const peak=dates[values.indexOf(max)];
+        const wind=mode==="past72" || night ? -1 : indices.find(i=>liftRisk(r,i)===2);
+        rows.push({r,amount,peak,wind,value:depth ? fmtDepth(amount) : fmtSnow(amount)});
+      }
+      rows.sort((a,b)=>b.amount-a.amount);
+      const badge=night ? nightRank.day || "—" : daily ? day :
+        parseDateInfo(dates[0]).short+" – "+parseDateInfo(dates.at(-1)).short;
+      const title=scope.label+" · "+labels[mode]+" · Top 10";
+      const kicker=(night?"Open-Meteo · Best Match":getSourceShort(state.weatherSource))+
+        (state.openOnly?" · "+t("openOnly"):"");
+      const subtitle=night ? nightInfo() : state.generatedAt;
+      return {rows:rows.slice(0,10),title,kicker,subtitle,badge,scopes,scope,labels};
     }
 
     function renderPosterCard() {
       if (state.view !== "poster") return;
-      const { top10, kicker, title, subtitle, badge, valHeader } = getPosterData();
-      const overnight=state.posterMode==="night";
-      document.querySelector('[data-mode="night"]').textContent=nightLabel();
-      document.getElementById("poster-night").hidden=!overnight||!nightRank.totals.size;
+      const {rows,title,kicker,subtitle,badge,scopes,scope,labels}=getPosterData();
+      const mode=state.posterMode, overnight=mode==="night";
+      const el=id=>document.getElementById("poster-"+id);
+      el("scopes").replaceChildren(...scopes.map(s=>{
+        const btn=document.createElement("button");
+        btn.type="button";
+        btn.className="filter-pill"+(s===scope?" active":"");
+        btn.setAttribute("aria-pressed",String(s===scope));
+        btn.textContent=s.label;
+        btn.onclick=()=>{
+          state.posterScope=s.id;
+          if (s.date) {
+            if (state.allDates.includes(s.date)) syncTripTimeline(s.date,true);
+            else state.posterMode="7day";
+          }
+          renderPosterCard();
+        };
+        return btn;
+      }));
+      el("night").hidden=!overnight||!nightRank.totals.size;
       nightPicker(document.querySelector("#poster-night select"),overnight);
-      document.querySelector('.poster-table [data-i18n="colPeak"]').textContent=overnight?t("elevation").date:t("colPeak");
-      document.querySelector(".poster-table").classList.toggle("night-poster",overnight);
-      document.getElementById("btn-copy-ranking").disabled=!top10.length;
-      document.getElementById("poster-kicker").textContent = kicker;
-      document.getElementById("poster-title").textContent = title;
-      document.getElementById("poster-subtitle").textContent = subtitle;
-      document.getElementById("poster-badge-date").textContent = badge;
-      document.getElementById("poster-val-header").textContent = valHeader;
-
-      document.querySelectorAll("#poster-mode-buttons button").forEach(b => {
-        const active = b.getAttribute("data-mode") === state.posterMode;
-        b.className = active ? "filter-pill active" : "filter-pill";
-        if (b.dataset.mode === "day") {
-          b.classList.toggle("hidden", !isSingleDay());
-          b.textContent = getWindowTitleShort();
-        }
+      document.getElementById("btn-copy-ranking").disabled=!rows.length;
+      for(const [key,value] of Object.entries({title,kicker,subtitle,"badge-date":badge})) el(key).textContent=value;
+      const more=el("more");
+      const prompt=wording("更多","More","その他");
+      more.setAttribute("aria-label",prompt);
+      more.replaceChildren(new Option(prompt,""),...["past72","weekday","peak","snowpack"].map(k=>new Option(labels[k],k)));
+      more.options[0].disabled=true;
+      more.value=["day","7day","night"].includes(mode)?"":mode;
+      el("mode-buttons").querySelectorAll("button").forEach(b=>{
+        const key=b.dataset.mode;
+        b.hidden=key==="day" && (!isSingleDay() || state.timeframe==="tomorrow");
+        b.textContent=key==="tomorrow"?t("tomorrow"):labels[key];
+        const active=mode==="day" && state.timeframe==="tomorrow"?key==="tomorrow":key===mode;
+        b.classList.toggle("active",active);
+        b.setAttribute("aria-pressed",String(active));
       });
-
-      const mode = state.posterMode;
-      document.getElementById("poster-tbody").innerHTML = top10.map((r, i) => {
-        const rank = i + 1;
-        const rankCls = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "rank-other";
-        const peak = mode==="night"?{date:nightRank.day}:mode === "day" ? { date: getActiveDates()[0] } : mode === "weekday"
-          ? getForecastWeekdayPeak(r)
-          : mode === "past72"
-          ? { date: r.past_peak_date, cm: r.past_peak_cm }
-          : { date: r.peak_day_date, cm: r.peak_day_cm };
-        const pInfo = parseDateInfo(peak.date);
-        const val = mode==="night"?fmtSnow(nightRank.totals.get(r.id)):mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
-          : mode === "7day" ? fmtSnow(r.total_7d_cm)
-          : mode === "past72" ? fmtSnow(r.past_72h_cm)
-          : mode === "peak" ? fmtSnow(r.peak_day_cm)
-          : fmtDepth(r.depth_7d_max_cm);
-
-        return `
-          <tr data-poster-resort="${r.id}">
-            <td style="text-align:center;"><span class="rank-badge ${rankCls}">${rank}</span></td>
-            <td class="num" style="white-space:nowrap; font-size:13px; font-weight:700; color:var(--peak);">
-              ${pInfo.short} <span style="color:var(--text-muted); font-weight:500;">(${getDowLabel(pInfo)})</span>
-            </td>
-            <td>
-              <div style="font-size:15px; font-weight:800; color:var(--text);">${getResortTitle(r)} ${heart(r)}</div>
-              ${skiBadge(r)}
-              <div style="font-size:11.5px; color:var(--text-muted);">${getResortSubName(r)} · ${getPrefName(r.pref, r.pref_ja)}</div>
-            </td>
-            <td style="text-align:right; white-space:nowrap;">
-              <span class="poster-val">${val}</span>
-            </td>
-          </tr>
-        `;
-      }).join("");
+      const unit=state.unit==="imperial"?2.54:1;
+      const high=mode==="day" ? Math.max(0,...scope.list.map(r=>Math.max(0,...r.all_daily_snow_17d_cm))) : rows[0]?.amount || 0;
+      const step=Math.max(1,Math.ceil(high/(4*unit)));
+      const showPeak=!["day","night"].includes(mode);
+      document.querySelector(".poster-table").classList.toggle("single-period",!showPeak);
+      const peakTitle=mode==="snowpack"?wording("積雪最深日","Peak depth","最大積雪日"):t("colPeak");
+      document.querySelector('.poster-table [data-i18n="colPeak"]').textContent=peakTitle;
+      el("val-header").innerHTML=(mode==="snowpack"?t("snowpackDepth"):wording("新雪","New snow","降雪量"))+
+        ' ('+(unit===1?'cm':'in')+')<div class="poster-meter">'+[0,1,2,3,4].map(i=>`<span>${i*step}</span>`).join("")+'</div>';
+      el("tbody").innerHTML=rows.map(({r,amount,value,peak,wind},i)=>{
+        const peakLabel=parseDateInfo(peak).short;
+        const warning=wind>=0 ? riskBadge(2)+" "+parseDateInfo(state.allDates[wind]).short+" · "+fmtWind(r.all_wind_kmh[wind]) : "";
+        return `<tr data-poster-resort="${r.id}">
+          <td><span class="rank-badge rank-${i<3?i+1:"other"}">${i+1}</span></td>
+          <td class="num">${peakLabel}</td>
+          <td><strong>${getResortTitle(r)}</strong> ${heart(r)}
+            <div class="poster-meta">${getPrefName(r.pref,r.pref_ja)} ${skiBadge(r)}
+            ${showPeak?`<span class="poster-mobile-peak">${peakTitle} ${peakLabel}</span>`:""}</div>
+            ${warning?`<div class="poster-meta">${warning}</div>`:""}</td>
+          <td style="text-align:right"><span class="poster-val">${value}</span>
+            <div class="poster-track"><i style="width:${100*amount/(4*step*unit)}%"></i></div></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="4">${overnight && !nightRank.totals.size?nightInfo():wording("沒有符合條件的雪場，請調整地區或篩選。","No matching resorts. Change area or filters.","該当なし。地域や条件を変更してください。")}</td></tr>`;
 
       document.querySelectorAll("[data-poster-resort]").forEach(tr => {
         tr.addEventListener("click", () => {
@@ -12835,7 +12850,7 @@
         state.posterMode = "day";
         state.sortBy = "active_window";
         document.getElementById("sort-select").value = state.sortBy;
-      } else if (state.posterMode === "day") {
+      } else {
         state.posterMode = nextTf === "past72" ? "past72" : "7day";
       }
       state.windowMode = "all_active";
@@ -13024,27 +13039,27 @@
 
     document.querySelectorAll("#poster-mode-buttons button").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (btn.dataset.mode==="tomorrow") {
+          manualTimeline=true;
+          showTimeframe("tomorrow");
+          return;
+        }
         state.posterMode = btn.getAttribute("data-mode");
         if(state.posterMode==="night")loadNights();
         renderPosterCard();
       });
     });
 
+    document.getElementById("poster-more").onchange=event=>{
+      state.posterMode=event.target.value;
+      renderPosterCard();
+    };
+
     document.getElementById("btn-copy-ranking").addEventListener("click", () => {
-      const { top10, title, subtitle } = getPosterData();
-      const mode = state.posterMode;
-      const lines = [
-        title, subtitle, "",
-        ...top10.map((r, i) => {
-          const val = mode==="night"?fmtSnow(nightRank.totals.get(r.id)):mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
-            : mode === "7day" ? fmtSnow(r.total_7d_cm)
-            : mode === "past72" ? fmtSnow(r.past_72h_cm)
-            : mode === "peak" ? fmtSnow(r.peak_day_cm)
-            : fmtDepth(r.depth_7d_max_cm);
-          return `${i + 1}. ${getResortTitle(r)} (${getResortSubName(r)} / ${getPrefName(r.pref, r.pref_ja)}) — ${val}`;
-        }),
-        "", "Weather data by Open-Meteo.com"
-      ];
+      const {rows,title,kicker,subtitle,badge}=getPosterData();
+      const lines=[title,badge,kicker,subtitle,"",...rows.map(({r,value},i)=>
+        `${i+1}. ${getResortTitle(r)} (${getPrefName(r.pref,r.pref_ja)}) — ${value}`)];
+      lines.push("", "Weather data by Open-Meteo.com · MET Norway · JMA");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(lines.join("\n")).then(() => {
           const lbl = document.getElementById("copy-ranking-label");

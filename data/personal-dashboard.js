@@ -369,5 +369,5 @@ const personalDashboard = (() => {
     render();
     root.querySelector(selector)?.focus({preventScroll:true});
   };
-  return {render,focusTrip,updateReturn};
+  return {render,focusTrip,updateReturn, currentVisit:()=>target};
 })();
