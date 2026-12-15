@@ -100,10 +100,17 @@
   }
 
   // Reuse the map's snowfall thresholds as stops on a continuous color scale.
-  function snowScale(hourly) {
+  function snowScale(hourly,field="snow") {
     const stops=[0,...SNOW_BANDS[hourly?"hour":"day"]];
     const ramp=[[38,132,144],[94,174,236],[155,137,249],[212,126,229],[255,174,193]];
     if (!hourly) ramp.splice(3,1);
+    if(field==="high"){
+      stops.splice(0,stops.length,-15,-5,0,5,12);
+      ramp.splice(0,ramp.length,[90,96,220],[38,161,217],[120,223,206],[243,175,78],[214,76,95]);
+    }else if(field==="speed"){
+      stops.splice(0,stops.length,0,15,30,50,75);
+      ramp.splice(0,ramp.length,[34,117,149],[59,178,165],[224,191,73],[228,99,53],[204,57,124]);
+    }
     return {
       stops, ramp,
       color(amount) {
@@ -132,9 +139,9 @@
     const unit=Math.min(W*.875/extent,H*.81/(st*extent+(high-low)*scale*ct))*zoom;
     const ox=W*.56,oy=H*.54;
     const interval=high-low>450?100:high-low>150?50:20;
-    const colors=[], palette=snowScale(hourly);
+    const colors=[], palette=snowScale(hourly,view.field);
     for(let z=low;z<=high;z++){
-      colors.push(palette.color(forecastAt(z,levels,frame.values)));
+      colors.push(palette.color(forecastAt(z,levels,frame.values,view.field)));
     }
     const anchors=levels.map(()=>({score:Infinity}));
     const step=(coarse?1.5:.72)/unit;
@@ -188,9 +195,10 @@
     ctx.lineJoin="round";ctx.lineCap="round";
     view.hits=[];
     if(showLines) {
-      const paths=[new Path2D(),new Path2D()];
+      const paths=Object.fromEntries(Object.keys(trailColors).map(key=>[key,new Path2D()]));
+      const highlight=new Path2D();
       lines.forEach((l,id)=>{
-        const path=paths[id===selected?1:0];
+        const path=id===selected?highlight:paths[trailClass(l.difficulty)];
         let draw=false;
         for(const [u,v,z] of l.xyz){
           const q=(u-.5)*s+(v-.5)*c;
@@ -203,17 +211,19 @@
         }
       });
       const stroke=(p,color,w)=>{ctx.strokeStyle=color;ctx.lineWidth=w*dpr;ctx.stroke(p);};
-      stroke(paths[0],"#082642cc",3.1);
-      stroke(paths[0],selected<0?"#eaffff":"#b6e1e6a8",1.35);
+      for(const [key,path] of Object.entries(paths)){
+        stroke(path,key==="hard"?"#e7f4ff":"#082642dd",3.3);
+        stroke(path,trailColors[key],1.8);
+      }
       if(selected>=0){
-        stroke(paths[1],"#192535",5);
-        stroke(paths[1],"#ffce54",3);
+        stroke(highlight,"#192535",5);
+        stroke(highlight,"#ffce54",3);
       }
     }
     const rect=canvas.getBoundingClientRect();
     view.labels.forEach((label,k)=>{
       const target=anchors[k];
-      if(target.x==null||Math.abs(target.z-levels[k])>Math.max(18,(high-low)*.055))return;
+      if(label.parentElement.hidden||target.x==null||Math.abs(target.z-levels[k])>Math.max(18,(high-low)*.055))return;
       const box=label.getBoundingClientRect();
       const a=(box.right-rect.left)*dpr,b=(box.top+box.height/2-rect.top)*dpr;
       ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+6*dpr,b);ctx.lineTo(target.x,target.y);
@@ -318,19 +328,30 @@
     return start>=0 && all.length>=start+72 ? all.slice(start,start+72) : [];
   }
 
+  const trailColors={easy:"#65ff9f",mid:"#ff675e",hard:"#111521",unknown:"#f2f6ff"};
+  const trailClass=d=>["novice","easy"].includes(d)?"easy":d==="intermediate"?"mid":
+    ["advanced","expert"].includes(d)?"hard":"unknown";
+  function trailName(d){
+    return {
+      easy:wording("初級","Easy","初級"),mid:wording("中級","Intermediate","中級"),
+      hard:wording("高級","Advanced","上級"),unknown:wording("未分類","Other","その他")
+    }[trailClass(d)];
+  }
   class Mountain extends HTMLElement {
     disconnectedCallback(){
       clearInterval(this.timer);
       cancelAnimationFrame(this.pending);
       this.observer?.disconnect();
       this.wind?.dispose();
+      this.cleanup?.();
     }
     async connectedCallback() {
       const id=this.dataset.id, copy=labels[state.lang], e=t("elevation");
       const {days,resort}=elevationCache.get(id)||{};
       const levels=this.dataset.heights.split(",").map(Number);
       if(!days)return;
-      const hours=hourlyFrames(days,Number(this.dataset.start)||Date.now());
+      const now=()=>Number(this.dataset.start)||Date.now();
+      let hours=hourlyFrames(days,now());
       this.innerHTML=`<span class="mt-status">${copy.loading}</span>`;
       let mesh;
       try { mesh=buildMesh(await loadTerrain(id)); }
@@ -357,6 +378,15 @@
           <button type="button" class="mt-wind"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M3 16h11a3 3 0 1 1-3 3"/></svg>Windy</button>
           <span></span>
         </div>
+        <div class="mt-layers">
+          <div class="mt-fields">
+            <button data-field="snow">${wording("降雪","Snow","降雪")}</button>
+            <button data-field="high">${wording("氣溫","Temp","気温")}</button>
+            <button data-field="speed">${wording("風速","Wind","風速")}</button>
+          </div>
+          <button class="mt-level-toggle" aria-pressed="true">${wording("海拔","Levels","標高")}</button>
+          <button class="mt-expand"></button>
+        </div>
         <div class="mt-view">
           <canvas tabindex="0" aria-label="${copy.title} · ${copy.help}"></canvas>
           <canvas class="mt-flow" aria-hidden="true"></canvas>
@@ -366,7 +396,7 @@
             <button class="mt-reset" aria-label="${copy.zoom}">↺</button>
           </div>
           <div class="mt-scale">${[2,1,0].map(k=>`<div class="mt-level" style="--band:${["#75ead6","#89d5ff","#e5efff"][k]}">
-            <b>${e.levels[k]}<i></i></b> <small>${fmtElev(levels[k])}</small><strong></strong><span></span><span></span>
+            <b>${e.levels[k]}<i></i></b> <small>${fmtElev(levels[k])}</small><strong></strong><span></span><span></span><em></em>
           </div>`).join("")}</div>
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
@@ -384,11 +414,13 @@
           <div class="mt-days"></div>
           <div class="mt-key">${wording("時間軸圖示為山腰天氣","Timeline icons show mid-mountain weather","時間軸のアイコンは中腹の天気")}</div>
         </div>
+        <div class="mt-plan"></div>
         <div class="mt-matrix"></div>
         <div class="mt-options" ${lines.length?"":"hidden"}>
           <button class="mt-trails" aria-pressed="true">${copy.trails}</button>
           <select aria-label="${copy.trails}"></select>
         </div>
+        <div class="mt-grade" ${lines.length?"":"hidden"}>${["easy","intermediate","advanced",null].map(d=>`<span><i style="background:${trailColors[trailClass(d)]}"></i>${trailName(d)}</span>`).join("")}</div>
         <div class="mt-description"><strong></strong><span></span> ${copy.caveat}</div>
         <div class="mt-thresholds">
           <b data-wind="watch">${windAlertText('watch')} ≥ ${state.unit==='metric'?'30 km/h':'18.6 mph'}</b>
@@ -401,8 +433,8 @@
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span>
         </div>`;
       const $=s=>this.querySelector(s);
-      const canvas=$("canvas"), picker=$("select"), slider=$(".mt-slider");
-      const view={...initial,canvas,needle:$(".mt-compass i"),hits:[],showLines:true,selected:-1,
+      const canvas=$("canvas"), picker=$(".mt-options select"), slider=$(".mt-slider");
+      const view={...initial,field:"snow",canvas,needle:$(".mt-compass i"),hits:[],showLines:true,selected:-1,
         labels:[...this.querySelectorAll(".mt-level")].reverse()};
       view.wind=this.wind=attachWind(view,mesh,levels,$(".mt-flow"));
       $(".mt-head strong").textContent=getResortTitle(resort);
@@ -410,7 +442,7 @@
       picker.add(new Option(combined?copy.shared:copy.all,"-1"));
       lines.forEach((line,i)=>{
         const name=line.name || copy.unnamed;
-        picker.add(new Option(`${i+1}. ${name} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i));
+        picker.add(new Option(`${i+1}. ${name} · ${trailName(line.difficulty)} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i));
       });
       let frames=days, index=clamp(Number(this.dataset.index)||0,0,6);
       const draw=(fast=false)=>{
@@ -441,6 +473,7 @@
         msg.textContent=copy.estimate+" "+range(along("snow"),fmtSnowfall)+"\n"+
           (frames===hours?t("snowTemp"):t("planTemp"))+" "+temps.join(" / ")+"\n";
       }
+      let following=true;
       const update=()=>{
         const f=frames[index], hourly=frames===hours;
         const stamp=f.date.slice(5).replace("-","/").replace("T"," ")+(hourly?"":" "+getDowLabel(parseDateInfo(f.date)));
@@ -448,13 +481,20 @@
         slider.max=frames.length-1;slider.value=index;slider.setAttribute("aria-valuetext",stamp+" JST");
         view.labels.forEach((el,k)=>{
           const v=f.values[k], [temp,phase]=el.querySelectorAll("span");
-          el.querySelector("strong").textContent=fmtSnowfall(v.snow);
-          temp.textContent=hourly?fmtTemp(v.high):[fmtTemp(v.high),fmtTemp(v.low)].join(" / ");
+          const snow=fmtSnowfall(v.snow);
+          el.querySelector("em").textContent=(hourly?"":"09h · ")+qualityText(v.quality);
+          el.classList.toggle("mt-risk",["ice","rain","mixed"].includes(v.quality));
+          const temperature=hourly?fmtTemp(v.high):[fmtTemp(v.high),fmtTemp(v.low)].join(" / ");
           el.querySelector("i").innerHTML=weatherIcon(v);
           const risk=windAlert(v.speed);
-          phase.dataset.wind=risk;
-          phase.textContent=(risk?'⚠︎ ':'')+windText(v);
-          phase.setAttribute('aria-label',windAlertText(risk)+' '+windText(v));
+          phase.dataset.wind=view.field==="speed"?"":risk;
+          el.querySelector("strong").dataset.wind=view.field==="speed"?risk:"";
+          const [main,second,third]=view.field==="high"?[fmtTemp(v.high),snow,windText(v)]:
+            view.field==="speed"?[windText(v),temperature,snow]:[snow,temperature,windText(v)];
+          el.querySelector("strong").textContent=main;
+          temp.textContent=second;
+          phase.textContent=(risk&&view.field!=="speed"?'⚠︎ ':'')+third;
+          phase.setAttribute("aria-label",phase.textContent);
         });
         const available=f.values.map(v=>Number.isFinite(v.speed));
         view.windBlocked=!available[1] || (!available[0] && !available[2]);
@@ -466,8 +506,17 @@
         const missing=e.levels.filter((_,i)=>!available[i]).join(' / ');
         const source=wording('山頂・山腰為高空風估算，山腳為近地風','Summit & mid: winds aloft · Base: 10 m wind','山頂・中腹は上空の推定風、山麓は地上10m風');
         $(".mt-wind-note").textContent=source+(missing?' · '+missing+wording(' 缺資料',' unavailable',' 欠測'):'');
+        const day=days.find(d=>f.date.startsWith(d.date));
+        const plan=$(".mt-plan");
+        const nextDay=days[days.indexOf(day)+1];
+        const target=hourly && Number(f.date.slice(11,13))>=16 && nextDay?nextDay:day;
+        const planKey=target.date+":"+Math.floor(now()/60000);
+        if(plan.dataset.key!==planKey){
+          plan.dataset.key=planKey;
+          plan.innerHTML=planningCard(target,resort,now(),hours);
+        }
         this.dispatchEvent(new CustomEvent("mountain-time",{bubbles:true,
-          detail:{date:f.date.slice(0,10),stamp:f.date,hourly}}));
+          detail:{date:f.date.slice(0,10),stamp:f.date,hourly,following}}));
         $(".mt-info span").textContent=e.freezing+" "+(f.freezing?[...new Set(f.freezing.map(fmtElev))].join(" – "):"—");
         $(".mt-info b").hidden=!f.split;
         for(const button of $(".mt-days").children){
@@ -480,19 +529,29 @@
         clearInterval(this.timer);this.timer=null;$(".mt-play").textContent=t("animPlay");
       };
       const step=next=>{index=(next+frames.length)%frames.length;update();};
-      const period=next=>{
-        pause();frames=next;
-        $(".mt-day").setAttribute("aria-pressed",frames===days);
-        $(".mt-hour").setAttribute("aria-pressed",frames===hours);
-        const hourly=frames===hours, {stops,ramp}=snowScale(hourly);
-        $(".mt-legend span").textContent=(hourly?copy.hourly:copy.bands)+(state.unit==="imperial"?" (in)":" (cm)");
+      function legend(){
+        const hourly=frames===hours, {stops,ramp}=snowScale(hourly,view.field);
+        const imperial=state.unit==="imperial";
+        $(".mt-legend span").textContent=view.field==="speed"?
+          (hourly?wording("風速","Wind","風速"):wording("峰值時段風速","Wind at peak hour","ピーク時の風"))+(imperial?" (mph)":" (km/h)"):
+          view.field==="high"?(hourly?wording("氣溫","Temp","気温"):wording("最高氣溫","High","最高気温"))+(imperial?" (°F)":" (°C)"):
+          (hourly?copy.hourly:copy.bands)+(imperial?" (in)":" (cm)");
+        for(const btn of $(".mt-fields").children)btn.setAttribute("aria-pressed",btn.dataset.field===view.field);
         const key=$(".mt-legend div");
         key.style.backgroundImage="linear-gradient(to right,"+ramp.map(rgb=>"rgb("+rgb+")").join(",")+")";
         key.replaceChildren(...stops.map((v,i)=>{
           const label=document.createElement("small");
-          label.textContent=Number(fmtSnow(v,false))+(i===stops.length-1?"+":"");
+          const number=view.field==="speed"?Math.round(imperial?v/1.609344:v):
+            view.field==="high"?Math.round(imperial?v*1.8+32:v):Number(fmtSnow(v,false));
+          label.textContent=number+(i===stops.length-1?"+":"");
           return label;
         }));
+      }
+      const period=next=>{
+        pause();frames=next;
+        $(".mt-day").setAttribute("aria-pressed",frames===days);
+        $(".mt-hour").setAttribute("aria-pressed",frames===hours);
+        legend();
         $(".mt-days").replaceChildren();
         frames.forEach((f,i)=>{
           if(frames===hours&&i%12!==0)return;
@@ -577,20 +636,79 @@
         ev.preventDefault();ev.stopPropagation();
         rotate(ev.key==="ArrowLeft"?-.2:ev.key==="ArrowRight" ? .2 : 0,ev.key==="ArrowUp" ? .1 : ev.key==="ArrowDown" ? -.1 : 0);draw();
       };
-      this.showDate=date=>{
-        const i=days.findIndex(d=>d.date===date);
+      $(".mt-fields").onclick=event=>{
+        const field=event.target.dataset.field;
+        if(!field)return;
+        view.field=field;legend();
+        following=true;update();following=false;
+      };
+      $(".mt-level-toggle").onclick=()=>{
+        const scale=$(".mt-scale");
+        scale.hidden=!scale.hidden;
+        $(".mt-level-toggle").setAttribute("aria-pressed",!scale.hidden);
+        draw();
+      };
+      this.setupScreen();
+      this.showDate=(date,fromMap=false)=>{
+        if(date.includes("T")&&hours[0]?.date!==hourlyFrames(days,now())[0]?.date){
+          const fresh=hourlyFrames(days,now());
+          if(fresh.some(h=>h.date===date))hours=fresh;
+        }
+        const list=date.includes("T")?hours:days;
+        const i=list.findIndex(d=>d.date===date);
         if(i<0)return false;
-        index=i;period(days);return true;
+        following=fromMap;
+        if(frames===list){pause();step(i);}else{index=i;period(list);}
+        following=false;
+        return true;
+      };
+      $(".mt-plan").onclick=event=>{
+        const stamp=event.target.closest("[data-ski-time]")?.dataset.skiTime;
+        if(stamp&&this.showDate(stamp))$(".mt-view").scrollIntoView({block:"center"});
       };
       this.pauseTimeline=pause;
       this.observer=new ResizeObserver(()=>draw());
       this.observer.observe(canvas);
       // Matrix and daily table selections carry a date only. Fresh views start at +1h.
       const dailySelection=days.some(day=>day.date===state.elevationStamp);
+      if(dailySelection)index=days.findIndex(day=>day.date===state.elevationStamp);
       if(hours.length && !dailySelection){
         index=Math.max(0,hours.findIndex(h=>h.date===state.elevationStamp));
         period(hours);
       }else period(days);
+      following=false;
+    }
+
+    setupScreen(){
+      const btn=this.querySelector(".mt-expand");
+      const show=on=>{
+        this.classList.toggle("mt-full",on);
+        btn.setAttribute("aria-pressed",on);
+        btn.textContent=on?wording("退出","Exit","戻る"):wording("全螢幕","Full","全画面");
+      };
+      const close=()=>{
+        if(document.fullscreenElement===this)document.exitFullscreen().catch(()=>{});
+        show(false);
+      };
+      const change=()=>show(document.fullscreenElement===this);
+      const escape=event=>{
+        if(this.classList.contains("mt-full")&&event.key==="Escape"){
+          event.stopPropagation();close();
+        }
+      };
+      // iPhone Safari can lack fullscreen for non-video elements.
+      btn.onclick=()=>{
+        if(this.classList.contains("mt-full"))return close();
+        show(true);
+        if(document.fullscreenEnabled)this.requestFullscreen().catch(()=>{});
+      };
+      document.addEventListener("fullscreenchange",change);
+      document.addEventListener("keydown",escape,true);
+      this.cleanup=()=>{
+        document.removeEventListener("fullscreenchange",change);
+        document.removeEventListener("keydown",escape,true);
+      };
+      show(false);
     }
   }
   customElements.define("snow-mountain",Mountain);

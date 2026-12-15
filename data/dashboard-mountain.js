@@ -65,16 +65,74 @@ const dashboardMountain = (() => {
       </span><strong>${snow} ›</strong></button>`;
   }
 
+  let lastFrame=null;
+  const syncNote=byId("mountain-sync");
+  function mapTime(stamp){
+    if(stamp===lastFrame)return;
+    lastFrame=stamp;
+    syncNote.hidden=true;
+    if(!stamp)return;
+    if(stamp.slice(0,10)<japanDate()||stamp.slice(0,10)>japanDate(6)){
+      syncNote.hidden=!state.selectedId;
+      syncNote.textContent=wording("所選日期超出 3D 的 7 天預報範圍，保留原時段。",
+        "Outside the 7-day 3D forecast. The previous time is shown.",
+        "3Dの7日間予報の範囲外です。元の時間を表示しています。");
+      return;
+    }
+    if(state.elevationStamp===stamp)return;
+    state.elevationStamp=stamp;
+    map.querySelector("snow-mountain")?.showDate?.(stamp,true);
+    highlightDate();
+  }
+
   function highlightDate(){
     const date=state.elevationStamp?.slice(0,10);
+    const header=byId("day-subheader-row");
+    if(header.dataset.currentDay!==(date||"")){
+      header.dataset.currentDay=date||"";
+      document.querySelectorAll("[data-matrix-date]").forEach(cell=>{
+        cell.classList.toggle("matrix-focus",cell.dataset.matrixDate===date);
+      });
+    }
     table.querySelectorAll("tbody[data-date]").forEach(row=>{
       row.classList.toggle("selected-day",row.dataset.date===date);
     });
   }
 
+  let period="snow";
+  function addSnowPeriods(panel,days){
+    const controls=document.createElement("div");
+    controls.className="snow-periods";
+    const note=document.createElement("p");
+    const periods=snowPeriods();
+    for(const [key,label] of Object.entries(periods)){
+      const button=document.createElement("button");
+      button.type="button";
+      button.dataset.period=key;
+      button.innerHTML=`${label}<small>${periodTimes[key]}</small>`;
+      button.onclick=()=>{period=key;refresh();};
+      controls.append(button);
+    }
+    function refresh(){
+      for(const btn of controls.children)btn.setAttribute("aria-pressed",btn.dataset.period===period);
+      note.hidden=period==="snow";
+      note.textContent=(period==="night"?wording("前一天 16:00 至當天 08:00。","16:00 previous day to 08:00. ","前日16時～当日8時。"):"")+
+        wording("僅切換降雪量，其他資料為全日預報。","Only snowfall changes. Other fields remain daily.","降雪量のみ切替。他は日別です。");
+      panel.querySelectorAll("tbody[data-date]").forEach((row,i)=>{
+        row.querySelectorAll("td .elev-values strong").forEach((cell,j)=>{
+          const cm=days[i].values[2-j][period];
+          cell.textContent=skiAmount(cm);
+          cell.dataset.grade=period==="snow"?snowGrade(cm,"day")??"":"";
+        });
+      });
+    }
+    panel.querySelector("table").before(controls,note);
+    refresh();
+  }
+
   function draw(target,r,part){
     const entry=elevationCache.get(r.id);
-    const key=[r.id,state.lang,state.unit,entry?.started,entry?.status].join("|");
+    const key=[r.id,state.lang,state.unit,openingStatus(r.id),entry?.started,entry?.status].join("|");
     if(target.dataset.key===key)return;
     target.dataset.key=key;
     target.innerHTML=elevationPanel(r,part);
@@ -94,6 +152,7 @@ const dashboardMountain = (() => {
         "Snow and temperature use Best Match. Summit and mid winds are GFS estimates aloft. Base uses 10 m wind. Tap a date for the 3D map.",
         "降雪・気温はBest Match。山頂と中腹はGFS上空風の推定値、山麓は地上10m風です。日付を選ぶと3D地図に移動します。");
       table.querySelector(".elev-panel table").before(note);
+      addSnowPeriods(table.querySelector(".elev-panel"),entry.days);
     }
   }
 
@@ -101,7 +160,7 @@ const dashboardMountain = (() => {
     const r=selected();
     if(currentId!==(r?.id||null)){
       currentId=r?.id||null;
-      state.elevationStamp=null;
+      if(!currentId)syncNote.hidden=true;
       map.replaceChildren();
       table.replaceChildren();
       delete map.dataset.key;
@@ -155,7 +214,8 @@ const dashboardMountain = (() => {
     state.view="explorer";
     syncViewTabs();
     renderDetailPanels();
-    map.querySelector("snow-mountain")?.showDate?.(date);
+    map.querySelector("snow-mountain")?.showDate?.(date,true);
+    followMountainTime(date);
     scroll(card);
   }
 
@@ -169,6 +229,10 @@ const dashboardMountain = (() => {
   map.addEventListener("mountain-time",event=>{
     if(event.target.dataset.id!==state.selectedId)return;
     state.elevationStamp=event.detail.stamp;
+    if(!event.detail.following){
+      syncNote.hidden=true;
+      followMountainTime(event.detail.stamp);
+    }
     syncMatrixLink(selected());
     highlightDate();
   });
@@ -187,7 +251,7 @@ const dashboardMountain = (() => {
       }
     });
   }
-  return {render,openElevation,rowControl};
+  return {render,openElevation,rowControl,mapTime,highlightDate};
 })();
 
 function onElevationLoaded(){

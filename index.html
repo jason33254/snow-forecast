@@ -10,8 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <link rel="stylesheet" href="data/mountain.css" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css" />
+  <link rel="stylesheet" href="data/mountain.css?v=6" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=6" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -3389,6 +3389,7 @@
             <select id="mountain-resorts" class="pref-select" aria-labelledby="mountain-title"></select>
             <button type="button" class="icon-btn" id="mountain-details"></button>
           </div>
+          <div id="mountain-sync" role="status" hidden></div>
           <div id="mountain-view"></div>
         </section>
         </div>
@@ -3399,6 +3400,10 @@
           <div class="card-header">
             <h2 class="card-title" data-i18n="tabPoster"></h2>
             <span id="home-period" class="trip-muted"></span>
+          </div>
+          <div class="night-tools">
+            <button type="button" class="filter-pill" id="home-night" aria-pressed="false"></button>
+            <select class="pref-select night-day" hidden></select>
           </div>
           <div id="home-top"></div>
         </section>
@@ -3557,6 +3562,7 @@
       <div class="poster-controls">
         <div class="pill-strip thin-scroll" id="poster-mode-buttons">
           <button type="button" data-mode="day" class="filter-pill hidden"></button>
+          <button type="button" data-mode="night" class="filter-pill"></button>
           <button type="button" data-mode="weekday" class="filter-pill active" data-i18n="posterWeekday">Weekday Powder (Mon–Fri)</button>
           <button type="button" data-mode="7day" class="filter-pill" data-i18n="poster7d">7-Day Forecast</button>
           <button type="button" data-mode="past72" class="filter-pill" data-i18n="posterPast72">Past 72h Actuals</button>
@@ -3572,6 +3578,7 @@
         </div>
       </div>
 
+      <div class="night-tools" id="poster-night" hidden><select class="pref-select night-day"></select></div>
       <div class="poster-card">
         <svg id="poster-bg-map" viewBox="0 0 600 540" class="poster-bg-svg" aria-hidden="true"></svg>
 
@@ -3711,9 +3718,10 @@
 
   <script src="data/weather.js"></script>
   <script src="data/pressure-wind.js"></script>
-  <script src="data/elevation.js"></script>
-  <script src="data/mountain.js"></script>
-  <script src="data/dashboard-mountain.js"></script>
+  <script src="data/ski-forecast.js?v=6"></script>
+  <script src="data/elevation.js?v=6"></script>
+  <script src="data/mountain.js?v=6"></script>
+  <script src="data/dashboard-mountain.js?v=6"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -7157,6 +7165,7 @@
     const MAP_HOURS = 72;
     let mapHours = null;
     let hourlyRequest = null;
+    let requestedHour = null;
     let hourlyTimer;
     const mapFrameCount = () => mapHours ? MAP_HOURS : state.allDates.length || 1;
     const hourLabel = idx => mapHours.times[idx].slice(5).replace("-", "/").replace("T", " ");
@@ -7195,6 +7204,7 @@
     const hourNote = document.getElementById("map-hour-note");
     function clearMapHours() {
       clearTimeout(hourlyTimer);
+      requestedHour = null;
       hourlyRequest?.abort();
       hourlyRequest = null;
       hourlyButton.disabled = false;
@@ -7237,15 +7247,40 @@
       hourlyRequest = null;
       hourlyButton.disabled = false;
       if (!hours) {
+        requestedHour=null;
         if (rollover) setMapInterval(null);
         hourNote.textContent = t("hourError");
         return;
       }
       const resume = state.mapAnim.playing;
       const offset = rollover && mapHours ? Math.max(0,(hours.end-mapHours.end)/HOUR_MS) : 0;
-      const index = rollover ? Math.max(0,getMapAnimFrameIdx()-offset) : 0;
+      const index = requestedHour ? hours.times.indexOf(requestedHour) :
+        rollover ? Math.max(0,getMapAnimFrameIdx()-offset) : 0;
+      requestedHour=null;
+      if(index<0){hourNote.textContent=t("hourError");return;}
       setMapInterval(hours,index);
       if (resume) startMapAnim();
+    }
+    // Cross-view selection is by exact JST timestamp, never by array offset.
+    function followMountainTime(stamp) {
+      const hourly=stamp.includes("T");
+      pauseMapAnim();
+      if(hourly && !mapHours){
+        requestedHour=stamp;
+        loadMapHours();
+        return;
+      }
+      const index=(hourly?mapHours.times:state.allDates).indexOf(stamp);
+      if(index<0)return;
+      if(!hourly && (mapHours||hourlyRequest))return setMapInterval(null,index);
+      if(state.mapAnim.active && getMapAnimFrameIdx()===index){
+        renderMapAnimControls();
+        return;
+      }
+      state.mapAnim.active=true;
+      state.mapAnim.frameFloat=state.mapAnim.frameIdx=index;
+      markWindyDirty(true);
+      renderJapanMap(false);
     }
     hourlyButton.onclick = () => loadMapHours();
     document.getElementById("map-days").onclick = () => setMapInterval(null);
@@ -8105,6 +8140,8 @@
       const mode = state.mapAnim.mode || "daily";
       const spd = MAP_ANIM_SPEEDS[state.mapAnim.speedIdx] || MAP_ANIM_SPEEDS[1];
 
+      dashboardMountain.mapTime(isActive ? (mapHours?mapHours.times[idx]:state.allDates[idx]) :
+        isSingleDay()?state.allDates[state.dayIndex]:null);
       bar.classList.toggle("hourly", !!mapHours);
       const period = t(mapHours ? "mapHours" : "mapDays");
       for (const el of [bar, sparkEl, slider]) el.setAttribute("aria-label", period);
@@ -10330,7 +10367,7 @@
           const isPastCol = isPastMode || (isCombined && i < pDays);
           const dividerCls = (isCombined && i === pDays) ? "today-divider" : "";
           return `
-            <th class="center num ${dividerCls}" style="padding:5px 4px; opacity:${isIn ? 1 : 0.36};">
+            <th data-matrix-date="${d}" class="center num ${dividerCls}" style="padding:5px 4px; opacity:${isIn ? 1 : 0.36};">
               <div style="color:${isPastCol ? "var(--past)" : "var(--text)"};">${info.short}</div>
               <div style="font-size:10px; font-weight:500;">${getDowLabel(info)}</div>
             </th>
@@ -10398,7 +10435,7 @@
               const ringCls = isPeak ? (isPastCol ? "peak-ring-past" : "peak-ring") : "";
               const grade = snowGrade(cm,"day");
               return `
-                <td class="center ${dividerCls}" style="padding:5px 3px;">
+                <td data-matrix-date="${activeDates[dayIdx]}" class="center ${dividerCls}" style="padding:5px 3px;">
                   <span data-grade="${grade}" title="${grade ? t("snowGrades")[grade] : ""}" class="snow-cell ${inWin ? "" : "dim"} ${ringCls}" style="background:${snowCellBg(cm, isPastCol)};">
                     ${cm > 0 ? fmtSnow(cm, false) : `<span style="color:var(--text-muted); opacity:0.45;">–</span>`}
                   </span>
@@ -10413,6 +10450,8 @@
         `;
       }).join("");
 
+      delete document.getElementById("day-subheader-row").dataset.currentDay;
+      dashboardMountain.highlightDate();
       document.querySelectorAll("#resort-tbody tr[data-resort-id]").forEach(tr => {
         tr.addEventListener("click", event => {
           const rid = tr.getAttribute("data-resort-id");
@@ -10420,6 +10459,8 @@
             dashboardMountain.openElevation(rid);
             return;
           }
+          const day=event.target.closest("[data-matrix-date]")?.dataset.matrixDate;
+          if(day && day>=japanDate() && day<=japanDate(6))followMountainTime(day);
           state.matrixScrollY = window.scrollY || 0;
           state.view = "explorer";
           syncViewTabs();
@@ -10452,6 +10493,82 @@
     // =========================================================================
     // 11. RENDER TOP 10 POWDER RANKING CARD VIEW
     // =========================================================================
+    // One shared Best Match snapshot for the entire overnight ranking.
+    const nightRank={home:false,day:null,loading:false,failed:false,snapshot:null,totals:new Map()};
+    const nightLabel=()=>"☾ "+snowPeriods().night;
+    function updateNights(data){
+      const indices=new Map(data.time.map((stamp,i)=>[stamp,i]));
+      const dates=[...new Set(data.time.map(s=>s.slice(0,10)))].filter(day=>
+        Date.parse(day+"T08:00+09:00")>Date.now() &&
+        skiForecast.total(day,"night",s=>indices.has(s)?0:null)!==null);
+      nightRank.snapshot=data;
+      nightRank.days=dates;
+      if(!dates.includes(nightRank.day))nightRank.day=dates[0];
+      nightRank.totals.clear();
+      if(!nightRank.day)return;
+      clearTimeout(nightRank.expiry);
+      nightRank.expiry=setTimeout(()=>{
+        if(nightRank.home||state.posterMode==="night")loadNights();
+      },Date.parse(nightRank.day+"T08:00+09:00")-Date.now()+100);
+      for(const [id,row] of Object.entries(data.resorts)){
+        const cm=skiForecast.total(nightRank.day,"night",s=>row.snowfall?.[indices.get(s)]);
+        if(cm!==null)nightRank.totals.set(id,cm);
+      }
+    }
+    async function loadNights(){
+      if(nightRank.loading)return;
+      if(nightRank.snapshot && nightRank.snapshotDay===japanDate() && nightRank.day &&
+        Date.parse(nightRank.day+"T08:00+09:00")>Date.now())return;
+      nightRank.loading=true;
+      nightRank.failed=false;
+      const request=new AbortController();
+      const timer=setTimeout(()=>request.abort(),15000);
+      try{
+        const res=await fetch("data/windy_hourly.json",{cache:"no-cache",signal:request.signal});
+        if(!res.ok)throw new Error(res.status);
+        updateNights(await res.json());
+        nightRank.snapshotDay=japanDate();
+        nightRank.failed=!nightRank.totals.size;
+      }catch(error){
+        nightRank.failed=true;
+        nightRank.snapshot=null;
+        nightRank.totals.clear();
+        console.warn("Overnight forecast unavailable",error);
+      }finally{
+        clearTimeout(timer);
+        nightRank.loading=false;
+        renderHomeRanking();renderPosterCard();
+      }
+    }
+    function nightTop(pool){
+      return pool.filter(r=>nightRank.totals.has(r.id))
+        .sort((a,b)=>nightRank.totals.get(b.id)-nightRank.totals.get(a.id)).slice(0,10);
+    }
+    function nightInfo(){
+      if(nightRank.loading)return t("hourLoading");
+      if(nightRank.failed||!nightRank.day)return wording("夜間資料不足，請稍後再試","Overnight data unavailable. Try again later.","夜間のデータが不足しています");
+      const previous=new Date(Date.parse(nightRank.day+"T00:00Z")-86400000).toISOString().slice(5,10).replace("-","/");
+      return previous+" 16:00 – "+parseDateInfo(nightRank.day).short+
+        " 08:00 JST · Best Match · "+t("hourUpdated")+" "+nightRank.snapshot.generated_at.slice(5,16).replace("T"," ");
+    }
+    function nightPicker(select,visible){
+      select.hidden=!visible||!nightRank.totals.size;
+      select.setAttribute("aria-label",nightLabel());
+      if(select.hidden)return;
+      select.replaceChildren(...nightRank.days.map(d=>new Option(parseDateInfo(d).short+" 08:00",d)));
+      select.value=nightRank.day;
+      select.onchange=()=>{
+        nightRank.day=select.value;
+        updateNights(nightRank.snapshot);
+        renderHomeRanking();renderPosterCard();
+      };
+    }
+    document.getElementById("home-night").onclick=()=>{
+      nightRank.home=!nightRank.home;
+      if(nightRank.home)loadNights();
+      renderHomeRanking();
+    };
+
     function getPosterData() {
       const mode = state.posterMode;
       const list = [...state.resorts];
@@ -10464,6 +10581,11 @@
       const wkEnd = parseDateInfo(wkDates[wkDates.length - 1] || fcstD[fcstD.length - 1]);
 
       let kicker, title, subtitle, badge, valHeader;
+      if(mode==="night")return {
+        top10:nightTop(list),kicker:"Open-Meteo · Best Match",
+        title:t("tabPoster")+" · "+snowPeriods().night,subtitle:nightInfo(),
+        badge:nightRank.day||"—",valHeader:snowPeriods().night
+      };
       if (mode === "day") {
         list.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
         kicker = getSourceShort(state.weatherSource);
@@ -10514,6 +10636,13 @@
 
     function renderPosterCard() {
       const { top10, kicker, title, subtitle, badge, valHeader } = getPosterData();
+      const overnight=state.posterMode==="night";
+      document.querySelector('[data-mode="night"]').textContent=nightLabel();
+      document.getElementById("poster-night").hidden=!overnight||!nightRank.totals.size;
+      nightPicker(document.querySelector("#poster-night select"),overnight);
+      document.querySelector('.poster-table [data-i18n="colPeak"]').textContent=overnight?t("elevation").date:t("colPeak");
+      document.querySelector(".poster-table").classList.toggle("night-poster",overnight);
+      document.getElementById("btn-copy-ranking").disabled=!top10.length;
       document.getElementById("poster-kicker").textContent = kicker;
       document.getElementById("poster-title").textContent = title;
       document.getElementById("poster-subtitle").textContent = subtitle;
@@ -10533,13 +10662,13 @@
       document.getElementById("poster-tbody").innerHTML = top10.map((r, i) => {
         const rank = i + 1;
         const rankCls = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "rank-other";
-        const peak = mode === "day" ? { date: getActiveDates()[0] } : mode === "weekday"
+        const peak = mode==="night"?{date:nightRank.day}:mode === "day" ? { date: getActiveDates()[0] } : mode === "weekday"
           ? getForecastWeekdayPeak(r)
           : mode === "past72"
           ? { date: r.past_peak_date, cm: r.past_peak_cm }
           : { date: r.peak_day_date, cm: r.peak_day_cm };
         const pInfo = parseDateInfo(peak.date);
-        const val = mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
+        const val = mode==="night"?fmtSnow(nightRank.totals.get(r.id)):mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
           : mode === "7day" ? fmtSnow(r.total_7d_cm)
           : mode === "past72" ? fmtSnow(r.past_72h_cm)
           : mode === "peak" ? fmtSnow(r.peak_day_cm)
@@ -10571,6 +10700,10 @@
           state.selectedId = rid;
           syncViewTabs();
           if (r) selectPrefecture(r.pref, false);
+          if(mode==="night"){
+            followMountainTime(nightRank.day);
+            document.getElementById("mountain-card").scrollIntoView({block:"start"});
+          }
         });
       });
     }
@@ -11716,19 +11849,30 @@
       const list = document.getElementById("home-top");
       const scope = getActiveMapScope();
       const pool = scope ? scope.resorts : state.resorts;
-      const top = [...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a)).slice(0, 10);
-      document.getElementById("home-period").textContent =
+      const night=nightRank.home;
+      const tab=document.getElementById("home-night");
+      tab.textContent=nightLabel();
+      tab.setAttribute("aria-pressed",String(night));
+      tab.classList.toggle("active",night);
+      nightPicker(document.querySelector("#home-ranking .night-day"),night);
+      const top = night?nightTop(pool):[...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a)).slice(0, 10);
+      document.getElementById("home-period").textContent = night?nightInfo():
         [scope?.labelDisplay, getWindowTitleShort(), getSourceShort(state.weatherSource)].filter(Boolean).join(" · ");
       list.replaceChildren();
       top.forEach((resort, index) => {
         const line = resortLine(resort);
+        if(night){
+          line.querySelector(".trip-name small").textContent=getPrefName(resort.pref,resort.pref_ja)+" · "+
+            fmtElev(resort.forecast_elev_m)+" · "+fmtSnow(nightRank.totals.get(resort.id));
+          line.querySelector(".trip-name").dataset.night=nightRank.day;
+        }
         const rank = document.createElement("span");
         rank.className = "rank-badge rank-" + (index < 3 ? index + 1 : "other");
         rank.textContent = index + 1;
         line.prepend(rank);
         list.append(line);
       });
-      if (!top.length) list.textContent = emptyOpeningMessage();
+      if (!top.length) list.textContent = night && pool.length ? t("noForecast") : emptyOpeningMessage();
     }
 
     function renderQuickSearch() {
@@ -12373,6 +12517,7 @@
         const r = state.allResorts.find(item => item.id === visit);
         state.selectedId = visit;
         selectPrefecture(r.pref, false);
+        if(button.dataset.night)followMountainTime(button.dataset.night);
         selectResort(visit, true);
       } else if (view) {
         document.getElementById("tab-" + view).click();
@@ -12609,6 +12754,7 @@
     document.querySelectorAll("#poster-mode-buttons button").forEach(btn => {
       btn.addEventListener("click", () => {
         state.posterMode = btn.getAttribute("data-mode");
+        if(state.posterMode==="night")loadNights();
         renderPosterCard();
       });
     });
@@ -12619,7 +12765,7 @@
       const lines = [
         title, subtitle, "",
         ...top10.map((r, i) => {
-          const val = mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
+          const val = mode==="night"?fmtSnow(nightRank.totals.get(r.id)):mode === "day" ? fmtSnow(getWindowSnow(r)) : mode === "weekday" ? fmtSnow(getForecastWeekdaySnow(r))
             : mode === "7day" ? fmtSnow(r.total_7d_cm)
             : mode === "past72" ? fmtSnow(r.past_72h_cm)
             : mode === "peak" ? fmtSnow(r.peak_day_cm)

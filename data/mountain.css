@@ -96,7 +96,7 @@ snow-mountain, [data-theme=dark] {--flake:#8de7ff}
 .mt-level i {font-style:normal}
 .mt-level b {display:flex;align-items:center;justify-content:space-between;gap:3px}
 .mt-level {min-width:76px}
-.mt-level span:last-child {color:#93e8fb}
+.mt-level span[data-wind] {color:#93e8fb}
 .elev-phase .wx-icon {width:18px;height:18px}
 .elev-panel tbody {cursor:pointer}
 .elev-panel tbody.selected-day tr:first-child {background:var(--accent-soft)}
@@ -126,9 +126,9 @@ snow-mountain, [data-theme=dark] {--flake:#8de7ff}
 .mt-wind-note {background:#14324b;color:#d3eeff}
 .mt-thresholds {border-top:1px solid var(--edge);padding:7px}
 .mt-thresholds b {display:inline-block;margin:0 6px 3px}
-.mt-level [data-wind="watch"]:last-child,.mt-thresholds [data-wind="watch"] {color:#ffdb89}
-.mt-level [data-wind="high"]:last-child,.mt-thresholds [data-wind="high"] {color:#ff9e93}
-.mt-level [data-wind]:last-child {font-weight:650;line-height:1.45}
+.mt-level [data-wind="watch"],.mt-thresholds [data-wind="watch"] {color:#ffdb89}
+.mt-level [data-wind="high"],.mt-thresholds [data-wind="high"] {color:#ff9e93}
+.mt-level [data-wind] {font-weight:650;line-height:1.45}
 .mt-wind:disabled {opacity:.55}
 .elev-max {display:block;font-size:11px;font-weight:650;border-top:1px solid var(--border-strong);margin:4px 2px 0;padding-top:3px}
 .elev-max[data-wind="watch"] {color:var(--peak)}
@@ -140,3 +140,100 @@ snow-mountain, [data-theme=dark] {--flake:#8de7ff}
   .mt-buttons button, .mt-clock button {min-width:40px}
   .mt-slider {height:32px}
 }
+
+.mt-layers,.mt-fields,.mt-grade,.ski-heading,.ski-slot>div {display:flex;align-items:center;gap:5px}
+.mt-layers {padding:0 10px 7px}
+.mt-fields {margin-right:auto}
+.mt-layers button {padding-inline:8px}
+.mt-expand {border-color:var(--ice);color:var(--ice)}
+.mt-grade {padding:0 10px 4px;gap:6px 14px;flex-wrap:wrap;font-size:11px}
+.mt-grade i {display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #ffffff75;margin-right:4px}
+.mt-level em {display:block;font-weight:600;font-style:normal;font-size:10px;color:#c5ebff}
+.mt-level.mt-risk em {color:#ffce8c}
+.mt-level strong {font-size:15px}
+.mt-view {min-height:390px}
+.mt-plan {margin:10px;padding:10px 12px;background:#112b43;border-radius:12px;border:1px solid #294761;align-self:start}
+.ski-heading,.ski-slot>div {justify-content:space-between;flex-wrap:wrap}
+.ski-heading b {font-size:14px}
+.ski-heading span,.ski-sums small,.ski-slot small,.ski-info {font-size:11px;color:#bbd2e5}
+.ski-sums {width:100%;margin:6px 0 10px;border-collapse:collapse;color:#e3f4ff}
+.ski-sums td,.ski-sums th {font-size:12px;padding:5px 3px;text-align:right;border-bottom:1px solid #294761}
+.ski-sums th:first-child {text-align:left}
+.ski-sums th {font-weight:500}
+.ski-sums tbody tr:first-child {color:var(--ice);font-weight:700;background:#1b3c55}
+.ski-sums small {white-space:nowrap}
+.ski-slot strong {color:var(--ice);font-size:14px}
+.ski-slot small {display:block;margin-top:4px}
+.ski-info {margin-top:8px;line-height:1.6}
+.ski-info summary {color:var(--ice);cursor:pointer}
+@container (max-width:365px){
+  .mt-layers {padding-inline:5px;gap:3px}
+  .mt-layers button {padding-inline:5px;font-size:11px}
+  .mt-level strong {font-size:13px}
+  .mt-level {line-height:1.25}
+  .mt-plan {margin:7px;padding:8px}
+  .ski-sums td,.ski-sums th {font-size:11px}
+}
+
+/* Full-viewport layout is also used on iOS without the Fullscreen API. */
+html:has(.mt-full),body:has(.mt-full) {overflow:hidden;overscroll-behavior:none}
+snow-mountain.mt-full {
+  display:grid;position:fixed;inset:0;z-index:10000;box-sizing:border-box;
+  width:100%;height:100vh;height:100dvh;margin:0;border-radius:0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  grid-template-columns:auto 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;
+}
+.mt-full :is(.mt-description,.mt-thresholds,.mt-foot,.mt-info,.mt-plan,.mt-matrix,.mt-map-tip,.mt-key,.mt-breeze span,.mt-grade) {display:none}
+.mt-full .mt-head {grid-column:1/-1}
+.mt-full .mt-breeze {padding:3px 4px}
+.mt-full .mt-layers {padding:3px 5px 3px 0;justify-content:flex-end}
+.mt-full .mt-fields {margin-right:0}
+.mt-full .mt-legend,.mt-full .mt-line,.mt-full .mt-options,.mt-full .mt-wind-note {grid-column:1/-1}
+.mt-full .mt-line {grid-row:7}
+.mt-full .mt-options {padding-block:4px}
+.mt-full .mt-legend {padding-block:3px}
+.mt-full .mt-view,#mountain-view .mt-full .mt-view {grid-area:3 / 1 / 4 / -1;min-height:0;height:100%}
+@media (max-width:410px){
+  .mt-full .mt-layers button {font-size:11px;padding-inline:5px}
+  .mt-full .mt-layers,.mt-full .mt-fields {gap:3px}
+  .mt-full .mt-wind svg {display:none}
+}
+@media (max-height:740px){
+  .mt-full .mt-days,.mt-full .mt-wind-note {display:none}
+  .mt-full .mt-head {padding-block:3px}
+  .mt-full .mt-line {padding-block:4px}
+}
+@media (orientation:landscape) and (max-height:650px){
+  snow-mountain.mt-full {grid-template-columns:minmax(0,1fr) min(38vw,312px);
+    grid-template-rows:auto auto auto 1fr auto auto auto}
+  .mt-full .mt-view,#mountain-view .mt-full .mt-view {grid-area:1 / 1 / -1 / 2}
+  .mt-full>:not(.mt-view) {grid-column:2}
+  .mt-full .mt-head strong {font-size:12px;max-height:35px;overflow:auto}
+  .mt-full .mt-layers {padding:3px;justify-content:space-between}
+  .mt-full .mt-breeze span {display:inline}
+  .mt-full .mt-breeze {padding:3px}
+  .mt-full button,.mt-full select {min-height:32px;font-size:11px;padding:3px 5px}
+  .mt-full .mt-clock strong {font-size:12px}
+  .mt-full .mt-line {padding:5px}
+  .mt-full .mt-legend {align-self:end;gap:4px}
+  .mt-full .mt-level {padding:3px 5px;line-height:1.2}
+  .mt-full .mt-level strong {font-size:13px}
+  .mt-full .mt-options {padding:4px;flex-wrap:nowrap}
+  .mt-full .mt-scale {top:2px;bottom:2px}
+  .mt-full .mt-days {display:flex}
+}
+@media (max-width:719px) and (orientation:landscape) and (max-height:650px){
+  snow-mountain.mt-full {grid-template-columns:minmax(0,1fr) 245px}
+  .mt-full .mt-fields,.mt-full .mt-layers {gap:2px}
+  .mt-full .mt-layers button {font-size:10px;padding-inline:3px}
+}
+@media (max-height:385px){
+  .mt-full .mt-days {display:none}
+  .mt-full .mt-level small {display:none}
+}
+@media (orientation:landscape) and (min-height:350px) and (max-height:650px) {
+  snow-mountain.mt-full .mt-grade {display:flex;grid-row:4;align-self:center;gap:4px 8px;font-size:10px}
+  .mt-full .mt-legend {grid-row:5}
+  .mt-full .mt-options {grid-row:6}
+}
+.ski-slot button {color:var(--ice);background:#173c56;border-color:#346781;font-size:14px}

@@ -14,7 +14,7 @@
 .mountain-toolbar [hidden],#elevation-data[hidden] {display:none}
 #mountain-view:not(:empty) {padding:0 8px 8px}
 #mountain-view snow-mountain {margin:0}
-#mountain-view .mt-view {height:clamp(335px,87cqw,530px)}
+#mountain-view .mt-view {height:clamp(390px,96cqw,530px)}
 #mountain-view .mt-view canvas {max-width:none}
 #matrix-elevation {background:var(--bg-subtle);border-block:1px solid var(--border)}
 #matrix-elevation .mountain-toolbar {max-width:none}
@@ -50,12 +50,12 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
   #detail-panel-desktop {grid-area:1 / 2}
   #view-explorer:not(.no-resort-selected) #mountain-card {grid-column:1/-1}
   #mountain-details::after {content:" ↑"}
-  #mountain-view snow-mountain:has(.mt-view) {
+  #mountain-view snow-mountain:not(.mt-full):has(.mt-view) {
     display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
-    grid-template-rows:repeat(12,auto);align-content:start;
+    grid-template-rows:repeat(15,auto);align-content:start;
   }
   #mountain-view .mt-view {grid-area:1 / 1 / -1 / 2;height:100%;min-height:530px}
-  #mountain-view snow-mountain>:not(.mt-view) {grid-column:2;min-width:0}
+  #mountain-view snow-mountain:not(.mt-full)>:not(.mt-view) {grid-column:2;min-width:0}
   #elevation-data .elev-values {display:grid;grid-template-columns:1fr 2fr 2fr;align-items:center;row-gap:2px}
   #elevation-data .elev-values strong {grid-area:1 / 1 / 3 / 2;font-size:18px}
   #elevation-data .elev-max {grid-area:1 / 3 / 3 / 4;border:0;margin:0;padding:0}
@@ -64,4 +64,21 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
   #elevation-data .elev-panel td:not([colspan]) {border-left:1px solid var(--border)}
   #elevation-data .elev-note {padding-left:10%}
   #elevation-data .elev-day small {display:inline;padding:0 6px}
+}
+#mountain-sync {padding:5px 12px;color:var(--peak);font-size:12px}
+#resort-table .matrix-focus {background:var(--accent-soft);box-shadow:inset 1px 0 var(--accent),inset -1px 0 var(--accent)}
+#resort-table th.matrix-focus {border-top:2px solid var(--accent)}
+.night-tools {display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+.night-tools [hidden],.night-tools[hidden] {display:none}
+.night-tools .night-day {width:auto;min-height:36px}
+#home-period {text-align:right}
+#home-ranking .card-title {flex-shrink:0}
+.snow-periods {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-block:8px}
+.snow-periods button {background:var(--bg-subtle);border:1px solid var(--border);padding:5px 2px;border-radius:8px;font-size:12px;font-weight:650}
+.snow-periods button[aria-pressed=true] {border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+#home-ranking:has(#home-night.active) .card-header {flex-wrap:wrap}
+#home-ranking:has(#home-night.active) #home-period {text-align:left}
+@media(max-width:660px) {
+  .night-poster :is(td,th):nth-child(2) {display:none}
+  body:has(#view-poster:not(.hidden) .night-poster) #back-top {display:none}
 }

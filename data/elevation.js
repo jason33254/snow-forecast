@@ -9,13 +9,17 @@ function parseElevationForecast(rows, heights, dates, windData) {
   if (!Array.isArray(rows) || rows.length !== heights.length) throw new Error("Incomplete elevation response");
   const levels = heights.map(height => {
     const row = rows.find(item => item?.elevation === height);
-    if (!row || row.utc_offset_seconds !== 32400 ||
-        !dates.every((date, i) => row.daily?.time?.[i] === date)) {
+    const offset=row?.daily?.time?.indexOf(dates[0]);
+    if (!row || !row.hourly?.time || !(offset>=0) || row.utc_offset_seconds !== 32400 ||
+        !dates.every((date, i) => row.daily?.time?.[offset+i] === date)) {
       throw new Error("Unexpected elevation or dates");
     }
     return row;
   });
-  const days = dates.map((date, d) => {
+  const offset=levels[0].daily.time.indexOf(dates[0]);
+  if(levels.some(row=>row.daily.time.indexOf(dates[0])!==offset))throw new Error("Unaligned dates");
+  const days = dates.map((date, index) => {
+    const d=index+offset;
     const values = levels.map(({daily}) => ({
       snow: daily.snowfall_sum?.[d], high: daily.temperature_2m_max?.[d],
       low: daily.temperature_2m_min?.[d], code:daily.weather_code?.[d], rain: false, rainComplete: true
@@ -41,7 +45,7 @@ function parseElevationForecast(rows, heights, dates, windData) {
         }
         const wind=level===0 ? windVector(hour?.wind_speed_10m?.[i],hour?.wind_direction_10m?.[i])
           : pressureWind.atHeight(profiles.get(stamp),heights[level]);
-        return {...wind,
+        return {...wind,visibility:hour?.visibility?.[i],
           code:hour?.weather_code?.[i], isDay:hour?.is_day?.[i], snow:hour?.snowfall?.[i], high:hour?.temperature_2m?.[i],
           rain:rain>0 || showers>0, rainComplete:Number.isFinite(rain) && Number.isFinite(showers)};
       });
@@ -64,7 +68,7 @@ function parseElevationForecast(rows, heights, dates, windData) {
       ? [Math.min(...freezing), Math.max(...freezing)] : null};
   });
   if (!days.some(day => day.values.some(v => Number.isFinite(v.snow)))) throw new Error("Missing snowfall");
-  return days;
+  return skiForecast.enrich(days,levels);
 }
 
 async function loadElevationForecast(r, heights, dates, entry) {
@@ -75,8 +79,8 @@ async function loadElevationForecast(r, heights, dates, entry) {
       latitude: heights.map(() => r.lat).join(","),
       longitude: heights.map(() => r.lon).join(","),
       elevation: heights.join(","), cell_selection: "nearest", timezone: "Asia/Tokyo",
-      forecast_days: "7", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
-      hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day"
+      forecast_days: "7", past_days:"1", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
+      hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day,visibility"
     });
     // Weather remains usable if the extra profile endpoint is unavailable.
     const [rows,windData]=await Promise.all([
@@ -132,8 +136,6 @@ function elevationPanel(r, part="both") {
   const imperial = state.unit === "imperial";
   const unit = imperial ? "in" : "cm";
   const temp = value => Number.isFinite(value) ? Math.round(imperial ? value*9/5+32 : value) + "°" : "—";
-  const snow = cm => !Number.isFinite(cm) ? "—" : cm > 0 && (imperial ? cm/2.54 : cm) < 0.1
-    ? "&lt;0.1" : fmtSnow(cm, false);
   const order = [2,1,0];
   const header = order.map(i => `<th scope="col">${copy.levels[i]}<small>${fmtElev(heights[i])}</small></th>`).join("");
   const rows = entry.days.map(({date, values, freezing, split}) => {
@@ -144,7 +146,7 @@ function elevationPanel(r, part="both") {
       const v = values[i];
       const peak=v.maximum, alert=windAlert(peak?.speed);
       const peakText=peak ? windText(peak)+'<small>'+windAlertText(alert)+' '+peak.time+'</small>' : '—';
-      return `<td><div class="elev-values"><strong data-grade="${snowGrade(v.snow, "day") ?? ""}">${snow(v.snow)}</strong>
+      return `<td><div class="elev-values"><strong data-grade="${snowGrade(v.snow, "day") ?? ""}">${skiAmount(v.snow)}</strong>
         <small>${temp(v.high)} / ${temp(v.low)}</small>
         <span class="elev-phase">${weatherIcon(v,true)}</span>
         <span class="elev-max" data-wind="${alert}">${peakText}</span></div></td>`;

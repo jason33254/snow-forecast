@@ -38,6 +38,19 @@ The table shows daily snowfall, high and low temperatures, weather, peak hourly 
 
 The browser reuses forecasts for up to 30 minutes on the same Japanese calendar day. The elevation forecast is independent of the model selected for the main forecast and rankings. The Matrix shortcut on the 3D timeline shows that model’s daily snowfall at the resort forecast elevation.
 
+## Ski day planning
+
+Use **Full** in the 3D map for a viewport layout with persistent playback controls. Browsers that support native fullscreen can also hide browser chrome. Choose Snow, Temp or Wind for the terrain colours. Daily temperature uses the high. Daily wind uses simultaneous winds at the midpoint peak hour, with summit then base as fallbacks. Trail colours use OpenSkiMap difficulty where available. Green indicates easy, red intermediate, black advanced and white other or unknown. Yellow marks the selected segment.
+
+The two map timelines follow each other for shared Japan-time timestamps. Selecting a day in Matrix opens that day on the maps. A new 3D selection defaults to 72 hours unless a date or hour is already selected. The region map's daily forecast may use a different model from the elevation panel.
+
+- **Overnight** covers 16:00 on the preceding day through 08:00. Morning covers 08:00–12:00 and afternoon 12:00–16:00. Precipitation uses the hour-ending timestamp, so overnight sums 17:00 through 08:00 inclusive. A missing hour gives a dash. Daily totals come directly from the provider. After 16:00 the hourly 3D planning card looks ahead to the next ski day.
+- **Top 10** overnight mode uses complete upcoming mornings from the stored hourly snapshot at each resort’s forecast elevation. The three-height view requests Best Match with one past day to cover the first night. Elapsed hours are model values. Matrix's period buttons change snowfall only.
+- **Suggested ski window** compares future three-hour periods starting on the hour from 08:00 to 13:00 JST. Exclusions include winds ≥50 km/h, rain, hourly snow ≥3 cm, temperatures ≤−25°C, freezing rain, thunderstorms and known mid-mountain visibility below 500 m. The heuristic favours lighter winds, moderate temperatures, lighter snowfall and better visibility. Missing visibility is flagged and penalised. Missing core weather data, a closure or suspended operation can suppress the suggestion. This does not predict opening hours, safety or actual lift service.
+- **Snow estimates** refer to the selected hour or 09:00 for daily views. Snowfall at or below −5°C can indicate powder and at or above 0°C can indicate wet snow. Rain or temperatures above freezing in the previous six hours followed by freezing conditions without fresh precipitation can indicate refreezing. Check actual surface conditions locally.
+
+Run the calculation tests with `node --test tests/ski-forecast.test.cjs`.
+
 ## Windy map playback
 
 Select **Hourly · 72h** below the map to step through the next 72 hourly forecasts in Japan time. The first frame ends at the next full hour. For example, 14:00 JST shows the snowfall from 13:00 to 14:00. Accumulation sums the hourly snowfall from the start of this window. Depth shows the modeled snow depth at each timestamp.
