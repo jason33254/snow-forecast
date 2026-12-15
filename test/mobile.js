@@ -3,10 +3,10 @@ const state={lang:"zh",unit:"metric",selectedId:"appi",detailChartMode:"elevatio
   model:"consensus",date:japanDate(),timestamp:null};
 let mode="live";
 
-function selectForecast(id,date){
+function selectForecast(id,stamp=null){
   state.selectedId=id;
-  state.date=date;
-  state.timestamp=null;
+  state.date=stamp?.slice(0,10)??japanDate();
+  state.timestamp=stamp;
   mode='live';
   el('resorts').value=id;
   renderDetailPanels();
@@ -72,11 +72,11 @@ el('panel').addEventListener('click',event=>{
 });
 for(const id of ['appi','kiroro'])el(id).onclick=()=>{
   mode=state.selectedId=id;
-  state.date=samples[id][0].daily.time[3];
+  state.date=samples[id][0].daily.time[0];
   state.timestamp=null;
   renderDetailPanels();
 };
-el('live').onclick=()=>selectForecast(state.selectedId,japanDate());
+el('live').onclick=()=>selectForecast(state.selectedId);
 el('lang').onchange=e=>{state.lang=e.target.value;resortOptions();renderDetailPanels();};
 el('units').onclick=()=>{
   state.unit=state.unit==='metric'?'imperial':'metric';
@@ -88,7 +88,7 @@ el('theme').onclick=()=>{
   d.theme=d.theme==='light'?'dark':'light';
   el('theme').textContent=d.theme==='light'?wording('深色','Dark','ダーク'):wording('淺色','Light','ライト');
 };
-el('resorts').onchange=e=>selectForecast(e.target.value,mode==='live'?state.date:japanDate());
+el('resorts').onchange=e=>selectForecast(e.target.value,mode==='live'?state.timestamp:null);
 resortOptions();
 matrix.init();
 renderDetailPanels();

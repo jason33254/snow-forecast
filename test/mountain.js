@@ -352,8 +352,8 @@
       const initial={yaw:mesh.yaw,pitch:.63,zoom:1};
       this.innerHTML=`
         <div class="mt-head"><strong>${copy.title}</strong><div>
-          <button class="mt-day" aria-pressed="true">${copy.day}</button>
-          <button class="mt-hour" aria-pressed="false" ${hours.length?"":"hidden"}>${copy.hour}</button>
+          <button class="mt-day">${copy.day}</button>
+          <button class="mt-hour" ${hours.length?"":"hidden"}>${copy.hour}</button>
         </div></div>
         <div class="mt-breeze">
           <button type="button" class="mt-wind"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M3 16h11a3 3 0 1 1-3 3"/></svg>Windy</button>
@@ -587,9 +587,12 @@
       this.pauseTimeline=pause;
       this.observer=new ResizeObserver(()=>draw());
       this.observer.observe(canvas);
-      const restored=hours.findIndex(h=>h.date===state.timestamp);
-      if(restored>=0){index=restored;period(hours);}
-      else period(days);
+      // Matrix and daily table selections carry a date only. Fresh views start at +1h.
+      const dailySelection=days.some(day=>day.date===state.timestamp);
+      if(hours.length && !dailySelection){
+        index=Math.max(0,hours.findIndex(h=>h.date===state.timestamp));
+        period(hours);
+      }else period(days);
     }
   }
   customElements.define("snow-mountain",Mountain);
