@@ -342,6 +342,90 @@ RESORTS = [
     {"id": "okutadami", "name_ja": "奥只見丸山スキー場", "name_en": "Okutadami Maruyama", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.16211, "lon": 139.24596, "base_m": 735, "summit_m": 1242, "forecast_elev_m": 1100},
     {"id": "wing_hills", "name_ja": "ウイングヒルズ白鳥リゾート", "name_en": "Wing Hills Shirotori Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.9659, "lon": 136.80282, "base_m": 870, "summit_m": 1350, "forecast_elev_m": 1200},
     {"id": "shiratori_kogen", "name_ja": "スノーウェーブパーク白鳥高原", "name_en": "Snow Wave Park Shiratori Kogen", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.9573, "lon": 136.80509, "base_m": 1100, "summit_m": 1276, "forecast_elev_m": 1220},
+
+    # =========================================================================
+    # EXPANDED CENTRAL JAPAN 中部・北陸・関東 (+30 resorts)
+    # =========================================================================
+    # Gifu (+8)
+    {"id": "meiho", "name_ja": "めいほうスキー場", "name_en": "Meiho Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 35.94899, "lon": 137.02860, "base_m": 899, "summit_m": 1577, "forecast_elev_m": 1420},
+    {"id": "hirugano", "name_ja": "ひるがの高原スキー場", "name_en": "Hirugano Kogen Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.00552, "lon": 136.91280, "base_m": 868, "summit_m": 1025, "forecast_elev_m": 980},
+    {"id": "hida_nagareha", "name_ja": "スターシュプール飛騨流葉スキー場", "name_en": "Hida Nagareha Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.31628, "lon": 137.23479, "base_m": 745, "summit_m": 1398, "forecast_elev_m": 1250},
+    {"id": "honokidaira", "name_ja": "ほうのき平スキー場", "name_en": "Honokidaira Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.16961, "lon": 137.49189, "base_m": 1230, "summit_m": 1537, "forecast_elev_m": 1450},
+    {"id": "hida_kawai", "name_ja": "飛騨かわいスキー場", "name_en": "Hida Kawai Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.23491, "lon": 137.07852, "base_m": 852, "summit_m": 1213, "forecast_elev_m": 1120},
+    {"id": "mont_deus", "name_ja": "モンデウス飛騨位山スノーパーク", "name_en": "Mont Deus Hida Kuraiyama", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.05784, "lon": 137.21952, "base_m": 899, "summit_m": 1162, "forecast_elev_m": 1080},
+    {"id": "hida_takayama", "name_ja": "飛騨高山スキー場", "name_en": "Hida Takayama Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.14128, "lon": 137.43597, "base_m": 1308, "summit_m": 1534, "forecast_elev_m": 1460},
+    {"id": "hirayu_onsen", "name_ja": "平湯温泉スキー場", "name_en": "Hirayu Onsen Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gifu", "pref_ja": "岐阜県", "lat": 36.18538, "lon": 137.55987, "base_m": 1311, "summit_m": 1781, "forecast_elev_m": 1620},
+    # Toyama (+5)
+    {"id": "iox_arosa", "name_ja": "イオックス・アローザ", "name_en": "IOX-AROSA", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Toyama", "pref_ja": "富山県", "lat": 36.51457, "lon": 136.81216, "base_m": 357, "summit_m": 775, "forecast_elev_m": 680},
+    {"id": "takanbo", "name_ja": "タカンボースキー場", "name_en": "Takanbo Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Toyama", "pref_ja": "富山県", "lat": 36.37743, "lon": 136.86266, "base_m": 417, "summit_m": 742, "forecast_elev_m": 660},
+    {"id": "taira_toyama", "name_ja": "たいらスキー場", "name_en": "Taira Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Toyama", "pref_ja": "富山県", "lat": 36.44017, "lon": 136.92527, "base_m": 635, "summit_m": 928, "forecast_elev_m": 850},
+    {"id": "ushidake", "name_ja": "牛岳温泉スキー場", "name_en": "Ushidake Onsen Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Toyama", "pref_ja": "富山県", "lat": 36.56639, "lon": 137.05480, "base_m": 334, "summit_m": 650, "forecast_elev_m": 580},
+    {"id": "unazuki", "name_ja": "宇奈月スノーパーク", "name_en": "Unazuki Snow Park", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Toyama", "pref_ja": "富山県", "lat": 36.81018, "lon": 137.58445, "base_m": 246, "summit_m": 434, "forecast_elev_m": 380},
+    # Ishikawa (+2)
+    {"id": "hakusan_seymour", "name_ja": "白山セイモアスキー場", "name_en": "Hakusan Seymour Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Ishikawa", "pref_ja": "石川県", "lat": 36.34363, "lon": 136.68549, "base_m": 305, "summit_m": 1020, "forecast_elev_m": 860},
+    {"id": "ookuradake", "name_ja": "大倉岳高原スキー場", "name_en": "Ookuradake Kogen Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Ishikawa", "pref_ja": "石川県", "lat": 36.27956, "lon": 136.53843, "base_m": 276, "summit_m": 504, "forecast_elev_m": 440},
+    # Fukui (+3)
+    {"id": "imajo365", "name_ja": "今庄365スキー場", "name_en": "Imajo 365 Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Fukui", "pref_ja": "福井県", "lat": 35.72138, "lon": 136.14229, "base_m": 433, "summit_m": 754, "forecast_elev_m": 680},
+    {"id": "kuzuryu", "name_ja": "九頭竜スキー場", "name_en": "Kuzuryu Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Fukui", "pref_ja": "福井県", "lat": 35.89675, "lon": 136.65659, "base_m": 420, "summit_m": 675, "forecast_elev_m": 610},
+    {"id": "fukui_izumi", "name_ja": "福井和泉スキー場", "name_en": "Fukui Izumi Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Fukui", "pref_ja": "福井県", "lat": 35.93688, "lon": 136.68639, "base_m": 605, "summit_m": 895, "forecast_elev_m": 820},
+    # Yamanashi (+2) & Shizuoka (+1)
+    {"id": "sun_meadows", "name_ja": "サンメドウズ清里スキー場", "name_en": "Sun Meadows Kiyosato", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Yamanashi", "pref_ja": "山梨県", "lat": 35.95017, "lon": 138.40921, "base_m": 1611, "summit_m": 1880, "forecast_elev_m": 1800},
+    {"id": "kamui_misaka", "name_ja": "カムイみさかスキー場", "name_en": "Kamui Misaka Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Yamanashi", "pref_ja": "山梨県", "lat": 35.57997, "lon": 138.75412, "base_m": 879, "summit_m": 1037, "forecast_elev_m": 990},
+    {"id": "riverwell_ikawa", "name_ja": "リバウェル井川スキー場", "name_en": "Riverwell Ikawa Ski Area", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Shizuoka", "pref_ja": "静岡県", "lat": 35.21823, "lon": 138.27845, "base_m": 1410, "summit_m": 1436, "forecast_elev_m": 1430},
+    # Gunma (+8) & Tochigi (+1)
+    {"id": "oze_iwakura", "name_ja": "ホワイトワールド尾瀬岩鞍", "name_en": "White World Oze Iwakura", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.82057, "lon": 139.21087, "base_m": 1043, "summit_m": 1695, "forecast_elev_m": 1540},
+    {"id": "hodaigi", "name_ja": "群馬みなかみほうだいぎスキー場", "name_en": "Minakami Hodaigi Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.83337, "lon": 139.08074, "base_m": 831, "summit_m": 1384, "forecast_elev_m": 1250},
+    {"id": "palcall_tsumagoi", "name_ja": "パルコール嬬恋リゾート", "name_en": "Palcall Tsumagoi Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.55752, "lon": 138.45021, "base_m": 1386, "summit_m": 2089, "forecast_elev_m": 1900},
+    {"id": "ogna_hotaka", "name_ja": "オグナほたかスキー場", "name_en": "Oguna Hotaka Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.78279, "lon": 139.16434, "base_m": 1242, "summit_m": 1802, "forecast_elev_m": 1660},
+    {"id": "manza_onsen", "name_ja": "万座温泉スキー場", "name_en": "Manza Onsen Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.63975, "lon": 138.50291, "base_m": 1658, "summit_m": 1987, "forecast_elev_m": 1900},
+    {"id": "oze_tokura", "name_ja": "スノーパーク尾瀬戸倉", "name_en": "Snow Park Oze Tokura", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.85148, "lon": 139.24452, "base_m": 1077, "summit_m": 1392, "forecast_elev_m": 1300},
+    {"id": "katashina_kogen", "name_ja": "かたしな高原スキー場", "name_en": "Katashina Kogen Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.81031, "lon": 139.22189, "base_m": 950, "summit_m": 1263, "forecast_elev_m": 1180},
+    {"id": "minakami_kogen", "name_ja": "水上高原スキーリゾート", "name_en": "Minakami Kogen Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.85762, "lon": 139.07757, "base_m": 851, "summit_m": 1244, "forecast_elev_m": 1140},
+    {"id": "nikko_yumoto", "name_ja": "日光湯元温泉スキー場", "name_en": "Nikko Yumoto Onsen Ski Park", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Tochigi", "pref_ja": "栃木県", "lat": 36.80482, "lon": 139.41396, "base_m": 1506, "summit_m": 1674, "forecast_elev_m": 1620},
+
+    # =========================================================================
+    # EXPANDED WESTERN JAPAN 関西・中国・四国・九州 (+32 resorts)
+    # =========================================================================
+    # Mie (+1) & Nara (+1)
+    {"id": "gozaisho", "name_ja": "御在所スキー場", "name_en": "Gozaisho Ski Area", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Mie", "pref_ja": "三重県", "lat": 35.02027, "lon": 136.42252, "base_m": 1149, "summit_m": 1203, "forecast_elev_m": 1190},
+    {"id": "dorogawa", "name_ja": "スノーパーク洞川", "name_en": "Snow Park Dorogawa", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Nara", "pref_ja": "奈良県", "lat": 34.28709, "lon": 135.90056, "base_m": 967, "summit_m": 1036, "forecast_elev_m": 1020},
+    # Shiga (+4)
+    {"id": "hakodateyama", "name_ja": "びわ湖箱館山スキー場", "name_en": "Biwako Hakodateyama Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.43823, "lon": 135.98536, "base_m": 551, "summit_m": 684, "forecast_elev_m": 650},
+    {"id": "yogo_yap", "name_ja": "ヨゴコーゲンリゾート・ヤップ", "name_en": "Yogo Kogen Resort YAP", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.69702, "lon": 136.15459, "base_m": 552, "summit_m": 737, "forecast_elev_m": 690},
+    {"id": "ohana_resort", "name_ja": "国境高原スノーパーク（オハナリゾート）", "name_en": "Ohana Resort (Kunizakai)", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.53535, "lon": 136.09019, "base_m": 382, "summit_m": 588, "forecast_elev_m": 530},
+    {"id": "kutsuki", "name_ja": "朽木スキー場", "name_en": "Kutsuki Snow Park", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Shiga", "pref_ja": "滋賀県", "lat": 35.32697, "lon": 135.93950, "base_m": 450, "summit_m": 577, "forecast_elev_m": 540},
+    # Hyogo (+9)
+    {"id": "sky_valley", "name_ja": "スカイバレイスキー場", "name_en": "Sky Valley Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.39489, "lon": 134.56624, "base_m": 536, "summit_m": 992, "forecast_elev_m": 880},
+    {"id": "hyper_tohachi", "name_ja": "ハイパーボウル東鉢", "name_en": "Hyper Bowl Tohachi", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.38895, "lon": 134.56255, "base_m": 659, "summit_m": 1026, "forecast_elev_m": 930},
+    {"id": "hyonosen_kokusai", "name_ja": "氷ノ山国際スキー場", "name_en": "Hyonosen Kokusai Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.36318, "lon": 134.52976, "base_m": 606, "summit_m": 943, "forecast_elev_m": 860},
+    {"id": "ojiro", "name_ja": "おじろスキー場", "name_en": "Ojiro Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.46460, "lon": 134.51302, "base_m": 613, "summit_m": 861, "forecast_elev_m": 790},
+    {"id": "up_kannabe", "name_ja": "アップかんなべスキー場", "name_en": "Up Kannabe Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.50453, "lon": 134.67846, "base_m": 282, "summit_m": 399, "forecast_elev_m": 370},
+    {"id": "manba", "name_ja": "万場スキー場", "name_en": "Manba Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.49210, "lon": 134.65518, "base_m": 346, "summit_m": 610, "forecast_elev_m": 540},
+    {"id": "chikusa", "name_ja": "ちくさ高原スキー場", "name_en": "Chikusa Kogen Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.21778, "lon": 134.38729, "base_m": 907, "summit_m": 1125, "forecast_elev_m": 1060},
+    {"id": "mineyama", "name_ja": "峰山高原リゾート WHITE PEAK", "name_en": "Mineyama Kogen White Peak", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.13067, "lon": 134.66407, "base_m": 923, "summit_m": 1048, "forecast_elev_m": 1010},
+    {"id": "wakasugi_oya", "name_ja": "若杉高原おおやスキー場", "name_en": "Wakasugi Kogen Ohya", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hyogo", "pref_ja": "兵庫県", "lat": 35.28198, "lon": 134.58879, "base_m": 675, "summit_m": 832, "forecast_elev_m": 790},
+    # Tottori (+2) & Shimane (+2)
+    {"id": "wakasa_hyonosen", "name_ja": "わかさ氷ノ山スキー場", "name_en": "Wakasa Hyonosen Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Tottori", "pref_ja": "鳥取県", "lat": 35.34900, "lon": 134.49130, "base_m": 770, "summit_m": 1187, "forecast_elev_m": 1080},
+    {"id": "okudaisen", "name_ja": "奥大山スキー場", "name_en": "Oku-Daisen Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Tottori", "pref_ja": "鳥取県", "lat": 35.34445, "lon": 133.55917, "base_m": 773, "summit_m": 993, "forecast_elev_m": 930},
+    {"id": "mizuho_highland", "name_ja": "瑞穂ハイランド", "name_en": "Mizuho Highland", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Shimane", "pref_ja": "島根県", "lat": 34.79597, "lon": 132.39086, "base_m": 491, "summit_m": 1212, "forecast_elev_m": 1050},
+    {"id": "kotobiki", "name_ja": "琴引フォレストパーク", "name_en": "Kotobiki Forest Park", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Shimane", "pref_ja": "島根県", "lat": 35.05160, "lon": 132.77185, "base_m": 548, "summit_m": 703, "forecast_elev_m": 660},
+    # Okayama (+3)
+    {"id": "ibukinosato", "name_ja": "いぶきの里スキー場", "name_en": "Ibukinosato Ski Area", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Okayama", "pref_ja": "岡山県", "lat": 35.16523, "lon": 133.40712, "base_m": 653, "summit_m": 849, "forecast_elev_m": 800},
+    {"id": "onbara", "name_ja": "恩原高原スキー場", "name_en": "Onbara Kogen Ski Area", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Okayama", "pref_ja": "岡山県", "lat": 35.31482, "lon": 133.98422, "base_m": 786, "summit_m": 944, "forecast_elev_m": 900},
+    {"id": "hiruzen_bear", "name_ja": "ひるぜんベアバレースキー場", "name_en": "Hiruzen Bear Valley", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Okayama", "pref_ja": "岡山県", "lat": 35.26030, "lon": 133.59778, "base_m": 590, "summit_m": 726, "forecast_elev_m": 690},
+    # Hiroshima (+5)
+    {"id": "megahira", "name_ja": "女鹿平温泉めがひらスキー場", "name_en": "Megahira Onsen Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 34.49715, "lon": 132.13407, "base_m": 592, "summit_m": 1065, "forecast_elev_m": 950},
+    {"id": "utopia_saioto", "name_ja": "ユートピアサイオト", "name_en": "Utopia Saioto", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 34.78239, "lon": 132.32300, "base_m": 736, "summit_m": 1142, "forecast_elev_m": 1040},
+    {"id": "yawata191", "name_ja": "やわたハイランド191リゾート", "name_en": "Yawata Highland 191 Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 34.69391, "lon": 132.15529, "base_m": 774, "summit_m": 951, "forecast_elev_m": 900},
+    {"id": "osa_ski", "name_ja": "芸北高原大佐スキー場", "name_en": "Geihoku Kogen Osa Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 34.74605, "lon": 132.21279, "base_m": 705, "summit_m": 934, "forecast_elev_m": 880},
+    {"id": "dogoyama", "name_ja": "道後山高原スキー場", "name_en": "Dogoyama Kogen Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Hiroshima", "pref_ja": "広島県", "lat": 35.06094, "lon": 133.20786, "base_m": 732, "summit_m": 1077, "forecast_elev_m": 990},
+    # Shikoku: Ehime (+3) & Tokushima (+1)
+    {"id": "ishizuchi", "name_ja": "石鎚スキー場", "name_en": "Ishizuchi Ski Area", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Ehime", "pref_ja": "愛媛県", "lat": 33.79526, "lon": 133.13111, "base_m": 1261, "summit_m": 1400, "forecast_elev_m": 1360},
+    {"id": "kuma_ski", "name_ja": "久万スキーランド", "name_en": "Kuma Ski Land", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Ehime", "pref_ja": "愛媛県", "lat": 33.71977, "lon": 132.87704, "base_m": 895, "summit_m": 995, "forecast_elev_m": 970},
+    {"id": "solfa_oda", "name_ja": "SOL-FAオダスキーゲレンデ", "name_en": "SOL-FA Oda Ski Gelande", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Ehime", "pref_ja": "愛媛県", "lat": 33.54012, "lon": 132.83029, "base_m": 994, "summit_m": 1206, "forecast_elev_m": 1150},
+    {"id": "ikawa_kaina", "name_ja": "井川スキー場腕山", "name_en": "Ikawa Ski Resort Kaina", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Tokushima", "pref_ja": "徳島県", "lat": 33.96236, "lon": 133.88513, "base_m": 1081, "summit_m": 1172, "forecast_elev_m": 1150},
+    # Kyushu: Oita (+1)
+    {"id": "kuju_forest", "name_ja": "九重森林公園スキー場", "name_en": "Kuju Forest Park Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Oita", "pref_ja": "大分県", "lat": 33.09786, "lon": 131.18437, "base_m": 1159, "summit_m": 1319, "forecast_elev_m": 1280},
 ]
 
 # Official JMA prefecture forecast office codes + preferred mountain/ski sub-area keywords
@@ -364,10 +448,17 @@ JMA_PREF_CONFIG = {
     "Yamanashi": ("190000", ["東部・富士五湖", "中・西部"]),
     "Nagano":    ("200000", ["北部", "中部"]),
     "Gifu":      ("210000", ["飛騨", "美濃"]),
+    "Mie":       ("240000", ["北中部", "南部"]),
     "Shiga":     ("250000", ["北部", "南部"]),
     "Hyogo":     ("280000", ["北部", "南部"]),
+    "Nara":      ("290000", ["南部", "北部"]),
     "Tottori":   ("310000", ["中・西部", "西部", "東部"]),
+    "Shimane":   ("320000", ["西部", "東部"]),
+    "Okayama":   ("330000", ["北部", "南部"]),
     "Hiroshima": ("340000", ["北部", "南部"]),
+    "Tokushima": ("360000", ["北部", "南部"]),
+    "Ehime":     ("380000", ["東予", "中予", "南予"]),
+    "Oita":      ("440000", ["西部", "中部", "北部"]),
 }
 
 

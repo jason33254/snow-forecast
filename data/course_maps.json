@@ -1,6 +1,6 @@
 {
   "season": "2026-2027",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-15",
   "notes": "Official Japan ski resort course maps keyed by resort ID. Update URLs here for the 2027-2028 season (entries with seasonal_url: true have year-stamped PDF/image URLs). index.html loads this file directly at runtime.",
   "fallback_order": {
     "ja": [
@@ -17,9 +17,11 @@
     ]
   },
   "stats": {
-    "total_resorts": 272,
+    "total_resorts": 343,
     "direct_map_resorts": 86,
-    "seasonal_url_resorts": 49
+    "seasonal_url_resorts": 49,
+    "official_pages": 257,
+    "direct_pdf_or_image": 86
   },
   "resorts": {
     "niseko": {
@@ -1763,6 +1765,361 @@
       "ja": {
         "pdf": "https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf",
         "page": "https://osorakan.co.jp/winter/course/"
+      }
+    },
+    "sayama": {
+      "ja": {
+        "page": "https://www.seibu-leisure.co.jp/ski_web/"
+      }
+    },
+    "whitepia": {
+      "ja": {
+        "page": "https://whitepia.jp/course/"
+      }
+    },
+    "yeti": {
+      "ja": {
+        "page": "https://www.yeti-resort.com/course/"
+      }
+    },
+    "kazawa": {
+      "ja": {
+        "page": "https://www.kazawa.com/snow/course/"
+      }
+    },
+    "rokko": {
+      "ja": {
+        "page": "https://www.rokkosan.com/ski/gelande/"
+      }
+    },
+    "tambara": {
+      "ja": {
+        "page": "https://www.tambara.co.jp/winter/course/"
+      }
+    },
+    "okutadami": {
+      "ja": {
+        "page": "https://okutadami.co.jp/ski/course/"
+      }
+    },
+    "wing_hills": {
+      "ja": {
+        "page": "https://winghills.net/snow/course/"
+      }
+    },
+    "shiratori_kogen": {
+      "ja": {
+        "page": "https://siratori-k.jp/swp/course/"
+      }
+    },
+    "meiho": {
+      "ja": {
+        "page": "https://www.meihoski.co.jp/winter/course/"
+      }
+    },
+    "hirugano": {
+      "ja": {
+        "page": "https://www.hiruganokogen.com/course/"
+      }
+    },
+    "hida_nagareha": {
+      "ja": {
+        "page": "https://hida-nagareha.com/"
+      }
+    },
+    "honokidaira": {
+      "ja": {
+        "page": "https://hounoki-daira.com/"
+      }
+    },
+    "hida_kawai": {
+      "ja": {
+        "page": "https://www.hidakawai.com/"
+      }
+    },
+    "mont_deus": {
+      "ja": {
+        "page": "https://www.montdeus.jp/"
+      }
+    },
+    "hida_takayama": {
+      "ja": {
+        "page": "https://www.hidatakayama-ski.com/"
+      }
+    },
+    "hirayu_onsen": {
+      "ja": {
+        "page": "https://www.hirayunomori.com/"
+      }
+    },
+    "iox_arosa": {
+      "ja": {
+        "page": "https://www.iox-arosa.jp/"
+      }
+    },
+    "takanbo": {
+      "ja": {
+        "page": "https://gokayama-kankou.com/"
+      }
+    },
+    "taira_toyama": {
+      "ja": {
+        "page": "https://www.tairaski.com/"
+      }
+    },
+    "ushidake": {
+      "ja": {
+        "page": "https://ushidake.com/ski/"
+      }
+    },
+    "unazuki": {
+      "ja": {
+        "page": "https://www.unazuki-snowpark.com/"
+      }
+    },
+    "hakusan_seymour": {
+      "ja": {
+        "page": "https://www.sam-hakusan.com/seymour/"
+      }
+    },
+    "ookuradake": {
+      "ja": {
+        "page": "https://komatsu-ccf.com/sports/ookuradake_kogen_ski_resort/"
+      }
+    },
+    "imajo365": {
+      "ja": {
+        "page": "https://imajyo365.jp/course/"
+      }
+    },
+    "kuzuryu": {
+      "ja": {
+        "page": "https://www.kuzuryu-skiland.com/"
+      }
+    },
+    "fukui_izumi": {
+      "ja": {
+        "page": "https://www.fukuiizumi.com/"
+      }
+    },
+    "sun_meadows": {
+      "ja": {
+        "page": "https://www.sunmeadows.co.jp/winter/course/"
+      }
+    },
+    "kamui_misaka": {
+      "ja": {
+        "page": "https://misaka.kamuisp.com/"
+      }
+    },
+    "riverwell_ikawa": {
+      "ja": {
+        "page": "https://www.city.shizuoka.lg.jp/okushizuoka/spot/s000004.html"
+      }
+    },
+    "oze_iwakura": {
+      "ja": {
+        "page": "https://www.oze-iwakura.co.jp/ski/course/"
+      }
+    },
+    "hodaigi": {
+      "ja": {
+        "page": "https://hodaigi.jp/course/"
+      }
+    },
+    "palcall_tsumagoi": {
+      "ja": {
+        "page": "https://tsumagoiskiresort.life/"
+      }
+    },
+    "ogna_hotaka": {
+      "ja": {
+        "page": "https://k-hotaka.jp/ogna/"
+      }
+    },
+    "manza_onsen": {
+      "ja": {
+        "page": "https://www.princehotels.co.jp/ski/manza/winter/course/"
+      }
+    },
+    "oze_tokura": {
+      "ja": {
+        "page": "https://ozetokura.co.jp/snowpark/"
+      }
+    },
+    "katashina_kogen": {
+      "ja": {
+        "page": "https://katashinakogen.co.jp/"
+      }
+    },
+    "minakami_kogen": {
+      "ja": {
+        "page": "https://www.minakami-ski.jp/"
+      }
+    },
+    "nikko_yumoto": {
+      "ja": {
+        "page": "https://nikkoyumoto-ski.com/"
+      }
+    },
+    "gozaisho": {
+      "ja": {
+        "page": "https://www.gozaisho.co.jp/ski/"
+      }
+    },
+    "dorogawa": {
+      "ja": {
+        "page": "https://zaisanku.weebly.com/spd.html"
+      }
+    },
+    "hakodateyama": {
+      "ja": {
+        "page": "https://www.hakodateyama.com/winter/"
+      }
+    },
+    "yogo_yap": {
+      "ja": {
+        "page": "https://yogo45.co.jp/"
+      }
+    },
+    "ohana_resort": {
+      "ja": {
+        "page": "https://ohana-shiga.com/"
+      }
+    },
+    "kutsuki": {
+      "ja": {
+        "page": "https://kutsuki-snowpark.com/"
+      }
+    },
+    "sky_valley": {
+      "ja": {
+        "page": "https://skyvalley.jp/"
+      }
+    },
+    "hyper_tohachi": {
+      "ja": {
+        "page": "https://www.tohachi.jp/"
+      }
+    },
+    "hyonosen_kokusai": {
+      "ja": {
+        "page": "https://www.hyounosen.jp/"
+      }
+    },
+    "ojiro": {
+      "ja": {
+        "page": "https://www.ojiro.or.jp/"
+      }
+    },
+    "up_kannabe": {
+      "ja": {
+        "page": "https://www.kannabe.co.jp/"
+      }
+    },
+    "manba": {
+      "ja": {
+        "page": "https://www.manba-ski.jp/"
+      }
+    },
+    "chikusa": {
+      "ja": {
+        "page": "https://www.chikusakogen.com/"
+      }
+    },
+    "mineyama": {
+      "ja": {
+        "page": "https://mineyama-kogen-resort.com/"
+      }
+    },
+    "wakasugi_oya": {
+      "ja": {
+        "page": "https://ooyaski.com/"
+      }
+    },
+    "wakasa_hyonosen": {
+      "ja": {
+        "page": "https://www.hyounosen.co.jp/"
+      }
+    },
+    "okudaisen": {
+      "ja": {
+        "page": "https://okudaisen.info/"
+      }
+    },
+    "mizuho_highland": {
+      "ja": {
+        "page": "https://www.mizuhohighland.com/"
+      }
+    },
+    "kotobiki": {
+      "ja": {
+        "page": "https://ski.kotobiki.co.jp/"
+      }
+    },
+    "ibukinosato": {
+      "ja": {
+        "page": "https://www.ibukinosato.co.jp/"
+      }
+    },
+    "onbara": {
+      "ja": {
+        "page": "https://www.ombara-kogen.com/ski/"
+      }
+    },
+    "hiruzen_bear": {
+      "ja": {
+        "page": "https://bear-ski.amebaownd.com/"
+      }
+    },
+    "megahira": {
+      "ja": {
+        "page": "https://www.megahira.co.jp/"
+      }
+    },
+    "utopia_saioto": {
+      "ja": {
+        "page": "https://www.saioto.co.jp/"
+      }
+    },
+    "yawata191": {
+      "ja": {
+        "page": "https://yawata191.com/"
+      }
+    },
+    "osa_ski": {
+      "ja": {
+        "page": "https://osaski.co.jp/"
+      }
+    },
+    "dogoyama": {
+      "ja": {
+        "page": "https://www.dogoyamakogen.com/"
+      }
+    },
+    "ishizuchi": {
+      "ja": {
+        "page": "https://www.ishizuchi.com/"
+      }
+    },
+    "kuma_ski": {
+      "ja": {
+        "page": "https://kumax.co.jp/"
+      }
+    },
+    "solfa_oda": {
+      "ja": {
+        "page": "https://www.sol-fa.com/"
+      }
+    },
+    "ikawa_kaina": {
+      "ja": {
+        "page": "https://www.ikawaski.jp/"
+      }
+    },
+    "kuju_forest": {
+      "ja": {
+        "page": "https://www.kujyuski.co.jp/"
       }
     }
   }

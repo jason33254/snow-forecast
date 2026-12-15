@@ -21,7 +21,14 @@ const tripAreas = (() => {
     ["Yamagata","zao","藏王","Zao","蔵王","zao zao_liza zao_sarukura"],
     ["Fukushima","inawashiro","磐梯・豬苗代","Bandai / Inawashiro","磐梯・猪苗代","nekoma grandeco inawashiro inawashiro_minowa numajiri urabandai listel"],
     ["Akita","tazawa","田澤湖・八幡平","Tazawa / Hachimantai","田沢湖・八幡平","nyuto akita_hachimantai"],
-    ["Aomori","iwaki","岩木山","Mount Iwaki","岩木山","iwaki iwaki_hyakuzawa soma_romantopia"]
+    ["Aomori","iwaki","岩木山","Mount Iwaki","岩木山","iwaki iwaki_hyakuzawa soma_romantopia"],
+    ["Gifu","okumino","奧美濃","Okumino (Takasu / Meiho)","奥美濃","takasu dynaland washigatake whitepia wing_hills shiratori_kogen meiho hirugano"],
+    ["Gifu","hida","飛驒・高山","Hida / Takayama","飛騨・高山","hida_nagareha honokidaira hida_kawai mont_deus hida_takayama hirayu_onsen"],
+    ["Gunma","oze","尾瀨・片品","Oze / Katashina","尾瀬・片品","marunuma oze_iwakura ogna_hotaka oze_tokura katashina_kogen"],
+    ["Gunma","minakami","水上","Minakami","みなかみ","tenjindaira hodaigi minakami_kogen tambara"],
+    ["Shiga","biwako","琵琶湖・奧伊吹","Biwako / Okuibuki","びわ湖・奥伊吹","okuibuki biwako hakodateyama yogo_yap ohana_resort kutsuki"],
+    ["Hyogo","hachi_kannabe","鉢高原・神鍋","Hachi / Kannabe","ハチ・神鍋","hachikita sky_valley hyper_tohachi hyonosen_kokusai ojiro up_kannabe manba wakasugi_oya"],
+    ["Hiroshima","geihoku","藝北・恐羅漢","Geihoku / Osorakan","芸北・恐羅漢","osorakan megahira utopia_saioto yawata191 osa_ski"]
   ].map(([pref,key,zh,en,ja,ids])=>({pref,key,zh,en,ja,ids:ids.split(" ")}));
   function includes(areas,resort) {
     return areas.includes(resort.pref) || groups.some(g=>g.pref===resort.pref && areas.includes(g.key) && g.ids.includes(resort.id));
