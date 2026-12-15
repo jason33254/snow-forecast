@@ -3720,8 +3720,8 @@
   <script src="data/pressure-wind.js"></script>
   <script src="data/ski-forecast.js?v=6"></script>
   <script src="data/elevation.js?v=6"></script>
-  <script src="data/mountain.js?v=6"></script>
-  <script src="data/dashboard-mountain.js?v=7"></script>
+  <script src="data/mountain.js?v=7"></script>
+  <script src="data/dashboard-mountain.js?v=8"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
@@ -4802,7 +4802,7 @@
       mapAnim: {
         active: false,
         playing: false,
-        windy: true,
+        windy: !matchMedia("(prefers-reduced-motion: reduce)").matches,
         frameIdx: SNAPSHOT_META.past_days || 3,
         frameFloat: SNAPSHOT_META.past_days || 3,
         mode: "daily",             // "daily" | "cum" | "depth"
@@ -7221,7 +7221,6 @@
       mapHours = hours;
       state.mapAnim.active = true;
       if (hours) {
-        state.mapAnim.windy = true;
         hourlyTimer = setTimeout(() => loadMapHours(true), Math.max(1000,hours.end-Date.now()+100));
       }
       state.mapAnim.frameIdx = state.mapAnim.frameFloat = index ?? getDefaultAnimStartIdx();
@@ -8193,6 +8192,7 @@
       if (windyBtn) {
         windyBtn.classList.toggle("active", windyOn);
         windyBtn.setAttribute("aria-pressed", String(windyOn));
+        document.querySelector("#mountain-view snow-mountain")?.wind?.sync();
       }
 
       // Slider range & value
@@ -12687,22 +12687,24 @@
       });
     });
 
-    document.getElementById("map-anim-windy").addEventListener("click", () => {
-      if (!state.mapAnim.active) {
-        state.mapAnim.active = true;
-        state.mapAnim.windy = true;
-        const startIdx = getDefaultAnimStartIdx();
-        state.mapAnim.frameIdx = startIdx;
-        state.mapAnim.frameFloat = startIdx;
-        markWindyDirty(true);
-        renderJapanMap(false);
+    // Both maps use the same animation preference, including after changing interval.
+    function toggleMapWind() {
+      const anim = state.mapAnim;
+      let stamp;
+      if (!anim.active) {
+        anim.active = anim.windy = true;
+        if (!document.getElementById("mountain-3d").hidden) stamp = state.elevationStamp;
+        const day = stamp ? state.allDates.indexOf(stamp.slice(0,10)) : -1;
+        anim.frameIdx = anim.frameFloat = day >= 0 ? day : getDefaultAnimStartIdx();
       } else {
-        state.mapAnim.windy = !state.mapAnim.windy;
+        anim.windy = !anim.windy;
         restartFallbackAnimTimer();
-        markWindyDirty(true);
-        renderJapanMap(false);
       }
-    });
+      markWindyDirty(true);
+      renderJapanMap(false);
+      if (stamp?.includes("T")) followMountainTime(stamp);
+    }
+    document.getElementById("map-anim-windy").addEventListener("click", toggleMapWind);
 
     document.getElementById("map-anim-speed").addEventListener("click", () => {
       state.mapAnim.speedIdx = (state.mapAnim.speedIdx + 1) % MAP_ANIM_SPEEDS.length;

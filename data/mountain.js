@@ -242,15 +242,16 @@
   // depth buffer are reused until the user changes the time or camera.
   function attachWind(view, mesh, levels, layer) {
     const context=layer.getContext("2d");
-    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
     const windButton=layer.closest("snow-mountain").querySelector(".mt-wind");
+    // The standalone preview has no regional map and retains its own switch.
+    if(!state.mapAnim && state.wind===undefined)state.wind=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const enabled=()=>state.mapAnim ? state.mapAnim.active && state.mapAnim.windy : state.wind;
     const reset=p=>Object.assign(p,{u:Math.random(),v:Math.random(),age:0,life:1.7+Math.random()*1.8});
     const particles=Array.from({length:150},()=>reset({}));
     particles.forEach(p=>p.age=Math.random()*p.life);
     let request=0, lastTime=0, visible=false;
-    if(state.wind===undefined)state.wind=!reduced.matches;
     const dialog=document.getElementById("matrix");
-    const running=()=>visible && !document.hidden && !dialog?.open && state.wind && view.projection?.moving;
+    const running=()=>visible && !document.hidden && !dialog?.open && enabled() && view.projection?.moving;
     function schedule(){
       if(!running()){
         cancelAnimationFrame(request);
@@ -303,18 +304,22 @@
       }
       schedule();
     }
-    function toggle(on){
-      state.wind=on;
-      windButton.setAttribute("aria-pressed",String(on));
+    function sync(){
+      const value=String(enabled());
+      if(windButton.getAttribute("aria-pressed")===value)return;
+      windButton.setAttribute("aria-pressed",value);
       schedule();
     }
-    windButton.onclick=()=>toggle(!state.wind);
+    windButton.onclick=()=>{
+      if(state.mapAnim)toggleMapWind();
+      else {state.wind=!state.wind;sync();}
+    };
     const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();});
     visibility.observe(layer);
     document.addEventListener("visibilitychange",schedule);
     dialog?.addEventListener("close",schedule);
-    toggle(state.wind);
-    return {schedule,dispose(){
+    sync();
+    return {schedule,sync,dispose(){
       visibility.disconnect();
       document.removeEventListener("visibilitychange",schedule);
       dialog?.removeEventListener("close",schedule);
@@ -375,7 +380,7 @@
           <button class="mt-hour" ${hours.length?"":"hidden"}>${copy.hour}</button>
         </div></div>
         <div class="mt-breeze">
-          <button type="button" class="mt-wind"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M3 16h11a3 3 0 1 1-3 3"/></svg>Windy</button>
+          <button type="button" class="mt-wind"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M3 16h11a3 3 0 1 1-3 3"/></svg>${state.mapAnim?t("animWindy"):"Windy"}</button>
           <span></span>
         </div>
         <div class="mt-layers">

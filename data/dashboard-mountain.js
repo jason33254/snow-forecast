@@ -241,6 +241,13 @@ const dashboardMountain = (() => {
   }
 
   function showMode(next){
+    // Reserve the current trail panel while the forecast and terrain load in sequence.
+    // Otherwise scroll anchoring follows the cameras as the panel briefly collapses.
+    if(next==="3d" && !trails.hidden && trails.offsetHeight){
+      terrain.style.minHeight=trails.offsetHeight+"px";
+    }else if(next==="2d"){
+      terrain.style.minHeight="";
+    }
     mode=next==="3d"?"3d":"2d";
     render();
     if(!trails.hidden){
