@@ -62,6 +62,9 @@ jobs:
           mkdir -p _site
           cp index.html snow_data.json japan_prefectures.json _site/
           cp -r data test _site/
+          if [[ -z "$MAPS_RESOLVER_URL" && "$GITHUB_REPOSITORY" == "jason33254/snow-forecast" ]]; then
+            MAPS_RESOLVER_URL="https://snow-forecast-maps.ming30257814.workers.dev/maps-place"
+          fi
           if [ -n "$MAPS_RESOLVER_URL" ]; then
             [[ "$MAPS_RESOLVER_URL" =~ ^https://[a-zA-Z0-9.-]+/maps-place$ ]] || exit 1
             sed -i "s|name=\"maps-resolver\" content=\"\"|name=\"maps-resolver\" content=\"$MAPS_RESOLVER_URL\"|" _site/index.html

@@ -58,7 +58,9 @@ Mobile short links and numeric Google place identifiers require a resolver becau
 
 For local testing, run `python3 -m http.server 3100 --bind 127.0.0.1` and `node server/local.mjs` (Node 22+), then visit `http://127.0.0.1:3100/`. Use `node --test tests/*.test.cjs` for offline checks.
 
-For hosted short-link lookup, deploy the worker from `server/` with `npx wrangler deploy` under the site's own Cloudflare account. Set the GitHub Actions repository variable `MAPS_RESOLVER_URL` to the resulting HTTPS endpoint ending in `/maps-place` before the next Pages build. For a custom site origin, change `SITE_ORIGIN` in `server/wrangler.toml` to match the origin without a trailing slash. Configure request limits with the host before public use. Without the variable, Pages still supports direct coordinate links, hotel and address lookup, and manual pins.
+The Pages build for `jason33254/snow-forecast` uses the site's Cloudflare Worker by default. Set the GitHub Actions repository variable `MAPS_RESOLVER_URL` to override the endpoint. Forks have no default resolver and still support direct coordinate links, hotel and address lookup, and manual pins.
+
+To host a separate resolver, set `SITE_ORIGIN` in `server/wrangler.toml` to the site's origin without a trailing slash. Deploy from `server/` with `npx wrangler deploy` and set `MAPS_RESOLVER_URL` to the resulting HTTPS endpoint ending in `/maps-place` before the next Pages build. Configure request limits with the host before public use.
 
 The **home dashboard** reads trips and favourites stored in this browser. It starts with your next trip by Japan date, including any closures hidden by the map filter. A current opening report cannot guarantee lift operations on your trip date. Use the arrows for other visits or choose Highlights to see the regional overview.
 
