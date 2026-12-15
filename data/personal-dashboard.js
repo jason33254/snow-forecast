@@ -228,10 +228,17 @@ const personalDashboard = (() => {
   }
 
   let followedVisit="",autoResort="";
+  function defaultOpening(date){
+    if(state.manualOpening)return;
+    const openOnly=!date||date<=japanDate(1);
+    if(openOnly!==state.openOnly)setOpeningFilter(openOnly);
+  }
+
   function focusTrip(id,date){
     section="trip";
     selectedVisit=followedVisit=date+"/"+id;
     autoResort=id;
+    defaultOpening(date);
   }
 
   function followVisit(visit){
@@ -239,6 +246,7 @@ const personalDashboard = (() => {
     if(key!==selectedVisit||state.view!=="explorer")return;
     const resort=visit?.r;
     if(key!==followedVisit){
+      defaultOpening(visit?.date);
       if(resort&&state.openOnly&&!state.openingTime){
         // The opening snapshot may still be in flight. Never widen the filter on load.
         syncTripTimeline(visit.date);

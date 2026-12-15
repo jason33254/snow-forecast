@@ -178,13 +178,19 @@ const stayLocation=(()=>{
       field("pin").open=false;
       show();
     };
-    field("pin").ontoggle=()=>{
+    const picker=field("pin");
+    picker.ontoggle=async()=>{
       if(!field("pin")?.open||!dialog.open)return;
       if(map){map.invalidateSize();return;}
-      if(!window.L){
+      try {
+        await ensureLeaflet();
+      } catch {
+        if(!picker.isConnected||!picker.open||!dialog.open)return;
         field("map").textContent=wording("地圖載入失敗，可貼上座標並用 Google Maps 核對。","Map unavailable. Paste coordinates and check in Google Maps.","地図を表示できません。座標を入力し Google マップで確認してください。");
         return;
       }
+      if(!picker.isConnected||!picker.open||!dialog.open||map)return;
+      field("map").replaceChildren();
       map=L.map(field("map")).setView(pin || (center?[center.lat,center.lon]:[37.5,138.5]),pin?16:center?10:5);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles &copy; Esri",maxZoom:18}).addTo(map);
       map.on("click",e=>pick([e.latlng.lat,e.latlng.lng]));

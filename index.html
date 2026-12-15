@@ -9,8 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="data/mountain.css?v=6" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=9" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
@@ -2267,46 +2265,6 @@
       color: var(--text);
     }
 
-    /* Mobile Modal Drawer */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    @media (min-width: 1081px) { .modal-overlay { display: none !important; } }
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(2, 8, 18, 0.66);
-      backdrop-filter: blur(3px);
-    }
-    .modal-sheet {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 580px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px 18px 0 0;
-      box-shadow: var(--shadow-lg);
-    }
-    .modal-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
     /* Footer */
     .site-footer {
       display: flex;
@@ -3171,7 +3129,10 @@
               <span data-i18n="openOnly">Open resorts only</span>
               <span class="num" id="open-count"></span>
             </button>
-            <button type="button" class="seg-btn" aria-pressed="false" data-filter="all" data-i18n="allResorts">Show all resorts</button>
+            <button type="button" class="seg-btn" aria-pressed="false" data-filter="all">
+              <span data-i18n="allResorts">Show all resorts</span>
+              <span class="num" id="all-count"></span>
+            </button>
           </div>
         </div>
         <div class="timeframe-left">
@@ -3613,20 +3574,6 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         MOBILE DETAIL DRAWER
-         ===================================================================== -->
-    <div id="mobile-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Resort snow forecast details">
-      <div id="mobile-modal-backdrop" class="modal-backdrop"></div>
-      <div class="modal-sheet">
-        <div class="modal-topbar">
-          <span style="font-size:12px; font-weight:700; color:var(--text-muted);" data-i18n="mobileDrawerTitle">Resort Forecast</span>
-          <button id="btn-close-modal" type="button" class="icon-btn" style="padding:4px 10px;" data-i18n="closeBtn">Close</button>
-        </div>
-        <div id="detail-panel-mobile"></div>
-      </div>
-    </div>
-
     <!-- Footer -->
     <footer class="site-footer">
       <span>Multi-source snow models: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (JMA · ECMWF · NOAA GFS), <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway (Yr.no)</a> &amp; <a href="https://www.jma.go.jp/" target="_blank" rel="noopener">JMA Official</a>.</span>
@@ -3726,12 +3673,12 @@
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
-  <script src="data/stay-location.js?v=2"></script>
+  <script src="data/stay-location.js?v=3"></script>
   <script src="data/lodging.js?v=2"></script>
   <script src="data/journey-planner.js?v=2"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=6"></script>
+  <script src="data/personal-dashboard.js?v=7"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -4099,6 +4046,8 @@
       { id: "All", label: "All Japan", labelJa: "全国", labelZh: "全日本" },
       { id: "Hokkaido", label: "Hokkaido", labelJa: "北海道", labelZh: "北海道" },
       { id: "Tohoku", label: "Tohoku", labelJa: "東北", labelZh: "東北" },
+      { id: "Central", label: "Chubu / Kanto", labelJa: "中部・関東", labelZh: "中部・關東",
+        regions: ["Niigata / Myoko", "Nagano / Hakuba", "Kanto / Chubu"] },
       { id: "Niigata / Myoko", label: "Niigata / Myoko", labelJa: "新潟・妙高", labelZh: "新潟・妙高" },
       { id: "Nagano / Hakuba", label: "Nagano / Hakuba", labelJa: "長野・白馬", labelZh: "長野・白馬" },
       { id: "Kanto / Chubu", label: "Kanto / Chubu", labelJa: "関東・北陸・中部", labelZh: "關東・北陸・中部" },
@@ -4906,6 +4855,7 @@
       jmaBulletins: SNAPSHOT_META.jma_bulletins || {},
       weatherSource: "consensus",  // "consensus" | "jma" | "ecmwf" | "gfs" | "metno"
       openOnly: true,
+      manualOpening: false,
       openingTime: null,
       openingLoading: false,
       openIds: new Set(),
@@ -5115,7 +5065,7 @@
         zoomAll: "All",
         zoomHokkaido: "Hokkaido",
         zoomTohoku: "Tohoku",
-        zoomAlps: "Alps",
+        zoomAlps: "Chubu / Kanto",
         zoomWest: "West",
         mapHint: "Click a highlighted prefecture to zoom in & pick resorts",
         mapShowLabel: "Map Pins",
@@ -5185,7 +5135,6 @@
         colSkiArea: "Ski Area",
         colForecast: "Forecast",
         posterFooterHint: "Click any resort row to jump to its prefecture on the map & inspect full charts",
-        mobileDrawerTitle: "Resort Forecast",
         closeBtn: "Close",
         allJapan: "All Japan",
         backAllJapan: "← Back to All Japan",
@@ -5394,7 +5343,7 @@
         zoomAll: "全国",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
-        zoomAlps: "信越・北陸",
+        zoomAlps: "中部・関東",
         zoomWest: "西日本",
         mapHint: "色付きの都道府県をクリックすると拡大してスキー場を選べます",
         mapShowLabel: "地図表示",
@@ -5464,7 +5413,6 @@
         colSkiArea: "スキー場",
         colForecast: "降雪予報",
         posterFooterHint: "スキー場をクリックすると該当エリアへ移動して詳細グラフを表示します",
-        mobileDrawerTitle: "スキー場 詳細予報",
         closeBtn: "閉じる",
         allJapan: "全国",
         backAllJapan: "← 全国マップに戻る",
@@ -5673,7 +5621,7 @@
         zoomAll: "全日本",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
-        zoomAlps: "信越・北陸",
+        zoomAlps: "中部・關東",
         zoomWest: "西日本",
         mapHint: "點選地圖上的都道府縣，再選擇雪場",
         mapShowLabel: "地圖顯示",
@@ -5743,7 +5691,6 @@
         colSkiArea: "滑雪場",
         colForecast: "降雪預報",
         posterFooterHint: "點選雪場即可在地圖上查看位置和詳細預報。",
-        mobileDrawerTitle: "滑雪場詳細預報",
         closeBtn: "關閉",
         allJapan: "全日本",
         backAllJapan: "← 返回全日本地圖",
@@ -6179,11 +6126,18 @@
         r.pref, r.pref_ja, PREF_NAMES_ZH[r.pref]].join(" ").toLowerCase().includes(query);
     }
 
+    // The central shortcut spans three existing source groups. Keep their IDs
+    // unchanged for saved trips and the narrower Matrix filters.
+    function inRegion(r, regionId) {
+      if (regionId === "All" || r.region === regionId) return true;
+      return REGIONS.find(group => group.id === regionId)?.regions?.includes(r.region) ?? false;
+    }
+
     function getFilteredResorts() {
       const q = state.search.trim().toLowerCase();
       const list = state.resorts.filter(r => {
         if (state.selectedPref && r.pref !== state.selectedPref) return false;
-        if (!state.selectedPref && state.region !== "All" && r.region !== state.region) return false;
+        if (!state.selectedPref && !inRegion(r, state.region)) return false;
         return !q || matchesResort(r, q);
       });
 
@@ -6249,8 +6203,8 @@
       }
       if (state.region && state.region !== "All") {
         const reg = REGIONS.find(x => x.id === state.region);
-        const resorts = state.resorts.filter(r => r.region === state.region);
-        const prefNames = [...new Set(resorts.map(r => r.pref))];
+        const resorts = state.resorts.filter(r => inRegion(r, state.region));
+        const prefNames = [...new Set(state.allResorts.filter(r => inRegion(r, state.region)).map(r => r.pref))];
         return {
           kind: "region",
           id: state.region,
@@ -6312,6 +6266,7 @@
     document.getElementById("pref-show-all").onclick = () => {
       const pref = prefNotice.dataset.pref;
       prefNotice.hidden = true;
+      state.manualOpening = true;
       setOpeningFilter(false);
       selectPrefecture(pref);
     };
@@ -6498,8 +6453,8 @@
           const prefResorts = state.resorts
             .filter(r => r.pref === prefEn)
             .sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
-          if (prefResorts.length && !prefResorts.some(r => r.id === state.selectedId)) {
-            state.selectedId = prefResorts[0].id;
+          if (!prefResorts.some(r => r.id === state.selectedId)) {
+            state.selectedId = prefResorts[0]?.id ?? null;
           }
         }
         renderAll(false);
@@ -6528,13 +6483,11 @@
       state.mapZoomPreset = regionId === "Tohoku" ? "tohoku"
         : regionId === "Kansai / West" ? "west"
         : "alps";
-      const regResorts = state.resorts
-        .filter(r => r.region === regionId)
-        .sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
-      const prefNames = [...new Set(regResorts.map(r => r.pref))];
-      const targetVb = computeMultiPrefViewBox(prefNames);
-      if (autoSelectTopResort && regResorts.length && !regResorts.some(r => r.id === state.selectedId)) {
-        state.selectedId = regResorts[0].id;
+      const scope = getActiveMapScope();
+      const regResorts = scope.resorts.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+      const targetVb = computeMultiPrefViewBox(scope.prefNames);
+      if (autoSelectTopResort && !regResorts.some(r => r.id === state.selectedId)) {
+        state.selectedId = regResorts[0]?.id ?? null;
       }
       renderAll(false);
       animateViewBox(targetVb);
@@ -6550,12 +6503,7 @@
       } else if (presetKey === "west") {
         selectRegion("Kansai / West", true);
       } else if (presetKey === "alps") {
-        // Alps preset frames Niigata + Nagano + Gunma + Toyama + Gifu
-        state.selectedPref = null;
-        state.region = "All";
-        state.mapZoomPreset = "alps";
-        renderAll(false);
-        animateViewBox(ZOOM_PRESETS.alps);
+        selectRegion("Central");
       } else {
         selectPrefecture(null, false);
       }
@@ -8589,6 +8537,13 @@
         return `<option value="${sp.en}" ${sel}>${prefLbl} (${sp.resorts.length}) · ${fmtMapVal(topVal)}</option>`;
       }).join("");
 
+      if (activeScope && (activeScope.kind === "region" || !skiPrefMap.has(activeScope.id))) {
+        const label = activeScope.labelDisplay + " (" + activeScope.resorts.length + ")";
+        const current = new Option(label, "", false, true);
+        current.disabled = true;
+        prefSelect.prepend(current);
+      }
+
       // Update Zoom Preset Buttons
       document.querySelectorAll("#map-zoom-controls button").forEach(b => {
         const z = b.getAttribute("data-zoom");
@@ -8597,7 +8552,8 @@
           (z === "hokkaido" && state.selectedPref === "Hokkaido") ||
           (z === "tohoku" && !state.selectedPref && state.region === "Tohoku") ||
           (z === "west" && !state.selectedPref && state.region === "Kansai / West") ||
-          (z === "alps" && !activeScope && state.mapZoomPreset === "alps");
+          (z === "alps" && !state.selectedPref && state.mapZoomPreset === "alps");
+        b.setAttribute("aria-pressed", String(active));
         b.className = active ? "seg-btn active-subtle" : "seg-btn";
         b.style.padding = "4px 8px";
       });
@@ -8649,7 +8605,7 @@
         `;
         document.getElementById("btn-back-japan").addEventListener("click", () => selectPrefecture(null));
 
-        hintEl.textContent = state.lang === "zh"
+        hintEl.textContent = !scopeCount ? emptyOpeningMessage() : state.lang === "zh"
           ? "點選地圖標記或下方的雪場名稱，查看預報和互動雪道圖"
           : state.lang === "ja"
           ? "地図ピンまたは下のスキー場をクリックすると詳細とゲレンデ図を表示します"
@@ -10173,14 +10129,12 @@
       const r = state.resorts.find(x => x.id === state.selectedId);
       document.getElementById("view-explorer").classList.toggle("no-resort-selected", !r);
       if (!r) return;
+      if (!mediaRequest) mediaRequest = loadMediaDirectories();
       const desktop = document.getElementById("detail-panel-desktop");
       const expanded = desktop.dataset.resort === r.id
         ? [...desktop.querySelectorAll("details[open]")].map(el => el.className) : [];
       desktop.dataset.resort = r.id;
-      const html = buildDetailHtml(r);
-      document.getElementById("detail-panel-desktop").innerHTML = html;
-      const mobDetail = document.getElementById("detail-panel-mobile");
-      if (mobDetail) mobDetail.innerHTML = html;
+      desktop.innerHTML = buildDetailHtml(r);
       desktop.querySelectorAll("details").forEach(el => { el.open = expanded.includes(el.className); });
 
       document.querySelectorAll("[data-chart-mode]").forEach(btn => {
@@ -10232,8 +10186,6 @@
 
       document.querySelectorAll("[data-scroll-trail-map]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const modal = document.getElementById("mobile-modal");
-          if (modal) modal.classList.add("hidden");
           dashboardMountain.showMode("2d");
           const sec = document.getElementById("mountain-card");
           if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -10295,6 +10247,7 @@
         ? `${t(count ? "shortOpen" : "noneOpen")} · ${japanDateTime.format(stamp).slice(5).replace("-", "/")} JST ·`
         : emptyOpeningMessage() + " ·";
       document.getElementById("opening-retry").classList.toggle("hidden", !!stamp || state.openingLoading);
+      document.getElementById("all-count").textContent = `(${state.allResorts.length})`;
       document.getElementById("open-count").textContent = stamp ? `(${count})` : "";
       for (const button of document.querySelectorAll("#resort-filter button")) {
         const open = button.dataset.filter === "open";
@@ -10309,9 +10262,8 @@
       state.openOnly = openOnly;
       if (!state.resorts.some(r => r.id === state.selectedId)) state.selectedId = null;
       markWindyDirty(true);
-      const scope = getActiveMapScope();
-      if (scope && !scope.resorts.length) selectPrefecture(null, false);
-      else renderAll(false);
+      // An empty region remains selected so "Show all" restores that same area.
+      renderAll(false);
     }
 
     let openingExpiry;
@@ -10416,10 +10368,7 @@
         prefChip.innerHTML = "";
       }
 
-      // Region tabs (kept 100% in sync with Prefecture selection!)
-      const counts = { All: state.resorts.length };
-      for (const r of state.resorts) counts[r.region] = (counts[r.region] || 0) + 1;
-
+      // Region tabs share the map scope.
       document.getElementById("region-tabs").innerHTML = REGIONS.map(reg => {
         const active = state.selectedPref
           ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
@@ -10430,7 +10379,7 @@
           <button type="button" data-region="${reg.id}" class="filter-pill ${active ? "active" : ""}">
             <span>${primaryReg}</span>
             ${secondaryReg}
-            <span class="num" style="opacity:0.72;">${counts[reg.id] || 0}</span>
+            <span class="num" style="opacity:0.72;">${state.resorts.filter(r => inRegion(r, reg.id)).length}</span>
           </button>
         `;
       }).join("");
@@ -10494,8 +10443,10 @@
     }
 
     function renderTable() {
+      // syncViewTabs renders the matrix on entry, with the latest filters.
+      if (state.view !== "matrix") return;
       const list = getFilteredResorts();
-      if (state.view === "matrix") dashboardMountain.render(list);
+      dashboardMountain.render(list);
       const activeDates = getActiveDates();
       const activeDaySet = new Set(getActiveDayIndices());
       const unitStr = state.unit === "imperial" ? "in" : "cm";
@@ -10795,6 +10746,7 @@
     }
 
     function renderPosterCard() {
+      if (state.view !== "poster") return;
       const { top10, kicker, title, subtitle, badge, valHeader } = getPosterData();
       const overnight=state.posterMode==="night";
       document.querySelector('[data-mode="night"]').textContent=nightLabel();
@@ -11089,6 +11041,60 @@
       return null;
     }
 
+    // The lodging picker and the slope map share one on-demand Leaflet download.
+    let leafletRequest;
+    let leafletReady = false;
+    function ensureLeaflet() {
+      if (leafletRequest) return leafletRequest;
+      const root = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.";
+      const css = Object.assign(document.createElement("link"), { rel:"stylesheet", href:root+"css" });
+      const js = Object.assign(document.createElement("script"), { src:root+"js" });
+      leafletRequest = Promise.all([css, js].map(asset => new Promise((resolve, reject) => {
+        asset.onload = resolve;
+        asset.onerror = reject;
+        document.head.prepend(asset);
+      }))).then(() => {
+        if (!window.L) throw new Error("Leaflet unavailable");
+        leafletReady = true;
+      }).catch(error => {
+        css.remove();
+        js.remove();
+        leafletRequest = null;
+        throw error;
+      });
+      return leafletRequest;
+    }
+
+    const trailCanvas = document.getElementById("resort-trail-map");
+    let trailNear = false;
+    let loadingTrails = false;
+    new IntersectionObserver(([entry]) => {
+      trailNear = entry.isIntersecting;
+      if (trailNear) renderResortTrailMap();
+    }, {rootMargin:"320px 0px"}).observe(document.getElementById("mountain-card"));
+
+    async function prepareTrailMap() {
+      if (loadingTrails || trailCanvas.querySelector("[data-retry-map]")) return;
+      loadingTrails = true;
+      trailCanvas.textContent = wording("載入雪道圖…", "Loading trail map…", "コースマップを読み込み中…");
+      try {
+        await ensureLeaflet();
+      } catch {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.dataset.retryMap = "";
+        retry.className = "seg-btn";
+        retry.textContent = wording("重新載入雪道圖", "Retry trail map", "コースマップを再読み込み");
+        retry.onclick = () => { retry.remove(); renderResortTrailMap(); };
+        trailCanvas.replaceChildren(retry);
+        return;
+      } finally {
+        loadingTrails = false;
+      }
+      // The resort or map mode may have changed during the download.
+      renderResortTrailMap();
+    }
+
     const trailMapCtrl = {
       map: null,
       baseLayers: {},
@@ -11102,6 +11108,7 @@
       const el = document.getElementById("resort-trail-map");
       if (!el || trailMapCtrl.map || typeof L === "undefined") return;
 
+      el.replaceChildren();
       const map = L.map(el, {
         center: [r.lat, r.lon],
         zoom: 14,
@@ -11145,7 +11152,7 @@
     }
 
     function setTrailBaseLayer(layerKey) {
-      if (!trailMapCtrl.baseLayers[layerKey]) return;
+      if (!["topo","satellite","dark"].includes(layerKey)) return;
       if (trailMapCtrl.map) {
         const prev = trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey];
         if (prev && trailMapCtrl.map.hasLayer(prev)) trailMapCtrl.map.removeLayer(prev);
@@ -11240,9 +11247,9 @@
         extEl.innerHTML = links.join("<span>·</span>");
       }
 
-      if (typeof L === "undefined") {
-        const el = document.getElementById("resort-trail-map");
-        if (el) el.innerHTML = `<div style="padding:36px; text-align:center; color:var(--text-muted);">Interactive trail map requires network access to Leaflet &amp; OpenSnowMap tiles.</div>`;
+      if (!trailNear && !forceFly) return;
+      if (!leafletReady) {
+        prepareTrailMap();
         return;
       }
 
@@ -11296,6 +11303,7 @@
       }
 
       lodging.markers(trailMapCtrl.markersLayer, r);
+      document.querySelector("#mountain-view snow-mountain")?.setFlat?.(true, map);
       // Center cleanly on the newly selected resort (instant setView for long jumps prevents partial tile artifacts)
       if (forceFly || trailMapCtrl.lastResortId !== r.id) {
         const isFirst = trailMapCtrl.lastResortId === null;
@@ -11317,6 +11325,7 @@
     let RESORT_LIVE_CAMS = {};
     let MEDIA_DIRECTORIES_META = { courseMapsSeason: "", liveCamsSeason: "" };
 
+    let mediaRequest;
     async function loadMediaDirectories() {
       try {
         const [cmRes, lcRes] = await Promise.all([
@@ -11581,8 +11590,6 @@
         const selR = state.resorts.find(x => x.id === id);
         if (selR) ensureHourlyForecastData(selR);
       }
-      const modal = document.getElementById("mobile-modal");
-      if (modal) modal.classList.add("hidden");
       if (scrollToDetailOnMobile) {
         const detailEl = document.getElementById("mountain-card");
         if (detailEl) {
@@ -12033,10 +12040,10 @@
     function renderQuickSearch() {
       const box = document.getElementById("quick-results");
       const query = quickSearch.value.trim().toLowerCase();
-      box.scrollTop = 0;
       box.replaceChildren();
       box.hidden = !query;
       if (!query) return;
+      box.scrollTop = 0;
       const matches = state.resorts.filter(r => matchesResort(r, query));
       for (const r of matches) box.append(resortLine(r));
       if (!matches.length) box.textContent = state.resorts.length ? t("noMatches") : emptyOpeningMessage();
@@ -12707,6 +12714,7 @@
     document.querySelectorAll("#resort-filter button").forEach(button => {
       button.addEventListener("click", () => {
         const openOnly = button.dataset.filter === "open";
+        state.manualOpening = true;
         setOpeningFilter(openOnly);
         if (openOnly && !state.openingTime) loadOpeningStatus();
       });
@@ -12781,6 +12789,9 @@
     document.querySelectorAll("#timeframe-switcher [data-tf]").forEach(btn => {
       btn.addEventListener("click", () => {
         manualTimeline = true;
+        if (!state.manualOpening && !state.openOnly && ["today","tomorrow"].includes(btn.dataset.tf)) {
+          setOpeningFilter(true);
+        }
         showTimeframe(btn.dataset.tf);
       });
     });
@@ -12974,26 +12985,16 @@
     });
 
     document.getElementById("btn-refresh").addEventListener("click", refreshLiveFromOpenMeteo);
-    document.getElementById("btn-close-modal").addEventListener("click", () => {
-      document.getElementById("mobile-modal").classList.add("hidden");
-    });
-    document.getElementById("mobile-modal-backdrop").addEventListener("click", () => {
-      document.getElementById("mobile-modal").classList.add("hidden");
-    });
-
-    // Keyboard shortcuts: Escape closes modal / exits playback / zooms out; Space/Arrows control active map playback
+    // Keyboard shortcuts: Escape exits playback / zooms out; Space/Arrows control active map playback
     document.addEventListener("keydown", ev => {
       if (planner.open) return;
       const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
       const isFormEl = tag === "input" || tag === "textarea" || tag === "select" || tag === "button";
       if (ev.key === "Escape") {
-        const modal = document.getElementById("mobile-modal");
-        if (!modal.classList.contains("hidden")) {
-          modal.classList.add("hidden");
-        } else if (state.mapAnim.active) {
+        if (state.mapAnim.active) {
           manualTimeline = true;
           stopMapAnim(true, true);
-        } else if (state.selectedPref) {
+        } else if (getActiveMapScope()) {
           selectPrefecture(null);
         }
       } else if (state.mapAnim.active && !isFormEl) {
@@ -13034,7 +13035,6 @@
     applyOpeningSnapshot(OPENING_SNAPSHOT);
     renderAll(true);
     syncViewTabs();
-    loadMediaDirectories();
     loadOpeningStatus();
   </script>
 </body>
