@@ -24,6 +24,12 @@ Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan pref
 - **Kanto / Hokuriku / Chubu 関東・北陸・中部 (19 — Saitama, Shizuoka, Gunma, Tochigi, Yamanashi, Toyama, Ishikawa, Fukui, Gifu)**: Sayama Indoor Ski Resort, Snow Park Yeti, Kazawa Snow Area, Tambara Ski Park, White Pia Takasu, Wing Hills Shirotori, Snow Wave Park Shiratori Kogen, Tenjindaira, Kawaba, Marunuma Kogen, Kusatsu Onsen, Hunter Mountain Shiobara, Fujiten, Tateyama Sanroku, Hakusan Ichirino, Ski Jam Katsuyama, Takasu Snow Park, Dynaland, Washigatake
 - **Kansai / Western Japan 関西・中国 (6 — Shiga, Hyogo, Tottori, Hiroshima)**: Rokko Snow Park, Gransnow Okuibuki, Biwako Valley, Hachi / Hachikita Kogen, Daisen White Resort, Osorakan Snow Park
 
+## Pages build
+
+Run `python3 tools/build_dashboard.py _site` then `cp -r data test snow_data.json japan_prefectures.json _site/` for the same dashboard assets as Pages. Serve that directory with `python3 -m http.server --directory _site`. Keep editing the root sources. The original `index.html` still works without a build.
+
+The first map uses the embedded consensus forecast and opening snapshot. The build bundles the dashboard scripts and styles, stores daily model spread alongside consensus, and defers individual forecasts to a snapshot-specific JSON file. Selecting a resort, comparing resorts, switching models or refreshing requests that file. If it fails, the consensus remains available with a retry button.
+
 ## 2D and 3D forecasts by elevation
 
 The **Chubu / Kanto** shortcut groups Niigata, Nagano and the Kanto / Chubu resorts. The prefecture map and Matrix follow the same region. Switching the opening filter preserves the area even if there are no results.

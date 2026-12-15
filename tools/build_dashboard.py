@@ -1,0 +1,97 @@
+"""Build the Pages dashboard from the current embedded snapshot (standard library only)."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+
+
+def daily_spread(models, days):
+    # Match snowAgreement's one-day spread (model snowfall is in tenths of a cm).
+    result = []
+    for i in range(days):
+        vals = [round(m[i] * 10) for m in models if i < len(m) and m[i] is not None]
+        result.append((max(vals) - min(vals)) / 10 if len(vals) > 1 else None)
+    return result
+
+
+def asset(folder, name, suffix, text):
+    version = hashlib.sha256(text.encode()).hexdigest()[:16]
+    path = f"data/{name}-{version}.{suffix}"
+    (folder / path).write_text(text, encoding="utf-8")
+    return path
+
+
+def build(source, output):
+    if source.resolve() == output.resolve():
+        raise ValueError("Use a separate output directory")
+    (output / "data").mkdir(parents=True, exist_ok=True)
+    html = (source / "index.html").read_text(encoding="utf-8")
+    # These are classic scripts with shared globals. Keep their source order.
+    css_pattern = r'<link rel="stylesheet" href="(data/[\w.-]+\.css)(?:\?[^"]*)?" />'
+    js_pattern = r'<script src="(data/[\w.-]+\.js)(?:\?[^"]*)?"></script>'
+
+    def bundle(pattern, separator):
+        files = re.findall(pattern, html)
+        if not files:
+            raise ValueError(f"No matching dashboard assets for {pattern}")
+        return separator.join((source / path).read_text(encoding="utf-8") for path in files)
+
+    css = asset(output, "dashboard", "css", bundle(css_pattern, "\n"))
+    helpers = bundle(js_pattern, "\n;\n")
+    css_link = f'<link rel="stylesheet" href="{css}" />'
+    first_css = re.search(css_pattern, html).start()
+    html = re.sub(css_pattern, lambda m: css_link if m.start() == first_css else "", html)
+    html = re.sub(js_pattern, "", html)
+
+    start = html.index("    const SNAPSHOT_META = ")
+    end = html.index("    // __SNOW_SNAPSHOT_END__", start)
+    block = html[start:end]
+    meta = json.JSONDecoder().raw_decode(block.split("const SNAPSHOT_META = ", 1)[1])[0]
+    rows = json.JSONDecoder().raw_decode(block.split("const RAW_ROWS = ", 1)[1])[0]
+    extra = {}
+    for row in rows:
+        consensus, *models = row[12]
+        if (len(row) != 21 or len(models) != 4 or row[0] in extra
+                or any(len(series) != len(meta["all_dates"]) for series in row[12])):
+            raise ValueError(f"Invalid multi-model snapshot for {row[0]}")
+        extra[row[0]] = models
+        row[12] = [consensus]
+        row.append(daily_spread(models, len(meta["all_dates"])))
+    meta["models_path"] = asset(output, "models", "json", compact(extra))
+    html = (html[:start] + f"    const SNAPSHOT_META = {compact(meta)};\n"
+            + f"    const RAW_ROWS = {compact(rows)};\n" + html[end:])
+    # The small map is useful while the full application is still downloading.
+    # Both stages share the same declarations, so no data travels twice.
+    head, script = html.split("  <script>\n", 1)
+    script, tail = script.rsplit("  </script>", 1)
+    first = []
+    for begin, finish in [
+        ("    const MAP_PROJ =", "    const SOURCE_INFO ="),
+        ("    const ZOOM_PRESETS =", "    // ====="),
+        ("    const I18N =", "    function t(key)"),
+        ("    const PREF_BY_EN =", "    function getSkiPrefectures"),
+        ("    function computeMultiPrefViewBox", "    function computePrefectureViewBox"),
+    ]:
+        left = script.index(begin)
+        right = script.index(finish, left)
+        first.append(script[left:right])
+        script = script[:left] + script[right:]
+    first.append((source / "tools/first-forecast.js").read_text(encoding="utf-8"))
+    first_script = "\n".join(first)
+    if "</script" in first_script.lower():
+        raise ValueError("Unexpected HTML in first forecast")
+    # Load the full, cacheable application after the initial forecast. Keep the
+    # snapshot in the page, so weather refreshes need no new application bundle.
+    app = asset(output, "app", "js", helpers + "\n;\n" + script + "\nfirstForecast(); firstForecast = null;")
+    html = (head.rstrip() + "\n  <script>\n" + first_script +
+            f'\n</script>\n  <script id="dashboard-app" src="{app}"></script>' + tail)
+    (output / "index.html").write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    build(Path(__file__).resolve().parents[1], Path(sys.argv[1]))

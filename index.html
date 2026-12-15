@@ -8,7 +8,7 @@
   <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 281 resorts in 22 prefectures." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="data/mountain.css?v=6" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=9" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
@@ -3106,6 +3106,9 @@
     </div>
     <div id="home-lead"></div>
     <header class="masthead">
+      <div id="model-status" class="status-banner hidden" role="status">
+        <span></span> <button class="seg-btn" type="button" id="retry-models" data-i18n="openRetry">Retry</button>
+      </div>
       <div id="refresh-status" class="status-banner hidden" role="status"></div>
 
       <div class="quick-tools">
@@ -3184,7 +3187,7 @@
           <div class="card-header">
             <div class="card-title-wrap">
               <h2 class="card-title" data-i18n="mapTitle">Japan Prefecture Snow Map</h2>
-              <span class="card-title-ja" data-i18n="mapSub">Interactive Snowfall Map across 22 Ski Prefectures</span>
+              <span class="card-title-ja" data-i18n="mapSub">Interactive snowfall map by prefecture</span>
             </div>
 
             <div class="map-controls">
@@ -4797,25 +4800,6 @@
       const fcstDepth = allDepth.slice(pDays, fcst7End);
       const maxDepth = Math.max(baseDepth, ...fcstDepth);
 
-      const totals7d = {};
-      const totals14d = {};
-      for (const k of ["consensus", "jma", "ecmwf", "gfs", "metno"]) {
-        const arr = models[k] || [];
-        const fcst7Vals = arr.slice(pDays, fcst7End).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
-        const fcst14Vals = arr.slice(pDays).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
-        totals7d[k] = fcst7Vals.length ? Math.round(fcst7Vals.reduce((a, b) => a + b, 0) * 10) / 10 : null;
-        totals14d[k] = fcst14Vals.length ? Math.round(fcst14Vals.reduce((a, b) => a + b, 0) * 10) / 10 : null;
-      }
-
-      const fcst14Len = Math.max(0, (models.consensus || []).length - pDays);
-      const modelCounts14d = Array.from({ length: fcst14Len }, (_, i) => {
-        const idx = pDays + i;
-        return ["jma", "ecmwf", "gfs", "metno"].filter(k => {
-          const v = models[k] && models[k][idx];
-          return v !== null && v !== undefined && Number.isFinite(Number(v));
-        }).length;
-      });
-
       const resort = {
         id: row[0], name_ja: row[1], name_en: row[2],
         region: row[3], region_ja: row[4],
@@ -4823,9 +4807,7 @@
         lat: row[7], lon: row[8],
         base_m: row[9], summit_m: row[10], forecast_elev_m: row[11],
         models,
-        totals_7d_by_model: totals7d,
-        totals_14d_by_model: totals14d,
-        model_counts_14d: modelCounts14d,
+        dailySpread: row[21],
         base_depth_cm: baseDepth,
         daily_depth_cm: fcstDepth,
         all_daily_depth_cm: allDepth,
@@ -5061,7 +5043,7 @@
         srcGfs: "NOAA GFS",
         srcMetno: "MET Norway",
         mapTitle: "Japan Prefecture Snow Map",
-        mapSub: "Interactive Snowfall Map across 22 Ski Prefectures",
+        mapSub: "Interactive snowfall map by prefecture",
         zoomAll: "All",
         zoomHokkaido: "Hokkaido",
         zoomTohoku: "Tohoku",
@@ -5339,7 +5321,7 @@
         srcGfs: "米国 GFS",
         srcMetno: "ノルウェー気象",
         mapTitle: "都道府県別 降雪マップ",
-        mapSub: "全国22道府県インタラクティブ降雪マップ",
+        mapSub: "都道府県別の降雪量を表示",
         zoomAll: "全国",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
@@ -5617,7 +5599,7 @@
         srcGfs: "美國 GFS",
         srcMetno: "挪威氣象",
         mapTitle: "日本都道府縣降雪地圖",
-        mapSub: "涵蓋日本 22 個都道府縣的互動降雪地圖",
+        mapSub: "按地區查看各雪場的降雪預報",
         zoomAll: "全日本",
         zoomHokkaido: "北海道",
         zoomTohoku: "東北",
@@ -5787,8 +5769,65 @@
       if (rerender) renderAll(false);
     }
 
-    function setWeatherSource(sourceKey) {
+    // The published page includes consensus and daily spreads. The source file
+    // and live refreshes already carry every model, including offline previews.
+    let modelsReady = !SNAPSHOT_META.models_path;
+    let modelRequest;
+    let modelFailed = false;
+    function modelMessage() {
+      return modelFailed
+        ? wording("未能載入個別模型，請重試。","Models unavailable. Please retry.","モデルを読み込めません。再試行してください。")
+        : wording("正在載入個別模型…","Loading models…","モデルを読み込み中…");
+    }
+
+    function loadModels() {
+      if (modelsReady) return Promise.resolve(true);
+      if (modelRequest) return modelRequest;
+      const status = document.getElementById("model-status");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      modelFailed = false;
+      modelRequest = fetch(SNAPSHOT_META.models_path, {signal:controller.signal}).then(async response => {
+        if (!response.ok) throw new Error(response.statusText);
+        const data = await response.json();
+        const valid = state.allResorts.every(r => Array.isArray(data[r.id]) && data[r.id].length === 4 &&
+          data[r.id].every(series => Array.isArray(series) && series.length === state.allDates.length &&
+            series.every(x => x === null || Number.isFinite(x))));
+        if (!valid) throw new Error("Incomplete model data");
+        for (const r of state.allResorts) {
+          const [jma,ecmwf,gfs,metno] = data[r.id];
+          Object.assign(r.models,{jma,ecmwf,gfs,metno});
+        }
+        modelsReady = true;
+        return true;
+      }).catch(() => {
+        modelFailed = true;
+        return false;
+      }).finally(() => {
+        clearTimeout(timeout);
+        modelRequest = null;
+        status.classList.toggle("hidden", modelsReady);
+        status.querySelector("span").textContent = modelsReady ? "" : modelMessage();
+        if (state.selectedId) renderDetailPanels();
+        if (comparison.open) renderComparison();
+      });
+      return modelRequest;
+    }
+
+    document.getElementById("retry-models").onclick = () => {
+      document.getElementById("model-status").classList.add("hidden");
+      loadModels();
+    };
+
+    async function setWeatherSource(sourceKey) {
       if (!SOURCE_INFO[sourceKey]) return;
+      if (!modelsReady && sourceKey !== "consensus") {
+        const picker = document.getElementById("source-switcher");
+        picker.disabled = true;
+        const ready = await loadModels();
+        picker.disabled = false;
+        if (!ready) { picker.value = state.weatherSource; return; }
+      }
       state.weatherSource = sourceKey;
       for (const r of state.allResorts) {
         applySourceToResort(r, sourceKey, state.pastDays, state.allDates);
@@ -9716,7 +9755,7 @@
       const grade = spread === null ? "insufficient" : spread <= high ? "highAgreement"
         : spread <= moderate ? "midAgreement" : "lowAgreement";
       const range = spread === null ? "—" : fmtSnow(min, false) + "–" + fmtSnow(max);
-      const badge = `<span class="agreement-grade ${grade}">${t(grade)} · ${count}/4</span>`;
+      const badge = !modelsReady ? modelMessage() : `<span class="agreement-grade ${grade}">${t(grade)} · ${count}/4</span>`;
       const help = t("agreementHelp").replace("{a}", fmtSnow(high)).replace("{b}", fmtSnow(moderate));
       return { totals, badge, range, spread, help };
     }
@@ -10130,6 +10169,7 @@
       document.getElementById("view-explorer").classList.toggle("no-resort-selected", !r);
       if (!r) return;
       if (!mediaRequest) mediaRequest = loadMediaDirectories();
+      if (!modelsReady && !modelFailed) loadModels();
       const desktop = document.getElementById("detail-panel-desktop");
       const expanded = desktop.dataset.resort === r.id
         ? [...desktop.querySelectorAll("details[open]")].map(el => el.className) : [];
@@ -10825,6 +10865,7 @@
     // 12. LIVE OPEN-METEO CLIENT REFRESH (PAST 72H + 7-DAY FORECAST)
     // =========================================================================
     async function refreshLiveFromOpenMeteo() {
+      if (!modelsReady && !await loadModels()) return;
       const btn = document.getElementById("btn-refresh");
       const icon = document.getElementById("refresh-icon");
       const label = document.getElementById("refresh-label");
@@ -11810,6 +11851,7 @@
       if (isSingleDay()) compareDate.value = state.allDates[state.dayIndex];
       renderComparison();
       comparison.showModal();
+      if (!modelsReady) loadModels();
       if (picking >= 0) compareSearch.focus({ preventScroll:true });
       comparison.scrollTop = 0;
     }
@@ -12110,7 +12152,8 @@
       if (i < state.pastDays || r.base_m == null) return null;
       const {mode,weights} = prefs();
       const snow = r.models.consensus[i], wind = r.all_wind_kmh[i], temp = r.all_tmax_c[i];
-      const depth = r.all_daily_depth_cm[i], spread = snowAgreement(r,[i]).spread;
+      const depth = r.all_daily_depth_cm[i];
+      const spread = r.dailySpread ? r.dailySpread[i] : snowAgreement(r,[i]).spread;
       if (![snow,wind,temp,depth].every(Number.isFinite) || wind < 0) return null;
       const gentle = mode === "beginner" || mode === "family";
       const values = [

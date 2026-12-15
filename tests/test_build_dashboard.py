@@ -1,0 +1,52 @@
+"""Check the forecast split against the current snapshot, including nulls."""
+import json
+from pathlib import Path
+import re
+import tempfile
+import unittest
+
+from tools.build_dashboard import build, compact, daily_spread
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def embedded(html, key):
+    return json.JSONDecoder().raw_decode(html.split(f"const {key} = ", 1)[1])[0]
+
+
+class DashboardBuildTest(unittest.TestCase):
+    def test_model_split_round_trip(self):
+        original = (ROOT / "index.html").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as folder:
+            site = Path(folder)
+            build(ROOT, site)
+            html = (site / "index.html").read_text(encoding="utf-8")
+            meta = embedded(html, "SNAPSHOT_META")
+            models = json.loads((site / meta.pop("models_path")).read_text(encoding="utf-8"))
+            self.assertEqual(meta, embedded(original, "SNAPSHOT_META"))
+            rows = embedded(html, "RAW_ROWS")
+            self.assertEqual(len(models), len(rows))
+            for row in rows:
+                spread = row.pop()
+                self.assertEqual(len(row[12]), 1)
+                row[12].extend(models[row[0]])
+                self.assertEqual(spread, daily_spread(models[row[0]], len(meta["all_dates"])))
+            self.assertEqual(rows, embedded(original, "RAW_ROWS"))
+            bundles = re.findall(r'(?:src|href)="(data/(?:app|dashboard)-[a-f0-9]+\.(?:js|css))"', html)
+            self.assertEqual(len(bundles), 2)
+            for path in bundles:
+                self.assertTrue((site / path).is_file())
+            self.assertIn('name="maps-resolver" content=""', html)
+            self.assertLess(html.index("let firstForecast"), html.index('id="dashboard-app"'))
+
+    def test_spread_needs_two_models_and_retains_zero(self):
+        models = [[None, 0, 2.1], [None, 0, 3.4], [0, None, None], [None, None, 1.8]]
+        self.assertEqual(daily_spread(models, 3), [None, 0, 1.6])
+
+    def test_snapshot_cannot_end_inline_script(self):
+        self.assertNotIn("<", compact({"name": "</script>"}))
+
+
+if __name__ == "__main__":
+    unittest.main()
