@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="data/mountain.css?v=6" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css?v=8" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=9" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
   <link rel="stylesheet" href="data/lodging.css?v=2" />
@@ -3392,8 +3392,12 @@
           </div>
           <button type="button" class="return-trip" hidden></button>
           <div id="resort-map-switch" class="seg-group" role="group" aria-labelledby="mountain-title" hidden>
-            <button type="button" class="seg-btn active" data-resort-map="2d" aria-pressed="true" aria-controls="resort-trail-section">2D</button>
+            <button type="button" class="seg-btn active" data-resort-map="2d" aria-pressed="true" aria-controls="mountain-3d resort-trail-section">2D</button>
             <button type="button" class="seg-btn" data-resort-map="3d" aria-pressed="false" aria-controls="mountain-3d">3D</button>
+          </div>
+          <div id="mountain-3d" hidden>
+            <div id="mountain-sync" role="status" hidden></div>
+            <div id="mountain-view"></div>
           </div>
           <section class="resort-trail-card" id="resort-trail-section" aria-label="Selected Ski Resort Trail & Piste Map">
             <div class="card-header">
@@ -3440,10 +3444,6 @@
               </div>
             </div>
           </section>
-          <div id="mountain-3d" hidden>
-            <div id="mountain-sync" role="status" hidden></div>
-            <div id="mountain-view"></div>
-          </div>
         </section>
         </div>
 
@@ -3720,8 +3720,9 @@
   <script src="data/pressure-wind.js"></script>
   <script src="data/ski-forecast.js?v=6"></script>
   <script src="data/elevation.js?v=6"></script>
-  <script src="data/mountain.js?v=7"></script>
-  <script src="data/dashboard-mountain.js?v=8"></script>
+  <script src="data/trail-forecast.js?v=1"></script>
+  <script src="data/mountain.js?v=8"></script>
+  <script src="data/dashboard-mountain.js?v=9"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
@@ -11129,6 +11130,7 @@
       trailMapCtrl.pisteLayer = L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
         maxZoom: 18,
         opacity: 0.92,
+        className: "piste-tiles",
         attribution: "Ski pistes &copy; <a href='https://www.opensnowmap.org/' target='_blank' rel='noopener'>OpenSnowMap</a> / OSM"
       }).addTo(map);
 
@@ -11158,7 +11160,7 @@
       });
     }
 
-    // The 2D trail layer is static. Label the full day separately from the hourly map frame.
+    // Label the full day separately from the hourly map frame.
     function updateTrailSnow(pill, date) {
       const r = state.resorts.find(item => item.id === state.selectedId);
       if (!r) return;

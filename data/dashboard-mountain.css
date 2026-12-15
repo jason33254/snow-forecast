@@ -97,3 +97,28 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
   #resort-trail-section #trail-snow {order:-1}
   #resort-trail-section .trail-map-meta {padding:8px 10px}
 }
+
+/* Keep one timeline, weather legend and trail selection while swapping projections. */
+#mountain-view .mt-flat .mt-view > :is(.mt-buttons,.mt-compass),
+#mountain-view .mt-no-projection :is(.mt-view,.mt-expand,.mt-level-toggle) {display:none}
+#mountain-view .mt-flat .mt-view > canvas:not(.mt-plan-layer,.mt-flow) {display:none}
+#mountain-view .mt-flat #resort-trail-map {position:absolute;inset:0;height:100%;width:100%;z-index:auto}
+#mountain-view .mt-flat .leaflet-map-pane {z-index:0}
+#mountain-view .mt-flat .mt-plan-layer {pointer-events:none;z-index:1}
+#mountain-view .mt-flat .mt-flow {z-index:2;filter:drop-shadow(0 1px 1px #081727)}
+#mountain-view .mt-flat .mt-scale {z-index:3;bottom:22px}
+#mountain-view .mt-flat .leaflet-control-attribution {color:#223;font-size:10px}
+#mountain-view .mt-flat .leaflet-control-attribution a {color:#035583}
+#mountain-view .mt-flat .leaflet-popup-content {color:#16273b}
+#mountain-view .mt-flat .leaflet-popup-content a {color:#03678c}
+#mountain-card:has(.mt-flat) #resort-trail-section .card-title-wrap {display:none}
+#mountain-card:has(.mt-flat) #resort-trail-section .card-header {padding:10px}
+#mountain-card:has(.mt-flat) .piste-legend {display:none}
+
+#mountain-view .mt-description:has(strong:not([hidden])) {padding:8px 12px;background:#10283e;border-left:3px solid #ffce54}
+#mountain-view .mt-full .mt-description:has(strong:not([hidden])) {
+  display:block;position:absolute;bottom:29%;right:8px;max-width:65%;border-radius:5px;
+  z-index:4;pointer-events:none;font-size:0;
+}
+#mountain-view .mt-full .mt-description strong:not([hidden]) + span {font-size:11px;margin-bottom:0}
+#mountain-view .mt-flat.mt-hide-runs .piste-tiles {visibility:hidden}

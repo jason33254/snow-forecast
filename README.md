@@ -1,6 +1,6 @@
 # Japan Ski Resorts — Multi-Source Past 72h, 72h Hourly & 7/14-Day Snow Forecast
 
-Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan prefecture snow map, past 72-hour snowfall actuals, **72-hour hourly**, **7-day & 14-day forecast**, and snowpack depth tracker across **281 ski resorts in 22 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
+Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan prefecture snow map, past 72-hour snowfall estimates, **72-hour hourly**, **7-day & 14-day forecast**, and snowpack depth tracker across **343 ski resorts in 29 Japanese prefectures** — powered by **3 independent weather data providers (5 selectable models + official JMA bulletins)**.
 
 **Live Site**: https://jason33254.github.io/snow-forecast/
 
@@ -24,15 +24,15 @@ Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan pref
 - **Kanto / Hokuriku / Chubu 関東・北陸・中部 (19 — Saitama, Shizuoka, Gunma, Tochigi, Yamanashi, Toyama, Ishikawa, Fukui, Gifu)**: Sayama Indoor Ski Resort, Snow Park Yeti, Kazawa Snow Area, Tambara Ski Park, White Pia Takasu, Wing Hills Shirotori, Snow Wave Park Shiratori Kogen, Tenjindaira, Kawaba, Marunuma Kogen, Kusatsu Onsen, Hunter Mountain Shiobara, Fujiten, Tateyama Sanroku, Hakusan Ichirino, Ski Jam Katsuyama, Takasu Snow Park, Dynaland, Washigatake
 - **Kansai / Western Japan 関西・中国 (6 — Shiga, Hyogo, Tottori, Hiroshima)**: Rokko Snow Park, Gransnow Okuibuki, Biwako Valley, Hachi / Hachikita Kogen, Daisen White Resort, Osorakan Snow Park
 
-## 3D forecasts by elevation
+## 2D and 3D forecasts by elevation
 
-Select a resort on the prefecture map or in **Resort map** directly below it. The map starts in **2D trails**. Switch to **3D forecast** to see the same resort by elevation. The 2D snow figure shows a full day when a date or hour is selected. The 3D timeline links to **Matrix → Elevation forecast** for the same resort and date. In Matrix, choose a resort there or tap its summit / mid / base heights in the list. Tap a forecast date to see that day on the 3D map.
+Select a resort on the prefecture map or in **Resort map** directly below it. The map starts in **2D trails**. Pan and zoom the 2D map or switch to **3D forecast**. The two views share the selected run, forecast field and time. The resort summary below the map shows the daily total separately from hourly amounts. The timeline links to **Matrix → Elevation forecast** for the same resort and date. In Matrix, choose a resort there or tap its summit / mid / base heights in the list. Tap a forecast date to see that day on the 3D map.
 
 The browser requests [Open-Meteo Best Match](https://open-meteo.com/en/docs) for the summit, midpoint and base in one call. All three use the same coordinates and nearest grid cell. The midpoint is the mean of the base and summit elevations, rounded to metres. These are model estimates. The same forecast can apply at multiple elevations. Sayama Indoor has no comparable elevation range.
 
-Drag the mountain to rotate or tilt it. Pinch or use +/− to zoom. Use the timeline to compare seven daily totals or the next 72 hourly amounts. Hourly snowfall covers the hour ending at the displayed time. Tap a line or choose a segment from the list to see the estimated snowfall and temperature range along it. Switch off **Trails** to inspect the terrain alone.
+Drag the mountain to rotate or tilt it. Pinch or use +/− to zoom. Use the timeline to compare seven daily totals or the next 72 hourly amounts. Hourly snowfall covers the hour ending at the displayed time. Tap a line or choose a segment from the list to see the estimated snowfall, temperature and wind speed along it. Switch off **Trails** to inspect the terrain alone.
 
-The [terrain and route data](data/terrain/README.md) cover 280 outdoor resorts, including 255 with mapped trail segments. Forecasts are interpolated between the three elevations and held constant beyond the base and summit. They cannot identify grooming, ice, local wind effects, trail closures or safe routes.
+The [terrain and route data](data/terrain/README.md) cover 342 outdoor resorts, including 313 with mapped trail segments. Forecasts are interpolated between the three elevations and held constant beyond the base and summit. They cannot identify grooming, ice, local wind effects, trail closures or safe routes.
 
 The table shows daily snowfall, high and low temperatures, weather, peak hourly wind and its time in Japan time. Summit and mid-mountain wind estimates use a separate GFS pressure-level request. The base uses Best Match wind at 10 m above ground. The freezing level is the daily range of the hourly 0°C altitude at the midpoint. The snow line can differ. An alert requires rain or showers without snow at the base and snow without rain or showers at the summit in the same hourly forecast. A dash indicates missing data.
 
@@ -80,7 +80,7 @@ For a trip in forecast range, the home map opens on the ski date. When 09:00 JST
 
 Nearby alternatives prioritise the same prefecture within your chosen radius (50 km by default). Other prefectures must share a land border and are capped at 30 km or your radius, whichever is smaller. Suggested date swaps use the same distance limits. Hokkaido and Honshu are always separate. Distances are straight-line estimates. Check driving times and winter road closures before travelling.
 
-Use **Full** in the 3D map for a viewport layout with persistent playback controls. Browsers that support native fullscreen can also hide browser chrome. Choose Snow, Temp or Wind for the terrain colours. Daily temperature uses the high. Daily wind uses simultaneous winds at the midpoint peak hour, with summit then base as fallbacks. Trail colours use OpenSkiMap difficulty where available. Green indicates easy, red intermediate, black advanced and white other or unknown. Yellow marks the selected segment.
+Use **Full** in the resort map for a viewport layout with persistent playback controls. Browsers that support native fullscreen can also hide browser chrome. Choose Snow, Temp or Wind for the terrain colours. Daily temperature uses the high. Daily wind uses simultaneous winds at the midpoint peak hour, with summit then base as fallbacks. Trail colours use OpenSkiMap difficulty where available. Green indicates easy, red intermediate, black advanced and white other or unknown. Yellow marks the selected segment.
 
 The two map timelines follow each other for shared Japan-time timestamps. Selecting a day in Matrix opens that day on the maps. A new 3D selection defaults to 72 hours unless a date or hour is already selected. The region map's daily forecast may use a different model from the elevation panel.
 

@@ -79,9 +79,9 @@ const dashboardMountain = (() => {
     if(!stamp)return;
     if(stamp.slice(0,10)<japanDate()||stamp.slice(0,10)>japanDate(6)){
       syncNote.hidden=!state.selectedId;
-      syncNote.textContent=wording("所選日期超出 3D 的 7 天預報範圍，保留原時段。",
-        "Outside the 7-day 3D forecast. The previous time is shown.",
-        "3Dの7日間予報の範囲外です。元の時間を表示しています。");
+      syncNote.textContent=wording("所選日期超出雪場的 7 天預報範圍，保留原時段。",
+        "Outside the 7-day resort forecast. The previous time is shown.",
+        "ゲレンデの7日間予報の範囲外です。元の時間を表示しています。");
       return;
     }
     if(state.elevationStamp===stamp)return;
@@ -200,7 +200,8 @@ const dashboardMountain = (() => {
     const can3d=!!r&&!!resortHeights(r);
     const show3d=mode==="3d"&&can3d;
     trails.hidden=!r||show3d;
-    terrain.hidden=!show3d;
+    terrain.hidden=!can3d;
+    card.dataset.mode=show3d?"3d":"2d";
     for(const btn of switcher.children){
       const is3d=btn.dataset.resortMap==="3d";
       btn.textContent=is3d?wording("3D 海拔預報","3D forecast","3D 予報"):wording("2D 雪道圖","2D trails","2D コース");
@@ -208,14 +209,20 @@ const dashboardMountain = (() => {
       btn.setAttribute("aria-pressed",String(is3d===show3d));
       btn.classList.toggle("active",is3d===show3d);
     }
-    if(!show3d){
-      map.querySelector("snow-mountain")?.pauseTimeline?.();
-      return;
-    }
+    if(!can3d)return;
     ensureElevationForecast(r);
     draw(map,r,"map");
+    syncView();
     syncMatrixLink(r);
   }
+
+  function syncView(){
+    const mountain=map.querySelector("snow-mountain");
+    if(!mountain?.setFlat)return;
+    if(!trails.hidden && !trailMapCtrl.map)renderResortTrailMap();
+    mountain.setFlat(!trails.hidden,trailMapCtrl.map);
+  }
+  map.addEventListener("mountain-ready",syncView);
 
   function openElevation(id){
     expanded=true;
@@ -243,7 +250,7 @@ const dashboardMountain = (() => {
   function showMode(next){
     // Reserve the current trail panel while the forecast and terrain load in sequence.
     // Otherwise scroll anchoring follows the cameras as the panel briefly collapses.
-    if(next==="3d" && !trails.hidden && trails.offsetHeight){
+    if(next==="3d" && !map.querySelector(".mt-view") && !trails.hidden && trails.offsetHeight){
       terrain.style.minHeight=trails.offsetHeight+"px";
     }else if(next==="2d"){
       terrain.style.minHeight="";

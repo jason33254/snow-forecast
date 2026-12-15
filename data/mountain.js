@@ -246,7 +246,14 @@
     // The standalone preview has no regional map and retains its own switch.
     if(!state.mapAnim && state.wind===undefined)state.wind=!matchMedia("(prefers-reduced-motion: reduce)").matches;
     const enabled=()=>state.mapAnim ? state.mapAnim.active && state.mapAnim.windy : state.wind;
-    const reset=p=>Object.assign(p,{u:Math.random(),v:Math.random(),age:0,life:1.7+Math.random()*1.8});
+    // At street-scale zoom only a small part of the terrain is visible.
+    const reset=p=>{
+      const b=view.projection?.bounds;
+      p.u=b ? b.left+Math.random()*b.width : Math.random();
+      p.v=b ? b.top+Math.random()*b.height : Math.random();
+      p.age=0;p.life=1.7+Math.random()*1.8;
+      return p;
+    };
     const particles=Array.from({length:150},()=>reset({}));
     particles.forEach(p=>p.age=Math.random()*p.life);
     let request=0, lastTime=0, visible=false;
@@ -270,14 +277,17 @@
       if(layer.width!==W || layer.height!==H){layer.width=W;layer.height=H;}
       context.clearRect(0,0,W,H);
       context.lineCap="round";
+      const bounds=view.projection.bounds;
       for(const p of particles){
+        if(bounds && (p.u<bounds.left || p.u>bounds.left+bounds.width ||
+          p.v<bounds.top || p.v>bounds.top+bounds.height))reset(p);
         const z=sample(mesh.heights,p.u,p.v);
         const east=forecastAt(z,levels,values,'east'),south=forecastAt(z,levels,values,'south');
         if(!Number.isFinite(east)||!Number.isFinite(south)){reset(p);continue;}
         const speed=Math.hypot(east,south);
         if(speed<.5)continue;
         // Motion speed is illustrative. Direction comes from interpolated vectors.
-        const factor=Math.min(.36,.018+speed*.0035)/speed;
+        const factor=Math.min(.36,.018+speed*.0035)/speed*(bounds?Math.min(1,Math.max(W,H)/unit):1);
         const du=east*factor,dv=south*factor;
         p.u+=dt*du;p.v+=dt*dv;p.age+=dt;
         if(p.u<0||p.u>1||p.v<0||p.v>1||p.age>p.life){reset(p);continue;}
@@ -290,7 +300,7 @@
           const q=(u-.5)*s+(v-.5)*c;
           const x=ox+((u-.5)*c-(v-.5)*s)*unit;
           const y=oy+(q*st-((h-mid)*mesh.scale+.012)*ct)*unit;
-          if(x<0||x>=W||y<0||y>=H||depth[Math.floor(y)*W+Math.floor(x)]>q+3/unit){
+          if(x<0||x>=W||y<0||y>=H||(depth && depth[Math.floor(y)*W+Math.floor(x)]>q+3/unit)){
             prev=null;continue;
           }
           if(prev){
@@ -344,6 +354,7 @@
   }
   class Mountain extends HTMLElement {
     disconnectedCallback(){
+      this.flatLayer?.show(false);
       clearInterval(this.timer);
       cancelAnimationFrame(this.pending);
       this.observer?.disconnect();
@@ -358,8 +369,13 @@
       const now=()=>Number(this.dataset.start)||Date.now();
       let hours=hourlyFrames(days,now());
       this.innerHTML=`<span class="mt-status">${copy.loading}</span>`;
-      let mesh;
-      try { mesh=buildMesh(await loadTerrain(id)); }
+      let mesh, bounds;
+      try {
+        const coverage=this.hasAttribute("data-matrix-link")
+          ? trailForecast.loadCoverage(new URL("coverage.csv",terrainURL)).catch(()=>null) : null;
+        mesh=buildMesh(await loadTerrain(id));
+        bounds=(await coverage)?.get(id);
+      }
       catch(error) {
         this.innerHTML=`<span class="mt-status">${copy.fail} <button>${t("openRetry")}</button></span>`;
         if(this.hasAttribute("data-matrix-link")){
@@ -438,6 +454,7 @@
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span>
         </div>`;
       const $=s=>this.querySelector(s);
+      const viewport=$(".mt-view");
       const canvas=$("canvas"), picker=$(".mt-options select"), slider=$(".mt-slider");
       const view={...initial,field:"snow",canvas,needle:$(".mt-compass i"),hits:[],showLines:true,selected:-1,
         labels:[...this.querySelectorAll(".mt-level")].reverse()};
@@ -452,7 +469,10 @@
       let frames=days, index=clamp(Number(this.dataset.index)||0,0,6);
       const draw=(fast=false)=>{
         cancelAnimationFrame(this.pending);
-        this.pending=requestAnimationFrame(()=>paint(view,mesh,frames[index],levels,frames===hours,fast));
+        this.pending=requestAnimationFrame(()=>{
+          if(view.flat)this.flatLayer?.paint(frames[index],frames===hours);
+          else paint(view,mesh,frames[index],levels,frames===hours,fast);
+        });
       };
       const fmtSnowfall=v=>{
         if(!Number.isFinite(v))return "—";
@@ -468,6 +488,7 @@
         const track=lines[view.selected];
         const title=$(".mt-description strong"), msg=$(".mt-description span");
         title.hidden=!track;
+        $(".mt-map-tip").hidden=!!track;
         if(!track){msg.textContent=lines.length?copy.pick+" · ":copy.none+" · ";return;}
         const values=frames[index].values;
         const samples=[track.min,track.max,...levels.filter(z=>z>track.min&&z<track.max)];
@@ -476,7 +497,8 @@
           : [range(along("high"),fmtTemp),range(along("low"),fmtTemp)];
         title.textContent=picker.selectedOptions[0].textContent;
         msg.textContent=copy.estimate+" "+range(along("snow"),fmtSnowfall)+"\n"+
-          (frames===hours?t("snowTemp"):t("planTemp"))+" "+temps.join(" / ")+"\n";
+          (frames===hours?t("snowTemp"):t("planTemp"))+" "+temps.join(" / ")+" · "+
+          wording("風速","Wind","風速")+" "+range(along("speed"),speed=>state.unit==="imperial"?Math.round(speed/1.609344)+" mph":Math.round(speed)+" km/h")+"\n";
       }
       let following=true;
       const update=()=>{
@@ -584,7 +606,7 @@
         if(this.timer)return pause();
         $(".mt-play").textContent=t("animPause");
         this.timer=setInterval(()=>{
-          if(document.hidden || !canvas.clientWidth)return pause();
+          if(document.hidden || !viewport.clientWidth)return pause();
           step(index+1);
         },frames===days?1700:850);
       };
@@ -597,7 +619,10 @@
         $(".mt-trails").setAttribute("aria-pressed",view.showLines);
         updateTrail();draw();
       };
-      picker.onchange=()=>choose(Number(picker.value));
+      picker.onchange=()=>{
+        choose(Number(picker.value));
+        if(view.flat)this.flatLayer?.focusLine();
+      };
       $(".mt-trails").onclick=()=>{view.showLines=!view.showLines;choose(-1);};
       const zoom=ratio=>{view.zoom=clamp(view.zoom*ratio,.7,3);draw();};
       $(".mt-minus").onclick=()=>zoom(1/1.25);
@@ -672,8 +697,30 @@
         if(stamp&&this.showDate(stamp))$(".mt-view").scrollIntoView({block:"center"});
       };
       this.pauseTimeline=pause;
+      this.setFlat=(flat,map)=>{
+        if(view.flat===flat && (!flat || this.flatLayer))return;
+        if(flat && map && bounds && !this.flatLayer){
+          this.flatLayer=trailForecast.create({host:this,map,bounds,mesh,levels,view,choose,draw,
+            forecastAt,snowScale,trailColor:d=>trailColors[trailClass(d)]});
+        }
+        view.flat=flat;
+        if(flat && !this.flatLayer){view.projection=null;view.wind.schedule();}
+        this.classList.toggle("mt-no-projection",flat && !this.flatLayer);
+        this.flatLayer?.show(flat);
+        if(flat)this.flatLayer?.focusLine();
+        $(".mt-foot span").firstChild.textContent=flat?"":copy.terrain+" · ";
+        $(".mt-map-tip").textContent=flat
+          ? this.flatLayer ? wording("拖動地圖，點選雪道查看預報","Pan the map and tap a run for its forecast","地図を動かしてコースを選択")
+            : wording("暫無法疊加預報，請查看下方雪道圖。","Overlay unavailable. See the trail map below.","予報を重ねられません。下の地図をご覧ください。")
+          : copy.hint;
+        draw();
+      };
+      if(this.hasAttribute("data-matrix-link")){
+        viewport.after($(".mt-description"));
+        $(".mt-description").setAttribute("aria-live","polite");
+      }
       this.observer=new ResizeObserver(()=>draw());
-      this.observer.observe(canvas);
+      this.observer.observe(viewport);
       // Matrix and daily table selections carry a date only. Fresh views start at +1h.
       const dailySelection=days.some(day=>day.date===state.elevationStamp);
       if(dailySelection)index=days.findIndex(day=>day.date===state.elevationStamp);
@@ -682,6 +729,7 @@
         period(hours);
       }else period(days);
       following=false;
+      this.dispatchEvent(new CustomEvent("mountain-ready",{bubbles:true}));
     }
 
     setupScreen(){
