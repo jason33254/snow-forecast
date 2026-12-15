@@ -1,0 +1,195 @@
+// The explorer and Matrix share the dashboard selection and one forecast cache.
+// Changes to the ranking model do not change the source of the three elevations.
+const dashboardMountain = (() => {
+  const byId=id=>document.getElementById(id);
+  const map=byId("mountain-view");
+  const table=byId("elevation-data");
+  const card=byId("mountain-card");
+  const section=byId("matrix-elevation");
+  const mapSelect=byId("mountain-resorts");
+  const tableSelect=byId("elevation-resorts");
+  const toggle=byId("elevation-toggle");
+  const details=byId("mountain-details");
+  const selected=()=>state.resorts.find(r=>r.id===state.selectedId);
+  const scroll=target=>target.scrollIntoView({block:"start",behavior:"smooth"});
+  let expanded=false, currentId=null;
+
+  // Keep the floating search shortcut clear of timeline controls and forecast cells.
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.target.classList.toggle("forecast-visible",entry.isIntersecting);
+  });
+  observer.observe(map);
+  observer.observe(table);
+
+
+  function picker(select,list,resort){
+    const pool=list.filter(r=>resortHeights(r));
+    // Keep an explicit selection even if a search narrows the table afterwards.
+    if(resort && !pool.includes(resort))pool.unshift(resort);
+    const key=state.lang+'|'+pool.map(r=>r.id).join(',');
+    if(select.dataset.key!==key){
+      select.dataset.key=key;
+      const placeholder=new Option(pool.length
+        ? wording("選擇雪場","Select resort","スキー場を選択")
+        : wording("暫無可選雪場","No resorts available","対象なし"),"");
+      placeholder.disabled=true;
+      select.replaceChildren(placeholder,...pool.map(r=>new Option(
+        getResortTitle(r)+" · "+getPrefName(r.pref,r.pref_ja),r.id)));
+      select.disabled=!pool.length;
+    }
+    select.value=resort?.id||"";
+  }
+
+  function rowControl(r){
+    const levels=resortHeights(r);
+    if(!levels)return '<span class="num">—</span>';
+    const label=wording("山頂 / 山腰 / 山腳","Summit / Mid / Base","山頂 / 中腹 / 山麓");
+    const unit=state.unit==="imperial"?"ft":"m";
+    const heights=levels.reverse().map(z=>Math.round(unit==="ft"?z*3.28084:z).toLocaleString()).join(" / ");
+    return `<button type="button" class="row-elevation num" data-elevation-for="${r.id}"
+      title="${label}" aria-controls="elevation-data" aria-label="${label} · ${heights} ${unit}">
+      <span aria-hidden="true">△</span> ${heights} ${unit} <span aria-hidden="true">›</span></button>`;
+  }
+
+  function syncMatrixLink(r){
+    const bar=map.querySelector(".mt-matrix");
+    if(!bar || !r || !state.elevationStamp)return;
+    const date=state.elevationStamp.slice(0,10);
+    const index=state.allDates.indexOf(date);
+    const amount=r.models?.[state.weatherSource]?.[index];
+    const snow=Number.isFinite(amount)?fmtSnow(amount):"—";
+    const title=wording("海拔預報","Elevation forecast","標高別予報");
+    bar.innerHTML=`<button type="button" data-show-matrix>
+      <span>▦ ${t("navMatrix")} · ${title}
+      <small>${parseDateInfo(date).short} ${wording("全日","daily","日計")} · ${getSourceShort(state.weatherSource)} · ${fmtElev(r.forecast_elev_m)}</small>
+      </span><strong>${snow} ›</strong></button>`;
+  }
+
+  function highlightDate(){
+    const date=state.elevationStamp?.slice(0,10);
+    table.querySelectorAll("tbody[data-date]").forEach(row=>{
+      row.classList.toggle("selected-day",row.dataset.date===date);
+    });
+  }
+
+  function draw(target,r,part){
+    const entry=elevationCache.get(r.id);
+    const key=[r.id,state.lang,state.unit,entry?.started,entry?.status].join("|");
+    if(target.dataset.key===key)return;
+    target.dataset.key=key;
+    target.innerHTML=elevationPanel(r,part);
+    if(part==="table" && entry?.days){
+      table.querySelectorAll('tbody[data-date] th').forEach(cell=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="elev-day";
+        button.append(...cell.childNodes);
+        button.append("3D ›");
+        cell.append(button);
+      });
+      const note=document.createElement("p");
+      note.className="elev-source";
+      note.textContent=wording(
+        "降雪和氣溫採用 Best Match。山頂及山腰為 GFS 高空風估算，山腳為近地風。點選日期查看 3D 地圖。",
+        "Snow and temperature use Best Match. Summit and mid winds are GFS estimates aloft. Base uses 10 m wind. Tap a date for the 3D map.",
+        "降雪・気温はBest Match。山頂と中腹はGFS上空風の推定値、山麓は地上10m風です。日付を選ぶと3D地図に移動します。");
+      table.querySelector(".elev-panel table").before(note);
+    }
+  }
+
+  function render(list){
+    const r=selected();
+    if(currentId!==(r?.id||null)){
+      currentId=r?.id||null;
+      state.elevationStamp=null;
+      map.replaceChildren();
+      table.replaceChildren();
+      delete map.dataset.key;
+      delete table.dataset.key;
+    }
+    if(state.view!=="explorer")map.querySelector("snow-mountain")?.pauseTimeline?.();
+    if(state.view==="poster")return;
+    if(state.view==="matrix"){
+      picker(tableSelect,list||getFilteredResorts(),r);
+      byId("elevation-title").textContent=wording("海拔預報","Elevation forecast","標高別予報");
+      toggle.hidden=!r;
+      toggle.textContent=expanded?wording("收起","Hide","閉じる"):wording("查看","Show","表示");
+      toggle.setAttribute("aria-expanded",String(!!r && expanded));
+      table.hidden=!r || !expanded;
+      const hint=byId("elevation-hint");
+      hint.hidden=!table.hidden;
+      hint.textContent=wording(
+        "點選下方海拔數字，查看山頂、山腰、山腳的 7 天預報。",
+        "Tap the heights in a row for a 7-day forecast at the summit, mid-mountain and base.",
+        "一覧の標高を選ぶと山頂・中腹・山麓の7日間予報を表示します。");
+      if(table.hidden)return;
+      ensureElevationForecast(r);
+      draw(table,r,"table");
+      highlightDate();
+      return;
+    }
+    picker(mapSelect,getActiveMapScope()?.resorts||state.resorts,r);
+    byId("mountain-title").textContent=wording("3D 雪場地圖","3D Resort Map","3Dゲレンデマップ");
+    details.textContent=wording("雪場詳情","Details","詳細");
+    details.hidden=!r;
+    if(!r)return;
+    ensureElevationForecast(r);
+    draw(map,r,"map");
+    syncMatrixLink(r);
+  }
+
+  function openElevation(id){
+    expanded=true;
+    if(id!==state.selectedId)selectResort(id,false,"matrix");
+    if(state.view!=="matrix"){
+      state.view="matrix";
+      syncViewTabs();
+    }else render();
+    scroll(section);
+  }
+
+  function showDay(date){
+    state.matrixScrollY=window.scrollY;
+    state.detailReturnTarget="matrix";
+    state.elevationStamp=date;
+    state.view="explorer";
+    syncViewTabs();
+    renderDetailPanels();
+    map.querySelector("snow-mountain")?.showDate?.(date);
+    scroll(card);
+  }
+
+  mapSelect.onchange=()=>{
+    selectResort(mapSelect.value,false);
+    scroll(card);
+  };
+  tableSelect.onchange=()=>openElevation(tableSelect.value);
+  toggle.onclick=()=>{expanded=!expanded;render();};
+  details.onclick=()=>scroll(byId("detail-panel-desktop"));
+  map.addEventListener("mountain-time",event=>{
+    if(event.target.dataset.id!==state.selectedId)return;
+    state.elevationStamp=event.detail.stamp;
+    syncMatrixLink(selected());
+    highlightDate();
+  });
+  for(const target of [map,table]){
+    target.addEventListener("click",event=>{
+      if(event.target.closest("[data-elev-retry]")){
+        elevationCache.delete(state.selectedId);
+        delete map.dataset.key;
+        delete table.dataset.key;
+        render();
+      }else if(event.target.closest("[data-show-matrix]")){
+        openElevation(state.selectedId);
+      }else{
+        const row=event.target.closest("tbody[data-date]");
+        if(row)showDay(row.dataset.date);
+      }
+    });
+  }
+  return {render,openElevation,rowControl};
+})();
+
+function onElevationLoaded(){
+  dashboardMountain.render();
+}

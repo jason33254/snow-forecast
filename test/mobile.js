@@ -1,15 +1,18 @@
 const el=id=>document.getElementById(id);
 const state={lang:"zh",unit:"metric",selectedId:"appi",detailChartMode:"elevation",
-  model:"consensus",date:japanDate(),timestamp:null};
+  model:"consensus",date:japanDate(),elevationStamp:null};
 let mode="live";
 
 function selectForecast(id,stamp=null){
   state.selectedId=id;
   state.date=stamp?.slice(0,10)??japanDate();
-  state.timestamp=stamp;
+  state.elevationStamp=stamp;
   mode='live';
   el('resorts').value=id;
   renderDetailPanels();
+}
+function onElevationLoaded(){
+  if(mode==='live')renderDetailPanels();
 }
 function renderDetailPanels(){
   const r=matrix.resort(state.selectedId)||resorts.find(x=>x.id===state.selectedId);
@@ -40,7 +43,7 @@ function renderDetailPanels(){
     }
   }else{
     const real=elevationCache.get(r.id), rows=samples[r.id];
-    elevationCache.set(r.id,{status:'ready',days:parseElevationForecast(rows,resortHeights(r),rows[0].daily.time,sampleWinds[r.id])});
+    elevationCache.set(r.id,{resort:r,status:'ready',days:parseElevationForecast(rows,resortHeights(r),rows[0].daily.time,sampleWinds[r.id])});
     el('panel').innerHTML=elevationPanel(r).replace('<snow-mountain ',
       '<snow-mountain data-start="'+Date.parse(rows[0].daily.time[0]+'T15:00+09:00')+'" ');
     if(real)elevationCache.set(r.id,real);
@@ -60,7 +63,7 @@ function resortOptions(){
 
 el('panel').addEventListener('mountain-time',event=>{
   state.date=event.detail.date;
-  state.timestamp=event.detail.stamp;
+  state.elevationStamp=event.detail.stamp;
   matrix.sync();
   for(const row of el('panel').querySelectorAll('tbody[data-date]')){
     row.classList.toggle('selected-day',row.dataset.date===state.date);
@@ -73,7 +76,7 @@ el('panel').addEventListener('click',event=>{
 for(const id of ['appi','kiroro'])el(id).onclick=()=>{
   mode=state.selectedId=id;
   state.date=samples[id][0].daily.time[0];
-  state.timestamp=null;
+  state.elevationStamp=null;
   renderDetailPanels();
 };
 el('live').onclick=()=>selectForecast(state.selectedId);
@@ -88,7 +91,7 @@ el('theme').onclick=()=>{
   d.theme=d.theme==='light'?'dark':'light';
   el('theme').textContent=d.theme==='light'?wording('深色','Dark','ダーク'):wording('淺色','Light','ライト');
 };
-el('resorts').onchange=e=>selectForecast(e.target.value,mode==='live'?state.timestamp:null);
+el('resorts').onchange=e=>selectForecast(e.target.value,mode==='live'?state.elevationStamp:null);
 resortOptions();
 matrix.init();
 renderDetailPanels();

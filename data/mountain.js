@@ -1,13 +1,14 @@
 // Orthographic heightfield renderer. Coordinates inside a tile are east/south in [0,1].
 // All DEM and track files are static. Only the forecast changes with the timeline.
 (() => {
+  const terrainURL=new URL("terrain/", document.currentScript.src);
   const N = 161, last = N - 1, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo,v));
   const labels = {
     zh: {
       title:"3D 雪場預報", day:"7 天", hour:"72 小時", hint:"拖動可旋轉及調整視角，雙指可縮放", pick:"點選雪道查看預報",
       trails:"雪道", all:"全部雪道", none:"暫無可配對的雪道路線", unnamed:"未命名雪道", shared:"二世谷聯合雪場",
       estimate:"沿線預測降雪量", caveat:"雪道開放情況及實際雪況請以雪場公告為準。",
-      terrain:"立體地形已放大高度差", loading:"正在載入地形…", fail:"地形暫時無法載入，請參考下方預報表。",
+      terrain:"立體地形已放大高度差", loading:"正在載入地形…", fail:"地形暫時無法載入。",
       older:"上一個時段", later:"下一個時段", help:"以方向鍵旋轉和調整仰角", bands:"單日降雪量", hourly:"每小時降雪量",
       source:"日本國土地理院標高資料加工", unknown:"資料不足", zoom:"還原視角"
     },
@@ -15,7 +16,7 @@
       title:"3Dゲレンデ予報", day:"7日間", hour:"72時間", hint:"ドラッグで回転・傾斜、ピンチで拡大", pick:"コースを選んで予報を表示",
       trails:"コース", all:"全コース", none:"対応するコースデータがありません", unnamed:"名称不明", shared:"ニセコ全山",
       estimate:"標高別の推定降雪量", caveat:"営業状況や実際の雪質はスキー場の発表をご確認ください。",
-      terrain:"地形の高低差を強調", loading:"地形を読み込み中…", fail:"地形を読み込めません。下の予報表をご覧ください。",
+      terrain:"地形の高低差を強調", loading:"地形を読み込み中…", fail:"地形を読み込めません。",
       older:"前へ", later:"次へ", help:"矢印キーで回転・傾斜", bands:"日降雪量", hourly:"1時間降雪量",
       source:"国土地理院の標高タイルを加工", unknown:"データ不足", zoom:"視点をリセット"
     },
@@ -23,7 +24,7 @@
       title:"3D mountain forecast", day:"7 days", hour:"72 hours", hint:"Drag to rotate or tilt · Pinch to zoom", pick:"Select a trail for its forecast",
       trails:"Trails", all:"All trails", none:"No matched trail lines", unnamed:"Unnamed trail", shared:"Niseko United",
       estimate:"Estimated snowfall by elevation", caveat:"Check resort reports for trail openings and actual surface conditions.",
-      terrain:"Vertical relief exaggerated", loading:"Loading terrain…", fail:"Terrain unavailable. See the forecast table below.",
+      terrain:"Vertical relief exaggerated", loading:"Loading terrain…", fail:"Terrain unavailable.",
       older:"Previous", later:"Next", help:"Arrow keys rotate and tilt", bands:"Daily snow", hourly:"Hourly snow",
       source:"Adapted from GSI Japan DEM", unknown:"Insufficient data", zoom:"Reset view"
     }
@@ -31,11 +32,11 @@
   let routes;
   async function loadTerrain(id) {
     const files = window.mountainPreview;
-    if (!routes) routes = files ? Promise.resolve(files.routes) : fetch("data/terrain/routes.json")
+    if (!routes) routes = files ? Promise.resolve(files.routes) : fetch(new URL("routes.json",terrainURL))
       .then(r => r.json()).catch(err => { routes = null; throw err; });
     const [tile, size, paths] = (await routes)[id];
     const img = new Image(), sheet = Math.floor(tile/20);
-    img.src = files ? files.sheets[sheet] : "data/terrain/" + sheet + ".png";
+    img.src = files ? files.sheets[sheet] : new URL(sheet+".png",terrainURL).href;
     await img.decode();
     const tmp = document.createElement("canvas");
     tmp.width = tmp.height = N;
@@ -239,7 +240,7 @@
     let request=0, lastTime=0, visible=false;
     if(state.wind===undefined)state.wind=!reduced.matches;
     const dialog=document.getElementById("matrix");
-    const running=()=>visible && !document.hidden && !dialog.open && state.wind && view.projection?.moving;
+    const running=()=>visible && !document.hidden && !dialog?.open && state.wind && view.projection?.moving;
     function schedule(){
       if(!running()){
         cancelAnimationFrame(request);
@@ -301,12 +302,12 @@
     const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();});
     visibility.observe(layer);
     document.addEventListener("visibilitychange",schedule);
-    dialog.addEventListener("close",schedule);
+    dialog?.addEventListener("close",schedule);
     toggle(state.wind);
     return {schedule,dispose(){
       visibility.disconnect();
       document.removeEventListener("visibilitychange",schedule);
-      dialog.removeEventListener("close",schedule);
+      dialog?.removeEventListener("close",schedule);
       cancelAnimationFrame(request);
     }};
   }
@@ -325,17 +326,8 @@
       this.wind?.dispose();
     }
     async connectedCallback() {
-      if(this.closest("#detail-panel-mobile") && !this.clientWidth){
-        this.observer=new ResizeObserver(()=>{
-          if(!this.clientWidth)return;
-          this.observer.disconnect();
-          this.connectedCallback();
-        });
-        this.observer.observe(this);
-        return;
-      }
       const id=this.dataset.id, copy=labels[state.lang], e=t("elevation");
-      const days=elevationCache.get(id)?.days;
+      const {days,resort}=elevationCache.get(id)||{};
       const levels=this.dataset.heights.split(",").map(Number);
       if(!days)return;
       const hours=hourlyFrames(days,Number(this.dataset.start)||Date.now());
@@ -344,6 +336,12 @@
       try { mesh=buildMesh(await loadTerrain(id)); }
       catch(error) {
         this.innerHTML=`<span class="mt-status">${copy.fail} <button>${t("openRetry")}</button></span>`;
+        if(this.hasAttribute("data-matrix-link")){
+          const link=document.createElement("button");
+          link.dataset.showMatrix="";
+          link.textContent=t("navMatrix")+" ›";
+          this.querySelector(".mt-status").append(" ",link);
+        }
         this.querySelector("button").onclick=()=>this.connectedCallback();
         return;
       }
@@ -407,7 +405,7 @@
       const view={...initial,canvas,needle:$(".mt-compass i"),hits:[],showLines:true,selected:-1,
         labels:[...this.querySelectorAll(".mt-level")].reverse()};
       view.wind=this.wind=attachWind(view,mesh,levels,$(".mt-flow"));
-      $(".mt-head strong").textContent=getResortTitle(matrix.resort(id)||resorts.find(r=>r.id===id));
+      $(".mt-head strong").textContent=getResortTitle(resort);
       const combined=["niseko","niseko_annupuri","niseko_hanazono","niseko_village"].includes(id);
       picker.add(new Option(combined?copy.shared:copy.all,"-1"));
       lines.forEach((line,i)=>{
@@ -588,9 +586,9 @@
       this.observer=new ResizeObserver(()=>draw());
       this.observer.observe(canvas);
       // Matrix and daily table selections carry a date only. Fresh views start at +1h.
-      const dailySelection=days.some(day=>day.date===state.timestamp);
+      const dailySelection=days.some(day=>day.date===state.elevationStamp);
       if(hours.length && !dailySelection){
-        index=Math.max(0,hours.findIndex(h=>h.date===state.timestamp));
+        index=Math.max(0,hours.findIndex(h=>h.date===state.elevationStamp));
         period(hours);
       }else period(days);
     }

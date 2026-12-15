@@ -1,0 +1,67 @@
+.map-stack {display:flex;flex-direction:column;min-width:0;gap:16px}
+.map-stack #weather-map-section {flex:1 0 auto}
+.map-stack #mountain-card {flex:none}
+#mountain-card,#matrix-elevation {scroll-margin-top:14px;min-width:0}
+#mountain-card .mountain-toolbar,#matrix-elevation .mountain-toolbar {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;
+}
+.mountain-toolbar .card-title {display:flex;gap:7px;align-items:center}
+.mountain-toolbar .card-title::before {
+  content:"";display:inline-block;width:20px;height:17px;background:var(--accent);
+  clip-path:polygon(0% 95%,37% 14%,55% 50%,72% 28%,100% 95%,84% 95%,71% 56%,53% 79%,37% 45%,15% 95%);
+}
+.mountain-toolbar select.pref-select {flex:1 1 140px;max-width:none;min-width:0;width:0;min-height:37px}
+.mountain-toolbar [hidden],#elevation-data[hidden] {display:none}
+#mountain-view:not(:empty) {padding:0 8px 8px}
+#mountain-view snow-mountain {margin:0}
+#mountain-view .mt-view {height:clamp(335px,87cqw,530px)}
+#mountain-view .mt-view canvas {max-width:none}
+#matrix-elevation {background:var(--bg-subtle);border-block:1px solid var(--border)}
+#matrix-elevation .mountain-toolbar {max-width:none}
+#elevation-data {padding:0 14px 12px;max-width:none}
+#elevation-data .elev-panel {background:var(--surface);border-radius:12px;padding:12px;border:1px solid var(--border)}
+#elevation-data .elev-panel tbody tr:first-child:hover {background:var(--accent-soft)}
+#elevation-data .elev-day {color:var(--accent);font-weight:700;padding:6px 3px;line-height:1.6;font-size:12px}
+#elevation-data .elev-source {color:var(--text-secondary);font-size:11px}
+.row-elevation {background:var(--accent-soft);color:var(--accent);border-radius:6px;font-weight:650;
+  font-size:11px;min-height:28px;padding:2px 7px;white-space:nowrap}
+.row-elevation:hover {text-decoration:underline}
+@media (min-width:1081px) {
+  #detail-panel-desktop {align-self:start}
+  #mountain-view .mt-level {min-width:105px}
+}
+@media (max-width:620px) {
+  #mountain-card .mountain-toolbar,#matrix-elevation .mountain-toolbar {gap:7px;padding:10px}
+  .mountain-toolbar .card-title {font-size:13px}
+  .mountain-toolbar select.pref-select {font-size:14px;min-height:40px}
+  .mountain-toolbar:has(.icon-btn:not([hidden])) select.pref-select {order:3;flex:1 1 100%}
+  .mountain-toolbar .icon-btn {margin-left:auto;min-height:34px;font-size:12px}
+  #mountain-view:not(:empty) {padding:0 5px 5px}
+  #elevation-data {padding:0 5px 6px}
+  #elevation-data .elev-panel {padding:8px 4px}
+  .row-elevation {min-height:34px}
+}
+body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
+#elevation-hint {margin:0 12px 10px;font-size:12px;color:var(--text-secondary)}
+#mountain-details::after {content:" ↓"}
+@media (min-width:1081px) {
+  /* The resort forecast sits alongside the prefecture map on wide screens. */
+  #view-explorer:not(.no-resort-selected) .map-stack {display:contents}
+  #detail-panel-desktop {grid-area:1 / 2}
+  #view-explorer:not(.no-resort-selected) #mountain-card {grid-column:1/-1}
+  #mountain-details::after {content:" ↑"}
+  #mountain-view snow-mountain:has(.mt-view) {
+    display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+    grid-template-rows:repeat(12,auto);align-content:start;
+  }
+  #mountain-view .mt-view {grid-area:1 / 1 / -1 / 2;height:100%;min-height:530px}
+  #mountain-view snow-mountain>:not(.mt-view) {grid-column:2;min-width:0}
+  #elevation-data .elev-values {display:grid;grid-template-columns:1fr 2fr 2fr;align-items:center;row-gap:2px}
+  #elevation-data .elev-values strong {grid-area:1 / 1 / 3 / 2;font-size:18px}
+  #elevation-data .elev-max {grid-area:1 / 3 / 3 / 4;border:0;margin:0;padding:0}
+  #elevation-data .elev-panel thead th:first-child {width:10%}
+  #elevation-data .elev-values small,#elevation-data .elev-phase,#elevation-data .elev-max {font-size:12px}
+  #elevation-data .elev-panel td:not([colspan]) {border-left:1px solid var(--border)}
+  #elevation-data .elev-note {padding-left:10%}
+  #elevation-data .elev-day small {display:inline;padding:0 6px}
+}

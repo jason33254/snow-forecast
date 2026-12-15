@@ -24,6 +24,20 @@ Trilingual (**English / Japanese / Traditional Chinese**) interactive Japan pref
 - **Kanto / Hokuriku / Chubu 関東・北陸・中部 (19 — Saitama, Shizuoka, Gunma, Tochigi, Yamanashi, Toyama, Ishikawa, Fukui, Gifu)**: Sayama Indoor Ski Resort, Snow Park Yeti, Kazawa Snow Area, Tambara Ski Park, White Pia Takasu, Wing Hills Shirotori, Snow Wave Park Shiratori Kogen, Tenjindaira, Kawaba, Marunuma Kogen, Kusatsu Onsen, Hunter Mountain Shiobara, Fujiten, Tateyama Sanroku, Hakusan Ichirino, Ski Jam Katsuyama, Takasu Snow Park, Dynaland, Washigatake
 - **Kansai / Western Japan 関西・中国 (6 — Shiga, Hyogo, Tottori, Hiroshima)**: Rokko Snow Park, Gransnow Okuibuki, Biwako Valley, Hachi / Hachikita Kogen, Daisen White Resort, Osorakan Snow Park
 
+## 3D forecasts by elevation
+
+Select a resort on the prefecture map or in **3D Resort Map** directly below it. The view opens with the next 72 hourly forecasts. No resort is preselected. The 3D timeline links to **Matrix → Elevation forecast** for the same resort and date. In Matrix, choose a resort there or tap its summit / mid / base heights in the list. Tap a forecast date to see that day on the 3D map.
+
+The browser requests [Open-Meteo Best Match](https://open-meteo.com/en/docs) for the summit, midpoint and base in one call. All three use the same coordinates and nearest grid cell. The midpoint is the mean of the base and summit elevations, rounded to metres. These are model estimates. The same forecast can apply at multiple elevations. Sayama Indoor has no comparable elevation range.
+
+Drag the mountain to rotate or tilt it. Pinch or use +/− to zoom. Use the timeline to compare seven daily totals or the next 72 hourly amounts. Hourly snowfall covers the hour ending at the displayed time. Tap a line or choose a segment from the list to see the estimated snowfall and temperature range along it. Switch off **Trails** to inspect the terrain alone.
+
+The [terrain and route data](data/terrain/README.md) cover 280 outdoor resorts, including 255 with mapped trail segments. Forecasts are interpolated between the three elevations and held constant beyond the base and summit. They cannot identify grooming, ice, local wind effects, trail closures or safe routes.
+
+The table shows daily snowfall, high and low temperatures, weather, peak hourly wind and its time in Japan time. Summit and mid-mountain wind estimates use a separate GFS pressure-level request. The base uses Best Match wind at 10 m above ground. The freezing level is the daily range of the hourly 0°C altitude at the midpoint. The snow line can differ. An alert requires rain or showers without snow at the base and snow without rain or showers at the summit in the same hourly forecast. A dash indicates missing data.
+
+The browser reuses forecasts for up to 30 minutes on the same Japanese calendar day. The elevation forecast is independent of the model selected for the main forecast and rankings. The Matrix shortcut on the 3D timeline shows that model’s daily snowfall at the resort forecast elevation.
+
 ## Windy map playback
 
 Select **Hourly · 72h** below the map to step through the next 72 hourly forecasts in Japan time. The first frame ends at the next full hour. For example, 14:00 JST shows the snowfall from 13:00 to 14:00. Accumulation sums the hourly snowfall from the start of this window. Depth shows the modeled snow depth at each timestamp.

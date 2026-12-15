@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="data/mountain.css" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -3216,6 +3218,7 @@
       <!-- TIER 1: HERO INTERACTIVE PREFECTURE MAP (7 col) + LIVE RESORT DETAIL (5 col) -->
       <div class="hero-grid">
 
+        <div class="map-stack">
         <!-- Interactive Japan Prefecture Snow Map -->
         <section id="weather-map-section" class="card" aria-label="Interactive Japan Prefecture Snow Map">
           <div class="card-header">
@@ -3380,6 +3383,16 @@
           <div id="pref-resort-tray" class="pref-resort-tray hidden"></div>
         </section>
 
+        <section class="card" id="mountain-card" aria-labelledby="mountain-title">
+          <div class="mountain-toolbar">
+            <h2 class="card-title" id="mountain-title"></h2>
+            <select id="mountain-resorts" class="pref-select" aria-labelledby="mountain-title"></select>
+            <button type="button" class="icon-btn" id="mountain-details"></button>
+          </div>
+          <div id="mountain-view"></div>
+        </section>
+        </div>
+
         <!-- Live Selected Resort Detail Panel -->
         <aside id="detail-panel-desktop" class="card" aria-label="Selected ski resort details"></aside>
         <section class="card" id="home-ranking">
@@ -3511,6 +3524,15 @@
           </div>
         </div>
 
+        <section id="matrix-elevation" aria-labelledby="elevation-title">
+          <div class="mountain-toolbar">
+            <h3 class="card-title" id="elevation-title"></h3>
+            <select id="elevation-resorts" class="pref-select" aria-labelledby="elevation-title"></select>
+            <button type="button" class="icon-btn" id="elevation-toggle" aria-expanded="false" aria-controls="elevation-data"></button>
+          </div>
+          <p id="elevation-hint"></p>
+          <div id="elevation-data" hidden></div>
+        </section>
         <div class="table-scroll thin-scroll">
           <table class="snow-table" id="resort-table">
             <thead>
@@ -3687,6 +3709,11 @@
     <div id="plan-list" aria-live="polite"></div>
   </dialog>
 
+  <script src="data/weather.js"></script>
+  <script src="data/pressure-wind.js"></script>
+  <script src="data/elevation.js"></script>
+  <script src="data/mountain.js"></script>
+  <script src="data/dashboard-mountain.js"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -5014,6 +5041,15 @@
         baseToPeak: "Base → 7d Peak",
         modelElev: "Model Elev",
         snowfallTimeline: "Snowfall Timeline",
+        elevation: {
+          title: "7 days by elevation", date: "Date", levels: ["Base", "Mid", "Summit"],
+          freezing: "Freezing level", split: "Rain at base · Snow at summit",
+          rain: "Rain", snow: "Snow", both: "Rain + snow", dry: "Dry",
+          loading: "Loading forecasts for three elevations…",
+          unavailable: "This resort has no base and summit elevations for comparison.",
+          error: "Could not load the elevation forecast. Please try again.",
+          note: "Best Match estimates temperature and precipitation at three elevations at the same coordinates. Mid is halfway between base and summit. The freezing level shows the daily range of the 0°C altitude at mid-mountain. The snow line can differ. The alert requires rain only at the base and snow only at the summit in the same hour."
+        },
         snowpackDepth: "Snowpack Depth",
         top7d: "Top 7-Day Forecast",
         topPast72: "Top Past 72h Actuals",
@@ -5284,6 +5320,15 @@
         baseToPeak: "現在→最大積雪",
         modelElev: "予報標高",
         snowfallTimeline: "日別降雪推移",
+        elevation: {
+          title: "標高別の7日間予報", date: "日付", levels: ["山麓", "中腹", "山頂"],
+          freezing: "0℃高度", split: "山麓は雨・山頂は雪",
+          rain: "雨", snow: "雪", both: "雨と雪", dry: "降水なし",
+          loading: "3つの標高の予報を取得中…",
+          unavailable: "山麓と山頂の標高データがないため、比較できません。",
+          error: "標高別の予報を取得できませんでした。",
+          note: "同じ地点で標高を変えた推定値です。中腹は山麓と山頂の標高の平均です。気温・降水量はBest Matchを使用します。0℃高度は中腹地点の1日の変動範囲で、雨雪の境界とは異なります。同じ時間帯に山麓では雨のみ、山頂では雪のみが予想される場合にお知らせします。"
+        },
         snowpackDepth: "積雪深推移",
         top7d: "今後7日間 最多降雪",
         topPast72: "過去72時間 最多実績",
@@ -5554,6 +5599,15 @@
         baseToPeak: "目前積雪 → 7 天內最深",
         modelElev: "預報海拔",
         snowfallTimeline: "降雪趨勢",
+        elevation: {
+          title: "不同海拔 · 未來 7 天", date: "日期", levels: ["山腳", "山腰", "山頂"],
+          freezing: "零度層", split: "山腳有雨，山頂有雪",
+          rain: "雨", snow: "雪", both: "雨和雪", dry: "無降水",
+          loading: "正在載入三個海拔高度的預報…",
+          unavailable: "這個雪場缺少山腳和山頂的海拔資料，暫時無法比較。",
+          error: "暫時無法載入不同海拔的預報，請稍後重試。",
+          note: "氣溫和降水採用 Best Match，以雪場同一座標估算三個高度的數值，山腰取山腳和山頂的平均海拔。零度層顯示山腰位置當天氣溫為 0°C 的海拔變化範圍，與雨雪分界可能有差異。當同一小時預報山腳只下雨、山頂只下雪時，會顯示提示。"
+        },
         snowpackDepth: "積雪深度",
         top7d: "未來 7 天最高累積降雪量",
         topPast72: "過去 72 小時最高降雪量",
@@ -9916,6 +9970,7 @@
     }
 
     function renderDetailPanels() {
+      dashboardMountain.render();
       const r = state.resorts.find(x => x.id === state.selectedId);
       document.getElementById("view-explorer").classList.toggle("no-resort-selected", !r);
       if (!r) return;
@@ -10237,6 +10292,7 @@
 
     function renderTable() {
       const list = getFilteredResorts();
+      if (state.view === "matrix") dashboardMountain.render(list);
       const activeDates = getActiveDates();
       const activeDaySet = new Set(getActiveDayIndices());
       const unitStr = state.unit === "imperial" ? "in" : "cm";
@@ -10324,7 +10380,7 @@
                 <span>${getResortSubName(r)}</span>
                 <span>·</span>
                 <button type="button" class="row-pref-btn" data-row-pref="${r.pref}" title="${getPrefName(r.pref, r.pref_ja)}">${getPrefName(r.pref, r.pref_ja)}</button>
-                <span class="num">${fmtElev(r.summit_m)}</span>
+                ${dashboardMountain.rowControl(r)}
               </div>
             </td>
             <td class="right" style="white-space:nowrap;">
@@ -10358,8 +10414,12 @@
       }).join("");
 
       document.querySelectorAll("#resort-tbody tr[data-resort-id]").forEach(tr => {
-        tr.addEventListener("click", () => {
+        tr.addEventListener("click", event => {
           const rid = tr.getAttribute("data-resort-id");
+          if (event.target.closest("[data-elevation-for]")) {
+            dashboardMountain.openElevation(rid);
+            return;
+          }
           state.matrixScrollY = window.scrollY || 0;
           state.view = "explorer";
           syncViewTabs();
@@ -11189,8 +11249,8 @@
 
     function selectResort(id, scrollToDetailOnMobile = false, returnTarget = "map") {
       state.selectedId = id;
+      const resort = state.resorts.find(item => item.id === id);
       if (zoomLevel() > 1) {
-        const resort = state.resorts.find(item => item.id === id);
         if (resort) {
           const [x,y] = projectLonLat(resort.lon, resort.lat);
           const [vx,vy,w,h] = state.targetViewBox;
@@ -11214,7 +11274,8 @@
       const modal = document.getElementById("mobile-modal");
       if (modal) modal.classList.add("hidden");
       if (scrollToDetailOnMobile) {
-        const detailEl = document.getElementById("detail-panel-desktop");
+        const detailEl = document.getElementById(resort && resortHeights(resort)
+          ? "mountain-card" : "detail-panel-desktop");
         if (detailEl) {
           detailEl.scrollIntoView({ behavior: "smooth", block: "start" });
           detailEl.classList.remove("detail-focus-pulse");
@@ -11254,6 +11315,7 @@
       } else if (trailMapCtrl.map) {
         setTimeout(() => trailMapCtrl.map.invalidateSize(), 60);
       }
+      if (!isMat) dashboardMountain.render();
       if (typeof syncWindyCanvasState === "function") syncWindyCanvasState();
     }
 
