@@ -1,17 +1,44 @@
-<!doctype html><html lang="zh-Hant" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>3D 雪場預報 · 互動測試</title>
-<link rel="stylesheet" href="mobile.css">
-<main><header><h1>3D 雪場預報 · 測試版</h1>
-<div><select id="lang" aria-label="語言"><option value="zh">繁中</option><option value="en">EN</option><option value="ja">日本語</option></select>
-<button id="units">cm / °C</button> <button id="theme">深色</button></div></header>
-<nav><button id="appi">安比高原</button><button id="kiroro">Kiroro</button><button id="live">即時查詢</button></nav>
-<select id="resorts" aria-label="選擇其他雪場" hidden></select>
-<div id="source">安比高原 · 2026/12/15–12/21 預報範例</div>
-<div id="panel"><noscript>請用瀏覽器開啟並啟用 JavaScript。</noscript></div>
-<aside>安比高原和 Kiroro 的範例已儲存在本頁。選擇「即時查詢」可連線至 <a href="https://open-meteo.com/">Open-Meteo</a>，查看其他雪場的最新預報。</aside></main>
-<script src="forecast.js"></script>
-<script src="mountain.js"></script>
-<script src="examples.js"></script>
-<script src="mobile.js"></script>
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:,">
+  <title>3D 雪場預報 · 互動測試</title>
+  <link rel="stylesheet" href="mobile.css?v=2">
+</head>
+<body>
+<main>
+  <header>
+    <h1>3D 雪場預報</h1>
+    <div><select id="lang" aria-label="語言"><option value="zh">繁中</option><option value="en">EN</option><option value="ja">日本語</option></select>
+      <button id="units">cm / °C</button> <button id="theme">深色</button></div>
+  </header>
+  <nav><button id="live">即時查詢</button><button id="appi">安比範例</button><button id="kiroro">Kiroro 範例</button></nav>
+  <div class="resort-bar">
+    <select id="resorts" aria-label="選擇雪場"></select>
+    <button id="open-matrix" aria-haspopup="dialog">▦ Matrix</button>
+  </div>
+  <div id="source"></div>
+  <div id="panel"><noscript>請用瀏覽器開啟並啟用 JavaScript。</noscript></div>
+  <aside id="notes"></aside>
+</main>
+<dialog id="matrix" aria-labelledby="matrix-name">
+  <header><strong id="matrix-name">Matrix</strong><button id="close-matrix" autofocus>✕</button></header>
+  <div class="matrix-tools">
+    <input id="search" type="search" autocomplete="off">
+    <select id="model" aria-label="Matrix model"></select>
+  </div>
+  <p id="matrix-help"></p>
+  <div id="matrix-grid"></div>
+  <small id="matrix-stamp"></small>
+</dialog>
+<script src="forecast.js?v=2"></script>
+<script src="weather.js?v=2"></script>
+<script src="mountain.js?v=2"></script>
+<script src="examples.js?v=2"></script>
+<script src="matrix.js?v=2"></script>
+<script src="mobile.js?v=2"></script>
+</body>
 </html>

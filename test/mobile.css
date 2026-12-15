@@ -222,3 +222,77 @@ aside{margin-top:12px;font-size:12px;color:var(--text-secondary)}a{color:var(--a
   .mt-slider {height:32px}
   main {padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 }
+
+/* 3D wind, weather and Matrix */
+:root {--flake:#0480c2}
+snow-mountain, [data-theme=dark] {--flake:#8de7ff}
+header>div {display:flex; gap:4px}
+header button,header select {padding:5px 7px}
+header h1 {font-size:17px}
+.resort-bar,.matrix-tools,.mt-breeze {display:flex;align-items:center;gap:7px}
+.resort-bar select,.matrix-tools input {flex:1;min-width:0}
+#open-matrix {font-weight:700;color:var(--accent);background:var(--accent-soft)}
+#source {margin:6px 2px;color:var(--text-secondary);font-size:11px}
+#panel {padding:5px}
+.mt-breeze {padding:3px 10px 6px;justify-content:space-between; font-size:11px; color:#c6dbea}
+.mt-breeze button {display:flex;align-items:center;gap:5px;padding:3px 9px;font-size:12px}
+.mt-breeze button:disabled {opacity:.55}
+.mt-breeze svg {width:19px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mt-view {height:clamp(335px,88cqw,460px)}
+.mt-flow {position:absolute;inset:0;pointer-events:none}
+.mt-map-tip {text-align:center;padding:2px 5px}
+.wx-icon {width:22px;height:22px;vertical-align:middle;flex-shrink:0}
+.mt-level i {font-style:normal}
+.mt-level b {display:flex;align-items:center;justify-content:space-between;gap:3px}
+.mt-level {min-width:76px}
+.mt-level span:last-child {color:#93e8fb}
+.elev-phase .wx-icon {width:18px;height:18px}
+.elev-panel tbody {cursor:pointer}
+.elev-panel tbody.selected-day tr:first-child {background:var(--accent-soft)}
+.mt-matrix {padding:8px 10px 0}
+.mt-matrix button {display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:6px}
+.mt-matrix small,#matrix-grid small {display:block;font-weight:400}
+.mt-matrix small {color:#b8cede;font-size:11px}
+.mt-matrix strong {color:var(--ice); font-size:15px}
+#matrix {max-width:min(680px,100vw - 16px);width:100%;max-height:88vh;max-height:88dvh;
+  background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:16px;padding:12px}
+#matrix[open] {display:flex;flex-direction:column;gap:10px}
+#matrix::backdrop {background:#031324ae}
+body:has(#matrix[open]) {overflow:hidden}
+#matrix input {font-size:16px;background:var(--bg-subtle);border:1px solid var(--border-strong);border-radius:9px;padding:9px}
+#matrix p,#matrix small {font-size:12px; margin:0;color:var(--text-secondary)}
+#matrix-grid {overflow:auto;position:relative;overscroll-behavior:contain;min-height:60px;scrollbar-width:thin}
+#matrix-grid table {border-spacing:2px; width:100%;font-variant-numeric:tabular-nums}
+#matrix-grid th {position:sticky;background:var(--surface);padding:6px 4px;font-size:12px}
+#matrix-grid th:first-child {left:0;min-width:118px;width:118px;max-width:118px;text-align:left}
+#matrix-grid thead th {top:0;z-index:1}
+#matrix-grid thead th:first-child {z-index:2}
+#matrix-grid .chosen,#matrix-grid .current th {color:var(--accent)}
+#matrix-grid .current th {box-shadow:inset 3px 0 var(--accent);padding-left:8px}
+#matrix-grid small {font-size:10px}
+#matrix-grid td {padding:0}
+#matrix-grid td button {width:100%;min-width:49px;font-weight:650;min-height:50px;padding:3px;font-size:13px;
+  color:var(--snow-ink,var(--text-muted));background:var(--bg-subtle);border:1px solid transparent}
+#matrix-grid button[data-grade]:not([data-grade="0"]):not(:disabled) {background:color-mix(in srgb,var(--snow-ink) 13%,var(--surface))}
+#matrix-grid td button[aria-pressed=true] {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#matrix-grid button:disabled {opacity:.5;cursor:default}
+@container (max-width:360px) {
+ .mt-level {min-width:70px}
+ .mt-level b {font-size:11px}
+ .mt-level .wx-icon {width:18px;height:18px}
+ .mt-scale {max-width:31%;left:5px}
+}
+.mt-key {text-align:center;font-size:10px;color:#b3cde0;padding-top:3px}
+.mt-days .wx-icon {display:block;margin:0 auto 2px;width:21px;height:21px}
+.mt-days [aria-pressed=true] {--flake:#005590}
+.mt-level .wx-icon {width:23px;height:23px}
+.mt-head strong {flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.mt-head>div {flex-shrink:0}
+#panel>.mt-matrix button {background:#10283e;color:#effaff}
+#panel>.mt-matrix strong {color:#73e4fa}
+#panel>.mt-matrix {padding:0 5px 6px}
+@container (max-width:310px){
+ .mt-level .wx-icon {width:19px;height:19px}
+ .mt-level {padding:4px}
+ .mt-level b {font-size:10px}
+}

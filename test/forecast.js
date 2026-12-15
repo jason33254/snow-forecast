@@ -484,7 +484,7 @@ const elevationCache = new Map();
       const days = dates.map((date, d) => {
         const values = levels.map(({daily}) => ({
           snow: daily.snowfall_sum?.[d], high: daily.temperature_2m_max?.[d],
-          low: daily.temperature_2m_min?.[d], rain: false, rainComplete: true
+          low: daily.temperature_2m_min?.[d], code:daily.weather_code?.[d], rain: false, rainComplete: true
         }));
         const freezing = [], frames = [];
         let split = false;
@@ -505,12 +505,21 @@ const elevationCache = new Map();
               if (level === 0 && hour.snowfall?.[i] === 0 && hours[2]?.snowfall?.[i] > 0 &&
                   hours[2].rain?.[i] === 0 && hours[2].showers?.[i] === 0) frame.split = split = true;
             }
-            return {snow:hour?.snowfall?.[i], high:hour?.temperature_2m?.[i],
+            return {...windVector(hour?.wind_speed_10m?.[i],hour?.wind_direction_10m?.[i]),
+              code:hour?.weather_code?.[i], isDay:hour?.is_day?.[i], snow:hour?.snowfall?.[i], high:hour?.temperature_2m?.[i],
               rain:rain>0 || showers>0, rainComplete:Number.isFinite(rain) && Number.isFinite(showers)};
           });
           frames.push(frame);
         }
-        return {date, values, split, hours:frames, freezing: freezing.length === 24
+        // One simultaneous wind field for the whole mountain. Do not combine
+        // wind maxima from different times or average compass bearings.
+        const peak=frames.filter(f=>Number.isFinite(f.values[1].speed))
+          .sort((a,b)=>b.values[1].speed-a.values[1].speed)[0];
+        if(peak)values.forEach((v,k)=>{
+          const wind=peak.values[k];
+          Object.assign(v,windVector(wind.speed,wind.bearing));
+        });
+        return {date, values, split, windTime:peak?.date.slice(11), hours:frames, freezing: freezing.length === 24
           ? [Math.min(...freezing), Math.max(...freezing)] : null};
       });
       if (!days.some(day => day.values.some(v => Number.isFinite(v.snow)))) throw new Error("Missing snowfall");
@@ -525,8 +534,8 @@ const elevationCache = new Map();
           latitude: heights.map(() => r.lat).join(","),
           longitude: heights.map(() => r.lon).join(","),
           elevation: heights.join(","), cell_selection: "nearest", timezone: "Asia/Tokyo",
-          forecast_days: "7", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min",
-          hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m"
+          forecast_days: "7", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
+          hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day"
         });
         const response = await fetch("https://api.open-meteo.com/v1/forecast?" + query, {signal:controller.signal});
         if (!response.ok) throw new Error("Elevation HTTP " + response.status);
@@ -538,7 +547,7 @@ const elevationCache = new Map();
       } finally {
         clearTimeout(timer);
       }
-      if (state.selectedId === r.id && state.detailChartMode === "elevation" && elevationCache.get(r.id) === entry) {
+      if (mode==="live" && state.selectedId === r.id && state.detailChartMode === "elevation" && elevationCache.get(r.id) === entry) {
         renderDetailPanels();
       }
     }
@@ -576,17 +585,15 @@ const elevationCache = new Map();
           .map(m => m.toLocaleString()).join("–") + (imperial ? " ft" : " m") : "—";
         const cells = order.map(i => {
           const v = values[i];
-          const phase = !Number.isFinite(v.snow) || (!v.rain && !v.rainComplete) ? "—"
-            : v.rain ? (v.snow > 0 ? copy.both : copy.rain) : (v.snow > 0 ? copy.snow : copy.dry);
           return `<td><strong data-grade="${snowGrade(v.snow, "day") ?? ""}">${snow(v.snow)}</strong>
             <small>${temp(v.high)} / ${temp(v.low)}</small>
-            <span class="elev-phase">${phase}</span></td>`;
+            <span class="elev-phase">${weatherIcon(v,true)}</span></td>`;
         }).join("");
-        return `<tbody><tr><th scope="rowgroup">${info.short}<small>${getDowLabel(info)}</small></th>${cells}</tr>
+        return `<tbody data-date="${date}"><tr><th scope="rowgroup">${info.short}<small>${getDowLabel(info)}</small></th>${cells}</tr>
           <tr><td colspan="4"><div class="elev-note"><span>${copy.freezing} ${range}</span>
             ${split ? `<b>${copy.split}</b>` : ""}</div></td></tr></tbody>`;
       }).join("");
-      const initialDay = state.timeframe === "tomorrow" ? 1 : 0;
+      const initialDay = Math.max(0,entry.days.findIndex(day=>day.date===state.date));
       return `<snow-mountain data-id="${r.id}" data-heights="${heights}" data-index="${initialDay}"></snow-mountain>
         <section class="elev-panel">
         <div class="elev-title"><strong>${copy.title}</strong><span>Open-Meteo Best Match · JST</span></div>
