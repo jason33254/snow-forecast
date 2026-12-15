@@ -1,0 +1,267 @@
+{
+  "season": "2026-27",
+  "timezone": "Asia/Tokyo",
+  "resorts": {
+    "niseko": {
+      "availability": "offered",
+      "schedules": [
+        {
+          "start_date": "2026-12-12",
+          "end_date": "2027-03-07",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "16:00",
+          "end_time": "19:00",
+          "last_lift": null,
+          "lifts": [
+            "エースゴンドラ",
+            "エースファミリークワッド",
+            "キングゴンドラ",
+            "キングホリデーペア"
+          ],
+          "runs": [
+            "ファミリーコース",
+            "せんの木コース",
+            "アルペンコース",
+            "スーパーコース",
+            "フリココース",
+            "グリーンコース",
+            "国体コース",
+            "第2の壁",
+            "高原コース",
+            "望羊コース",
+            "ホリデーコース",
+            "初級者迂回路",
+            "キングエリア連絡通路"
+          ],
+          "source_url": "https://www.grand-hirafu.jp/snow/maps/"
+        },
+        {
+          "start_date": "2027-03-08",
+          "end_date": "2027-03-22",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "16:00",
+          "end_time": "19:00",
+          "last_lift": null,
+          "lifts": [
+            "エースゴンドラ",
+            "エースファミリークワッド",
+            "キングホリデーペア"
+          ],
+          "runs": [],
+          "source_url": "https://www.grand-hirafu.jp/snow/maps/"
+        }
+      ],
+      "exceptions": [],
+      "daily_status": {
+        "2026-12-15": {
+          "status": "confirmed_open",
+          "source_url": "https://www.grand-hirafu.jp/snow/status/",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        },
+        "2026-12-16": {
+          "status": "unknown",
+          "source_url": "https://www.grand-hirafu.jp/snow/status/",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        }
+      },
+      "checked_at": "2026-12-16T00:17:20+09:00",
+      "notes": "公式ページ（/snow/maps/）に2026-12-12〜2027-03-22、16:00〜19:00、キングゴンドラのみ2027-03-07までと明記。最終乗車時刻（last_lift）は公式未掲載のためnull。本文では「非圧雪を含む全12コース」と案内し、同ページ掲載の2026-27公式コースマップ上では11コース＋2連絡路（初級者迂回路・キングエリア連絡通路）にナイター表示あり。2027-03-08以降のキングゴンドラ終了後の個別滑走コース一覧は公式未掲載のためrunsは[]。2026-12-15当日運行状況（/snow/status/、12/15 7:28AM更新および連動Yukiyamaフィード）では、上部テキスト欄は3基（エースゴンドラ・キングゴンドラ・キングホリデーペア）と記載する一方、リフト運行表ではエースファミリークワッドも「12/15(火)運行開始」「8:30〜19:00」として全4基が19:00終了（本日営業終了）を確認。2026-12-16分は00:17 JST時点で未発表のためunknown。"
+    },
+    "niseko_hanazono": {
+      "availability": "offered",
+      "schedules": [
+        {
+          "start_date": "2026-12-12",
+          "end_date": "2027-03-22",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "16:00",
+          "end_time": "20:00",
+          "last_lift": null,
+          "lifts": [
+            "HANAZONOシンフォニーゴンドラ"
+          ],
+          "runs": [
+            "コリーズフォリー",
+            "ジューシーフルーツ"
+          ],
+          "source_url": "https://hanazononiseko.com/ja/blog/night-skiing-2026-27"
+        }
+      ],
+      "exceptions": [],
+      "daily_status": {
+        "2026-12-15": {
+          "status": "confirmed_open",
+          "source_url": "https://hanazononiseko.com/ja/winter/resort/lift-status",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        },
+        "2026-12-16": {
+          "status": "unknown",
+          "source_url": "https://hanazononiseko.com/ja/winter/resort/lift-status",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        }
+      },
+      "checked_at": "2026-12-16T00:17:20+09:00",
+      "notes": "2026-27公式案内（/ja/blog/night-skiing-2026-27 および /ja/winter/resort）にて、今シーズンは1時間延長し毎日16:00〜20:00営業と確認。ナイター対象コースは公式コースページ（/ja/winter/resort/courses）で★ナイター表記の2コース（コリーズフォリー・ジューシーフルーツ）を確認。ゴンドラの別途最終乗車時刻（last_lift）は2026-27公式ページに明記がなくnull（リフト券販売は営業終了30分前までの記載あり）。2026-12-15当日状況は公式リフト運行状況ページ連動のYukiyamaフィード（skiareaId=379）でHANAZONOシンフォニーゴンドラ「8:30〜20:00」「本日営業終了」（運休表示なし、直近手動更新2026-12-12 05:36 JST）を確認。2026-12-16分は00:17 JST時点で未発表のためunknown。"
+    },
+    "niseko_village": {
+      "availability": "offered",
+      "schedules": [
+        {
+          "start_date": "2026-12-12",
+          "end_date": "2027-03-22",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "16:00",
+          "end_time": "19:00",
+          "last_lift": null,
+          "lifts": [
+            "アッパービレッジゴンドラ",
+            "ビレッジエクスプレス",
+            "コミュニティーチェア"
+          ],
+          "runs": [],
+          "source_url": "https://www.niseko-village.com/ja/white/lift-passes/"
+        }
+      ],
+      "exceptions": [],
+      "daily_status": {
+        "2026-12-15": {
+          "status": "confirmed_open",
+          "source_url": "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        },
+        "2026-12-16": {
+          "status": "unknown",
+          "source_url": "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        }
+      },
+      "checked_at": "2026-12-16T00:17:20+09:00",
+      "notes": "公式リフト券ページ（/ja/white/lift-passes/）および2026-27 Winter Guide（Winte-Guide.pdf）でナイター営業2026-12-12〜2027-03-22、16:00〜19:00を確認。チケット売場は18:45までだが、リフト最終乗車時刻（last_lift）の単独記載がないためnull。ナイター運行リフト3基は公式リフト運行状況（niseko-village.comからリンクされるniseko.ne.jp/#tag_niseko_v、Yukiyama skiareaId=394）で8:30/8:45〜19:00設定を確認。ニセコビレッジ単独公式コースマップ（26-27NV_Winter-MAP.pdf）および公式Webページ上にナイター対象コース名の明示一覧がないためrunsは[]。2026-12-15当日は上記3基とも19:00終了（本日営業終了、運休表示なし、直近手動更新2026-12-12 07:56 JST）を確認。2026-12-16分は00:17 JST時点で未発表のためunknown。"
+    },
+    "niseko_annupuri": {
+      "availability": "offered",
+      "schedules": [
+        {
+          "start_date": "2026-12-12",
+          "end_date": "2027-03-22",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "16:30",
+          "end_time": "17:30",
+          "last_lift": null,
+          "lifts": [
+            "ジャンボ第1クワッドリフト",
+            "ドリーム第1クワッドリフト"
+          ],
+          "runs": [
+            "ファミリーコース",
+            "パラダイスコース",
+            "ジュニアコース",
+            "ダイナミックコース"
+          ],
+          "source_url": "https://annupuri.info/news-list/news-detail.php?id=73"
+        },
+        {
+          "start_date": "2026-12-12",
+          "end_date": "2027-03-22",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "start_time": "17:30",
+          "end_time": "19:30",
+          "last_lift": null,
+          "lifts": [
+            "ジャンボ第1クワッドリフト"
+          ],
+          "runs": [
+            "ファミリーコース",
+            "パラダイスコース",
+            "ジュニアコース",
+            "ダイナミックコース"
+          ],
+          "source_url": "https://annupuri.info/news-list/news-detail.php?id=73"
+        }
+      ],
+      "exceptions": [],
+      "daily_status": {
+        "2026-12-15": {
+          "status": "confirmed_open",
+          "source_url": "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_annupuri",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        },
+        "2026-12-16": {
+          "status": "unknown",
+          "source_url": "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_annupuri",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        }
+      },
+      "checked_at": "2026-12-16T00:17:20+09:00",
+      "notes": "公式料金ページ（/lift-tickets/）および2026-12-10公式ニュース（news-detail.php?id=73）で2026-12-12〜2027-03-22、16:30〜19:30を確認。ドリーム第1クワッドリフトは17:30まで、17:30以降はジャンボ第1クワッドリフトのみの運行と明記されているため2時間帯に分割して記載。対象4コースは公式ゲレンデ案内（/gelande/）のナイター表記および2026-12-11公式ニュース（news-detail.php?id=119、ダイナミックコース12/12オープン）で確認。最終乗車時刻（last_lift）の別途記載はなくnull。2026-12-15当日はannupuri.infoからリンクされる公式運行状況（niseko.ne.jp/#tag_annupuri、Yukiyama skiareaId=393）でジャンボ第1クワッド（8:30〜19:30）・ドリーム第1クワッド（9:00〜17:30）とも「本日営業終了」（運休表示なし、直近手動更新2026-12-12 06:20 JST）を確認。2026-12-16分は00:17 JST時点で未発表のためunknown。"
+    },
+    "niseko_moiwa": {
+      "availability": "not_offered",
+      "schedules": [],
+      "exceptions": [],
+      "daily_status": {
+        "2026-12-15": {
+          "status": "closed",
+          "source_url": "https://niseko-moiwa.jp/ja/lift-pass/",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        },
+        "2026-12-16": {
+          "status": "closed",
+          "source_url": "https://niseko-moiwa.jp/ja/lift-pass/",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        }
+      },
+      "checked_at": "2026-12-16T00:17:20+09:00",
+      "notes": "2026-27公式リフトパスページ（/ja/lift-pass/）、ゲレンデページ（/ja/slope/）、および2026-27シーズン営業予定ニュース（2026/10/17・11/27・12/11）を全件確認したところ、営業は日中のみ（リフト運行8:30〜15:30、日中券種のみ）でナイター券・ナイター営業時間・照明コースの設定なし。なお公式サイト上に「ナイター営業なし」と明文化した注意書き自体は確認できていない。"
+    },
+    "kutchan_asahigaoka": {
+      "availability": "offered",
+      "schedules": [
+        {
+          "start_date": "2027-01-05",
+          "end_date": "2027-03-04",
+          "weekdays": [2, 4],
+          "start_time": "17:00",
+          "end_time": "21:00",
+          "last_lift": "20:45",
+          "lifts": [
+            "ペアリフト"
+          ],
+          "runs": [],
+          "source_url": "https://www.town.kutchan.hokkaido.jp/file/contents/378/3592/2026-27calender.pdf"
+        }
+      ],
+      "exceptions": [
+        {
+          "date": "2026-12-29",
+          "change": "12月はナイター営業なし（スキー場営業は12/25開始だが、12月中の火曜ナイター非実施）",
+          "source_url": "https://www.town.kutchan.hokkaido.jp/file/contents/378/3592/2026-27calender.pdf"
+        },
+        {
+          "date": "2027-01-12",
+          "change": "休業日（成人の日1/11の振替休業）のためナイター休業",
+          "source_url": "https://www.town.kutchan.hokkaido.jp/file/contents/378/3592/2026-27calender.pdf"
+        },
+        {
+          "date": "2027-01-13",
+          "change": "前日1/12（火）休業に伴う振替ナイター営業実施（17:00〜21:00、リフト最終20:45）",
+          "source_url": "https://www.town.kutchan.hokkaido.jp/file/contents/378/3592/2026-27calender.pdf"
+        }
+      ],
+      "daily_status": {
+        "2026-12-15": {
+          "status": "closed",
+          "source_url": "https://www.town.kutchan.hokkaido.jp/culture-sports/sports-shisetsu/asahigaoka-ski/",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        },
+        "2026-12-16": {
+          "status": "closed",
+          "source_url": "https://www.town.kutchan.hokkaido.jp/culture-sports/sports-shisetsu/asahigaoka-ski/",
+          "checked_at": "2026-12-16T00:17:20+09:00"
+        }
+      },
+      "checked_at": "2026-12-16T00:17:20+09:00",
+      "notes": "倶知安町公式ページおよび2026-27営業カレンダーPDF（2026-27calender.pdf）で確認。スキー場自体は2026-12-25〜2027-03-07営業予定だが「12月はナイター営業を行いません」と明記されており、ナイターは2027-01-05〜2027-03-04の毎週火・木（火・木が休業の場合は翌日振替）に実施。ナイター券時間17:00〜21:00（公式ページ）、リフト最終乗車20:45（カレンダーPDF）。施設案内には「ペアリフト1基」「2コース共にナイター照明有」と記載があるが個別コース名の公式記載がないためrunsは[]。2027-02-11（木・祝）および2027-02-23（火・祝）はカレンダー上で通常通りナイター営業日扱い。また公式ページに積雪不足によるオープン延期の可能性について注意書きあり。2026-12-15・12-16時点はシーズンオープン前のためclosed。"
+    }
+  }
+}
