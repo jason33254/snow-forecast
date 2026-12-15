@@ -973,15 +973,49 @@
     .snow-key {
       padding:0 12px; font-size:12px; border-block:1px solid var(--border);
       background:var(--surface); color:var(--text-secondary);
+      container-type:inline-size;
     }
-    .snow-key summary { cursor:pointer; padding:10px 0; font-weight:650; color:var(--text); }
-    .snow-key summary::marker { color:var(--text-muted); }
-    .snow-key .snow-limits { display:inline-flex; gap:4px 10px; flex-wrap:wrap; margin-left:6px; }
-    .snow-key .snow-limits b { color:var(--accent); font-variant-numeric:tabular-nums; }
-    .snow-scale { display:grid; grid-template-columns:1.1fr 1fr 1fr; align-items:center; gap:6px 4px;
-      font-variant-numeric:tabular-nums; padding:10px; background:var(--bg-subtle); border-radius:8px; }
-    .snow-scale > :not(:nth-child(3n+1)) { text-align:right; }
-    .snow-key p { margin:8px 0 12px; line-height:1.55; }
+    #snow-guide > summary {
+      cursor:pointer; display:flex; align-items:center; gap:6px 12px;
+      padding:11px 0; list-style:none; color:var(--text); font-weight:700;
+    }
+    #snow-guide > summary::-webkit-details-marker { display:none; }
+    #snow-guide > summary::after {
+      content:""; width:7px; height:7px; flex:none; margin:0 5px 3px auto;
+      border:solid var(--accent); border-width:0 2px 2px 0; transform:rotate(45deg);
+    }
+    #snow-guide[open] > summary::after { transform:rotate(225deg); margin-block:3px 0; }
+    .snow-guide-heading { display:flex; align-items:center; gap:6px; font-size:15px; }
+    .snow-guide-heading svg { color:var(--accent); }
+    .snow-limits { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; }
+    .snow-limits b { color:var(--accent); font-variant-numeric:tabular-nums; }
+    .snow-scale { width:100%; border-spacing:0; text-align:left; font-variant-numeric:tabular-nums; }
+    .snow-scale th, .snow-scale td { padding:5px 4px; font-size:12px; line-height:1.45; }
+    .snow-scale thead { background:var(--bg-subtle); color:var(--text); }
+    .snow-scale tr[data-grade] { --stripe:var(--snow-ink,var(--text-muted)); }
+    .snow-scale tbody th { border-left:4px solid var(--stripe); }
+    .snow-scale tbody tr:nth-child(even) { background:var(--surface-elevated); }
+    .snow-scale td.is-reading {
+      font-weight:800; color:var(--text); border-radius:5px;
+      background:color-mix(in srgb, var(--stripe) 16%, var(--surface));
+      box-shadow:inset 0 0 0 1.5px var(--stripe);
+    }
+    .snow-scale :is(td,th):not(:first-child) { text-align:center; }
+    @container (min-width:660px) {
+      .snow-scale { display:grid; grid-template-columns:auto repeat(6,minmax(0,1fr)); gap:4px; }
+      .snow-scale thead, .snow-scale tbody { display:contents; }
+      .snow-scale tr { display:grid; grid-template-rows:subgrid; grid-row:span 3; align-items:center; }
+      .snow-scale tbody tr { border-top:4px solid var(--stripe); border-radius:4px; }
+      .snow-scale tbody th { border-left:0; text-align:center; }
+      .snow-scale thead th { text-align:left; }
+      .snow-scale th, .snow-scale td { padding:3px 1px; }
+    }
+    @container (max-width:480px) {
+      #snow-guide > summary { flex-wrap:wrap; }
+      .snow-limits { order:1; width:100%; }
+    }
+    .snow-method summary { cursor:pointer; padding:10px 0; color:var(--accent); font-weight:650; }
+    .snow-method p { margin:0 0 12px; line-height:1.6; }
     .snow-grade { font:600 10.5px/1.45 var(--font-sans); color:var(--text-muted); }
     [data-grade="1"] { --snow-ink:var(--accent); }
     [data-grade="2"] { --snow-ink:var(--past); }
@@ -991,17 +1025,20 @@
     [data-grade="5"] { --snow-ink:#f0abfc; }
     [data-theme="light"] [data-grade="5"] { --snow-ink:#a21caf; }
     .snow-grade[data-grade] { color:var(--snow-ink,var(--text-muted)); }
-    .snow-scale .snow-grade { font-size:12px; }
+    .snow-scale .snow-grade { color:var(--stripe); font-weight:750; }
     .snow-grade:is([data-grade="3"], [data-grade="4"], [data-grade="5"]) { font-weight:800; }
     .anim-spark-bar:is([data-grade="3"], [data-grade="4"], [data-grade="5"]) > span {
       background:var(--snow-ink) !important;
     }
     #snow-tracker:not([hidden]) {
       display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
-      gap:4px 8px; padding:6px 0; border-top:1px solid var(--border);
+      gap:4px 8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px;
     }
-    #snow-tracker .snow-grade { font-size:12px; }
-    #snow-jump { font-size:11.5px; font-weight:700; color:var(--accent); min-height:30px; }
+    #snow-tracker .snow-grade { font-size:13px; }
+    #snow-jump {
+      font-size:13px; font-weight:700; color:var(--accent-contrast); background:var(--accent);
+      min-height:36px; padding:6px 12px; border-radius:var(--radius-sm);
+    }
     #table-intensity-legend { display:flex; gap:5px 12px; flex-wrap:wrap; }
     #table-intensity-legend .snow-grade { font-size:11.5px; }
     .map-anim-transport {
@@ -3313,10 +3350,22 @@
               <span id="snow-reading"></span>
               <button type="button" id="snow-jump" hidden></button>
             </div>
-            <details id="snow-guide">
-              <summary></summary>
-              <div class="snow-scale"></div>
-              <p data-i18n="snowGuideNote"></p>
+            <details id="snow-guide" open>
+              <summary>
+                <span class="snow-guide-heading">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path id="snow-axis" d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>
+                    <use href="#snow-axis" transform="rotate(60 12 12)"/><use href="#snow-axis" transform="rotate(120 12 12)"/>
+                  </svg>
+                  <span data-i18n="snowGuide"></span>
+                </span>
+                <span class="snow-limits"></span>
+              </summary>
+              <table class="snow-scale"></table>
+              <details class="snow-method">
+                <summary data-i18n="snowMethod"></summary>
+                <p data-i18n="snowGuideNote"></p>
+              </details>
             </details>
           </div>
 
@@ -4892,6 +4941,7 @@
         animHour: "1h snow",
         snowGrades: ["No snow", "Light", "Moderate", "Heavy", "Very heavy", "Extreme"],
         snowGuide: "Heavy snow",
+        snowMethod: "How the snowfall scale works",
         snowHour: "1 hour",
         snowDay: "1 day",
         newSnow: "New snow",
@@ -5160,6 +5210,7 @@
         animHour: "1時間降雪",
         snowGrades: ["降雪なし", "小雪", "中雪", "大雪", "強い大雪", "極端な降雪"],
         snowGuide: "大雪の目安",
+        snowMethod: "降雪量の見方",
         snowHour: "1時間",
         snowDay: "1日",
         newSnow: "新雪量",
@@ -5428,6 +5479,7 @@
         animHour: "每小時降雪",
         snowGrades: ["無降雪", "小雪", "中雪", "大雪", "特大雪", "極端降雪"],
         snowGuide: "大雪門檻（本站）",
+        snowMethod: "降雪分級說明",
         snowHour: "1 小時",
         snowDay: "單日",
         newSnow: "降雪等級",
@@ -5877,14 +5929,19 @@
     function renderSnowGuide() {
       const guide = document.getElementById("snow-guide");
       const unit = state.unit === "metric" ? "cm" : "≈ in";
-      guide.querySelector("summary").innerHTML = `${t("snowGuide")}<span class="snow-limits">
+      guide.querySelector(".snow-limits").innerHTML = `
         <span>${t("snowHour")} <b>≥ ${snowLimit(SNOW_BANDS.hour[1])}</b></span>
-        <span>${t("snowDay")} <b>≥ ${snowLimit(SNOW_BANDS.day[1])}</b></span></span>`;
-      guide.querySelector(".snow-scale").innerHTML = `<strong>${t("newSnow")}</strong>
-        <strong>${t("snowHour")} (${unit})</strong><strong>${t("snowDay")} (${unit})</strong>`+
-        t("snowGrades").map((label, grade) => `
-          <span class="snow-grade" data-grade="${grade}">${label}</span>
-          <span>${snowRange(grade,"hour")}</span><span>${snowRange(grade,"day")}</span>`).join("");
+        <span>${t("snowDay")} <b>≥ ${snowLimit(SNOW_BANDS.day[1])}</b></span>`;
+      guide.querySelector(".snow-scale").innerHTML = `
+        <thead><tr><th scope="col">${t("newSnow")}</th>
+          <th scope="col">${t("snowHour")} (${unit})</th><th scope="col">${t("snowDay")} (${unit})</th>
+        </tr></thead>
+        <tbody>${t("snowGrades").map((label, grade) => `
+          <tr data-grade="${grade}">
+            <th scope="row" class="snow-grade">${label}</th>
+            <td data-period="hour">${snowRange(grade,"hour")}</td>
+            <td data-period="day">${snowRange(grade,"day")}</td>
+          </tr>`).join("")}</tbody>`;
     }
 
     function snowCellBg(cm, isPastCol = false) {
@@ -7906,10 +7963,15 @@
     function renderSnowTracker(pool, peaks, index, period) {
       const tracker = document.getElementById("snow-tracker");
       tracker.hidden = !state.mapAnim.active || state.mapAnim.mode !== "daily";
+      document.querySelector(".snow-scale .is-reading")?.classList.remove("is-reading");
       if (tracker.hidden) return;
       const selected = pool.find(r => r.id === state.selectedId);
       const valueAt = i => selected ? getMapResortVal(selected,i) : peaks[i];
       const cm = valueAt(index);
+      const grade = snowGrade(cm, period);
+      if (grade !== null) {
+        document.querySelector(`.snow-scale [data-grade="${grade}"] [data-period="${period}"]`)?.classList.add("is-reading");
+      }
       const leader = cm > 0 && !selected ? pool.find(r => getMapResortVal(r,index) === cm) : null;
       const label = selected ? shortResortMapName(selected) : leader
         ? t("animPeak")+" · "+shortResortMapName(leader) : t("animPeak");
