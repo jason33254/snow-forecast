@@ -97,6 +97,8 @@ def build(source, output):
 
     html = (head.rstrip() + "\n  <script>\n" + first_script +
             f'\n</script>\n  <script id="dashboard-app" src="{app}"></script>' + tail)
+    for name in ("bus-sw.js", "bus-icon.png", "bus-small.png", "manifest.webmanifest"):
+        (output / name).write_bytes((source / name).read_bytes())
     (output / "index.html").write_text(html, encoding="utf-8")
 
 

@@ -5,3 +5,5 @@ _site/
 SNOW_FORECAST_Antigravity_Handoff.md
 tools/place-scan/node_modules/
 data/place-ocr/
+server/push/node_modules/
+server/push/.wrangler/

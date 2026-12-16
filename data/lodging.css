@@ -88,3 +88,13 @@
 .bus-info button {padding:8px;background:var(--accent-soft);border-radius:8px;margin:2px}
 .bus-info summary {margin-top:10px}
 .bus-alert {padding:8px;background:#fff0ce;color:#7b4200;border-radius:8px}
+.bus-reminders {margin-top:10px;padding:10px;border:1px solid var(--border-strong);border-radius:10px}
+.bus-reminders summary {color:var(--accent);cursor:pointer;font-weight:650}
+.bus-reminders label:has(input[type=checkbox]) {display:flex;align-items:center;gap:8px}
+.bus-reminders input[type=checkbox] {width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.bus-reminders button {margin:6px 4px 0 0;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:9px}
+.bus-reminders p {font-variant-numeric:tabular-nums}
+#bus-sync-status {color:var(--peak);font-size:13px}
+.bus-reminders [data-preview] {margin:10px 0;font-variant-numeric:tabular-nums}
+.bus-reminders [data-preview]>div {display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;padding:5px;border-bottom:1px solid var(--border)}
+.bus-reminders [data-preview]>div:first-child {color:var(--accent);background:var(--accent-soft)}

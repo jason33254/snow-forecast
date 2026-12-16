@@ -395,9 +395,13 @@ const tripTransport = (() => {
       end: time(raw.end, "16:00"),
       station: [0, 1, 2, 3].includes(raw.station) ? raw.station : -1,
       free: raw.free === true,
+      miss: [time(raw.miss?.[0], ""), time(raw.miss?.[1], "")],
+      manualOut: time(raw.manualOut, ""),
+      manualBack: time(raw.manualBack, ""),
+      manualLast: time(raw.manualLast, ""),
     };
   }
-  function timetable(date, r, p, miss = ["", ""]) {
+  function timetable(date, r, p, miss = p.miss) {
     const info = lookup(r.id, getResortTitle(r), date, p.station, p.free);
     if (!info)
       return (
@@ -556,14 +560,15 @@ const tripTransport = (() => {
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
  ${bus ? '<div class="bus-times">' + field("start", w("最遲到達雪場", "Arrive by", "到着期限")) + field("end", w("最早回程發車", "Return from", "帰りの出発")) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
- ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + "</div>" : ""}</div>`;
+ ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
   }
   function bind(box, day, visits) {
     box.querySelectorAll(".trip-transport").forEach((node) => {
       const r = visits.find((x) => x.id === node.dataset.id);
-      let miss = ["", ""];
+      let miss = preferences(day, r.id).miss;
+      busReminders.bind(node, day, r);
       function save(changes) {
-        const next = { ...preferences(day, r.id), ...changes };
+        const next = { ...preferences(day, r.id), miss: ["", ""], ...changes };
         if (
           changePlans((plan) => {
             plan.transport ??= {};
@@ -575,12 +580,17 @@ const tripTransport = (() => {
           })
         )
           personalDashboard.render();
-        miss = ["", ""];
+        miss = preferences(day, r.id).miss;
+        if (Object.keys(changes).some((k) => k.startsWith("manual"))) return;
         const holder = document.createElement("div");
         holder.innerHTML = card(day, r);
         // Keep the active native time picker mounted while the user edits.
-        if (changes.start || changes.end) {
-          for (const selector of [".stay-routes", ".bus-info"]) {
+        if (changes.start || changes.end || changes.miss) {
+          for (const selector of [
+            ".stay-routes",
+            ".bus-info",
+            ".bus-reminders",
+          ]) {
             const updated = holder.querySelector(selector);
             if (updated) node.querySelector(selector)?.replaceWith(updated);
           }
@@ -590,12 +600,13 @@ const tripTransport = (() => {
               r.id,
             ).end;
         } else node.replaceChildren(...holder.firstElementChild.childNodes);
+        busReminders.bind(node, day, r);
       }
       node.onchange = (e) => {
         const x = e.target,
           k = x.dataset.field;
         if (!k) return;
-        if (!x.value) {
+        if (!x.value && !k.startsWith("manual")) {
           x.value = preferences(day, r.id)[k];
           return;
         }
@@ -625,7 +636,7 @@ const tripTransport = (() => {
         if (action === "go") miss[0] = go[0];
         if (action === "ret") miss[1] = ret[0];
         if (action === "reset") miss = ["", ""];
-        node.querySelector(".bus-info").innerHTML = timetable(day, r, p, miss);
+        save({ miss });
       };
     });
   }

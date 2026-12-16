@@ -2,6 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="bus-icon.png" />
   <meta name="maps-resolver" content="" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Japan Ski Resorts — Multi-Source Snow Forecast &amp; Trail Map | 全国スキー場 降雪予報</title>
@@ -13,7 +15,7 @@
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
-  <link rel="stylesheet" href="data/lodging.css?v=3" />
+  <link rel="stylesheet" href="data/lodging.css?v=4" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -3684,6 +3686,7 @@
         <strong id="agenda-date"></strong>
         <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
       </div>
+      <div id="bus-sync-status" role="status"></div>
       <div id="stay-summary"></div>
       <div id="journey-choices"></div>
       </div>
@@ -3724,7 +3727,8 @@
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
   <script src="data/stay-location.js?v=3"></script>
-  <script src="data/trip-transport.js?v=1"></script>
+  <script src="data/bus-reminders.js?v=1"></script>
+  <script src="data/trip-transport.js?v=2"></script>
   <script src="data/lodging.js?v=3"></script>
   <script src="data/journey-planner.js?v=2"></script>
   <script src="data/trip-timeline.js"></script>
@@ -11812,6 +11816,7 @@
         next.lockedDays = (next.lockedDays || []).filter(date=>next.trips.some(trip=>trip.date===date));
         localStorage.setItem(storageKey, JSON.stringify(next));
         applyPlans(next);
+        busReminders.refresh();
         checkForecastChanges();
         return true;
       } catch {
@@ -13141,6 +13146,12 @@
     applyOpeningSnapshot(OPENING_SNAPSHOT);
     renderAll(true);
     syncViewTabs();
+    busReminders.refresh();
+    const notificationParams=new URLSearchParams(location.search);
+    if(notificationParams.get("open")==="my-trips"){
+      const day=notificationParams.get("day");
+      openPlanner("trip","",personal.trips.some(v=>v.date===day)?day:undefined);
+    }
     loadOpeningStatus();
   </script>
 </body>
