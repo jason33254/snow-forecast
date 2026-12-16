@@ -3,6 +3,101 @@
 const tripTransport = (() => {
   const w = (zh, en, ja) =>
     typeof wording === "function" ? wording(zh, en, ja) : zh;
+  const nids = [
+    "niseko_hanazono",
+    "niseko",
+    "niseko_village",
+    "niseko_annupuri",
+  ];
+  // Stable selector IDs. Approximate resort bases, Northern hotel and MLIT
+  // National Land Numerical Information P11-22 Hokkaido bus stops (edited).
+  // Last two fields are minutes from the first departure of United A / B.
+  const points = [
+    [42.885, 140.701, 0, 69],
+    [42.862594, 140.698137, 20, 46],
+    [42.84722, 140.685033, 50, 21],
+    [42.8535, 140.6485, 67, 0],
+    [42.85056, 140.644456, 70, -3],
+    [42.864165, 140.719386, 11, 53],
+    [42.863741, 140.723446, 10, 54],
+    [42.850224, 140.703764, 32, 33],
+    [42.846151, 140.675562, 45, 16],
+    [42.863808, 140.712908, 12, 52],
+  ];
+  const hotel = 10;
+  const hotelPin = [42.846507, 140.622952];
+  const hotelSchedule =
+    "https://www.kanronomori.com/pdf-file/2027_bus_schedule.pdf";
+  function metres([a, b], [x, y]) {
+    return Math.round(
+      111195 * Math.hypot(a - x, (b - y) * Math.cos(((a + x) * Math.PI) / 360)),
+    );
+  }
+  // Both United directions call at Green Leaf before Hilton. Only offer
+  // stop pairs that work in both directions, including the return journey.
+  const compatible = (i, n) => n >= 0 && i !== n && !(i === 8 && n === 2);
+  function nearby(day, id, stay) {
+    const n = nids.indexOf(id);
+    if (
+      n < 0 ||
+      !stay?.confirmed ||
+      !Array.isArray(stay.pin) ||
+      stay.pin.length !== 2 ||
+      !stay.pin.every(Number.isFinite)
+    )
+      return null;
+    const guest =
+      day >= "2026-12-17" &&
+      day <= "2027-03-22" &&
+      metres(stay.pin, hotelPin) <= 100 &&
+      /甘露の森|kanro\s*no\s*mori/i.test(stay.name || "");
+    const choices = points
+      .map((pt, i) => ({ i, m: metres(stay.pin, pt) }))
+      .filter((x) => compatible(x.i, n))
+      .sort((a, b) => a.m - b.m);
+    if (guest) choices.unshift({ i: hotel, m: metres(stay.pin, hotelPin) });
+    return choices[0].m <= 10000 ? choices[0] : null;
+  }
+  // Hotel timetable distinguishes the main entrance and Ski Centre.
+  function guestRuns(n, united) {
+    const out = [
+      ["07:51", "08:05"],
+      ["08:30", "08:45"],
+      ["09:15", "09:30"],
+      ["10:15", "10:27"],
+      ["11:15", "11:30"],
+      ["12:45", "13:00"],
+      ["13:45", "14:00"],
+      ["14:30", "14:45"],
+      ["15:15", "15:30"],
+    ].map(([a, b]) => [
+      a,
+      b,
+      ["07:51", "10:15"].includes(a)
+        ? w("酒店門口", "Hotel", "ホテル")
+        : w("酒店滑雪中心", "Hotel Ski Centre", "ホテルスキーセンター"),
+    ]);
+    const back = [
+      ["11:30", "11:45"],
+      ["13:00", "13:15"],
+      ["13:36", "13:46"],
+      ["14:00", "14:15"],
+      ["14:45", "15:00"],
+      ["15:30", "15:45"],
+      ["15:56", "16:06"],
+      ["18:07", "18:17"],
+      ["20:27", "20:37"],
+    ];
+    if (n === 3) return [out, back];
+    const connect = (first, second) =>
+      first.flatMap(([a, b, label]) => {
+        const onward = second.find(([c]) => c >= b);
+        if (!onward) return [];
+        const [c, d] = onward;
+        return [[a, d, label, undefined, [b, c]]];
+      });
+    return [connect(out, united(3, n)), connect(united(n, 3), back)];
+  }
   function schedules() {
     const fmt = (m) =>
       [Math.floor(m / 60), m % 60]
@@ -74,7 +169,7 @@ const tripTransport = (() => {
           fmt(first + k * 20 + (i === 1 ? 28 : 32)),
         ]);
       }
-      const A = i < j;
+      const A = points[i][2] < points[j][2];
       const starts = A
         ? [
             740, 820, 900, 940, 1040, 1140, 1240, 1340, 1440, 1520, 1600, 1700,
@@ -84,7 +179,7 @@ const tripTransport = (() => {
             804, 904, 1004, 1104, 1204, 1304, 1404, 1504, 1534, 1604, 1634,
             1704, 1804, 1904, 2004,
           ];
-      const offset = A ? [0, 20, 50, 67] : [69, 46, 21, 0];
+      const offset = points.map((pt) => pt[A ? 2 : 3]);
       return starts
         .filter((_, k) => peak || (k < 11 && (A || ![7, 9].includes(k))))
         .map((x) =>
@@ -217,7 +312,6 @@ const tripTransport = (() => {
         "jiigatake",
       ],
       iids = ["appi", "hachimantai_shimokura", "hachimantai"],
-      nids = ["niseko_hanazono", "niseko", "niseko_village", "niseko_annupuri"],
       stops = [
         "花園 HANAZONO",
         w(
@@ -227,6 +321,13 @@ const tripTransport = (() => {
         ),
         "Hilton Niseko Village",
         w("安努普利 Ski Resort", "Annupuri Ski Resort", "アンヌプリ"),
+        "Niseko Northern Resort Annupuri",
+        "Midtown Niseko",
+        "Yamada Intersection",
+        "Kabayama Kita",
+        "The Green Leaf Niseko Village",
+        "Izumikyo",
+        "Hotel KANRONOMORI",
       ],
       eids = {
         gala_yuzawa: "gala",
@@ -236,7 +337,7 @@ const tripTransport = (() => {
         yuzawa_nakazato: "naka",
       };
     const clock = (list) => list.map(([a, b, l]) => [fmt(a), fmt(b), l]);
-    function route(id, name, d, station = -1, free = false) {
+    function route(id, name, d, station = -1, free = false, suggested = -1) {
       const h = hids.indexOf(id),
         i = iids.indexOf(id),
         n = nids.indexOf(id),
@@ -290,35 +391,64 @@ const tripTransport = (() => {
               ),
         ];
       if (n >= 0) {
-        const k = station === n || station < 0 ? (n === 1 ? 0 : 1) : station,
+        const k =
+            !compatible(station, n) || !stops[station]
+              ? n === 1
+                ? 0
+                : 1
+              : station,
           dual = k + n === 1,
           fr = dual && free;
         const controls =
           "<label>" +
           w("接駁車出發站", "Shuttle stop", "乗車バス停") +
           '<select data-field="station">' +
+          (suggested >= 0
+            ? '<option value="-1"' +
+              (station === suggested ? " selected" : "") +
+              ">" +
+              w("自動", "Auto", "自動") +
+              " · " +
+              stops[suggested] +
+              "</option>"
+            : "") +
           stops
             .map((x, j) =>
-              j === n
+              !compatible(j, n) || j === suggested || j === hotel
                 ? ""
                 : "<option value=" +
                   j +
-                  (k === j ? " selected" : "") +
+                  (k === j && k !== suggested ? " selected" : "") +
                   ">" +
                   x +
                   "</option>",
             )
             .join("") +
-          "</select></label>" +
-          (dual
-            ? "<label>" +
-              w("服務", "Service", "路線") +
-              '<select data-field="service"><option>United</option><option ' +
-              (fr ? "selected" : "") +
-              ">" +
-              w("花園免費車", "Free Hanazono", "花園無料バス") +
-              "</option></select></label>"
-            : "");
+          "</select></label>";
+        if (k === hotel)
+          return [
+            "2026-12-17",
+            "2027-03-22",
+            stops[k],
+            stops[n],
+            guestRuns(n, (i, j) => niseko(d, i, j, false)),
+            hotelSchedule,
+            w(
+              "只限住客，請向酒店確認當日服務",
+              "Guests only. Confirm service with the hotel.",
+              "宿泊者限定。当日の運行はホテルにご確認ください。",
+            ) +
+              (n === 3
+                ? ""
+                : ' · <a target="_blank" rel="noreferrer" href="https://www.niseko.ne.jp/en/niseko/getting-to-niseko3/#shuttle">' +
+                  w(
+                    "安努普利轉 United（另計車費或用適用通票）",
+                    "Transfer at Annupuri · United fare or eligible pass",
+                    "アンヌプリで乗換・United 別料金または対象パス",
+                  ) +
+                  " ↗</a>"),
+            controls,
+          ];
         const stop = (j) =>
           fr && j === 0 ? w("花園 308", "Hanazono 308", "花園308") : stops[j];
         return [
@@ -332,9 +462,9 @@ const tripTransport = (() => {
             : "https://www.niseko.ne.jp/en/niseko/getting-to-niseko3/#shuttle",
           fr
             ? w(
-                "免費車 · 到達時間依首末班車程推算",
-                "Free shuttle · arrivals estimated from first/last runs",
-                "無料・始発と最終の所要時間から到着を推定",
+                "花園免費接駁車 · 到達時間依首末班車程推算",
+                "Hanazono free shuttle · arrivals estimated from first/last runs",
+                "花園無料バス・始発と最終の所要時間から到着を推定",
               )
             : w(
                 "Niseko United · 可付車費或使用適用全山票",
@@ -386,23 +516,76 @@ const tripTransport = (() => {
     };
   }
   const key = (day, id) => day + "/" + id;
+  // The two services overlap only between Hirafu and Hanazono. Keep one
+  // round-trip service so the displayed last bus and alerts refer to the same stop.
+  function chooseFree(day, id, p) {
+    const n = nids.indexOf(id);
+    if (
+      p.mode !== "transit" ||
+      (n !== 0 && n !== 1) ||
+      (p.station !== -1 && p.station !== 1 - n)
+    )
+      return false;
+    const options = [];
+    for (const free of [true, false]) {
+      const [min, max, , , runs] = lookup(id, id, day, p.station, free);
+      if (day < min || day > max) continue;
+      const { go, ret } = match(runs, p.start, p.end, ...p.miss);
+      const validReturn = ret && (p.miss[1] || !go || ret[0] > go[1]);
+      const score = p.miss[1]
+        ? ret
+          ? 0
+          : 1
+        : (!go ? 8 : 0) +
+          (!validReturn ? 4 : 0) +
+          (go && go[1] > p.start ? 2 : 0);
+      options.push({ free, score, time: p.miss[1] ? ret?.[0] : go?.[1] });
+    }
+    // Prefer a free ride if both meet the requested times. Otherwise show
+    // the earliest alternative when the requested arrival is impossible.
+    options.sort(
+      (a, b) =>
+        a.score - b.score ||
+        (a.score || p.miss.some(Boolean)
+          ? (a.time || "").localeCompare(b.time || "")
+          : 0),
+    );
+    return options[0]?.free ?? false;
+  }
   function preferences(day, id) {
     const raw = personal.transport?.[key(day, id)] || {};
+    const stay = personal.stays?.find((s) => s.start < day && day <= s.end);
+    const near = nearby(day, id, stay);
+    const manual =
+      Number.isInteger(raw.station) &&
+      points[raw.station] &&
+      compatible(raw.station, nids.indexOf(id))
+        ? raw.station
+        : -1;
     const time = (v, f) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : f);
-    return {
+    const p = {
       mode: raw.mode === "transit" ? "transit" : "driving",
       start: time(raw.start, "09:00"),
       end: time(raw.end, "16:00"),
-      station: [0, 1, 2, 3].includes(raw.station) ? raw.station : -1,
-      free: raw.free === true,
+      station: manual >= 0 ? manual : (near?.i ?? -1),
+      near,
+      manual,
       miss: [time(raw.miss?.[0], ""), time(raw.miss?.[1], "")],
       manualOut: time(raw.manualOut, ""),
       manualBack: time(raw.manualBack, ""),
       manualLast: time(raw.manualLast, ""),
     };
+    return { ...p, free: chooseFree(day, id, p) };
   }
   function timetable(date, r, p, miss = p.miss) {
-    const info = lookup(r.id, getResortTitle(r), date, p.station, p.free);
+    const info = lookup(
+      r.id,
+      getResortTitle(r),
+      date,
+      p.station,
+      p.free,
+      p.near?.i,
+    );
     if (!info)
       return (
         "<small>" +
@@ -414,7 +597,73 @@ const tripTransport = (() => {
         "</small>"
       );
     const [min, max, from, to, runs, src, note, controls = "", approx] = info;
+    let hint = "";
+    if (p.near && date >= min && date <= max) {
+      const { i, m } = p.near;
+      const name = lookup(r.id, getResortTitle(r), date, i, false)[2];
+      const dist = m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
+      hint =
+        "<p><b>" +
+        (i === hotel
+          ? w("酒店接駁站", "Hotel shuttle", "ホテル送迎")
+          : w(
+              "離住宿最近的已收錄站",
+              "Nearest listed stop to lodging",
+              "宿に最も近い収録停留所",
+            )) +
+        " · " +
+        name +
+        "</b></p>";
+      if (
+        p.station === hotel &&
+        personal.stays.some((s) => s.start < date && date === s.end)
+      ) {
+        hint +=
+          "<small>" +
+          w(
+            "今日退房，請確認退房後仍可乘回酒店。",
+            "Checking out today? Confirm return eligibility with the hotel.",
+            "チェックアウト後の復路利用はホテルにご確認ください。",
+          ) +
+          "</small>";
+      }
+      if (i !== hotel) {
+        const stay = personal.stays.find(
+          (s) => s.start < date && date <= s.end,
+        );
+        const walk = lodging.directions(
+          stay.pin.join(","),
+          name + " Niseko Hokkaido Japan",
+          "walking",
+        );
+        hint +=
+          "<small>" +
+          w("約直線距離", "Approx. straight-line distance", "直線距離 約") +
+          " " +
+          dist +
+          ' · <a href="' +
+          walk +
+          '" target="_blank" rel="noreferrer">' +
+          w("查看步行路線", "Check walking route", "徒歩経路") +
+          " ↗</a></small>";
+        if (m > 1000)
+          hint +=
+            "<small>" +
+            w(
+              "距離較遠，請確認前往車站的交通。",
+              "Check transport to this stop before leaving.",
+              "停留所までの交通手段をご確認ください。",
+            ) +
+            "</small>";
+      }
+      if (p.manual >= 0 && i !== p.manual)
+        hint +=
+          '<button type="button" data-bus="auto">' +
+          w("使用建議站", "Use suggested stop", "おすすめの停留所を使う") +
+          "</button>";
+    }
     const head =
+      hint +
       controls +
       "<p>" +
       note +
@@ -443,7 +692,28 @@ const tripTransport = (() => {
     const est = approx ? "≈ " : "";
     const button = (act, label) =>
       '<button type="button" data-bus="' + act + '">' + label + "</button>";
-    const line = ([a, b, l, exit], j) => {
+    const line = ([a, b, l, exit, via], j) => {
+      if (via) {
+        const transfer = w("安努普利", "Annupuri", "アンヌプリ");
+        return (
+          "<b>" +
+          a +
+          "</b> " +
+          (j ? to : l) +
+          " → <b>" +
+          via[0] +
+          "</b> " +
+          transfer +
+          "<br><b>" +
+          via[1] +
+          "</b> " +
+          transfer +
+          " → <b>" +
+          b +
+          "</b> " +
+          (j ? from : to)
+        );
+      }
       const station = from + (exit ? " " + exit : "");
       return (
         "<b>" +
@@ -500,7 +770,17 @@ const tripTransport = (() => {
         "</p>" +
         button("ret", w("錯過回程？查下一班", "Next return", "次の復路便"));
     const tail =
-      w("本線回程尾班車", "Last return on this service", "この路線の復路最終") +
+      (p.station === hotel && r.id !== "niseko_annupuri"
+        ? w(
+            "最後可轉車返酒店的雪場班次",
+            "Last departure with hotel connection",
+            "ホテル接続の最終出発",
+          )
+        : w(
+            "本線回程尾班車",
+            "Last return on this service",
+            "この路線の復路最終",
+          )) +
       " " +
       last;
     html +=
@@ -569,6 +849,10 @@ const tripTransport = (() => {
       busReminders.bind(node, day, r);
       function save(changes) {
         const next = { ...preferences(day, r.id), miss: ["", ""], ...changes };
+        if (!("station" in changes)) next.station = next.manual;
+        delete next.manual;
+        delete next.near;
+        delete next.free;
         if (
           changePlans((plan) => {
             plan.transport ??= {};
@@ -610,13 +894,7 @@ const tripTransport = (() => {
           x.value = preferences(day, r.id)[k];
           return;
         }
-        save(
-          k === "station"
-            ? { station: +x.value, free: false }
-            : k === "service"
-              ? { free: !!x.selectedIndex }
-              : { [k]: x.value },
-        );
+        save({ [k]: k === "station" ? +x.value : x.value });
         if (k !== "start" && k !== "end")
           node
             .querySelector('[data-field="' + k + '"]')
@@ -625,6 +903,7 @@ const tripTransport = (() => {
       node.onclick = (e) => {
         const action = e.target.dataset.bus;
         if (!action) return;
+        if (action === "auto") return save({ station: -1 });
         const p = preferences(day, r.id);
         const { go, ret, last } = match(
           lookup(r.id, getResortTitle(r), day, p.station, p.free)[4],

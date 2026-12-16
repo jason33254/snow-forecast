@@ -51,3 +51,106 @@ test("Echigo Kogen uses the orange line arrival and east exit", () => {
   const { go } = match(lookup("yuzawa_kogen", "", date)[4], "09:00", "16:00");
   assert.deepEqual(go, ["08:50", "08:53", "橙線 ORANGE", "東口 5 號站"]);
 });
+
+test("Niseko uses the confirmed morning pin, respecting overrides and checkout", (t) => {
+  const { preferences } = require("../data/trip-transport.js");
+  const id = "niseko_hanazono",
+    stay = {
+      name: "Hotel KANRONOMORI",
+      pin: [42.846507, 140.622952],
+      confirmed: true,
+      start: "2027-01-16",
+      end: date,
+    };
+  const raw = { mode: "transit" };
+  global.personal = {
+    transport: { [date + "/" + id]: raw },
+    stays: [
+      stay,
+      { ...stay, pin: [42.864165, 140.719386], start: date, end: "2027-01-20" },
+    ],
+  };
+  t.after(() => delete global.personal);
+  const station = () => preferences(date, id).station;
+  assert.equal(station(), 10);
+  assert.equal(preferences("2027-01-18", id).station, 5);
+  raw.station = 1;
+  assert.equal(station(), 1);
+  raw.station = -1;
+  stay.confirmed = false;
+  assert.equal(station(), -1);
+  stay.confirmed = true;
+  stay.name = "Another hotel";
+  assert.notEqual(station(), 10);
+  stay.pin = [42.862594, 140.698137];
+  assert.equal(station(), 1);
+  assert.notEqual(preferences(date, "niseko").station, 1);
+  assert.equal(preferences(date, "appi").station, -1);
+  stay.pin = [39, 141];
+  assert.equal(station(), -1);
+});
+test("Kanronomori connections never board a departed bus and include the last leg", () => {
+  const runs = lookup("niseko_hanazono", "", date, 10)[4];
+  const { go, ret, last } = match(runs, "09:00", "16:00");
+  assert.deepEqual(go.slice(0, 2), ["07:51", "10:13"]);
+  assert.deepEqual(go[4], ["08:05", "09:04"]);
+  assert.deepEqual(ret.slice(0, 2), ["16:00", "18:17"]);
+  assert.deepEqual(ret[4], ["17:07", "18:07"]);
+  assert.equal(last, "19:00");
+  assert.equal(lookup("niseko_annupuri", "", date, 10)[4][0][0][1], "08:05");
+  for (const id of [
+    "niseko_hanazono",
+    "niseko",
+    "niseko_village",
+    "niseko_annupuri",
+  ])
+    for (let i = 0; i <= 10; i++)
+      for (const leg of lookup(id, "", date, i)[4])
+        for (const [a, b, , , via] of leg) {
+          assert.ok(a < b);
+          if (via) assert.ok(a < via[0] && via[0] <= via[1] && via[1] < b);
+        }
+});
+
+test("Service follows each ski day and bus reminders use the same timetable", (t) => {
+  const { preferences } = require("../data/trip-transport.js");
+  const { departures } = require("../data/bus-reminders.js");
+  const id = "niseko_hanazono";
+  const raw = { mode: "transit", free: false };
+  global.personal = {
+    stays: [
+      {
+        start: "2027-01-16",
+        end: date,
+        confirmed: true,
+        pin: [42.862594, 140.698137],
+      },
+    ],
+    transport: { [date + "/" + id]: raw },
+  };
+  t.after(() => delete global.personal);
+  const choice = () => preferences(date, id);
+  assert.equal(choice().free, true);
+  assert.equal(departures(date, id, choice(), { lookup, match }).out, "08:20");
+  assert.doesNotMatch(lookup(id, id, date, 1, true)[7], /data-field="service"/);
+  raw.free = true;
+  raw.end = "19:55";
+  assert.equal(choice().free, true);
+  raw.station = 3;
+  assert.equal(choice().free, false);
+  raw.station = 1;
+  raw.miss = ["08:20", ""];
+  assert.equal(choice().free, true);
+  raw.miss = ["", "20:08"];
+  assert.equal(
+    departures(date, id, choice(), { lookup, match }).back,
+    undefined,
+  );
+  raw.station = 0;
+  global.personal.transport[date + "/niseko"] = {
+    mode: "transit",
+    station: 0,
+    end: "20:00",
+  };
+  assert.equal(preferences(date, "niseko").free, false);
+});
