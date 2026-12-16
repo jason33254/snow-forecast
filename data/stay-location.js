@@ -23,6 +23,40 @@ const stayLocation=(()=>{
     }).sort((a,b)=>Number(b.local)-Number(a.local));
   }
 
+  // Google Maps often shows a local name followed by an English title.
+  // Never send text from a different OCR suggestion to the search provider.
+  function nameVariants(input){
+    const q=input.normalize("NFKC").trim().replace(/\s+/gu," ");
+    const japanese=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+    const english=/[a-z]{3}/i;
+    const names=new Set([q]);
+    const parts=q.split(/\s*[()|/·]\s*|(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])\s+(?=[a-z])|(?<=[a-z])\s+(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/iu);
+    if(japanese.test(q)&&english.test(q)){
+      for(const part of parts){
+        if(part.length>=3&&!/\.{2,}$/.test(part)&&!/^(hotel|ホテル)$/i.test(part))names.add(part);
+      }
+    }
+    const short=q.match(/^.{2,}[温溫]泉(ホテル.{2,})$/u);
+    if(short)names.add(short[1]);
+    return [...names].slice(0,3);
+  }
+  // Official hotel marker and address, https://www.kanronomori.com/
+  const kanroNames=new Set(["hotelkanronomori","kanronomori","ホテル甘露の森","ニセコ昆布温泉ホテル甘露の森","甘露の森"]);
+  async function findPlaces(q,areas,byName,signal,fetcher=fetch){
+    const queries=byName?nameVariants(q):[q];
+    if(byName&&queries.some(part=>kanroNames.has(part.toLowerCase().replace(/\s+/gu,"").replace("溫泉","温泉")))){
+      return [{name:"Hotel KANRONOMORI",address:"ニセコ昆布温泉ホテル甘露の森 · 北海道虻田郡ニセコ町ニセコ415番地",
+        pin:[42.846507,140.622952],local:areas.has("北海道"),hotel:true,source:"official"}];
+    }
+    for(const query of queries){
+      const response=await fetcher(searchUrl(query),{signal,referrerPolicy:"no-referrer"});
+      if(!response.ok)throw new Error("Search unavailable");
+      const items=results(await response.json(),areas);
+      if(items.length)return items;
+    }
+    return [];
+  }
+
   function linkHtml(){
     return `<div id="stay-link-box">
       <label for="stay-link">${wording("從 Google Maps 加入住宿","Add from Google Maps","Google マップから追加")}</label>
@@ -45,6 +79,7 @@ const stayLocation=(()=>{
       <small>${wording("按搜尋才會將該欄文字傳送至 Photon。優先顯示行程地區的結果。","Search sends only the chosen field to Photon. Trip areas appear first.","検索時に選んだ欄だけを Photon に送信します。旅行先の地域を優先します。")}</small>
       <p id="find-message" role="status"></p><div id="find-results"></div>
       <a id="find-maps" target="_blank" rel="noopener noreferrer" hidden>${wording("在 Google Maps 搜尋並複製地點連結","Find in Google Maps and copy the place link","Google マップで検索して共有リンクをコピー")} ↗</a>
+      <a id="stay-official" hidden href="https://www.kanronomori.com/" target="_blank" rel="noopener noreferrer">${wording("酒店官方地圖","Official hotel map","ホテル公式地図")} ↗</a>
       <small id="find-credit" hidden>Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
       <details id="stay-pin"><summary>${wording("在地圖標記或貼上座標","Drop a pin or paste coordinates","地図で指定・座標を入力")}</summary>
         <small>${wording("移動地圖，再點選出入口或停車場。不必填寫名稱。","Move the map, then tap an entrance or parking area. No name needed.","地図を動かして入口や駐車場をタップ。名称は不要です。")}</small>
@@ -88,7 +123,8 @@ const stayLocation=(()=>{
       linkStatus.textContent="";
       el("find-results").replaceChildren();
       el("find-maps").hidden=true;
-      el("find-credit").hidden=!match||source==="google";
+      el("find-credit").hidden=!match||source==="google"||source==="official";
+      el("stay-official").hidden=source!=="official";
     }
     function show(){
       const title=label();
@@ -206,11 +242,11 @@ const stayLocation=(()=>{
       searching(true);
       message.textContent=wording("搜尋中…","Searching…","検索中…");
       try{
-        const response=await fetch(searchUrl(q),{signal:controller.signal,referrerPolicy:"no-referrer"});
-        if(!response.ok)throw new Error("Search unavailable");
-        const items=results(await response.json(),areas);
+        const items=await findPlaces(q,areas,input===name,controller.signal);
         if(request!==controller)return;
-        el("find-credit").hidden=false;
+        const official=items[0]?.source==="official";
+        el("find-credit").hidden=official;
+        el("stay-official").hidden=!official;
         message.textContent=items.length?
           (areas.size&&!items.some(item=>item.local)?
           wording("未找到符合行程地區的結果，請核對縣市再選擇。","No confirmed match in your trip area. Check the prefecture.","旅行先の地域に一致する結果がありません。都道府県を確認してください。"):
@@ -225,7 +261,7 @@ const stayLocation=(()=>{
           btn.append(small);
           btn.onclick=()=>{
             if(!name.value.trim()||(input===name&&item.hotel))name.value=item.name.slice(0,name.maxLength);
-            pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "));
+            pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "),item.source);
             el("pin-review").scrollIntoView({block:"nearest"});
           };
           el("find-results").append(btn);
@@ -304,7 +340,8 @@ const stayLocation=(()=>{
         else search(e.target);
       }
     });
-    el("find-credit").hidden=!match||source==="google";
+    el("find-credit").hidden=!match||source==="google"||source==="official";
+      el("stay-official").hidden=source!=="official";
     show();
     return {value:()=>({name:label(),pin,confirmed:checked,match,source}),dispose:()=>{
       clearScan();
@@ -313,6 +350,6 @@ const stayLocation=(()=>{
       map?.remove();
     }};
   }
-  return {confirmed,displayName,results,searchUrl,setup,html,linkHtml};
+  return {confirmed,displayName,results,searchUrl,findPlaces,setup,html,linkHtml};
 })();
 if(typeof module!=="undefined")module.exports=stayLocation;

@@ -54,3 +54,30 @@ test("Japanese search candidates prefer the chosen area and never self-confirm",
   assert.throws(()=>results({},new Set()));
   assert.equal(new URL(searchUrl("A&B 盛岡")).searchParams.get("q"),"A&B 盛岡");
 });
+
+const {findPlaces}=require("../data/stay-location.js");
+test("Kanronomori official pin works offline in Japanese, English and mixed Maps labels",async()=>{
+  for(const name of ["Hotel KANRONOMORI","ホテル甘露の森","ニセコ昆布温泉ホテル甘露の森",
+    "ホテル甘露の森 (Hotel KANRONO…","Hotel KANRONOMORI ニセコ昆布温泉ホテル甘露の森","ホテル甘露の森（Hotel Kanro no Mori）"]){
+    const [item]=await findPlaces(name,new Set(["北海道"]),true,null,()=>assert.fail("unexpected lookup"));
+    assert.equal(item.source,"official");
+    assert.deepEqual(item.pin,[42.846507,140.622952]);
+    assert.equal(item.local,true);
+    assert.equal(place(item),null);
+  }
+});
+test("bilingual lookup retries individual names and never guesses partial matches",async()=>{
+  const queries=[];
+  const lookup=async url=>{
+    const q=new URL(url).searchParams.get("q");
+    queries.push(q);
+    return {ok:true,json:async()=>({features:q==="Hotel Pine"?[{
+      geometry:{type:"Point",coordinates:[140,42]},properties:{countrycode:"JP",name:q}
+    }]:[]})};
+  };
+  const [result]=await findPlaces("ホテルパイン (Hotel Pine)",new Set(),true,null,lookup);
+  assert.equal(result.name,"Hotel Pine");
+  assert.deepEqual(queries,["ホテルパイン (Hotel Pine)","ホテルパイン","Hotel Pine"]);
+  assert.deepEqual(await findPlaces("Hotel KANRONO…",new Set(),true,null,lookup),[]);
+  assert.deepEqual(await findPlaces("Hotel KANRONOMORI",new Set(),false,null,lookup),[]);
+});
