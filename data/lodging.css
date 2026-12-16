@@ -74,3 +74,17 @@
 #scan-choices button {display:block;width:100%;padding:10px 4px;color:var(--accent);overflow-wrap:anywhere;text-align:left;border-bottom:1px solid var(--border)}
 #scan-clear {display:block;margin:8px 0 0 auto;font-size:12px}
 #find-maps {display:inline-block;padding:8px 0}
+.trip-transport {
+  border:1px solid var(--border-strong);border-radius:12px;padding:12px;
+  margin:10px 0;min-width:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere;
+}
+.trip-transport label {display:grid;gap:4px;margin-top:8px;min-width:0;color:var(--text-secondary);font-size:13px}
+.trip-transport :is(input,select) {box-sizing:border-box;width:100%;min-width:0;font-size:16px;min-height:42px;padding:6px;border-radius:8px;color:var(--text);background:var(--surface);border:1px solid var(--border-strong)}
+.bus-times {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trip-transport small {display:block;color:var(--text-secondary);font-size:12px}
+.bus-info {border-top:1px solid var(--border-strong);padding-top:8px;margin-top:10px}
+.bus-info p {margin:6px 0}
+.bus-info :is(summary,a,button) {color:var(--accent);cursor:pointer}
+.bus-info button {padding:8px;background:var(--accent-soft);border-radius:8px;margin:2px}
+.bus-info summary {margin-top:10px}
+.bus-alert {padding:8px;background:#fff0ce;color:#7b4200;border-radius:8px}
