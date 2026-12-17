@@ -32,6 +32,23 @@
   let routes, lastTrail;
   // Keep only a few static meshes. Forecast, camera and selections stay per view.
   const meshes = new Map();
+  // Each sheet contains 20 resorts. Share pending decodes and bound retained pixels.
+  const sheets = new Map();
+  function terrainSheet(url) {
+    let result = sheets.get(url);
+    if (result) sheets.delete(url);
+    else {
+      const image = new Image();
+      image.src = url;
+      result = image.decode().then(()=>image).catch(error=>{
+        if (sheets.get(url) === result) sheets.delete(url);
+        throw error;
+      });
+    }
+    sheets.set(url,result);
+    if (sheets.size > 4) sheets.delete(sheets.keys().next().value);
+    return result;
+  }
   function terrainMesh(id) {
     let result = meshes.get(id);
     if (result) meshes.delete(id);
@@ -40,7 +57,7 @@
       throw error;
     });
     meshes.set(id,result);
-    if (meshes.size > 4) meshes.delete(meshes.keys().next().value);
+    if (meshes.size > 12) meshes.delete(meshes.keys().next().value);
     return result;
   }
   async function loadTerrain(id) {
@@ -48,9 +65,8 @@
     if (!routes) routes = files ? Promise.resolve(files.routes) : fetch(new URL("routes.json",terrainURL))
       .then(r => r.json()).catch(err => { routes = null; throw err; });
     const [tile, size, paths] = (await routes)[id];
-    const img = new Image(), sheet = Math.floor(tile/20);
-    img.src = files ? files.sheets[sheet] : new URL(sheet+".png",terrainURL).href;
-    await img.decode();
+    const sheet = Math.floor(tile/20);
+    const img = await terrainSheet(files ? files.sheets[sheet] : new URL(sheet+".png",terrainURL).href);
     const tmp = document.createElement("canvas");
     tmp.width = tmp.height = N;
     const ctx = tmp.getContext("2d");
@@ -383,7 +399,8 @@
       this.cleanup?.();
     }
     async connectedCallback() {
-      const id=this.dataset.id, copy=labels[state.lang], e=t("elevation");
+      const id=this.dataset.id;
+      let copy=labels[state.lang], e=t("elevation");
       const {days,resort}=elevationCache.get(id)||{};
       const levels=this.dataset.heights.split(",").map(Number);
       if(!days)return;
@@ -409,9 +426,11 @@
         return;
       }
       if(!this.isConnected)return;
+      copy=labels[state.lang];
+      e=t("elevation");
       const {lines}=mesh;
       const initial={yaw:mesh.yaw,pitch:.63,zoom:1};
-      this.innerHTML=`
+      const markup=()=>`
         <div class="mt-head"><strong>${copy.title}</strong><div>
           <button class="mt-day">${copy.day}</button>
           <button class="mt-hour" ${hours.length?"":"hidden"}>${copy.hour}</button>
@@ -474,39 +493,46 @@
           <span><a href="https://maps.gsi.go.jp/development/ichiran.html#dem" target="_blank" rel="noopener">${copy.source}</a> ·
           <a href="https://openskimap.org/" target="_blank" rel="noopener">OpenSkiMap</a> ·
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span>
+          <span>${wording("海拔差異反映氣溫與雨雪分界，未計地形增雪。","Elevation estimates use temperature and precipitation phase. Terrain-driven snow enhancement is excluded.","標高差は気温と雨雪判別を反映し、地形による降雪増加は含みません。")}</span>
         </div>`;
+      this.innerHTML=markup();
       const $=s=>this.querySelector(s);
       const viewport=$(".mt-view");
       const canvas=$("canvas"), picker=$(".mt-options select"), slider=$(".mt-slider");
       const view={...initial,field:"snow",canvas,needle:$(".mt-compass i"),hits:[],showLines:true,selected:-1,
         labels:[...this.querySelectorAll(".mt-level")].reverse()};
       view.wind=this.wind=attachWind(view,mesh,levels,$(".mt-flow"));
-      $(".mt-head strong").textContent=getResortTitle(resort);
-      const combined=["niseko","niseko_annupuri","niseko_hanazono","niseko_village"].includes(id);
-      picker.add(new Option(combined?copy.shared:copy.all,"-1"));
-      const unnamed=document.createElement("optgroup");
-      unnamed.label=wording("未有名稱資料的路段","Segments without name data","名称データのない区間");
-      const groups=new Map();
-      lines.forEach((line,i)=>{
-        const name=trailNames.display(line.name,state.lang,"");
-        const label=name || wording("路段","Segment","区間")+" "+(i+1);
-        const option=new Option(`${label} · ${trailName(line.difficulty)} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i);
-        if(!name)unnamed.append(option);
-        else {
-          if(!groups.has(name))groups.set(name,[]);
-          groups.get(name).push(option);
+      const populateTrails=()=>{
+        picker.replaceChildren();
+        $(".mt-head strong").textContent=getResortTitle(resort);
+        const combined=["niseko","niseko_annupuri","niseko_hanazono","niseko_village"].includes(id);
+        picker.add(new Option(combined?copy.shared:copy.all,"-1"));
+        const unnamed=document.createElement("optgroup");
+        unnamed.label=wording("未有名稱資料的路段","Segments without name data","名称データのない区間");
+        const groups=new Map();
+        lines.forEach((line,i)=>{
+          const name=trailNames.display(line.name,state.lang,"");
+          const label=name || wording("路段","Segment","区間")+" "+(i+1);
+          const option=new Option(`${label} · ${trailName(line.difficulty)} · ${fmtElev(Math.round(line.max))} → ${fmtElev(Math.round(line.min))}`,i);
+          if(!name)unnamed.append(option);
+          else {
+            if(!groups.has(name))groups.set(name,[]);
+            groups.get(name).push(option);
+          }
+        });
+        for(const [name,options] of groups){
+          if(options.length===1)picker.add(options[0]);
+          else {
+            const group=document.createElement("optgroup");
+            group.label=name+" ("+options.length+")";
+            group.append(...options);
+            picker.append(group);
+          }
         }
-      });
-      for(const [name,options] of groups){
-        if(options.length===1)picker.add(options[0]);
-        else {
-          const group=document.createElement("optgroup");
-          group.label=name+" ("+options.length+")";
-          group.append(...options);
-          picker.append(group);
-        }
-      }
-      if(unnamed.children.length)picker.append(unnamed);
+        if(unnamed.children.length)picker.append(unnamed);
+        picker.value=String(view.selected);
+      };
+      populateTrails();
       let frames=days, index=clamp(Number(this.dataset.index)||0,0,6);
       const draw=(fast=false)=>{
         cancelAnimationFrame(this.pending);
@@ -654,7 +680,7 @@
         $(".mt-trails").setAttribute("aria-pressed",view.showLines);
         updateTrail();draw();
       };
-      // Language and unit changes rebuild this element, keeping route indices stable.
+      // A new forecast for the same resort keeps its selected trail.
       if(lastTrail?.id===id && lines[lastTrail.index])choose(lastTrail.index);
       else if(lastTrail?.id!==id)lastTrail=null;
       picker.onchange=()=>{
@@ -746,12 +772,45 @@
         this.classList.toggle("mt-no-projection",flat && !this.flatLayer);
         this.flatLayer?.show(flat);
         if(flat)this.flatLayer?.focusLine();
+        refreshHint();
+        draw();
+      };
+      const refreshHint=()=>{
+        const flat=view.flat;
         $(".mt-foot span").firstChild.textContent=flat?"":copy.terrain+" · ";
         $(".mt-map-tip").textContent=flat
           ? this.flatLayer ? wording("拖動地圖，點選雪道查看預報","Pan the map and tap a run for its forecast","地図を動かしてコースを選択")
             : wording("暫無法疊加預報，請查看下方雪道圖。","Overlay unavailable. See the trail map below.","予報を重ねられません。下の地図をご覧ください。")
           : copy.hint;
-        draw();
+      };
+      // Only replace static labels. Keep the canvas, projection, controls and timer alive.
+      this.refreshLabels=()=>{
+        copy=labels[state.lang];
+        e=t("elevation");
+        const template=document.createElement("template");
+        template.innerHTML=markup();
+        const fresh=template.content;
+        for(const selector of ["canvas",".mt-minus",".mt-plus",".mt-reset",".mt-prev",".mt-next",".mt-slider",".mt-options select"]){
+          $(selector).setAttribute("aria-label",fresh.querySelector(selector).getAttribute("aria-label"));
+        }
+        for(const selector of [".mt-day",".mt-hour",".mt-wind",".mt-level-toggle",".mt-info b",
+          ".mt-trails",".mt-grade",".mt-thresholds",".mt-foot","[data-field=snow]","[data-field=high]","[data-field=speed]"]){
+          $(selector).replaceChildren(...fresh.querySelector(selector).childNodes);
+        }
+        $(".mt-description").lastChild.textContent=fresh.querySelector(".mt-description").lastChild.textContent;
+        fresh.querySelectorAll(".mt-level").forEach((level,i)=>{
+          const current=view.labels[2-i];
+          current.querySelector("b").firstChild.textContent=level.querySelector("b").firstChild.textContent;
+          current.querySelector("small").textContent=level.querySelector("small").textContent;
+        });
+        $(".mt-play").textContent=t(this.timer?"animPause":"animPlay");
+        $(".mt-expand").textContent=this.classList.contains("mt-full")?wording("退出","Exit","戻る"):wording("全螢幕","Full","全画面");
+        populateTrails();
+        refreshHint();
+        legend();
+        following=true;
+        update();
+        following=false;
       };
       if(this.hasAttribute("data-matrix-link")){
         viewport.after($(".mt-description"));

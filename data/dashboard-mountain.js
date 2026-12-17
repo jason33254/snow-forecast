@@ -140,7 +140,16 @@ const dashboardMountain = (() => {
     const key=[r.id,state.lang,state.unit,openingStatus(r.id),entry?.started,entry?.status].join("|");
     if(target.dataset.key===key)return;
     target.dataset.key=key;
+    const mountain=part==="map" && target.querySelector("snow-mountain");
+    if(mountain && mountain.dataset.id===r.id && entry?.days && mountain.forecastEntry===entry && mountain.refreshLabels){
+      mountain.refreshLabels();
+      const warning=target.querySelector(".elev-status");
+      if(warning)warning.outerHTML=profileWarning();
+      return;
+    }
     target.innerHTML=elevationPanel(r,part);
+    const created=target.querySelector("snow-mountain");
+    if(created)created.forecastEntry=entry;
     if(part==="table" && entry?.days){
       table.querySelectorAll('tbody[data-date] th').forEach(cell=>{
         const button=document.createElement("button");

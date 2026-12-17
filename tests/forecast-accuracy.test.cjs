@@ -13,7 +13,7 @@ function dashboard() {
   vm.runInContext(fs.readFileSync(require.resolve("../data/weather.js"),"utf8"),ctx);
   for (const name of ["isSingleDay","getActiveDates","getActiveDayIndices","snowTotal",
     "applySourceToResort","getWindowSnow","getMapResortVal","getPowderQuality","weatherIconSvg",
-    "markWindyDirty","setWeatherSource","fmtSnow"]) {
+    "markWindyDirty","setWeatherSource","fmtSnow","hourlyFresh","ensureHourlyForecastData","getMapScaleMax","getPosterData"]) {
     vm.runInContext(html.match(new RegExp("(?:async )?function "+name+"\\([\\s\\S]*?\\n    }"))[0],ctx);
   }
   vm.runInContext(html.match(/function getForecastDates\(\)[\s\S]*?(?=function getActiveDates\()/)[0],ctx);
@@ -61,4 +61,86 @@ test("daily icons reflect snow and preserve hazardous WMO conditions",()=>{
   assert.match(d.weatherIconSvg(0,17,2),/aria-label="Snow"/);
   assert.match(d.weatherIconSvg(95,17,2),/aria-label="Storm"/);
   assert.match(d.weatherIconSvg(null),/aria-label="Unknown"/);
+});
+
+test("hour-ending JST intervals retain fractional snowfall and expire on refresh, rollover or TTL", async()=>{
+  const d=dashboard(), resort={id:"appi"};
+  let now=Date.parse("2026-12-17T23:20+09:00"), requests=0;
+  d.Date={now:()=>now};
+  d.state.trialData={};
+  d.japanDate=(offset=0,anchor=now)=>new Date(anchor+32400000+offset*86400000).toISOString().slice(0,10);
+  d.renderDetailPanels=()=>{};
+  d.fetch=async url=>{
+    assert.match(url,/forecast_days=4/);
+    requests++;
+    const time=Array.from({length:96},(_,i)=>d.japanDate(Math.floor(i/24))+"T"+String(i%24).padStart(2,"0")+":00");
+    const snow=time.map((_,i)=>i===0 ? 100 : i%24 ? 0.04 : 1);
+    return {ok:true,json:async()=>({hourly:{time,snowfall_jma_seamless:snow,
+      snowfall_gfs_seamless:snow.map(v=>v+0.02),temperature_2m_best_match:time.map((_,i)=>i)}})};
+  };
+  const load=()=>d.ensureHourlyForecastData(resort);
+  await load();
+  const h=d.state.trialData.appi.hourly;
+  assert.equal(h.times[0],"2026-12-17T01:00");
+  assert.equal(h.times.at(-1),"2026-12-20T00:00");
+  assert.equal(h.temp[0],1);
+  for(const start of [0,24,48]){
+    assert.equal(d.snowTotal(h.models.jma.slice(start,start+24)),1.9);
+    assert.equal(d.snowTotal(h.models.consensus.slice(start,start+24)),2.2);
+  }
+  now+=29*60000;
+  await load();
+  assert.equal(requests,1);
+  now+=60000;
+  await load();
+  assert.equal(requests,2);
+  now+=10*60000;
+  await load();
+  assert.equal(requests,3);
+  d.state.trialData={};
+  const obsolete=load();
+  d.state.trialData={};
+  await obsolete;
+  assert.equal(d.state.trialData.appi,undefined);
+});
+
+test("cumulative scale only uses continuous readings inside the playback period",()=>{
+  const d=dashboard(),s=d.state;
+  s.mapAnim={active:true,mode:"cum"};
+  s.resorts=[{raw_all_17d_cm:[10,20,30,1,2,3,4,5,6,7,8,null,90]}];
+  d.playbackDays=()=>s.allDates.slice(3,10);
+  assert.equal(d.getMapScaleMax(),28);
+  d.playbackDays=()=>s.allDates.slice(3);
+  assert.equal(d.getMapScaleMax(),36);
+  d.playbackDays=()=>s.allDates.slice(0,3);
+  assert.equal(d.getMapScaleMax(),60);
+});
+
+test("seven-day poster uses complete totals and includes actual zero",()=>{
+  const d=dashboard(),s=d.state;
+  s.posterMode="7day";
+  const list=[0,null,.14].map(v=>({raw_all_17d_cm:Array(17).fill(v)}));
+  Object.assign(d,{posterScopes:()=>[{list}],getWindowTitleShort:()=>"",nightLabel:()=>"",
+    wording:x=>x,parseDateInfo:()=>({short:""}),liftRisk:()=>0,getSourceShort:()=>""});
+  assert.deepEqual(Array.from(d.getPosterData().rows,x=>x.amount),[1,0]);
+});
+
+test("overnight leaderboard includes today before 08:00 JST and advances at 08:00",()=>{
+  const d=dashboard();
+  d.skiForecast=require("../data/ski-forecast.js");
+  d.nightRank={totals:new Map()};
+  d.setTimeout=()=>0;
+  d.clearTimeout=()=>{};
+  const start=Date.parse("2026-12-31T16:00Z");
+  const time=Array.from({length:128},(_,i)=>new Date(start+i*3600000).toISOString().slice(0,16));
+  const data={time,resorts:{appi:{snowfall:time.map((_,i)=>i<=16?1:2)}}};
+  vm.runInContext(html.match(/function updateNights\(data\)[\s\S]*?\n    }/)[0],d);
+  d.Date={parse:Date.parse,now:()=>Date.parse("2027-01-01T04:00+09:00")};
+  d.updateNights(data);
+  assert.equal(d.nightRank.day,"2027-01-01");
+  assert.equal(d.nightRank.totals.get("appi"),16);
+  d.Date.now=()=>Date.parse("2027-01-01T08:00+09:00");
+  d.updateNights(data);
+  assert.equal(d.nightRank.day,"2027-01-02");
+  assert.equal(d.nightRank.totals.get("appi"),32);
 });

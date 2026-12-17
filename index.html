@@ -3088,7 +3088,7 @@
       #mobile-nav { position:static; }
     }
     @media (pointer:coarse), (max-width:760px) {
-      body :is(button,select,input:not([type=checkbox],[type=radio]),textarea):not(.leaflet-control) {
+      body :is(button,select,input:not([type=checkbox],[type=radio]),textarea):not(.leaflet-control, :where(#month-grid, #map-anim-sparkline, .mt-full, .mt-days) button) {
         min-height:44px !important; min-width:44px;
       }
       #map-zoom-controls button { white-space:normal; }
@@ -4944,7 +4944,7 @@
       matrixScrollY: 0,            // saved scroll position when jumping from Snowfall Matrix
       detailChartMode: "snowfall", // "snowfall" | "snowpack" | "hourly72" | "extended14"
       hourlyDayIdx: 0,             // 0 | 1 | 2 for 72h hourly day selector
-      trialData: {},               // On-demand cache for Kiroro trial (hourly + 14d)
+      trialData: {},               // Hourly forecast cache keyed by resort
       mapZoomPreset: "all",        // "all" | "hokkaido" | "tohoku" | "alps" | "west" | "pref"
       mapTopN: 10,                 // default Top 10 resorts shown on map (draggable 5..N)
       mapShowAll: false,           // true when showing all resorts in current map scope
@@ -5221,7 +5221,7 @@
           loading: "Loading forecasts for three elevations…",
           unavailable: "This resort has no base and summit elevations for comparison.",
           error: "Could not load the elevation forecast. Please try again.",
-          note: "Best Match estimates temperature and precipitation at three elevations at the same coordinates. Mid is halfway between base and summit. The freezing level shows the daily range of the 0°C altitude at mid-mountain. The snow line can differ. The alert requires rain only at the base and snow only at the summit in the same hour."
+          note: "Best Match estimates temperature and precipitation at three elevations at the same coordinates. Mid is halfway between base and summit. The freezing level shows the daily range of the 0°C altitude at mid-mountain. The snow line can differ. The alert requires rain only at the base and snow only at the summit in the same hour. Elevation differences reflect temperature and precipitation phase. Terrain-driven snowfall enhancement is excluded."
         },
         snowpackDepth: "Snowpack Depth",
         top7d: "Top 7-Day Forecast",
@@ -5493,7 +5493,7 @@
           loading: "3つの標高の予報を取得中…",
           unavailable: "山麓と山頂の標高データがないため、比較できません。",
           error: "標高別の予報を取得できませんでした。",
-          note: "同じ地点で標高を変えた推定値です。中腹は山麓と山頂の標高の平均です。気温・降水量はBest Matchを使用します。0℃高度は中腹地点の1日の変動範囲で、雨雪の境界とは異なります。同じ時間帯に山麓では雨のみ、山頂では雪のみが予想される場合にお知らせします。"
+          note: "同じ地点で標高を変えた推定値です。中腹は山麓と山頂の標高の平均です。気温・降水量はBest Matchを使用します。0℃高度は中腹地点の1日の変動範囲で、雨雪の境界とは異なります。同じ時間帯に山麓では雨のみ、山頂では雪のみが予想される場合にお知らせします。 標高差は気温と雨雪判別を反映し、地形による降雪増加は含みません。"
         },
         snowpackDepth: "積雪深推移",
         top7d: "今後7日間 最多降雪",
@@ -5765,7 +5765,7 @@
           loading: "正在載入三個海拔高度的預報…",
           unavailable: "這個雪場缺少山腳和山頂的海拔資料，暫時無法比較。",
           error: "暫時無法載入不同海拔的預報，請稍後重試。",
-          note: "氣溫和降水採用 Best Match，以雪場同一座標估算三個高度的數值，山腰取山腳和山頂的平均海拔。零度層顯示山腰位置當天氣溫為 0°C 的海拔變化範圍，與雨雪分界可能有差異。當同一小時預報山腳只下雨、山頂只下雪時，會顯示提示。"
+          note: "氣溫和降水採用 Best Match，以雪場同一座標估算三個高度的數值，山腰取山腳和山頂的平均海拔。零度層顯示山腰位置當天氣溫為 0°C 的海拔變化範圍，與雨雪分界可能有差異。當同一小時預報山腳只下雨、山頂只下雪時，會顯示提示。 海拔差異反映氣溫與雨雪分界，未計地形抬升帶來的額外降雪。"
         },
         snowpackDepth: "積雪深度",
         top7d: "未來 7 天最高累積降雪量",
@@ -7612,10 +7612,18 @@
         return mx;
       }
       if (mode === "cum") {
+        const days = playbackDays();
+        const first = state.allDates.indexOf(days[0]);
+        const last = state.allDates.indexOf(days.at(-1));
         let mx = 5;
         for (const r of state.resorts) {
-          const v = Math.max(r.total_14d_cm || 0, r.past_72h_cm || 0);
-          if (v > mx) mx = v;
+          const values = r.raw_all_17d_cm || r.all_daily_snow_17d_cm || [];
+          // Cumulative frames stop at the first gap, even for short-range models.
+          let cm = 0;
+          for (let i = first; i <= last && Number.isFinite(values[i]); i++) {
+            cm += values[i];
+            mx = Math.max(mx, cm);
+          }
         }
         return mx;
       }
@@ -9509,34 +9517,44 @@
       return "consensus";
     }
 
+    function hourlyFresh(entry) {
+      return entry.day === japanDate() && Date.now() - entry.started < 30 * 60 * 1000;
+    }
+
     async function ensureHourlyForecastData(r) {
       if (!r) return;
       const existing = state.trialData[r.id];
-      if (existing && (existing.status === "loading" || existing.status === "ready")) return;
+      if (existing && existing.status !== "error" && hourlyFresh(existing)) return;
+      const pending = { status: "loading", day: japanDate(), started: Date.now() };
 
-      state.trialData[r.id] = { status: "loading", hourly: null, error: null };
+      state.trialData[r.id] = pending;
       renderDetailPanels();
 
       try {
         const tz = encodeURIComponent("Asia/Tokyo");
         const base = `latitude=${r.lat}&longitude=${r.lon}&elevation=${r.forecast_elev_m}&timezone=${tz}`;
-        const urlH = `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=3&hourly=snowfall,temperature_2m,wind_speed_10m,weather_code,freezing_level_height&models=jma_seamless,ecmwf_ifs025,gfs_seamless,best_match`;
+        const urlH = `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=4&hourly=snowfall,temperature_2m,wind_speed_10m,weather_code,freezing_level_height&models=jma_seamless,ecmwf_ifs025,gfs_seamless,best_match`;
 
         const respH = await fetch(urlH, { mode: "cors" });
         if (!respH.ok) throw new Error(`Hourly HTTP ${respH.status}`);
         const rawH = await respH.json();
 
+        if (state.trialData[r.id] !== pending) return;
+        // Open-Meteo snowfall is for the preceding hour. Each JST day ends at next midnight.
         const parseOpt = (arr, n) => Array.from({ length: n }, (_, i) => {
-          const v = arr && arr[i] != null ? arr[i] : null;
-          return v === null ? null : Math.round(Number(v) * 10) / 10;
+          const v = arr?.[i+1];
+          return Number.isFinite(v) ? v : null;
         });
         const avgOpt = (vals) => {
           const ok = vals.filter(v => v !== null && v !== undefined && Number.isFinite(v));
-          return ok.length ? Math.round((ok.reduce((a, b) => a + b, 0) / ok.length) * 10) / 10 : null;
+          return ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : null;
         };
 
         const hd = rawH.hourly || {};
-        const hTimes = hd.time || [];
+        const hTimes = (hd.time || []).slice(1,73);
+        if (hTimes.length !== 72 || hTimes.some((stamp,i) =>
+          stamp !== japanDate(Math.floor((i+1)/24), pending.started)+"T"+String((i+1)%24).padStart(2,"0")+":00"))
+          throw new Error("Incomplete hourly intervals");
         const hN = hTimes.length;
         const hJma = parseOpt(hd.snowfall_jma_seamless, hN);
         const hEcmwf = parseOpt(hd.snowfall_ecmwf_ifs025, hN);
@@ -9544,11 +9562,11 @@
         const hCons = Array.from({ length: hN }, (_, i) => avgOpt([hJma[i], hEcmwf[i], hGfs[i]]));
         const hTemp = parseOpt(hd.temperature_2m_best_match, hN);
         const hWind = parseOpt(hd.wind_speed_10m_best_match, hN);
-        const hFlh = (hd.freezing_level_height_best_match || []).map(v => v == null ? null : Math.round(Number(v)));
-        const hCode = (hd.weather_code_best_match || []).map(v => v == null ? null : Number(v));
+        const hFlh = parseOpt(hd.freezing_level_height_best_match, hN);
+        const hCode = parseOpt(hd.weather_code_best_match, hN);
 
         state.trialData[r.id] = {
-          status: "ready",
+          ...pending, status: "ready",
           hourly: {
             times: hTimes,
             models: { consensus: hCons, jma: hJma, ecmwf: hEcmwf, gfs: hGfs },
@@ -9560,6 +9578,7 @@
           error: null
         };
       } catch (err) {
+        if (state.trialData[r.id] !== pending) return;
         state.trialData[r.id] = { status: "error", hourly: null, error: err.message };
       }
       renderDetailPanels();
@@ -9785,7 +9804,11 @@
     function buildDetailHtml(r) {
       const qual = getPowderQuality(r);
       const activeChartMode = state.detailChartMode;
-      const hourlyEntry = state.trialData[r.id] || null;
+      let hourlyEntry = state.trialData[r.id];
+      if (activeChartMode === "hourly72" && (!hourlyEntry || (hourlyEntry.status !== "error" && !hourlyFresh(hourlyEntry)))) {
+        hourlyEntry = null;
+        queueMicrotask(() => ensureHourlyForecastData(r));
+      }
       const hourlyModelKey = getHourlyModelKey();
 
       const unitStr = state.unit === "imperial" ? "in" : "cm";
@@ -9880,7 +9903,7 @@
             const dateStr = hd.times[start].slice(0, 10);
             const info = parseDateInfo(dateStr);
             const daySum = snowTotal(snowArr.slice(start, start + 24), 24);
-            const dayPrefix = dIdx === 0 ? todayTag : `${info.short} ${getDowLabel(info)}`;
+            const dayPrefix = dateStr === japanDate() ? todayTag : `${info.short} ${getDowLabel(info)}`;
             return `
               <button type="button" data-hourly-day="${dIdx}" class="hourly-day-btn ${state.hourlyDayIdx === dIdx ? "active" : ""}">
                 <span>${dayPrefix}</span>
@@ -9889,7 +9912,7 @@
             `;
           }).join("");
 
-          const metNote = state.weatherSource === "metno"
+          const metNote = hourlyModelKey === "consensus"
             ? (state.lang === "zh" ? " · 每小時預報採用 Open-Meteo 3 個模型的平均值" : state.lang === "ja" ? " · 時間別はOpen-Meteo 3モデル平均" : " · Uses Open-Meteo 3-model consensus")
             : "";
           chartSubHtml = `<div class="hourly-day-tabs">${dayTabsHtml}</div>`;
@@ -9906,7 +9929,7 @@
 
           const hourCards = [];
           for (let i = dayStart; i < dayEnd; i++) {
-            const hrStr = hd.times[i].slice(11, 16);
+            const hrStr = hd.times[i].slice(11, 16).replace(/^00:/,"24:");
             const sn = snowArr[i];
             const isPeakH = sn > 0 && i === peakH;
             hourCards.push(`
@@ -10814,9 +10837,10 @@
       for(const r of scope.list) {
         const values=night ? [nightRank.totals.get(r.id)] :
           indices.map(i=>depth ? r.all_daily_depth_cm[i] : r.raw_all_17d_cm[i]);
-        if (!values.length || !values.every(Number.isFinite)) continue;
+        const total=snowTotal(values, mode==="7day" ? 7 : mode==="past72" ? 3 : values.length);
+        if (total===null) continue;
         const max=Math.max(...values);
-        const amount=depth || mode==="peak" ? max : values.reduce((a,b)=>a+b,0);
+        const amount=depth || mode==="peak" ? max : total;
         const peak=dates[values.indexOf(max)];
         const wind=mode==="past72" || night ? -1 : indices.find(i=>liftRisk(r,i)===2);
         rows.push({r,amount,peak,wind,value:depth ? fmtDepth(amount) : fmtSnow(amount)});
@@ -11028,6 +11052,7 @@
         state.pastDays = pDays;
         state.forecastDays = newMeta.forecast_days;
         state.allDates = newAllDates;
+        state.trialData = {};
         const nowStr = japanDateTime.format(new Date()) + " JST";
         markWindyDirty(true);
         state.generatedAt = nowStr;

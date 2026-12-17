@@ -119,6 +119,10 @@ function ensureElevationForecast(r) {
   loadElevationForecast(r, heights, Array.from({length:7}, (_, i) => japanDate(i)), entry);
 }
 
+function profileWarning() {
+  return `<div class="elev-status">${wording("高空風資料不足","Upper winds unavailable","上空の風データなし")} <button data-elev-retry>${t("openRetry")}</button></div>`;
+}
+
 function elevationPanel(r, part="both") {
   const copy = t("elevation");
   const heights = resortHeights(r);
@@ -129,7 +133,7 @@ function elevationPanel(r, part="both") {
   if (!entry?.days) return `<div class="elev-status" role="status">${copy.loading}</div>`;
 
   const initialDay = Math.max(0,entry.days.findIndex(day=>day.date===state.elevationStamp?.slice(0,10)));
-  const windWarning=entry.profileUnavailable?`<div class="elev-status">${wording("高空風資料不足","Upper winds unavailable","上空の風データなし")} <button data-elev-retry>${t("openRetry")}</button></div>`:"";
+  const windWarning=entry.profileUnavailable?profileWarning():"";
   const mountain=`<snow-mountain data-id="${r.id}" data-heights="${heights}" data-index="${initialDay}"${part==="map"?" data-matrix-link":""}></snow-mountain>${windWarning}`;
   if(part==="map")return mountain;
 

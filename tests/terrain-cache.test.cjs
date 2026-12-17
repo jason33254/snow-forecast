@@ -13,9 +13,11 @@ test("terrain cache shares pending work, retries errors and evicts the oldest me
   await assert.rejects(mesh("a"));
   const pending=mesh("a");
   assert.equal(mesh("a"),pending);
-  for(const id of ["b","c","d","e"]) await mesh(id);
+  for(let i=0;i<11;i++) await mesh(i);
+  assert.equal(calls,13);
+  await mesh(11);
   assert.notEqual(mesh("a"),pending);
-  assert.equal(calls,7);
+  assert.equal(calls,15);
 });
 test("raymarcher reuses depth and image buffers until a resize",()=>{
   const ctx={createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),putImageData(){}};
@@ -34,4 +36,17 @@ test("raymarcher reuses depth and image buffers until a resize",()=>{
   render();
   assert.equal(view.depth.length,48*32);
   assert.equal(view.image.width,48);
+});
+
+test("sheet decodes are shared by URL, bounded and retryable",async()=>{
+  let calls=0;
+  class Image{async decode(){if(++calls===1)throw Error("decode failed");}}
+  const sheet=vm.runInNewContext(src.slice(src.indexOf("const sheets"),src.indexOf("function terrainMesh"))+"terrainSheet",{Image});
+  await assert.rejects(sheet("0.png"));
+  const pending=sheet("0.png");
+  assert.equal(sheet("0.png"),pending);
+  await pending;
+  for(let i=1;i<=4;i++)await sheet(i+".png");
+  assert.notEqual(sheet("0.png"),pending);
+  assert.equal(calls,7);
 });
