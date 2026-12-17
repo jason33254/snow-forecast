@@ -2566,6 +2566,20 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .search-sort-group .search-wrap { width:min(100%, 19rem); min-width:0; }
+    .leaflet-container .leaflet-control-attribution,
+    .leaflet-container .leaflet-control-zoom a {
+      background:var(--surface) !important; color:var(--text) !important;
+    }
+    .leaflet-container .leaflet-control-attribution a,
+    .leaflet-container .leaflet-popup-content a { color:var(--accent) !important; }
+    .leaflet-container .leaflet-popup-content { color:var(--text); }
+    .leaflet-container .leaflet-control-zoom a.leaflet-disabled { color:var(--text-muted) !important; }
+    @media (any-pointer:coarse), (max-width:760px) {
+      .leaflet-container .leaflet-control-zoom a {
+        width:44px !important; height:44px !important; line-height:44px !important;
+      }
+    }
     .leaflet-popup-content-wrapper {
       background: var(--surface) !important;
       color: var(--text) !important;
@@ -3087,13 +3101,13 @@
       #app > * { flex-shrink:0; }
       #mobile-nav { position:static; }
     }
-    @media (pointer:coarse), (max-width:760px) {
+    @media (any-pointer:coarse), (max-width:760px) {
       body :is(button,select,input:not([type=checkbox],[type=radio]),textarea):not(.leaflet-control, :where(#month-grid, #map-anim-sparkline, .mt-full, .mt-days) button) {
         min-height:44px !important; min-width:44px;
       }
       #map-zoom-controls button { white-space:normal; }
     }
-    @media (pointer:coarse) {
+    @media (any-pointer:coarse) {
       html body :is(input,select,textarea):not([type=range]) { font-size:max(16px,1em) !important; }
       body { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); }
       #mobile-nav { padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right)); }
@@ -3149,8 +3163,8 @@
         <div class="options-row">
           <!-- Units -->
           <div class="seg-group" role="group" aria-label="Units">
-            <button id="unit-metric" class="seg-btn active-subtle">cm / °C</button>
-            <button id="unit-imperial" class="seg-btn">in / °F</button>
+            <button id="unit-metric" aria-pressed="true" class="seg-btn active-subtle">cm / °C</button>
+            <button id="unit-imperial" aria-pressed="false" class="seg-btn">in / °F</button>
           </div>
 
           <!-- Theme Toggle -->
@@ -3460,6 +3474,7 @@
               <!-- Populated dynamically for selected ski resort -->
             </div>
 
+            <div id="trail-tile-status" role="status" hidden></div>
             <div id="resort-trail-map" class="trail-map-canvas" role="region" aria-label="Interactive ski resort pistes and chairlifts map"></div>
 
             <div class="trail-map-footer">
@@ -3607,6 +3622,7 @@
       </div>
 
       <div class="night-tools" id="poster-night" hidden><select class="pref-select night-day"></select></div>
+      <textarea id="ranking-manual" class="search-input" rows="5" readonly hidden></textarea>
       <div class="poster-card">
         <svg id="poster-yotei" class="poster-bg-svg" viewBox="0 0 500 250" aria-hidden="true" hidden>
           <path fill="var(--accent)" d="M0 234Q54 211 104 186L156 154 198 118 243 65 267 24 285 20 299 24 318 22 333 31 360 81 392 125 430 158 500 196V250H0Z"/>
@@ -10861,6 +10877,7 @@
     function renderPosterCard() {
       if (state.view !== "poster") return;
       const {rows,title,kicker,subtitle,badge,scopes,scope,labels}=getPosterData();
+      document.getElementById("ranking-manual").hidden=true;
       const hokkaido=scope.hokkaido;
       document.getElementById("poster-yotei").style.display=hokkaido?"block":"none";
       document.getElementById("poster-bg-map").style.display=hokkaido?"none":"block";
@@ -11234,6 +11251,30 @@
       lastResortId: null
     };
 
+    function trackTrailTiles(layer, map) {
+      const failures = new Set();
+      const refresh = () => {
+        const status = document.getElementById("trail-tile-status");
+        const missing = Object.values(trailMapCtrl.baseLayers).some(l => l.hasTileErrors && map.hasLayer(l));
+        const pistes = trailMapCtrl.pisteLayer?.hasTileErrors;
+        status.hidden = !missing && !pistes;
+        status.textContent = missing
+          ? wording("部分底圖未能載入，請切換底圖或稍後再試。","Some map tiles failed to load. Switch base maps or try again later.","地図の一部を読み込めません。背景地図を切り替えるか再試行してください。")
+          : pistes ? wording("部分雪道圖層未能載入。","Some piste tiles failed to load.","コースの一部を読み込めません。") : "";
+      };
+      layer.on("tileerror", ({tile}) => {
+        failures.add(tile);
+        layer.hasTileErrors = true;
+        refresh();
+      });
+      layer.on("tileunload tileload", ({tile}) => {
+        if (!failures.delete(tile)) return;
+        layer.hasTileErrors = failures.size > 0;
+        refresh();
+      });
+      layer.on("remove", () => { failures.clear(); layer.hasTileErrors=false; refresh(); });
+    }
+
     function initResortTrailMap(r) {
       const el = document.getElementById("resort-trail-map");
       if (!el || trailMapCtrl.map || typeof L === "undefined") return;
@@ -11260,6 +11301,7 @@
       // Dark mode styles the topo tiles only, preserving pistes and weather overlays.
       trailMapCtrl.baseLayers.dark = trailMapCtrl.baseLayers.topo;
       el.classList.toggle("trail-dark", trailMapCtrl.activeLayerKey === "dark");
+      for (const layer of new Set(Object.values(trailMapCtrl.baseLayers))) trackTrailTiles(layer,map);
       trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey].addTo(map);
 
       // OpenSnowMap ski pistes, slopes, chairlifts & gondolas overlay
@@ -11268,7 +11310,9 @@
         opacity: 0.92,
         className: "piste-tiles",
         attribution: "Ski pistes &copy; <a href='https://www.opensnowmap.org/' target='_blank' rel='noopener'>OpenSnowMap</a> / OSM"
-      }).addTo(map);
+      });
+      trackTrailTiles(trailMapCtrl.pisteLayer,map);
+      trailMapCtrl.pisteLayer.addTo(map);
 
       trailMapCtrl.markersLayer = L.layerGroup().addTo(map);
       trailMapCtrl.map = map;
@@ -11964,6 +12008,7 @@
       document.getElementById("saved-count").textContent = personal.saved.length || "";
       document.querySelectorAll("[data-heart]").forEach(button => {
         const r = state.allResorts.find(item => item.id === button.dataset.heart);
+        if (!r) return;
         const saved = personal.saved.includes(r.id);
         button.textContent = saved ? "♥" : "♡";
         button.setAttribute("aria-pressed", String(saved));
@@ -13071,8 +13116,11 @@
 
     function applyUnit(unit) {
       state.unit = unit;
-      for (const id of ["metric","imperial"])
-        document.getElementById("unit-"+id).classList.toggle("active-subtle",id===unit);
+      for (const id of ["metric","imperial"]) {
+        const button=document.getElementById("unit-"+id);
+        button.classList.toggle("active-subtle",id===unit);
+        button.setAttribute("aria-pressed",String(id===unit));
+      }
     }
     for (const unit of ["metric","imperial"]) {
       document.getElementById("unit-"+unit).addEventListener("click", () => {
@@ -13157,23 +13205,32 @@
       renderPosterCard();
     };
 
-    document.getElementById("btn-copy-ranking").addEventListener("click", () => {
+    document.getElementById("btn-copy-ranking").addEventListener("click", async () => {
       const {rows,title,kicker,subtitle,badge}=getPosterData();
       const lines=[title,badge,kicker,subtitle,"",...rows.map(({r,value},i)=>
         `${i+1}. ${getResortTitle(r)} (${getPrefName(r.pref,r.pref_ja)}) — ${value}`)];
       lines.push("", "Weather data by Open-Meteo.com · MET Norway · JMA");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(lines.join("\n")).then(() => {
-          const lbl = document.getElementById("copy-ranking-label");
-          lbl.textContent = t("copied");
-          setTimeout(() => { lbl.textContent = t("copyTop10"); }, 1800);
-        });
+      const manual=document.getElementById("ranking-manual");
+      const text=lines.join("\n");
+      manual.hidden=true;
+      try {
+        await navigator.clipboard.writeText(text);
+        const lbl = document.getElementById("copy-ranking-label");
+        lbl.textContent = t("copied");
+        setTimeout(() => { lbl.textContent = t("copyTop10"); }, 1800);
+      } catch {
+        manual.value=text;
+        manual.setAttribute("aria-label", t("copyTop10"));
+        manual.hidden=false;
+        manual.focus();
+        manual.select();
       }
     });
 
     document.querySelectorAll("#lang-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
         applyLanguage(btn.getAttribute("data-lang"), true);
+        busReminders.refresh();
       });
     });
 

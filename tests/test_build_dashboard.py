@@ -25,6 +25,11 @@ class DashboardBuildTest(unittest.TestCase):
             site = Path(folder)
             build(ROOT, site)
             html = (site / "index.html").read_text(encoding="utf-8")
+            self.assertFalse((site / "test").exists())
+            for path in ("mountain.js", "mountain.css", "bus-reminders.js"):
+                self.assertFalse((site / "data" / path).exists())
+            for path in ("terrain/routes.json", "maps-link.mjs", "windy_hourly.json", "open_resorts.json"):
+                self.assertTrue((site / "data" / path).is_file())
             meta = embedded(html, "SNAPSHOT_META")
             models = json.loads((site / meta.pop("models_path")).read_text(encoding="utf-8"))
             self.assertEqual(meta, embedded(original, "SNAPSHOT_META"))

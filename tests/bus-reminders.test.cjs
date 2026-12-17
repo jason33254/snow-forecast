@@ -95,3 +95,31 @@ test("service worker displays the local route and opens the JST trip on tap",asy
   handlers.notificationclick({notification:{...notification,close(){}},waitUntil:()=>{}});
   assert.equal(url,"https://example.org/snow/?open=my-trips&day="+day);
 });
+
+test("revoked or missing push subscriptions clear local alerts once, transient errors retain them", async()=>{
+  const src=require("node:fs").readFileSync(require.resolve("../data/bus-reminders.js"),"utf8");
+  for(const status of ["denied","missing","offline"]){
+    let stored='{"trip":{"rides":true}}', notices=0;
+    const ctx={
+      wording:(_,en)=>en, personal:{trips:[]},
+      Notification:{permission:status==="denied"?"denied":"granted"},
+      localStorage:{getItem:()=>stored,removeItem:()=>{stored=null;}},
+      document:{getElementById:()=>({set textContent(msg){notices++;}})},
+      navigator:{serviceWorker:{register:async()=>({pushManager:{getSubscription:async()=>{
+        if(status==="offline")throw Error("offline");
+        return null;
+      }}})}},
+    };
+    const api=require("node:vm").runInNewContext(src+"\nbusReminders",ctx);
+    await api.refresh();
+    if(status==="offline"){
+      assert.ok(stored);
+      assert.match(api.warning,/sync failed/);
+    }else{
+      assert.equal(stored,null);
+      assert.match(api.warning,/Push is off/);
+      await api.refresh();
+      assert.equal(notices,1);
+    }
+  }
+});

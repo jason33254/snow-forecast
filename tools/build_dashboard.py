@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -27,9 +28,9 @@ def minify(source, text, loader):
         if os.getenv("GITHUB_ACTIONS") == "true":
             raise RuntimeError("Run npm ci --prefix tools before building")
         return text
-    # Classic scripts share globals with the inline snapshot and inline handlers.
+    # Classic script mode preserves shared top-level names while shortening local variables.
     return subprocess.run([str(binary), "--loader=" + loader, "--target=es2022",
-                           "--minify-whitespace", "--minify-syntax", "--charset=utf8"],
+                           "--minify", "--charset=utf8"],
                           input=text, capture_output=True, encoding="utf-8", check=True).stdout
 
 
@@ -49,10 +50,13 @@ def build(source, output):
     css_pattern = r'<link rel="stylesheet" href="(data/[\w.-]+\.css)(?:\?[^"]*)?" />'
     js_pattern = r'<script src="(data/[\w.-]+\.js)(?:\?[^"]*)?"></script>'
 
+    bundled = set()
+
     def bundle(pattern, separator):
         files = re.findall(pattern, html)
         if not files:
             raise ValueError(f"No matching dashboard assets for {pattern}")
+        bundled.update(files)
         return separator.join((source / path).read_text(encoding="utf-8") for path in files)
 
     # Keep cascade order and cache the page styles across weather refreshes.
@@ -104,7 +108,12 @@ def build(source, output):
         first.append(script[left:right])
         script = script[:left] + script[right:]
     first.append((source / "tools/first-forecast.js").read_text(encoding="utf-8"))
-    first_script = "\n".join(first)
+    # Preserve the JSON snapshot verbatim (including escapes) while shrinking the boot code.
+    boot = "\n".join(first)
+    left = boot.index("    const SNAPSHOT_META = ")
+    right = boot.index("    // __SNOW_SNAPSHOT_END__", left)
+    first_script = (minify(source, boot[:left], "js") + "\n" + boot[left:right]
+                    + minify(source, boot[right:], "js"))
     if "</script" in first_script.lower():
         raise ValueError("Unexpected HTML in first forecast")
     # Load the full, cacheable application after the initial forecast. Keep the
@@ -117,6 +126,15 @@ def build(source, output):
 
     html = (head.rstrip() + "\n  <script>\n" + first_script +
             f'\n</script>\n  <script id="dashboard-app" src="{app}" defer></script>' + tail)
+    # Dynamic imports and on-demand assets (OCR, terrain, etc.) still need their original paths.
+    for path in (source / "data").iterdir():
+        if path.relative_to(source).as_posix() in bundled:
+            continue
+        target = output / "data" / path.name
+        if path.is_dir():
+            shutil.copytree(path, target, dirs_exist_ok=True)
+        else:
+            shutil.copyfile(path, target)
     for name in ("bus-sw.js", "bus-icon.png", "bus-small.png", "manifest.webmanifest"):
         (output / name).write_bytes((source / name).read_bytes())
     (output / "index.html").write_text(html, encoding="utf-8")

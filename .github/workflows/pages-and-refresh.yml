@@ -79,7 +79,6 @@ jobs:
           mkdir -p _site
           cp snow_data.json japan_prefectures.json _site/
           python3 tools/build_dashboard.py _site
-          cp -r data test _site/
           if [[ -z "$MAPS_RESOLVER_URL" && "$GITHUB_REPOSITORY" == "jason33254/snow-forecast" ]]; then
             MAPS_RESOLVER_URL="https://snow-forecast-maps.ming30257814.workers.dev/maps-place"
           fi

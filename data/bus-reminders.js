@@ -168,13 +168,25 @@ const busReminders = (() => {
     const el = document.getElementById("bus-sync-status");
     if (el) el.textContent = msg;
   }
-  function timeoutSignal(ms) {
-    if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
+  async function requestJson(ms, options = {}) {
     const controller = new AbortController();
-    setTimeout(() => controller.abort(), ms);
-    return controller.signal;
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      const response = await fetch(endpoint, { ...options, signal: controller.signal });
+      if (!response.ok) throw Error("Push HTTP " + response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function forgetSubscription() {
+    localStorage.removeItem(key);
+    report(w("此裝置的推送已停用。如需提醒，請重新開啟通知或匯出日曆。",
+      "Push is off on this device. Enable notifications again or export calendar alerts.",
+      "この端末の通知は無効です。通知を再設定するかカレンダーに出力してください。"));
   }
   async function sync(options, enable) {
+    if (globalThis.Notification?.permission === "denied") return forgetSubscription();
     const pending = [],
       next = {};
     for (const { date, resort: id } of personal.trips) {
@@ -193,9 +205,7 @@ const busReminders = (() => {
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub && enable) {
-      const res = await fetch(endpoint, { signal: timeoutSignal(8000) });
-      if (!res.ok) throw Error();
-      const { key } = await res.json();
+      const { key } = await requestJson(8000);
       const applicationServerKey = Uint8Array.from(
         atob(key.replaceAll("-", "+").replaceAll("_", "/")),
         (c) => c.charCodeAt(0),
@@ -205,18 +215,16 @@ const busReminders = (() => {
         applicationServerKey,
       });
     }
+    if (!sub && !enable) return forgetSubscription();
     if (!sub) throw Error();
     const rows = pushBatch(pending);
     let partial = pending.length !== rows.length;
     if (sub) {
-      const res = await fetch(endpoint, {
+      const { count } = await requestJson(10000, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subscription: sub, events: rows.map(({label,...event})=>event) }),
-        signal: timeoutSignal(10000),
       });
-      if (!res.ok) throw Error();
-      const {count} = await res.json();
       if (!acceptedCount(count, rows)) throw Error();
       partial ||= count !== rows.length;
       try { await saveLabels(rows); } catch { /* Notifications can fall back to the ID. */ }
@@ -250,7 +258,7 @@ const busReminders = (() => {
     return queue;
   }
   function refresh() {
-    if (Object.keys(read()).length) update().catch(() => {});
+    if (Object.keys(read()).length) return update().catch(() => {});
   }
   function bind(node, day, r) {
     const box = node.querySelector(".bus-reminders");
@@ -342,7 +350,8 @@ const busReminders = (() => {
         if (
           action === "save" &&
           (await Notification.requestPermission()) !== "granted"
-        )
+        ) {
+          if (Notification.permission === "denied") forgetSubscription();
           return message(
             w(
               "未獲通知權限",
@@ -350,6 +359,7 @@ const busReminders = (() => {
               "通知の許可が必要です",
             ),
           );
+        }
         await update({
           ref: box.dataset.ref,
           value: action === "off" ? null : options(),

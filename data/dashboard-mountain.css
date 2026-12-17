@@ -107,10 +107,6 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
 #mountain-view .mt-flat .mt-plan-layer {pointer-events:none;z-index:1}
 #mountain-view .mt-flat .mt-flow {z-index:2;filter:drop-shadow(0 1px 1px #081727)}
 #mountain-view .mt-flat .mt-scale {z-index:3;bottom:22px}
-#mountain-view .mt-flat .leaflet-control-attribution {color:#223;font-size:10px}
-#mountain-view .mt-flat .leaflet-control-attribution a {color:#035583}
-#mountain-view .mt-flat .leaflet-popup-content {color:#16273b}
-#mountain-view .mt-flat .leaflet-popup-content a {color:#03678c}
 #mountain-card:has(.mt-flat) #resort-trail-section .card-title-wrap {display:none}
 #mountain-card:has(.mt-flat) #resort-trail-section .card-header {padding:10px}
 #mountain-card:has(.mt-flat) .piste-legend {display:none}
