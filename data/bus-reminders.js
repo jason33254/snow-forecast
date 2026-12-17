@@ -8,21 +8,34 @@ const busReminders = (() => {
   const valid = (t) =>
     typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
   function departures(date, id, p, transport = tripTransport) {
+    if (p.returnPlan && p.start >= p.end) return {};
+    if (p.returnPlan) {
+      const first = departures(date, id, { ...p, returnPlan: null }, transport);
+      const second = departures(date, id, p.returnPlan, transport);
+      const merged = { ...first, ...second };
+      if (merged.manual)
+        merged.manualFields = [
+          ...(first.manual ? ["out"] : []),
+          ...(second.manual ? ["back", "last"] : []),
+        ];
+      return merged;
+    }
+    const out = p.direction !== "back",
+      back = p.direction !== "out";
+    if (p.unavailable) return {};
     const info = transport.lookup(id, id, date, p.station, p.free);
     if (!info || date < info[0] || date > info[1])
       return {
         manual: true,
-        out: p.manualOut,
-        back: p.manualBack,
-        last: p.manualLast,
+        ...(out ? { out: p.manualOut } : {}),
+        ...(back ? { back: p.manualBack, last: p.manualLast } : {}),
       };
-    if (p.start >= p.end) return {};
+    if (out && back && p.start >= p.end) return {};
     const [a, b] = p.miss || [];
     const { go, ret, last } = transport.match(info[4], p.start, p.end, a, b);
     return {
-      out: b ? undefined : go?.[0],
-      back: ret?.[0],
-      last: b >= last ? undefined : last,
+      ...(out ? { out: b ? undefined : go?.[0] } : {}),
+      ...(back ? { back: ret?.[0], last: b >= last ? undefined : last } : {}),
     };
   }
   function events(day, id, values, opt, lang, now = Date.now()) {
@@ -70,10 +83,13 @@ const busReminders = (() => {
       opt = saved || { rides: true, last: true, lead: 15 };
     const values = departures(day, id, p),
       names = labels();
+    const rides = ["out", "back"].filter((k) => k in values);
+    if (!rides.length && !saved) return "";
+    const showLast = "last" in values;
     return `<details class="bus-reminders" data-ref="${ref}"><summary>${w("班次與尾班車提醒", "Bus reminders", "バス通知")} ${saved ? " · " + w("已設定", "Saved", "設定済み") : ""}</summary>
- ${values.manual ? "<p>" + w("請按官方班表填寫發車時間（日本時間）", "Enter published departures in JST", "時刻表の出発時刻を入力（日本時間）") + '</p><div class="bus-times">' + ["out", "back", "last"].map((k) => field("manual" + k[0].toUpperCase() + k.slice(1), names[k], values[k])).join("") + "</div>" : ""}
- <label><input type=checkbox data-alert="rides" ${opt.rides ? "checked" : ""}>${names.out} / ${names.back}</label>
- <label><input type=checkbox data-alert="last" ${opt.last ? "checked" : ""}>${names.last}</label>
+ ${values.manual ? "<p>" + w("請按官方班表填寫發車時間（日本時間）", "Enter published departures in JST", "時刻表の出発時刻を入力（日本時間）") + '</p><div class="bus-times">' + (values.manualFields ?? ["out", "back", "last"].filter((k) => k in values)).map((k) => field("manual" + k[0].toUpperCase() + k.slice(1), names[k], values[k])).join("") + "</div>" : ""}
+ <label><input type=checkbox data-alert="rides" ${opt.rides ? "checked" : ""}>${rides.map((k) => names[k]).join(" / ")}</label>
+ ${showLast ? '<label><input type=checkbox data-alert="last" ' + (opt.last ? "checked" : "") + ">" + names.last + "</label>" : ""}
  <label>${w("提前通知", "Notify before departure", "出発前に通知")}<select data-alert="lead">${[10, 15, 30].map((n) => '<option value="' + n + '" ' + (opt.lead === n ? "selected" : "") + ">" + n + w(" 分鐘", " min", " 分") + "</option>").join("")}</select></label>
  <div data-preview></div>
  <small>${w("僅提醒未過通知時間的班次。iPhone 請先加入主畫面並從主畫面開啟。啟用後會傳送推送訂閱、語言、雪場代號和班次時間。", "Only upcoming alerts. On iPhone, add to Home Screen and launch there. Enabling sends your subscription, language, resort ID and schedule.", "今後の通知のみ。iPhone はホーム画面に追加して起動してください。通知登録情報、言語、スキー場IDと時刻を送信します。")}</small>
@@ -196,7 +212,7 @@ const busReminders = (() => {
     const message = (msg) => (get("message").textContent = msg);
     const options = () => ({
       rides: get("alert=rides").checked,
-      last: get("alert=last").checked,
+      last: get("alert=last")?.checked ?? false,
       lead: +get("alert=lead").value,
     });
     function preview() {

@@ -92,8 +92,8 @@ test("Niseko uses the confirmed morning pin, respecting overrides and checkout",
 test("Kanronomori connections never board a departed bus and include the last leg", () => {
   const runs = lookup("niseko_hanazono", "", date, 10)[4];
   const { go, ret, last } = match(runs, "09:00", "16:00");
-  assert.deepEqual(go.slice(0, 2), ["07:51", "10:13"]);
-  assert.deepEqual(go[4], ["08:05", "09:04"]);
+  assert.deepEqual(go.slice(0, 2), ["08:30", "10:13"]);
+  assert.deepEqual(go[4], ["08:45", "09:04"]);
   assert.deepEqual(ret.slice(0, 2), ["16:00", "18:17"]);
   assert.deepEqual(ret[4], ["17:07", "18:07"]);
   assert.equal(last, "19:00");
@@ -121,7 +121,7 @@ test("Service follows each ski day and bus reminders use the same timetable", (t
     stays: [
       {
         start: "2027-01-16",
-        end: date,
+        end: "2027-01-18",
         confirmed: true,
         pin: [42.862594, 140.698137],
       },
@@ -153,4 +153,86 @@ test("Service follows each ski day and bus reminders use the same timetable", (t
     end: "20:00",
   };
   assert.equal(preferences(date, "niseko").free, false);
+});
+
+test("Move, checkout and check-in use independent stops and reminder legs", (t) => {
+  const transport = require("../data/trip-transport.js");
+  const { departures, events } = require("../data/bus-reminders.js");
+  const day = "2026-12-19",
+    id = "niseko_hanazono";
+  const hotel = {
+    name: "Hotel KANRONOMORI",
+    pin: [42.846507, 140.622952],
+    confirmed: true,
+    start: "2026-12-16",
+    end: day,
+  };
+  const hirafu = {
+    name: "Hirafu",
+    pin: [42.862594, 140.698137],
+    confirmed: true,
+    start: day,
+    end: "2026-12-21",
+  };
+  const raw = { mode: "transit" };
+  global.personal = { transport: { [day + "/" + id]: raw } };
+  t.after(() => delete global.personal);
+  function check(stays) {
+    global.personal.stays = stays;
+    return departures(day, id, transport.preferences(day, id), transport);
+  }
+  assert.deepEqual(check([hotel]), { out: "08:30" });
+  assert.deepEqual(check([hirafu]), { back: "16:08", last: "20:08" });
+  const moved = check([hotel, hirafu]);
+  assert.deepEqual(moved, { out: "08:30", back: "16:08", last: "20:08" });
+  assert.deepEqual(
+    events(day, id, moved, { rides: true, last: true, lead: 10 }, "en", 0).map(
+      (x) => x.kind,
+    ),
+    ["out", "back", "last"],
+  );
+  raw.station = 3;
+  assert.equal(check([hotel, hirafu]).last, "20:08");
+  raw.station = -1;
+  assert.deepEqual(check([hotel, { ...hirafu, confirmed: false }]), {
+    out: "08:30",
+  });
+  assert.deepEqual(
+    check([
+      { ...hirafu, end: day, start: hotel.start },
+      { ...hotel, start: day, end: hirafu.end },
+    ]),
+    { out: "08:20", back: "16:00", last: "19:00" },
+  );
+});
+test("Next return preserves the displayed outbound after Next outbound", (t) => {
+  const transport = require("../data/trip-transport.js");
+  const id = "niseko_hanazono",
+    raw = { mode: "transit", miss: ["08:30", ""] };
+  global.personal = {
+    transport: { [date + "/" + id]: raw },
+    stays: [
+      {
+        name: "Hotel KANRONOMORI",
+        pin: [42.846507, 140.622952],
+        confirmed: true,
+        start: "2027-01-16",
+        end: "2027-01-18",
+      },
+    ],
+  };
+  global.getResortTitle = () => id;
+  global.lodging = { routes: () => "" };
+  global.busReminders = { panel: () => "" };
+  t.after(() => {
+    delete global.personal;
+    delete global.getResortTitle;
+    delete global.lodging;
+    delete global.busReminders;
+  });
+  const card = () => transport.card(date, { id }).split("<details>")[0];
+  assert.match(card(), /09:15/);
+  raw.miss[1] = "16:00";
+  assert.match(card(), /09:15/);
+  assert.match(card(), /17:00/);
 });

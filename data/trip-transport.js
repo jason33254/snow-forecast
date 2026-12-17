@@ -509,8 +509,14 @@ const tripTransport = (() => {
   }
   function match([out, back], start, end, missed = "", returned = "") {
     const left = out.filter((x) => x[0] > missed);
+    // Keep both boarding points in the timetable. Prefer less waiting
+    // when two departures connect to the same onward bus.
+    const earliest = left.reduce(
+      (a, b) => (!a || b[1] < a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a),
+      undefined,
+    );
     return {
-      go: left.filter((x) => x[1] <= start).pop() || left[0],
+      go: left.filter((x) => x[1] <= start).pop() || earliest,
       ret: back.find((x) => x[0] >= end && x[0] > returned),
       last: back.at(-1)[0],
     };
@@ -530,23 +536,28 @@ const tripTransport = (() => {
     for (const free of [true, false]) {
       const [min, max, , , runs] = lookup(id, id, day, p.station, free);
       if (day < min || day > max) continue;
-      const { go, ret } = match(runs, p.start, p.end, ...p.miss);
-      const validReturn = ret && (p.miss[1] || !go || ret[0] > go[1]);
-      const score = p.miss[1]
-        ? ret
-          ? 0
-          : 1
-        : (!go ? 8 : 0) +
-          (!validReturn ? 4 : 0) +
-          (go && go[1] > p.start ? 2 : 0);
-      options.push({ free, score, time: p.miss[1] ? ret?.[0] : go?.[1] });
+      // Advancing a return must not switch the outbound service.
+      const { go, ret } = match(
+        runs,
+        p.start,
+        p.end,
+        p.miss[0],
+        p.direction === "back" ? p.miss[1] : "",
+      );
+      const needsGo = p.direction !== "back";
+      const needsBack = p.direction !== "out";
+      const score =
+        (needsGo && !go ? 8 : 0) +
+        (needsBack && (!ret || (needsGo && go && ret[0] <= go[1])) ? 4 : 0) +
+        (needsGo && go && go[1] > p.start ? 2 : 0);
+      options.push({ free, score, time: needsGo ? go?.[1] : ret?.[0] });
     }
     // Prefer a free ride if both meet the requested times. Otherwise show
     // the earliest alternative when the requested arrival is impossible.
     options.sort(
       (a, b) =>
         a.score - b.score ||
-        (a.score || p.miss.some(Boolean)
+        (a.score || (p.direction === "back" ? p.miss[1] : p.miss[0])
           ? (a.time || "").localeCompare(b.time || "")
           : 0),
     );
@@ -554,13 +565,24 @@ const tripTransport = (() => {
   }
   function preferences(day, id) {
     const raw = personal.transport?.[key(day, id)] || {};
-    const stay = personal.stays?.find((s) => s.start < day && day <= s.end);
+    const { from, to } = (
+      typeof module === "undefined" ? lodging : require("./lodging.js")
+    ).legs(personal.stays || [], day);
+    // Without lodging, keep the independent stop-to-resort timetable.
+    if (from === to) return leg(day, id, raw, from, "both");
+    if (!from) return leg(day, id, raw, to, "back");
+    const out = leg(day, id, raw, from, "out");
+    if (to) out.returnPlan = leg(day, id, raw, to, "back");
+    return out;
+  }
+  function leg(day, id, raw, stay, direction) {
+    const selected = direction === "back" ? raw.returnStation : raw.station;
     const near = nearby(day, id, stay);
     const manual =
-      Number.isInteger(raw.station) &&
-      points[raw.station] &&
-      compatible(raw.station, nids.indexOf(id))
-        ? raw.station
+      Number.isInteger(selected) &&
+      points[selected] &&
+      compatible(selected, nids.indexOf(id))
+        ? selected
         : -1;
     const time = (v, f) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : f);
     const p = {
@@ -569,6 +591,8 @@ const tripTransport = (() => {
       end: time(raw.end, "16:00"),
       station: manual >= 0 ? manual : (near?.i ?? -1),
       near,
+      direction,
+      unavailable: direction === "back" && !near && manual < 0,
       manual,
       miss: [time(raw.miss?.[0], ""), time(raw.miss?.[1], "")],
       manualOut: time(raw.manualOut, ""),
@@ -578,6 +602,28 @@ const tripTransport = (() => {
     return { ...p, free: chooseFree(day, id, p) };
   }
   function timetable(date, r, p, miss = p.miss) {
+    if (p.returnPlan && p.start >= p.end)
+      return w(
+        "請核對來回時間",
+        "Check the time range",
+        "時刻を確認してください",
+      );
+    if (p.returnPlan)
+      return (
+        timetable(date, r, { ...p, returnPlan: null }, miss) +
+        "<hr>" +
+        timetable(date, r, p.returnPlan, miss)
+      );
+    const outbound = p.direction !== "back",
+      returning = p.direction !== "out";
+    const heading =
+      p.direction === "both"
+        ? ""
+        : "<b>" +
+          (outbound
+            ? w("去程", "To resort", "往路")
+            : w("回程", "Return", "復路")) +
+          "</b>";
     const info = lookup(
       r.id,
       getResortTitle(r),
@@ -597,6 +643,31 @@ const tripTransport = (() => {
         "</small>"
       );
     const [min, max, from, to, runs, src, note, controls = "", approx] = info;
+    const selector = outbound
+      ? controls
+      : controls
+          .replace('data-field="station"', 'data-field="returnStation"')
+          .replace(
+            w("接駁車出發站", "Shuttle stop", "乗車バス停"),
+            w("回程下車站", "Return stop", "降車バス停"),
+          );
+    if (p.unavailable)
+      return (
+        heading +
+        "<p>" +
+        w(
+          "未能確認新住宿的回程站，請查看 Google Maps。",
+          "Return stop unconfirmed. Check Google Maps.",
+          "復路の停留所未確認。Google Maps で確認してください。",
+        ) +
+        "</p>" +
+        (selector
+          ? selector.replace(
+              'data-field="returnStation">',
+              'data-field="returnStation"><option value="" selected disabled>—</option>',
+            )
+          : "")
+      );
     let hint = "";
     if (p.near && date >= min && date <= max) {
       const { i, m } = p.near;
@@ -614,28 +685,13 @@ const tripTransport = (() => {
         " · " +
         name +
         "</b></p>";
-      if (
-        p.station === hotel &&
-        personal.stays.some((s) => s.start < date && date === s.end)
-      ) {
-        hint +=
-          "<small>" +
-          w(
-            "今日退房，請確認退房後仍可乘回酒店。",
-            "Checking out today? Confirm return eligibility with the hotel.",
-            "チェックアウト後の復路利用はホテルにご確認ください。",
-          ) +
-          "</small>";
-      }
       if (i !== hotel) {
-        const stay = personal.stays.find(
-          (s) => s.start < date && date <= s.end,
-        );
-        const walk = lodging.directions(
-          stay.pin.join(","),
-          name + " Niseko Hokkaido Japan",
-          "walking",
-        );
+        const legs = lodging.legs(personal.stays, date);
+        const pin = (outbound ? legs.from : legs.to).pin.join(",");
+        const stop = name + " Niseko Hokkaido Japan";
+        const walk = outbound
+          ? lodging.directions(pin, stop, "walking")
+          : lodging.directions(stop, pin, "walking");
         hint +=
           "<small>" +
           w("約直線距離", "Approx. straight-line distance", "直線距離 約") +
@@ -658,13 +714,16 @@ const tripTransport = (() => {
       }
       if (p.manual >= 0 && i !== p.manual)
         hint +=
-          '<button type="button" data-bus="auto">' +
+          '<button type="button" data-bus="' +
+          (outbound ? "auto" : "autoBack") +
+          '">' +
           w("使用建議站", "Use suggested stop", "おすすめの停留所を使う") +
           "</button>";
     }
     const head =
+      heading +
       hint +
-      controls +
+      selector +
       "<p>" +
       note +
       ' · <a href="' +
@@ -683,7 +742,7 @@ const tripTransport = (() => {
         max +
         "</small>"
       );
-    if (p.start >= p.end)
+    if (p.direction === "both" && p.start >= p.end)
       return (
         head +
         w("請核對來回時間", "Check the time range", "時刻を確認してください")
@@ -738,7 +797,7 @@ const tripTransport = (() => {
         "指定停留所の予定時刻です。宿からの徒歩時間は含みません。",
       ) +
       "</small>";
-    if (!miss[1]) {
+    if (outbound) {
       if (go) {
         if (go[1] > p.start)
           html += alert(
@@ -763,45 +822,47 @@ const tripTransport = (() => {
           ),
         );
     }
-    if (ret)
+    if (returning) {
+      if (ret)
+        html +=
+          "<p>" +
+          line(ret, 1) +
+          "</p>" +
+          button("ret", w("錯過回程？查下一班", "Next return", "次の復路便"));
+      const tail =
+        (p.station === hotel && r.id !== "niseko_annupuri"
+          ? w(
+              "最後可轉車返酒店的雪場班次",
+              "Last departure with hotel connection",
+              "ホテル接続の最終出発",
+            )
+          : w(
+              "本線回程尾班車",
+              "Last return on this service",
+              "この路線の復路最終",
+            )) +
+        " " +
+        last;
       html +=
-        "<p>" +
-        line(ret, 1) +
-        "</p>" +
-        button("ret", w("錯過回程？查下一班", "Next return", "次の復路便"));
-    const tail =
-      (p.station === hotel && r.id !== "niseko_annupuri"
-        ? w(
-            "最後可轉車返酒店的雪場班次",
-            "Last departure with hotel connection",
-            "ホテル接続の最終出発",
-          )
-        : w(
-            "本線回程尾班車",
-            "Last return on this service",
-            "この路線の復路最終",
-          )) +
-      " " +
-      last;
-    html +=
-      ret && ret[0] !== last
-        ? "<p>" + tail + "</p>"
-        : alert(
-            !ret && miss[1]
-              ? tail +
-                  w(
-                    " 已開出，請向雪場查詢其他回程交通。",
-                    " missed. Ask the resort for alternatives.",
-                    " は出発済みです。現地でご相談ください。",
-                  )
-              : tail,
-          );
-    if (!ret && !miss[1] && last > p.start)
-      html += button(
-        "fix",
-        w("改為尾班車時間", "Use last departure", "最終便に変更"),
-      );
-    if (go && ret && go[1] >= ret[0])
+        ret && ret[0] !== last
+          ? "<p>" + tail + "</p>"
+          : alert(
+              !ret && miss[1]
+                ? tail +
+                    w(
+                      " 已開出，請向雪場查詢其他回程交通。",
+                      " missed. Ask the resort for alternatives.",
+                      " は出発済みです。現地でご相談ください。",
+                    )
+                : tail,
+            );
+      if (!ret && !miss[1] && last > p.start)
+        html += button(
+          "fix",
+          w("改為尾班車時間", "Use last departure", "最終便に変更"),
+        );
+    }
+    if (outbound && returning && go && ret && go[1] >= ret[0])
       html += alert(
         w(
           "到達與回程時間重疊",
@@ -809,7 +870,7 @@ const tripTransport = (() => {
           "到着と復路が重複しています",
         ),
       );
-    if (miss.some(Boolean))
+    if ((outbound && miss[0]) || (returning && miss[1]))
       html += button("reset", w("還原班次", "Reset times", "時刻を戻す"));
     return (
       html +
@@ -817,8 +878,10 @@ const tripTransport = (() => {
       w("查看本線班次", "All scheduled trips", "時刻表") +
       "</summary>" +
       runs
-        .map(
-          (arr, j) => "<p>" + arr.map((x) => line(x, j)).join("<br>") + "</p>",
+        .map((arr, j) =>
+          (j ? !returning : !outbound)
+            ? ""
+            : "<p>" + arr.map((x) => line(x, j)).join("<br>") + "</p>",
         )
         .join("") +
       "</details>"
@@ -838,7 +901,7 @@ const tripTransport = (() => {
     return `<div class="trip-transport" data-id="${r.id}" data-day-trip="${day}">
  <strong>${getResortTitle(r)}</strong>
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
- ${bus ? '<div class="bus-times">' + field("start", w("最遲到達雪場", "Arrive by", "到着期限")) + field("end", w("最早回程發車", "Return from", "帰りの出発")) + "</div>" : ""}
+ ${bus ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
  ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
   }
@@ -848,11 +911,23 @@ const tripTransport = (() => {
       let miss = preferences(day, r.id).miss;
       busReminders.bind(node, day, r);
       function save(changes) {
-        const next = { ...preferences(day, r.id), miss: ["", ""], ...changes };
-        if (!("station" in changes)) next.station = next.manual;
-        delete next.manual;
-        delete next.near;
-        delete next.free;
+        const prev = preferences(day, r.id);
+        const { mode, start, end, manualOut, manualBack, manualLast } = prev;
+        const next = {
+          mode,
+          start,
+          end,
+          manualOut,
+          manualBack,
+          manualLast,
+          station: prev.direction === "back" ? -1 : prev.manual,
+          returnStation:
+            prev.direction === "back"
+              ? prev.manual
+              : (prev.returnPlan?.manual ?? -1),
+          miss: ["", ""],
+          ...changes,
+        };
         if (
           changePlans((plan) => {
             plan.transport ??= {};
@@ -894,7 +969,9 @@ const tripTransport = (() => {
           x.value = preferences(day, r.id)[k];
           return;
         }
-        save({ [k]: k === "station" ? +x.value : x.value });
+        save({
+          [k]: k === "station" || k === "returnStation" ? +x.value : x.value,
+        });
         if (k !== "start" && k !== "end")
           node
             .querySelector('[data-field="' + k + '"]')
@@ -904,7 +981,12 @@ const tripTransport = (() => {
         const action = e.target.dataset.bus;
         if (!action) return;
         if (action === "auto") return save({ station: -1 });
-        const p = preferences(day, r.id);
+        if (action === "autoBack") return save({ returnStation: -1 });
+        const plan = preferences(day, r.id);
+        const p =
+          (action === "ret" || action === "fix") && plan.returnPlan
+            ? plan.returnPlan
+            : plan;
         const { go, ret, last } = match(
           lookup(r.id, getResortTitle(r), day, p.station, p.free)[4],
           p.start,

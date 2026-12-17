@@ -39,6 +39,16 @@ jobs:
         continue-on-error: true
         run: python3 fetch_open_resorts.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test dashboard and push before publishing
+        run: |
+          npm ci --prefix server/push --ignore-scripts --no-audit --no-fund
+          node --test tests/*.test.cjs server/push/worker.test.mjs
+          python3 -m unittest discover -s tests
+
       - name: Commit updated snow snapshot
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |

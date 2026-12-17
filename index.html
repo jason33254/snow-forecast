@@ -3727,8 +3727,8 @@
   <script src="data/trip-areas.js"></script>
   <script src="data/place-scan.js"></script>
   <script src="data/stay-location.js?v=4"></script>
-  <script src="data/bus-reminders.js?v=1"></script>
-  <script src="data/trip-transport.js?v=3"></script>
+  <script src="data/bus-reminders.js?v=2"></script>
+  <script src="data/trip-transport.js?v=4"></script>
   <script src="data/lodging.js?v=3"></script>
   <script src="data/journey-planner.js?v=2"></script>
   <script src="data/trip-timeline.js"></script>
@@ -10899,6 +10899,12 @@
     // =========================================================================
     // 12. LIVE OPEN-METEO CLIENT REFRESH (PAST 72H + 7-DAY FORECAST)
     // =========================================================================
+    function alignMetnoDates(oldDates, newDates) {
+      const indices = new Map(oldDates.map((date, i) => [date, i]));
+      const slots = newDates.map(date => indices.get(date));
+      return series => slots.map(i => i === undefined ? null : series?.[i] ?? null);
+    }
+
     async function refreshLiveFromOpenMeteo() {
       if (!modelsReady && !await loadModels()) return;
       const btn = document.getElementById("btn-refresh");
@@ -10942,9 +10948,11 @@
         const pDays = Math.min(3, Math.max(0, nDays - 14));
         const newMeta = { past_days: pDays, forecast_days: nDays - pDays, all_dates: newAllDates };
 
-        state.pastDays = pDays;
-        state.forecastDays = newMeta.forecast_days;
-        state.allDates = newAllDates;
+        const alignMetno = alignMetnoDates(state.allDates, newAllDates);
+        const sameDates = item => item.daily.time.length === nDays &&
+          item.daily.time.every((date, i) => date === newAllDates[i]);
+        if (!multiItems.every(sameDates) || !detailItems.every(sameDates))
+          throw new Error("Forecast batches span different dates");
 
         const cleanArr = (arr, fb) => Array.from({ length: nDays }, (_, k) => {
           const v = arr && arr[k] != null ? arr[k] : (fb ? fb[k] : 0);
@@ -10964,11 +10972,7 @@
           const jma = parseOptArr(md.snowfall_sum_jma_seamless);
           const ecmwf = parseOptArr(md.snowfall_sum_ecmwf_ifs025);
           const gfs = parseOptArr(md.snowfall_sum_gfs_seamless);
-          // Preserve preloaded MET Norway series when dates match; otherwise mark null (no data)
-          const metno = (r.models && r.models.metno && r.models.metno.length === nDays)
-            ? r.models.metno
-            : Array(nDays).fill(null);
-
+          const metno = alignMetno(r.models?.metno);
           const consensus = Array.from({ length: nDays }, (_, k) => {
             const rawVals = k < pDays ? [best[k], jma[k], ecmwf[k], gfs[k]] : [jma[k], ecmwf[k], gfs[k], metno[k]];
             const vals = rawVals.filter(v => v !== null && v !== undefined && Number.isFinite(v));
@@ -11002,6 +11006,9 @@
           ], newMeta, state.weatherSource);
         });
 
+        state.pastDays = pDays;
+        state.forecastDays = newMeta.forecast_days;
+        state.allDates = newAllDates;
         const nowStr = japanDateTime.format(new Date()) + " JST";
         state.generatedAt = nowStr;
         state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
