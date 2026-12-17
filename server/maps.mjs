@@ -45,11 +45,26 @@ export default {
     };
     const fail = status => new Response(null,{status,headers});
     if (request.method==="OPTIONS") return fail(204);
-    if (request.method!=="POST" || request.headers.get("content-type")!=="application/json") return fail(400);
-    const length = Number(request.headers.get("content-length"));
-    if (!length || length>512) return fail(413);
+    const type=request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+    if (request.method!=="POST" || type!=="application/json" || !request.body) return fail(400);
+    if (Number(request.headers.get("content-length"))>512) return fail(413);
+    // Enforce the byte limit even for streaming clients without Content-Length.
     let input;
-    try { input = await request.json(); } catch { return fail(400); }
+    try {
+      const reader=request.body.getReader(), bytes=new Uint8Array(512);
+      let offset=0;
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        if(offset+value.length>bytes.length){
+          reader.cancel().catch(()=>{});
+          return fail(413);
+        }
+        bytes.set(value,offset);
+        offset+=value.length;
+      }
+      input=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes.subarray(0,offset)));
+    } catch { return fail(400); }
     try {
       const result = await resolve(input);
       return result ? Response.json(result,{headers}) : fail(422);

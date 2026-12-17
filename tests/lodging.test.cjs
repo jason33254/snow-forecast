@@ -81,3 +81,16 @@ test("bilingual lookup retries individual names and never guesses partial matche
   assert.deepEqual(await findPlaces("Hotel KANRONO…",new Set(),true,null,lookup),[]);
   assert.deepEqual(await findPlaces("Hotel KANRONOMORI",new Set(),false,null,lookup),[]);
 });
+
+test("show adjacent independent ski days' stays, including the night before arrival",()=>{
+  const {stayWindow}=require("../data/lodging.js");
+  const days=["2027-01-16","2027-01-17","2027-01-18","2027-01-20"];
+  const trips=days.slice(1).map(date=>({date}));
+  const list=days.slice(0,2).map((start,i)=>({start,end:days[i+1]}));
+  const window=stayWindow(days[1],trips,()=>null,list);
+  assert.deepEqual(window.group,list);
+  assert.equal(stayWindow(days[1],trips,()=>null,[]).start,days[0]);
+  assert.equal(stayWindow(days[1],trips,()=>null,[list[0]]).start,days[1]);
+  assert.deepEqual(stayWindow(days[3],trips,()=>null,list).group,[]);
+  assert.equal(stayWindow(days[1],trips,d=>d===days[2]?{}:null,[]).end,days[1]);
+});

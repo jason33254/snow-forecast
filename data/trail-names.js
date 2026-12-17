@@ -38,6 +38,8 @@ const trailNames = (() => {
       return {ja:"第2ザイラーB",en:"Second Sailer B"};
     const parts=name.split(/,\s+/);
     const ja=parts.filter(s=>local.test(s)), en=parts.filter(s=>!local.test(s));
+    // Route codes remain usable across languages.
+    if (/^[A-Za-zΑ-ω]?[- ]?\d+[A-Za-z]?$/.test(name))return {ja:name,en:name};
     if (!ja.length) return {en:name};
     if (!en.length) return {ja:name};
     if (ja.length===2 && en.length===2) return {ja:ja.join(" / "),en:en.join(" / ")};
@@ -49,8 +51,8 @@ const trailNames = (() => {
     const translation=glossary.get(ja);
     const en=entry.en?.trim() || translation?.en;
     const zh=entry.zh?.trim() || translation?.zh;
-    if(lang==="zh" && zh)return zh;
-    return (lang==="ja" ? ja||en : en||ja) || zh || unnamed;
+    if(lang==="ja")return ja || unnamed;
+    return (lang==="zh" && zh) || en || ja || unnamed;
   }
   return {display};
 })();

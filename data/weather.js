@@ -6,7 +6,7 @@ function windVector(speed, bearing) {
 }
 
 function wording(zh,en,ja) {
-  return {zh,en,ja}[state.lang];
+  return {zh,en,ja}[state.lang] || en;
 }
 
 function windText(value) {

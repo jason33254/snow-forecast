@@ -132,7 +132,7 @@ const stayLocation=(()=>{
       el("pin-review").hidden=!pin;
       el("pin-status").dataset.ready=String(checked);
       el("pin-status").textContent=checked?
-        wording("✓ 已確認住宿位置。出發前請預覽行車路線。","✓ Location confirmed. Preview the drive before departure.","✓ 位置確認済み。出発前に経路をご確認ください。"):
+        wording("✓ 已確認住宿位置。出發前請核對路線。","✓ Location confirmed. Check your route before departure.","✓ 位置確認済み。出発前に経路をご確認ください。"):
         wording("⚠ 位置未確認，只可暫存，導航尚未啟用。","⚠ Location unconfirmed. Draft only, directions unavailable.","⚠ 位置未確認。下書きのみで経路は使えません。");
       field("save").textContent=checked?(stay?t("saveChanges"):wording("新增住宿","Add stay","宿泊先を追加")):
         wording("暫存未確認住宿","Save as draft","下書き保存");

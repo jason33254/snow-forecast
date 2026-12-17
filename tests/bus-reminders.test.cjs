@@ -99,7 +99,7 @@ test("service worker displays the local route and opens the JST trip on tap",asy
 test("revoked or missing push subscriptions clear local alerts once, transient errors retain them", async()=>{
   const src=require("node:fs").readFileSync(require.resolve("../data/bus-reminders.js"),"utf8");
   for(const status of ["denied","missing","offline"]){
-    let stored='{"trip":{"rides":true}}', notices=0;
+    let stored='{"2027-01-17/appi":{"rides":true,"last":false,"lead":15}}', notices=0;
     const ctx={
       wording:(_,en)=>en, personal:{trips:[]},
       Notification:{permission:status==="denied"?"denied":"granted"},
@@ -122,4 +122,20 @@ test("revoked or missing push subscriptions clear local alerts once, transient e
       assert.equal(notices,1);
     }
   }
+});
+
+test("move reminders immediately on consecutive edits even when offline, prune on deletion",async()=>{
+  const src=require("node:fs").readFileSync(require.resolve("../data/bus-reminders.js"),"utf8");
+  const opts={rides:true,last:false,lead:15};
+  let stored=JSON.stringify({"2027-01-17/appi":opts});
+  const ctx={wording:(_,en)=>en, personal:{trips:[]},tripTransport:require("../data/trip-transport.js"),
+    localStorage:{getItem:()=>stored,setItem:(_,v)=>{stored=v;}},
+    document:{getElementById:()=>null},navigator:{serviceWorker:{register:async()=>{throw Error("offline");}}}};
+  const api=require("node:vm").runInNewContext(src+"\nbusReminders",ctx);
+  const [a,b,c]=[17,18,19].map(n=>[{id:"visit",date:"2027-01-"+n,resort:"appi"}]);
+  const pending=[api.refresh(a,b),api.refresh(b,c)];
+  assert.deepEqual(JSON.parse(stored),{"2027-01-19/appi":opts});
+  await Promise.all(pending);
+  await api.refresh(c,[]);
+  assert.deepEqual(JSON.parse(stored),{});
 });

@@ -313,21 +313,21 @@ const tripTransport = (() => {
       ],
       iids = ["appi", "hachimantai_shimokura", "hachimantai"],
       stops = [
-        "花園 HANAZONO",
+        w("花園", "Hanazono", "花園"),
         w(
           "比羅夫 Welcome Centre",
           "Hirafu Welcome Centre",
           "ひらふウェルカムセンター",
         ),
-        "Hilton Niseko Village",
+        w("二世古希爾頓酒店", "Hilton Niseko Village", "ヒルトンニセコビレッジ"),
         w("安努普利 Ski Resort", "Annupuri Ski Resort", "アンヌプリ"),
-        "Niseko Northern Resort Annupuri",
-        "Midtown Niseko",
-        "Yamada Intersection",
-        "Kabayama Kita",
-        "The Green Leaf Niseko Village",
-        "Izumikyo",
-        "Hotel KANRONOMORI",
+        w("二世古北方安努普利度假酒店", "Niseko Northern Resort Annupuri", "ニセコノーザンリゾート・アンヌプリ"),
+        w("二世古 Midtown", "Midtown Niseko", "ミッドタウンニセコ"),
+        w("山田十字路口", "Yamada Intersection", "山田十字街"),
+        w("樺山北", "Kabayama Kita", "樺山北"),
+        w("二世古綠葉酒店", "The Green Leaf Niseko Village", "ザ・グリーンリーフ・ニセコビレッジ"),
+        w("泉鄉", "Izumikyo", "泉郷"),
+        w("甘露之森酒店", "Hotel KANRONOMORI", "ホテル甘露の森"),
       ],
       eids = {
         gala_yuzawa: "gala",
@@ -518,7 +518,7 @@ const tripTransport = (() => {
     return {
       go: left.filter((x) => x[1] <= start).pop() || earliest,
       ret: back.find((x) => x[0] >= end && x[0] > returned),
-      last: back.at(-1)[0],
+      last: back.at(-1)?.[0],
     };
   }
   const key = (day, id) => day + "/" + id;
@@ -562,6 +562,40 @@ const tripTransport = (() => {
           : 0),
     );
     return options[0]?.free ?? false;
+  }
+  // Resolve all moves from one snapshot so swaps never overwrite each other.
+  function remap(records, before, after, transport=false) {
+    const old = new Map(before.map(t=>[t.id,t]));
+    const result = {};
+    for (const trip of after) {
+      const previous = old.get(trip.id) || trip;
+      const dest = key(trip.date,trip.resort);
+      const src = key(previous.date,previous.resort);
+      const value = records[src];
+      if (!value) continue;
+      // Stop choices, missed rides and manual times belong to the old route.
+      result[dest] = transport && src!==dest
+        ? {mode:value.mode,start:value.start,end:value.end} : value;
+    }
+    return result;
+  }
+
+  function cleanTransport(records,trips) {
+    const validTime=v=>typeof v==="string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
+    const result={};
+    for(const trip of trips){
+      const ref=key(trip.date,trip.resort), value=records?.[ref];
+      if(!value || !["transit","driving"].includes(value.mode))continue;
+      const item={mode:value.mode};
+      for(const field of ["start","end","manualOut","manualBack","manualLast"])
+        if(validTime(value[field]) || value[field]==="")item[field]=value[field];
+      for(const field of ["station","returnStation"])
+        if(Number.isInteger(value[field]) && value[field]>=-1 && value[field]<points.length)item[field]=value[field];
+      if(Array.isArray(value.miss))item.miss=[0,1].map(i=>validTime(value.miss[i])?value.miss[i]:"");
+      // Preserve field order so healthy records do not trigger recovery.
+      result[ref]=Object.fromEntries(Object.keys(value).filter(k=>Object.hasOwn(item,k)).map(k=>[k,item[k]]));
+    }
+    return result;
   }
   function preferences(day, id) {
     const raw = personal.transport?.[key(day, id)] || {};
@@ -943,6 +977,7 @@ const tripTransport = (() => {
           personalDashboard.render();
         miss = preferences(day, r.id).miss;
         if (Object.keys(changes).some((k) => k.startsWith("manual"))) return;
+        const expanded = node.querySelector(".bus-reminders")?.open;
         const holder = document.createElement("div");
         holder.innerHTML = card(day, r);
         // Keep the active native time picker mounted while the user edits.
@@ -961,6 +996,8 @@ const tripTransport = (() => {
               r.id,
             ).end;
         } else node.replaceChildren(...holder.firstElementChild.childNodes);
+        const reminders = node.querySelector(".bus-reminders");
+        if (expanded && reminders) reminders.open = true;
         busReminders.bind(node, day, r);
       }
       node.onchange = (e) => {
@@ -1003,6 +1040,6 @@ const tripTransport = (() => {
       };
     });
   }
-  return { card, bind, preferences, match, lookup };
+  return { card, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

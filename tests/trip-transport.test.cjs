@@ -236,3 +236,17 @@ test("Next return preserves the displayed outbound after Next outbound", (t) => 
   assert.match(card(), /09:15/);
   assert.match(card(), /17:00/);
 });
+
+test("swaps move preferences by visit id and drop obsolete route selections",()=>{
+  const {remap}=require("../data/trip-transport.js");
+  const a="2027-01-17", b="2027-01-18", ka=a+"/appi", kb=b+"/appi";
+  const before=[a,b].map((date,id)=>({id,date,resort:"appi"}));
+  const after=before.map((v,i)=>({...v,date:i?a:b}));
+  const first={mode:"transit",start:"09:20",end:"16:00"};
+  const second={mode:"driving",start:"09:00",end:"15:00"};
+  const records={[ka]:{...first,station:3,manualBack:"16:10",miss:["09:00",""]},[kb]:second};
+  assert.deepEqual(remap(records,before,after,true),{[ka]:second,[kb]:first});
+  const opt={rides:true,lead:15,last:false};
+  assert.deepEqual(remap({[ka]:opt},before,after),{[kb]:opt});
+  assert.deepEqual(remap(records,before,[]),{});
+});

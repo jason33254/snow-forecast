@@ -6,7 +6,7 @@ const source=html.match(/function readPlans\(\) {[\s\S]*?\n    }/)[0];
 function load(raw) {
   const db=new Map([["plans",raw]]);
   const localStorage={getItem:key=>db.get(key),setItem:(key,val)=>db.set(key,val)};
-  const read=vm.runInNewContext("("+source+")",{localStorage,storageKey:"plans"});
+  const read=vm.runInNewContext("("+source+")",{localStorage,storageKey:"plans",tripTransport:require("../data/trip-transport.js"),stayLocation:require("../data/stay-location.js")});
   return {db,read};
 }
 test("malformed plans are backed up once and no longer block saving",()=>{
@@ -27,4 +27,22 @@ test("preserve healthy stays and favourites if a trip entry is damaged",()=>{
   assert.equal(plan.saved[0],"appi");
   assert.equal(plan.stays.length,1);
   assert.equal(plan.trips.length,0);
+});
+
+test("recover invalid pins, dates, duplicate ids and orphaned transport without losing valid rows",()=>{
+  const date="2027-01-17",ref=date+"/appi";
+  const raw=JSON.stringify({saved:[],trips:[{date,resort:"appi"},{date:"2027-02-30",resort:"appi"}],
+    stays:[{id:"h",start:date,end:"2027-01-18",confirmed:true,pin:[0,0]},
+      {id:"h",start:"2027-01-18",end:"2027-01-19",confirmed:true,pin:[39,141]},
+      {start:date,end:date}],transport:{bad:{},[ref]:{mode:"transit",start:"25:00",end:"16:00"}}});
+  const {read,db}=load(raw), next=read();
+  assert.equal(next.trips.length,1);
+  assert.equal(next.stays.length,2);
+  assert.notEqual(next.stays[0].id,next.stays[1].id);
+  assert.equal(next.stays[0].confirmed,false);
+  assert.equal(next.stays[1].confirmed,true);
+  assert.deepEqual(next.transport,{[ref]:{mode:"transit",end:"16:00"}});
+  assert.equal([...db.values()][1],raw);
+  assert.equal(JSON.stringify(read()),JSON.stringify(next));
+  assert.equal(db.size,2);
 });

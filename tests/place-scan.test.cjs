@@ -29,3 +29,8 @@ test("prefer place labels and limit suggestions on a long screenshot",()=>{
   assert.equal(rows.length,5);
   assert.equal(rows[0],"Sun Terrace");
 });
+
+test("keep room and booking in lodging names but reject private fields",()=>{
+  for(const name of ["Powder Room Lodge","Niseko Bed & Breakfast","Booking Lodge"])
+    assert.deepEqual(candidates(name+"\nBooking number: 12345\nRoom 204"),[name]);
+});

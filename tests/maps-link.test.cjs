@@ -76,3 +76,11 @@ test("accept one mobile share link and reject lookalikes or multiple places",asy
   assert.equal(parseLink(example+" "+example),null);
   assert.equal(parseLink(example.replace("google.com","google.de.fake")),null);
 });
+
+test("accept JSON with charset and enforce the byte limit without Content-Length",async()=>{
+  const {default:service}=await worker,origin="https://snow.test";
+  const post=body=>service.fetch(new Request("https://api.test/maps-place",{method:"POST",
+    headers:{origin,"Content-Type":"application/json; charset=utf-8"},body}),{SITE_ORIGIN:origin});
+  assert.equal((await post("{}")).status,422);
+  assert.equal((await post(JSON.stringify("雪".repeat(171)))).status,413);
+});

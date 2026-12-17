@@ -17,7 +17,7 @@ const lodging = (() => {
   const hotelLabel=()=>wording("住宿","Lodging","宿泊先");
   const format=s=>s.start.slice(5).replace("-","/")+" – "+s.end.slice(5).replace("-","/");
   function pending(date,s){
-    return `<button type="button" class="stay-pending" data-check-stay="${stays().indexOf(s)}" data-check-day="${date}">⚠ ${escape(s.name)} · ${wording("確認位置後才能導航","Confirm location to get directions","経路には位置の確認が必要です")} ›</button>`;
+    return `<button type="button" class="stay-pending" data-check-stay="${escape(s.id)}" data-check-day="${date}">⚠ ${escape(s.name)} · ${wording("確認位置後才能導航","Confirm location to get directions","経路には位置の確認が必要です")} ›</button>`;
   }
   function routes(date,r,list=stays(),plannerView=false){
     const {from,to}=legs(list,date);
@@ -83,19 +83,30 @@ const lodging = (() => {
   if(typeof document!=="undefined")document.addEventListener("click",e=>{
     const button=e.target.closest("[data-check-stay]");
     if(!button)return;
-    const stay=stays()[Number(button.dataset.checkStay)];
+    const stay=stays().find(s=>s.id===button.dataset.checkStay);
     if(stay)open(button.dataset.checkDay,stay);
   });
+  function stayWindow(day,trips,forDay,list) {
+    const shift=(date,n)=>new Date(Date.parse(date)+n*86400000).toISOString().slice(0,10);
+    const journey=forDay(day);
+    let first=journey?.days[0]||day, last=journey?.days.at(-1)||day;
+    if(!journey && trips.some(t=>t.date===day)){
+      const skiDays=new Set(trips.map(t=>t.date));
+      const adjacent=date=>skiDays.has(date)&&!forDay(date);
+      while(adjacent(shift(first,-1)))first=shift(first,-1);
+      while(adjacent(shift(last,1)))last=shift(last,1);
+    }
+    const group=list.filter(s=>s.start<=last && s.end>=first);
+    const {from,to}=legs(list,day);
+    const start=to?.end || (!from && first===day && !journey && trips.some(t=>t.date===day) ? shift(day,-1) : day);
+    const nextCheckIn=list.map(s=>s.start).filter(date=>date>start).sort()[0];
+    const proposed=last>start?last:shift(start,1);
+    return {journey,group,start,end:nextCheckIn && nextCheckIn<proposed?nextCheckIn:proposed};
+  }
   function open(day,stay){
     dispose();
     const dialog=byId("stay-editor");
-    const j=journeys.forDay(day);
-    const first=j?.days[0]||day, last=j?.days.at(-1)||day;
-    const group=stays().filter(s=>s.start<=last&&s.end>=first);
-    const tonight=legs(stays(),day).to;
-    const start=tonight?.end||day;
-    const next=new Date(Date.parse(start)+86400000).toISOString().slice(0,10);
-    const suggestedEnd=last>start ? last : next;
+    const {journey:j,group,start,end:suggestedEnd}=stayWindow(day,personal.trips,journeys.forDay,stays());
     const add=wording("新增住宿","Add stay","宿泊先を追加");
     dialog.innerHTML=`<div class="stay-top"><h2 id="stay-title">${hotelLabel()}</h2><button class="icon-btn" id="stay-close">${t("planClose")}</button></div>
       <div class="stay-list">${group.map((s,i)=>`<button class="icon-btn" data-stay="${i}" aria-pressed="${s.id===stay?.id}">${place(s)?"":"⚠ "}${escape(s.name)} · ${format(s)}</button>`).join("")}
@@ -168,6 +179,6 @@ const lodging = (() => {
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
   }
-  return {legs,overlaps,place,directions,calendar,routes,markers};
+  return {legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
 })();
 if(typeof module!=="undefined")module.exports=lodging;

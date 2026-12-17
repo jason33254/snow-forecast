@@ -123,6 +123,17 @@ const journeys=(()=>{
       data.journeys ||= [];
       const existing=data.journeys.find(j=>j.id===id);
       if(JSON.stringify(existing)!==original){planMessage.textContent=t("changedTrip");return false;}
+      const conflict=!remove && days.find(day=>data.journeys.some(j=>j.id!==id && j.days.includes(day)));
+      if(conflict){
+        let error=tools.querySelector("[role=alert]");
+        if(!error){
+          error=document.createElement("p");
+          error.setAttribute("role","alert");
+          tools.prepend(error);
+        }
+        error.textContent=conflict+" · "+wording("已屬於另一個行程，請修改日期。","Already in another trip. Choose a different date.","他の旅程と重複しています。日程を変更してください。");
+        return false;
+      }
       data.journeys=data.journeys.filter(j=>j.id!==id);
       if(!remove)data.journeys.push({id,days,areas});
       return true;
@@ -199,7 +210,7 @@ const journeys=(()=>{
     const date=calendarDay, i=state.allDates.indexOf(date);
     const candidates=picks(j,date);
     const pool=resorts(j.areas);
-    const rows=pool.map(r=>`<button class="journey-pick" data-pick="${r.id}"><span>${getResortTitle(r)}<small>${getPrefName(r.pref,r.pref_ja)}</small></span>${skiBadge(r)} ＋</button>`).join("");
+    const rows=pool.map(r=>`<button class="journey-pick" data-pick="${r.id}"><span>${getResortTitle(r)}<small>${getPrefName(r.pref,r.pref_ja)}</small></span>${i>=state.pastDays?skiBadge(r):""} ＋</button>`).join("");
     choices.innerHTML=`<strong>${wording("區內推薦","Area picks","エリアの候補")} · ${title(j)}</strong>
       ${candidates.map(({r,score})=>`<button class="journey-pick" data-pick="${r.id}"><span>${getResortTitle(r)} ${skiBadge(r)}
       <small>${getPrefName(r.pref,r.pref_ja)} · ${fmtSnow(r.models.consensus[i])} · ${fmtWind(r.all_wind_kmh[i])}</small></span>${scoreTag(score)} ＋</button>`).join("") ||
@@ -230,7 +241,13 @@ const journeys=(()=>{
   }
   function unassigned(today) {
     const taken=new Set(personal.trips.map(v=>v.date));
-    return plans().flatMap(j=>j.days.filter(date=>date>=today&&!taken.has(date)).map(date=>({j,date})));
+    const loose=[];
+    for(const j of plans())for(const date of j.days){
+      if(date<today || taken.has(date))continue;
+      taken.add(date);
+      loose.push({j:forDay(date),date});
+    }
+    return loose;
   }
   return {reset,render,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
 })();

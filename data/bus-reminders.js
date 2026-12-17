@@ -95,7 +95,12 @@ const busReminders = (() => {
   });
   function read() {
     try {
-      return JSON.parse(localStorage.getItem(key)) || {};
+      const data=JSON.parse(localStorage.getItem(key));
+      if (!data || typeof data!=="object" || Array.isArray(data)) return {};
+      return Object.fromEntries(Object.entries(data).filter(([ref,opt])=>
+        /^\d{4}-\d{2}-\d{2}\/[\w-]+$/.test(ref) && opt &&
+        typeof opt.rides==="boolean" && typeof opt.last==="boolean" &&
+        [10,15,30].includes(opt.lead)));
     } catch {
       return {};
     }
@@ -185,7 +190,9 @@ const busReminders = (() => {
       "Push is off on this device. Enable notifications again or export calendar alerts.",
       "この端末の通知は無効です。通知を再設定するかカレンダーに出力してください。"));
   }
+  let revision=0;
   async function sync(options, enable) {
+    const started=revision;
     if (globalThis.Notification?.permission === "denied") return forgetSubscription();
     const pending = [],
       next = {};
@@ -230,18 +237,20 @@ const busReminders = (() => {
       try { await saveLabels(rows); } catch { /* Notifications can fall back to the ID. */ }
       if (!pending.length) await sub.unsubscribe();
     }
+    // A newer edit has already moved these alerts to another date.
+    if(started!==revision)return;
     localStorage.setItem(key, JSON.stringify(next));
     report(partial ? w("只同步未來 365 日內最早 150 個未到期提醒。",
       "Only the next 150 unexpired alerts within 365 days are synced.",
       "365日以内の未通知の先着150件のみ同期します。") : "");
   }
-  function update(change) {
+  function update(change, clear=false) {
     queue = queue
       .catch(() => {})
       .then(async () => {
         const opts = read();
         if (change) opts[change.ref] = change.value;
-        if (!Object.keys(opts).length) return;
+        if (!clear && !Object.keys(opts).length) return;
         try {
           await sync(opts, !!change?.value);
         } catch (e) {
@@ -257,8 +266,22 @@ const busReminders = (() => {
       });
     return queue;
   }
-  function refresh() {
-    if (Object.keys(read()).length) return update().catch(() => {});
+  function refresh(before, after) {
+    const opts=read();
+    if(!Object.keys(opts).length)return;
+    if(before){
+      const moved=tripTransport.remap(opts,before,after);
+      if(JSON.stringify(moved)!==JSON.stringify(opts)){
+        try {
+          localStorage.setItem(key,JSON.stringify(moved));
+          revision++;
+        } catch {
+          report(w("提醒未能儲存。","Could not save reminders.","通知を保存できませんでした。"));
+          return;
+        }
+      }
+    }
+    return update(null,true).catch(() => {});
   }
   function bind(node, day, r) {
     const box = node.querySelector(".bus-reminders");

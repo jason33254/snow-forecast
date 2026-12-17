@@ -1,9 +1,9 @@
 // A screenshot stays in this tab. Only an explicitly chosen line enters the form.
 const placeScan=(()=>{
-  const privateLine=/@|https?:|www\.|\b(?:e-?mail|phone|tel|guest name|reservation|booking|confirmation|invoice|password|passcode|pin|payment|receipt|order|card)\b|[訂订][單单]|預約|確認碼|確認代碼|確認番[号號]|予約|[電电][話话]|姓名|氏名|住客|聯絡|郵件|支払|付款|(?:\d[\s().+-]*){9}|\b[A-Z]{2,6}\d{5,}\b/iu;
-  const other=/check[ -]?(in|out)|\b(?:room|bed|night[s]?|breakfast|details|cancel\w*|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b|入住|退房|宿泊日|キャンセル|保障|保證|房間|房型|床型|取消|日[期付]|來源|\d{1,2}:\d\d|\d+月\d+日/iu;
+  const privateLine=/@|https?:|www\.|\b(?:e-?mail|phone|tel|guest name|reservation|booking(?!\s+(?:lodge|inn|hotel|villa|resort)\s*$)|confirmation|invoice|password|passcode|pin|payment|receipt|order|card)\b|[訂订][單单]|預約|確認碼|確認代碼|確認番[号號]|予約|[電电][話话]|姓名|氏名|住客|聯絡|郵件|支払|付款|(?:\d[\s().+-]*){9}|\b[A-Z]{2,6}\d{5,}\b/iu;
+  const other=/^(?!.*\bbed\s*(?:&|and)\s*breakfast$).*\bbreakfast\b|check[ -]?(in|out)|\b(?:room(?!\s+(?:lodge|hotel|inn|resort)\s*$)|bed(?!\s*(?:&|and)\s*breakfast\s*$)|night[s]?|details|cancel\w*|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b|入住|退房|宿泊日|キャンセル|保障|保證|房間|房型|床型|取消|日[期付]|來源|\d{1,2}:\d\d|\d+月\d+日/iu;
   const prefix=/^(?:stay at\s+|(?:place|location|property|hotel name|address|地點|住宿名稱|酒店名稱|飯店名稱|地址|地点|住所|所在地|宿泊施設名)\s*[:：]\s*)/iu;
-  const place=/ホテル|旅館|民宿|民泊|ペンション|コテージ|温泉|溫泉|ゲストハウス|山荘|山莊|ロッジ|マンション|アパート|飯店|酒店|客棧|旅店|車站|公寓|大廈|駅|スキー場|滑雪場|\b(?:guest house|inn|hotel|resort|lodge|villa|hostel|apartment[s]?|chalet|guesthouse|ryokan|cabin|cottage|house|station|airport|residence|onsen|street|road)\b/iu;
+  const place=/ホテル|旅館|民宿|民泊|ペンション|コテージ|温泉|溫泉|ゲストハウス|山荘|山莊|ロッジ|マンション|アパート|飯店|酒店|客棧|旅店|車站|公寓|大廈|駅|スキー場|滑雪場|\b(?:guest house|bed\s*(?:&|and)\s*breakfast|inn|hotel|resort|lodge|villa|hostel|apartment[s]?|chalet|guesthouse|ryokan|cabin|cottage|house|station|airport|residence|onsen|street|road)\b/iu;
   const address=/[都道府県縣市区區郡町村丁目路街巷號].{2,}|\p{L}{3,}.*\d+[-−ー]\d+/u;
   const clean=line=>line.normalize("NFKC").replace(/^[•·|_\s]+/u,"").trim()
     .replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])[\s_]+(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])/gu,"$1")

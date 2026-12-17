@@ -13,7 +13,10 @@ test("localized names and bilingual aliases follow the page language",()=>{
 });
 test("preserve codes and show a localized fallback for missing names",()=>{
   for(const n of [null,"","*"])assert.deepEqual(names(n),Array(3).fill("Unnamed"));
-  for(const n of ["α350","Champion, Utopia","A-1"])assert.deepEqual(names(n),Array(3).fill(n));
+  for(const n of ["α350","A-1"])assert.deepEqual(names(n),Array(3).fill(n));
+  assert.deepEqual(names("Champion, Utopia"),["Champion, Utopia","Champion, Utopia","Unnamed"]);
+  assert.deepEqual(names({zh:"雪道"}),["雪道","Unnamed","Unnamed"]);
+  assert.deepEqual(names({en:"Strawberry Fields"}),["Strawberry Fields","Strawberry Fields","Unnamed"]);
   for(const [, , paths] of Object.values(require("../data/terrain/routes.json")))
     for(const [raw] of paths)assert.ok(names(raw).every(s=>s.trim()));
 });
