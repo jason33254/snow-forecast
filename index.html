@@ -4760,8 +4760,15 @@
     // =========================================================================
     // 3. DATA HYDRATION & APPLICATION STATE (MULTI-SOURCE)
     // =========================================================================
+    function snowTotal(values, expected = values.length) {
+      if (!expected || values.length !== expected || !values.every(Number.isFinite)) return null;
+      return Math.round(values.reduce((a,b) => a+b, 0) * 10) / 10;
+    }
+
     function applySourceToResort(resort, sourceKey, pDays, allDates) {
-      const rawAll = (resort.models && resort.models[sourceKey]) || resort.models.consensus || [];
+      // Older snapshots placed Best Match in historical MET Norway slots.
+      const series = resort.models[sourceKey] || [];
+      const rawAll = allDates.map((_,i) => sourceKey === "metno" && i < pDays ? null : series[i] ?? null);
       const allSnowFull = rawAll.map(v => (v === null || v === undefined || !Number.isFinite(Number(v))) ? 0 : Number(v));
       const fcst7End = Math.min(allSnowFull.length, pDays + 7);
       const pastSnow = allSnowFull.slice(0, pDays);
@@ -4773,14 +4780,14 @@
       const fcst14Dates = allDates.slice(pDays);
       const pastDates = allDates.slice(0, pDays);
 
-      const past72h = Math.round(pastSnow.reduce((a, b) => a + b, 0) * 10) / 10;
+      const past72h = snowTotal(rawAll.slice(0,pDays), 3);
 
       const cumFcst = [];
       let s = 0;
       for (const v of fcstSnow) { s = Math.round((s + v) * 10) / 10; cumFcst.push(s); }
-      const total7d = cumFcst[cumFcst.length - 1] || 0;
+      const total7d = snowTotal(rawAll.slice(pDays,fcst7End), 7);
 
-      const total14d = Math.round(fcstSnow14.reduce((a, b) => a + b, 0) * 10) / 10;
+      const total14d = snowTotal(rawFcst14, 14);
 
       const cumAll = [];
       let sAll = 0;
@@ -4834,7 +4841,7 @@
             jma: modelPack[1],
             ecmwf: modelPack[2],
             gfs: modelPack[3],
-            metno: modelPack[4]
+            metno: modelPack[4]?.map((v,i) => i < pDays ? null : v)
           }
         : { consensus: modelPack, jma: [], ecmwf: [], gfs: [], metno: [] };
 
@@ -4845,7 +4852,8 @@
       const allWind = row[17];
       const allWcode = row[18];
       const allPrecip = row[19];
-      const allFlh = row[20];
+      // Legacy snapshots encoded both missing readings and sea level as zero.
+      const allFlh = meta.nullable_freezing_level ? row[20] : row[20].map(v => v === 0 ? null : v);
       const fcst7End = Math.min(allDepth.length, pDays + 7);
       const fcstDepth = allDepth.slice(pDays, fcst7End);
       const maxDepth = Math.max(baseDepth, ...fcstDepth);
@@ -5082,7 +5090,7 @@
         lowAgreement: "Low",
         insufficient: "Insufficient data",
         agreementHelp: "Only models covering the full period count. High up to {a}, moderate up to {b}, low above that. Spread measures disagreement, not forecast accuracy.",
-        partialCoverage: "Some dates have no forecast from this model. Rankings sum available days. Agreement requires full coverage.",
+        partialCoverage: "Totals and rankings require data for every selected day. Missing values appear as —.",
         dailyCompare: "Snowfall by day",
         bulletinTitle: "JMA forecast",
         spread: "Spread",
@@ -5354,7 +5362,7 @@
         lowAgreement: "低い",
         insufficient: "データ不足",
         agreementHelp: "全期間のデータがあるモデルのみ対象。予測差が{a}以下で高、{b}以下で中、それ以上で低。予報精度とは異なります。",
-        partialCoverage: "一部の日に予報がありません。順位はデータがある日だけの合計で、一致度は全日分の予報があるモデルで計算します。",
+        partialCoverage: "合計と順位は選択期間の全日分がある場合のみ表示します。欠測は — で表示します。",
         dailyCompare: "日別降雪量",
         bulletinTitle: "気象庁の予報",
         spread: "予測差",
@@ -5626,7 +5634,7 @@
         lowAgreement: "低",
         insufficient: "資料不足",
         agreementHelp: "只比較整段期間都有預報的模型。降雪量差距在 {a} 以內，一致度為高。差距超過 {b}，一致度為低。其餘為中。一致度高不代表預報一定準確。",
-        partialCoverage: "這個模型缺少部分日期的預報。排名只計算有資料的日期，模型一致度只比較資料完整的模型。",
+        partialCoverage: "只計算所選日期資料齊全的總量及排名。缺少資料會顯示「—」。",
         dailyCompare: "每日降雪量",
         bulletinTitle: "日本氣象廳預報",
         spread: "差距",
@@ -5829,7 +5837,7 @@
         if (!valid) throw new Error("Incomplete model data");
         for (const r of state.allResorts) {
           const [jma,ecmwf,gfs,metno] = data[r.id];
-          Object.assign(r.models,{jma,ecmwf,gfs,metno});
+          Object.assign(r.models,{jma,ecmwf,gfs,metno:metno.map((v,i)=>i<state.pastDays ? null : v)});
         }
         modelsReady = true;
         return true;
@@ -5865,6 +5873,7 @@
       for (const r of state.allResorts) {
         applySourceToResort(r, sourceKey, state.pastDays, state.allDates);
       }
+      markWindyDirty(true);
       renderAll(false);
     }
 
@@ -5937,11 +5946,8 @@
     }
 
     function getWindowSnow(resort, mode = state.windowMode) {
-      const arr = getActiveDailySnow(resort);
-      const idxs = getActiveDayIndices(mode);
-      let sum = 0;
-      for (const i of idxs) sum += (arr[i] || 0);
-      return Math.round(sum * 10) / 10;
+      const offset = isSingleDay() ? state.dayIndex : state.timeframe === "past72" ? 0 : state.pastDays;
+      return snowTotal(getActiveDayIndices(mode).map(i => resort.raw_all_17d_cm[offset+i]));
     }
 
     function getForecastWeekdaySnow(resort) {
@@ -6001,6 +6007,7 @@
     }
 
     function fmtSnow(cm, showUnit = true) {
+      if (!Number.isFinite(cm)) return "—";
       if (state.unit === "imperial") {
         const inches = cm / 2.54;
         const txt = inches.toFixed(1);
@@ -6096,9 +6103,12 @@
       const tMax = resort.tmax_c[peakIdx];
       const tMin = resort.tmin_c[peakIdx];
       const flh = resort.freezing_level_m[peakIdx];
-      if (resort.total_7d_cm < 0.5 && resort.past_72h_cm < 0.5) {
+      const unknown = {label:t("animNoData"), cls:"quality-muted"};
+      if (!Number.isFinite(resort.total_7d_cm)) return unknown;
+      if (resort.total_7d_cm < 0.5 && Number.isFinite(resort.past_72h_cm) && resort.past_72h_cm < 0.5) {
         return { label: state.lang === "zh" ? "乾燥少雪" : state.lang === "ja" ? "降雪少" : "Dry Spell", cls: "quality-muted" };
       }
+      if (![tMax, tMin, flh].every(Number.isFinite)) return unknown;
       if (tMax <= -3 && flh <= resort.forecast_elev_m) {
         return { label: state.lang === "zh" ? "極品乾粉雪 · Japow" : state.lang === "ja" ? "極上乾雪 · Japow" : "Japow Dry Powder", cls: "quality-primary" };
       }
@@ -6108,17 +6118,8 @@
       return { label: state.lang === "zh" ? "濕雪 / 雨夾雪" : state.lang === "ja" ? "湿雪・みぞれ" : "Heavy / Mixed", cls: "quality-warn" };
     }
 
-    function weatherIconSvg(code, size = 16) {
-      if ([71, 73, 75, 77, 85, 86].includes(code)) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Snow"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`;
-      }
-      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Rain/Sleet"><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="16" y1="19" x2="16" y2="21"/></svg>`;
-      }
-      if (code <= 1) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="var(--peak)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Clear"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
-      }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Cloudy"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+    function weatherIconSvg(code, size = 16, snow = null) {
+      return weatherIcon({code, snow}).replace("<svg ", '<svg style="width:'+size+'px;height:'+size+'px" ');
     }
 
     // Site-specific fresh snow bands in cm. Never grade depth or a multi-day total.
@@ -6209,28 +6210,28 @@
 
       list.sort((a, b) => {
         if (state.sortBy === "active_window") {
-          const diff = getWindowSnow(b) - getWindowSnow(a);
+          const diff = (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1);
           return diff !== 0 ? diff : b.depth_7d_max_cm - a.depth_7d_max_cm;
         }
         if (state.sortBy === "forecast_7d") {
-          const diff = b.total_7d_cm - a.total_7d_cm;
-          return diff !== 0 ? diff : b.past_72h_cm - a.past_72h_cm;
+          const diff = (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
+          return diff !== 0 ? diff : (b.past_72h_cm ?? -1) - (a.past_72h_cm ?? -1);
         }
         if (state.sortBy === "past_72h") {
-          const diff = b.past_72h_cm - a.past_72h_cm;
-          return diff !== 0 ? diff : b.total_7d_cm - a.total_7d_cm;
+          const diff = (b.past_72h_cm ?? -1) - (a.past_72h_cm ?? -1);
+          return diff !== 0 ? diff : (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
         }
         if (state.sortBy === "peak_day") {
           const diff = getWindowPeak(b).cm - getWindowPeak(a).cm;
-          return diff !== 0 ? diff : getWindowSnow(b) - getWindowSnow(a);
+          return diff !== 0 ? diff : (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1);
         }
         if (state.sortBy === "snowpack") {
           const diff = b.depth_7d_max_cm - a.depth_7d_max_cm;
-          return diff !== 0 ? diff : b.total_7d_cm - a.total_7d_cm;
+          return diff !== 0 ? diff : (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
         }
         if (state.sortBy === "depth_gain") {
           const diff = b.depth_gain_cm - a.depth_gain_cm;
-          return diff !== 0 ? diff : b.total_7d_cm - a.total_7d_cm;
+          return diff !== 0 ? diff : (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
         }
         return 0;
       });
@@ -6518,7 +6519,7 @@
         if (autoSelectTopResort) {
           const prefResorts = state.resorts
             .filter(r => r.pref === prefEn)
-            .sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+            .sort((a, b) => (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1));
           if (!prefResorts.some(r => r.id === state.selectedId)) {
             state.selectedId = prefResorts[0]?.id ?? null;
           }
@@ -6550,7 +6551,7 @@
         : regionId === "Kansai / West" ? "west"
         : "alps";
       const scope = getActiveMapScope();
-      const regResorts = scope.resorts.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+      const regResorts = scope.resorts.sort((a, b) => (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1));
       const targetVb = computeMultiPrefViewBox(scope.prefNames);
       if (autoSelectTopResort && !regResorts.some(r => r.id === state.selectedId)) {
         state.selectedId = regResorts[0]?.id ?? null;
@@ -6589,12 +6590,14 @@
         ? (scope.kind === "pref" ? getPrefName(scope.id, scope.labelJa) : getRegionDisplayLabel(REGIONS.find(x => x.id === scope.id)))
         : t("allJapan");
 
-      const byActive = [...pool].sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+      const byActive = [...pool].sort((a, b) => (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1));
       const topActive = byActive[0] || state.resorts[0];
-      const byPast = [...pool].sort((a, b) => b.past_72h_cm - a.past_72h_cm)[0] || state.resorts[0];
-      const byFcst = [...pool].sort((a, b) => b.total_7d_cm - a.total_7d_cm)[0] || state.resorts[0];
+      const byPast = [...pool].sort((a, b) => (b.past_72h_cm ?? -1) - (a.past_72h_cm ?? -1))[0] || state.resorts[0];
+      const byFcst = [...pool].sort((a, b) => (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1))[0] || state.resorts[0];
       const byDepth = [...pool].sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm)[0] || state.resorts[0];
-      const activeCount = pool.filter(r => getWindowSnow(r) >= 3.0).length;
+      const readings = pool.map(r => getWindowSnow(r)).filter(Number.isFinite);
+      const activeCount = readings.filter(v => v >= 3).length;
+      const coverage = readings.length ? `${activeCount}/${readings.length} ≥3cm` : t("animNoData");
 
       let cards;
       if (state.timeframe === "past72") {
@@ -6603,17 +6606,17 @@
           { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
           { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
           { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${getResortTitle(byDepth)} (${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
-          { label: t("freshSnow72"), value: `${activeCount} / ${pool.length}`, sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
+          { label: t("freshSnow72"), value: readings.length ? `${activeCount} / ${readings.length}` : "—", sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
         ];
       } else if (state.timeframe === "forecast14") {
-        const by14 = [...pool].sort((a, b) => b.total_14d_cm - a.total_14d_cm)[0] || state.resorts[0];
+        const by14 = [...pool].sort((a, b) => (b.total_14d_cm ?? -1) - (a.total_14d_cm ?? -1))[0] || state.resorts[0];
         const topPeak14 = [...pool].sort((a, b) => b.peak_14d_cm - a.peak_14d_cm)[0] || state.resorts[0];
         const pk14Info = parseDateInfo(topPeak14.peak_14d_date);
         cards = [
           { label: `${t("top14d")} · ${scopeLabel}`, value: fmtSnow(by14.total_14d_cm), sub: `${getResortTitle(by14)} · ${getResortSubName(by14)}`, id: by14.id, dot: "var(--accent)" },
           { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--combined)" },
           { label: t("biggestDump"), value: fmtSnow(topPeak14.peak_14d_cm), sub: `${getResortTitle(topPeak14)} (${pk14Info.short} ${getDowLabel(pk14Info)})`, id: topPeak14.id, dot: "var(--peak)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
+          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
         ];
       } else {
         const topPeak = [...pool].sort((a, b) => b.peak_day_cm - a.peak_day_cm)[0] || state.resorts[0];
@@ -6622,13 +6625,16 @@
           { label: `${t("top7d")} · ${scopeLabel}`, value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
           { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
           { label: t("biggestDump"), value: fmtSnow(topPeak.peak_day_cm), sub: `${getResortTitle(topPeak)} (${pkInfo.short} ${getDowLabel(pkInfo)})`, id: topPeak.id, dot: "var(--peak)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${activeCount}/${pool.length} ≥3cm`, id: byDepth.id, dot: "var(--success)" }
+          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
         ];
       }
 
       if (isSingleDay()) {
         cards[0] = { label: `${getWindowTitleShort()} · ${scopeLabel}`, value: fmtSnow(getWindowSnow(topActive)),
           sub: getResortTitle(topActive), id: topActive.id, dot: "var(--accent)" };
+      }
+      for (const card of cards) {
+        if (card.value === "—") { card.id = null; card.sub = t("animNoData"); }
       }
       document.getElementById("kpi-strip").innerHTML = cards.map(c => `
         <button type="button" ${c.id ? `data-kpi-resort="${c.id}"` : ""} class="kpi-card ${c.id ? "clickable" : ""}">
@@ -7497,20 +7503,7 @@
       if (mode === "cum") {
         const startIdx = idx < state.pastDays ? 0 : state.pastDays;
         const rawArr = r.raw_all_17d_cm || r.all_daily_snow_17d_cm || [];
-        const numArr = r.all_daily_snow_17d_cm || [];
-        let sum = 0;
-        let hasAny = false;
-        for (let i = startIdx; i <= idx; i++) {
-          const rv = rawArr[i];
-          if (rv !== null && rv !== undefined && Number.isFinite(Number(rv))) {
-            hasAny = true;
-            sum += Number(rv);
-          } else if (numArr[i] !== undefined && rawArr.length === 0) {
-            hasAny = true;
-            sum += Number(numArr[i]) || 0;
-          }
-        }
-        return hasAny ? Math.round(sum * 10) / 10 : null;
+        return snowTotal(rawArr.slice(startIdx, idx+1), idx-startIdx+1);
       }
       // Daily snowfall mode (preserve null for JMA/MET Days 10-14)
       const rawArr = r.raw_all_17d_cm;
@@ -8761,7 +8754,7 @@
             <div class="tray-title">
               <span>${scopeTitle}</span>
               <span class="num" style="font-weight:600; color:var(--text-muted);">${scopeCount} ${t("resortsUnit")}</span>
-              <span class="tray-meta-pill">${getSourceShort(state.weatherSource)} · ${activeTitle}</span>
+              <span class="tray-meta-pill">${mapHours ? "Best Match" : getSourceShort(state.weatherSource)} · ${activeTitle}</span>
             </div>
             <div class="tray-header-right">
               ${canFold ? `
@@ -9344,9 +9337,10 @@
       const n = dates10.length; // 10 days: 0..2 past, 3..9 forecast
       const pDays = state.pastDays;
       const daily = r.all_daily_snow_cm.slice(0, n);
-      const cum = r.all_cumulative_snow_cm.slice(0, n);
+      const missing = r.raw_all_17d_cm.slice(0,n).findIndex(v=>!Number.isFinite(v));
+      const cum = r.all_cumulative_snow_cm.slice(0, missing < 0 ? n : missing);
 
-      const maxVal = Math.max(5, cum[cum.length - 1] * 1.16, ...daily.map(v => v * 1.25));
+      const maxVal = Math.max(5, (cum.at(-1) ?? 0) * 1.16, ...daily.map(v => v * 1.25));
       const unitStr = state.unit === "imperial" ? "in" : "cm";
       const conv = v => state.unit === "imperial" ? v / 2.54 : v;
 
@@ -9524,7 +9518,7 @@
         const hTemp = parseOpt(hd.temperature_2m_best_match, hN);
         const hWind = parseOpt(hd.wind_speed_10m_best_match, hN);
         const hFlh = (hd.freezing_level_height_best_match || []).map(v => v == null ? null : Math.round(Number(v)));
-        const hCode = (hd.weather_code_best_match || []).map(v => v == null ? 0 : Number(v));
+        const hCode = (hd.weather_code_best_match || []).map(v => v == null ? null : Number(v));
 
         state.trialData[r.id] = {
           status: "ready",
@@ -9667,13 +9661,14 @@
       const cum = [];
       let acc = 0;
       for (let i = 0; i < n; i++) {
-        acc = Math.round((acc + (daily[i] || 0)) * 10) / 10;
+        if (!isAvail[i]) break;
+        acc = Math.round((acc + daily[i]) * 10) / 10;
         cum.push(acc);
       }
 
       const conv = v => state.unit === "imperial" ? v / 2.54 : v;
       const unitStr = state.unit === "imperial" ? "in" : "cm";
-      const maxVal = Math.max(5, cum[cum.length - 1] * 1.16, ...daily.map(v => v * 1.25));
+      const maxVal = Math.max(5, (cum.at(-1) ?? 0) * 1.16, ...daily.map(v => v * 1.25));
 
       const stepW = plotW / n;
       const xCenter = i => padL + (i + 0.5) * stepW;
@@ -9716,9 +9711,9 @@
       }).join("");
 
       const pts = cum.map((v, i) => `${xCenter(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
-      const endLbl = `${conv(cum[n - 1]).toFixed(1)} ${unitStr}`;
+      const endLbl = cum.length < n ? "—" : `${conv(cum[n - 1]).toFixed(1)} ${unitStr}`;
       const d7Idx = Math.min(6, n - 1);
-      const dotsHtml = [d7Idx, n - 1].map(idx => {
+      const dotsHtml = [d7Idx, n - 1].filter(i=>i<cum.length).map(idx => {
         const cx = xCenter(idx);
         const cy = yPos(cum[idx]);
         const isLast = idx === n - 1;
@@ -9744,8 +9739,7 @@
       const totals = {};
       for (const key of Object.keys(SOURCE_INFO)) {
         const values = indices.map(i => r.models[key]?.[i]);
-        totals[key] = values.length && values.every(Number.isFinite)
-          ? Math.round(values.reduce((a, b) => a + b, 0) * 10) / 10 : null;
+        totals[key] = snowTotal(values);
       }
       const values = ["jma", "ecmwf", "gfs", "metno"].map(k => totals[k]).filter(Number.isFinite);
       const count = values.length;
@@ -9804,7 +9798,7 @@
           const info = parseDateInfo(d);
           const isPast = i < pDays;
           const isToday = i === pDays;
-          const snow = r.all_daily_snow_cm[i];
+          const snow = r.raw_all_17d_cm[i];
           const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
           const fcstTagTxt = fmtDayNumTag((i - pDays) + 1);
           const tagHtml = isPast
@@ -9816,8 +9810,8 @@
             <div class="day-card ${isPast ? "is-past" : ""} ${isPeak ? "is-peak" : ""}">
               ${tagHtml}
               <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
-              <div>${weatherIconSvg(r.all_weather_code[i], 17)}</div>
-              <div class="day-snow ${snow <= 0 ? "zero" : ""}">${snow > 0 ? fmtSnow(snow, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span></div>
+              <div>${weatherIconSvg(r.all_weather_code[i], 17, snow)}</div>
+              <div class="day-snow ${snow <= 0 ? "zero" : ""}">${fmtSnow(snow, false)} <span style="font-size:10px; font-weight:500;">${unitStr}</span></div>
               ${snowBadge(r.raw_all_17d_cm[i],"day")}
               <div class="day-temp">${fmtTemp(r.all_tmax_c[i])}/${fmtTemp(r.all_tmin_c[i])}</div>
               <div class="day-wind">${fmtWind(r.all_wind_kmh[i])}</div>
@@ -9852,13 +9846,13 @@
         } else {
           const hd = hourlyEntry.hourly;
           chartSvg = buildHourly72Svg(r, hd);
-          const snowArr = (hd.models[hourlyModelKey] || hd.models.consensus).map(v => v == null ? 0 : v);
+          const snowArr = hd.models[hourlyModelKey] || hd.models.consensus;
           const dayTabsHtml = [0, 1, 2].map(dIdx => {
             const start = dIdx * 24;
             if (start >= hd.times.length) return "";
             const dateStr = hd.times[start].slice(0, 10);
             const info = parseDateInfo(dateStr);
-            const daySum = Math.round(snowArr.slice(start, start + 24).reduce((a, b) => a + b, 0) * 10) / 10;
+            const daySum = snowTotal(snowArr.slice(start, start + 24), 24);
             const dayPrefix = dIdx === 0 ? todayTag : `${info.short} ${getDowLabel(info)}`;
             return `
               <button type="button" data-hourly-day="${dIdx}" class="hourly-day-btn ${state.hourlyDayIdx === dIdx ? "active" : ""}">
@@ -9876,7 +9870,7 @@
           const dayStart = state.hourlyDayIdx * 24;
           const dayEnd = Math.min(hd.times.length, dayStart + 24);
           const selDate = hd.times[dayStart] ? parseDateInfo(hd.times[dayStart].slice(0, 10)) : null;
-          const daySumSel = Math.round(snowArr.slice(dayStart, dayEnd).reduce((a, b) => a + b, 0) * 10) / 10;
+          const daySumSel = snowTotal(snowArr.slice(dayStart, dayEnd), 24);
 
           let peakH = dayStart;
           for (let i = dayStart + 1; i < dayEnd; i++) {
@@ -9891,8 +9885,8 @@
             hourCards.push(`
               <div class="day-card hour-card ${isPeakH ? "is-peak" : ""}">
                 <div class="day-date num">${hrStr}</div>
-                <div>${weatherIconSvg(hd.wcode[i], 16)}</div>
-                <div class="day-snow ${sn <= 0 ? "zero" : ""}">${sn > 0 ? fmtSnow(sn, false) : "0"} <span style="font-size:9.5px; font-weight:500;">${unitStr}</span></div>
+                <div>${weatherIconSvg(hd.wcode[i], 16, sn)}</div>
+                <div class="day-snow ${sn <= 0 ? "zero" : ""}">${fmtSnow(sn, false)} <span style="font-size:9.5px; font-weight:500;">${unitStr}</span></div>
                 ${snowBadge((hd.models[hourlyModelKey] || hd.models.consensus)[i],"hour")}
                 <div class="day-temp">${fmtTemp(hd.temp[i])}</div>
                 <div class="day-wind">${fmtWind(hd.wind[i])}</div>
@@ -9931,9 +9925,9 @@
         chartSvg = buildExtended14dSvg(r);
         const rawSeries = r.raw_fcst_14d_cm || r.daily_snow_14d_cm || [];
         const nums = r.daily_snow_14d_cm || [];
-        const sumW1 = Math.round(nums.slice(0, 7).reduce((a, b) => a + b, 0) * 10) / 10;
-        const sumW2 = Math.round(nums.slice(7, 14).reduce((a, b) => a + b, 0) * 10) / 10;
-        const sum14 = Math.round((sumW1 + sumW2) * 10) / 10;
+        const sumW1 = snowTotal(rawSeries.slice(0, 7), 7);
+        const sumW2 = snowTotal(rawSeries.slice(7, 14), 7);
+        const sum14 = snowTotal(rawSeries, 14);
         let peak14 = 0;
         for (let i = 1; i < nums.length; i++) if (nums[i] > nums[peak14]) peak14 = i;
         const peakInfo = dates14[peak14] ? parseDateInfo(dates14[peak14]) : null;
@@ -9966,8 +9960,8 @@
             <div class="day-card ${isPeak ? "is-peak" : ""}" ${!hasV ? 'style="opacity:0.55;"' : ""}>
               ${tagHtml}
               <div class="day-date num">${info.short} ${getDowLabel(info)}</div>
-              <div>${weatherIconSvg(r.all_weather_code[allIdx], 17)}</div>
-              <div class="day-snow ${(!hasV || sn <= 0) ? "zero" : ""}">${hasV ? `${sn > 0 ? fmtSnow(sn, false) : "0"} <span style="font-size:10px; font-weight:500;">${unitStr}</span>` : outOfRangeTxt}</div>
+              <div>${weatherIconSvg(r.all_weather_code[allIdx], 17, rawV)}</div>
+              <div class="day-snow ${(!hasV || sn <= 0) ? "zero" : ""}">${hasV ? `${fmtSnow(sn, false)} <span style="font-size:10px; font-weight:500;">${unitStr}</span>` : outOfRangeTxt}</div>
               ${snowBadge(rawV,"day")}
               <div class="day-temp">${fmtTemp(r.all_tmax_c[allIdx])}/${fmtTemp(r.all_tmin_c[allIdx])}</div>
               <div class="day-wind">${fmtWind(r.all_wind_kmh[allIdx])}</div>
@@ -10576,7 +10570,7 @@
         const isSel = r.id === state.selectedId;
         const dailyArr = getActiveDailySnow(r);
         const readings = dateIndices.map(i=>r.raw_all_17d_cm[i]);
-        const complete = [...activeDaySet].every(i=>Number.isFinite(readings[i]));
+        const complete = Number.isFinite(winVal);
         const peakObj = getWindowPeak(r);
         const steadyTxt = state.lang === "zh" ? "持平" : state.lang === "ja" ? "横ばい" : "steady";
         const gainTxt = r.depth_gain_cm > 0 ? `+${fmtDepth(r.depth_gain_cm, false)} ${unitStr}` : steadyTxt;
@@ -10587,7 +10581,7 @@
 
         return `
           <tr data-resort-id="${r.id}" class="${isSel ? "selected" : ""}">
-            <td class="center"><span class="rank-badge ${rankCls}">${rank}</span></td>
+            <td class="center"><span class="rank-badge ${complete ? rankCls : "rank-other"}">${complete ? rank : "—"}</span></td>
             <td style="min-width:210px;">
               <div class="resort-cell-ja">${getResortTitle(r)} ${heart(r)}</div>
               ${skiBadge(r)}
@@ -10611,7 +10605,7 @@
               const isPastCol = isPastMode;
               const isPeak = cm > 0 && dayIdx === peakObj.idx;
               const ringCls = isPeak ? (isPastCol ? "peak-ring-past" : "peak-ring") : "";
-              const grade = snowGrade(cm,"day");
+              const grade = snowGrade(readings[dayIdx],"day");
               return `
                 <td data-matrix-date="${activeDates[dayIdx]}" class="center" style="padding:5px 3px;">
                   <span data-grade="${grade}" title="${grade ? t("snowGrades")[grade] : ""}" class="snow-cell ${inWin ? "" : "dim"} ${ringCls}" style="background:${chart.mode === "heat" ? snowCellBg(cm, isPastCol) : "transparent"};">
@@ -10919,6 +10913,8 @@
 
       try {
         const chunkSize = 22;
+        const anchor = Date.now();
+        const period = "start_date="+japanDate(-3, anchor)+"&end_date="+japanDate(13, anchor);
         const multiItems = [];
         const detailItems = [];
 
@@ -10928,8 +10924,8 @@
           const lons = chunk.map(r => r.lon).join(",");
           const elevs = chunk.map(r => r.forecast_elev_m).join(",");
 
-          const urlM = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&models=best_match,jma_seamless,ecmwf_ifs025,gfs_seamless&timezone=Asia%2FTokyo&past_days=3&forecast_days=14`;
-          const urlD = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&daily=weather_code,wind_speed_10m_max,precipitation_probability_max&hourly=snow_depth,freezing_level_height&timezone=Asia%2FTokyo&past_days=3&forecast_days=14`;
+          const urlM = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&models=best_match,jma_seamless,ecmwf_ifs025,gfs_seamless&timezone=Asia%2FTokyo&${period}`;
+          const urlD = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&daily=weather_code,wind_speed_10m_max,precipitation_probability_max&hourly=snow_depth,freezing_level_height&timezone=Asia%2FTokyo&${period}`;
 
           const [respM, respD] = await Promise.all([
             fetch(urlM, { mode: "cors" }),
@@ -10946,7 +10942,7 @@
         const newAllDates = multiItems[0].daily.time;
         const nDays = newAllDates.length;
         const pDays = Math.min(3, Math.max(0, nDays - 14));
-        const newMeta = { past_days: pDays, forecast_days: nDays - pDays, all_dates: newAllDates };
+        const newMeta = { nullable_freezing_level: true, past_days: pDays, forecast_days: nDays - pDays, all_dates: newAllDates };
 
         const alignMetno = alignMetnoDates(state.allDates, newAllDates);
         const sameDates = item => item.daily.time.length === nDays &&
@@ -10954,13 +10950,9 @@
         if (!multiItems.every(sameDates) || !detailItems.every(sameDates))
           throw new Error("Forecast batches span different dates");
 
-        const cleanArr = (arr, fb) => Array.from({ length: nDays }, (_, k) => {
-          const v = arr && arr[k] != null ? arr[k] : (fb ? fb[k] : 0);
-          return Math.round((Number(v) || 0) * 10) / 10;
-        });
         const parseOptArr = (arr) => Array.from({ length: nDays }, (_, k) => {
           const v = arr && arr[k] != null ? arr[k] : null;
-          return v === null ? null : Math.round((Number(v) || 0) * 10) / 10;
+          return Number.isFinite(v) ? Math.round(v * 10) / 10 : null;
         });
 
         state.allResorts = state.allResorts.map((r, idx) => {
@@ -10972,7 +10964,7 @@
           const jma = parseOptArr(md.snowfall_sum_jma_seamless);
           const ecmwf = parseOptArr(md.snowfall_sum_ecmwf_ifs025);
           const gfs = parseOptArr(md.snowfall_sum_gfs_seamless);
-          const metno = alignMetno(r.models?.metno);
+          const metno = alignMetno(r.models?.metno).fill(null, 0, pDays);
           const consensus = Array.from({ length: nDays }, (_, k) => {
             const rawVals = k < pDays ? [best[k], jma[k], ecmwf[k], gfs[k]] : [jma[k], ecmwf[k], gfs[k], metno[k]];
             const vals = rawVals.filter(v => v !== null && v !== undefined && Number.isFinite(v));
@@ -10990,17 +10982,17 @@
             const sliceD = hDepth.slice(di * 24, di * 24 + 24).filter(v => v !== null && v !== undefined).map(Number);
             const sliceF = hFlh.slice(di * 24, di * 24 + 24).filter(v => v !== null && v !== undefined).map(Number);
             allDepth.push(sliceD.length ? Math.round(Math.max(...sliceD) * 1000) / 10 : 0);
-            allFlh.push(sliceF.length ? Math.round(sliceF.reduce((a, b) => a + b, 0) / sliceF.length) : 0);
+            allFlh.push(sliceF.length ? Math.round(sliceF.reduce((a, b) => a + b, 0) / sliceF.length) : null);
           }
 
           return hydrateResort([
             r.id, r.name_ja, r.name_en, r.region, r.region_ja, r.pref, r.pref_ja,
             r.lat, r.lon, r.base_m, r.summit_m, r.forecast_elev_m,
             [consensus, jma, ecmwf, gfs, metno], baseDepth, allDepth,
-            cleanArr(md.temperature_2m_max_best_match),
-            cleanArr(md.temperature_2m_min_best_match),
+            parseOptArr(md.temperature_2m_max_best_match),
+            parseOptArr(md.temperature_2m_min_best_match),
             parseOptArr(dd.wind_speed_10m_max),
-            (dd.weather_code || []).map(x => Number(x) || 0),
+            parseOptArr(dd.weather_code),
             (dd.precipitation_probability_max || []).map(x => Number(x) || 0),
             allFlh
           ], newMeta, state.weatherSource);
@@ -11010,6 +11002,7 @@
         state.forecastDays = newMeta.forecast_days;
         state.allDates = newAllDates;
         const nowStr = japanDateTime.format(new Date()) + " JST";
+        markWindyDirty(true);
         state.generatedAt = nowStr;
         state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
 
@@ -11834,8 +11827,8 @@
     }
 
     const japanCalendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" });
-    function japanDate(offset = 0) {
-      return japanCalendar.format(new Date(Date.now() + offset * 86400000));
+    function japanDate(offset = 0, anchor = Date.now()) {
+      return japanCalendar.format(new Date(anchor + offset * 86400000));
     }
 
     function isSingleDay() {
@@ -12629,7 +12622,7 @@
       list.replaceChildren();
       if (panel === "saved") {
         const saved = state.allResorts.filter(r => personal.saved.includes(r.id));
-        saved.sort((a, b) => getWindowSnow(b) - getWindowSnow(a));
+        saved.sort((a, b) => (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1));
         for (const r of saved) list.append(resortLine(r));
         if (!saved.length) list.textContent = t("emptySaved");
         return;

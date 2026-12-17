@@ -123,7 +123,7 @@ const personalDashboard = (() => {
     return `<article class="brief-trip">
       <div class="brief-place">
         ${heading}
-        <h2>${Number.isFinite(r.all_weather_code[i])?weatherIcon({code:r.all_weather_code[i]}):""}<button class="brief-resort" data-visit="${r.id}" data-trip-date="${date}" data-show-prefecture>${getResortTitle(r)} ${arrow}</button></h2>
+        <h2>${weatherIcon({code:r.all_weather_code[i],snow:r.raw_all_17d_cm[i]})}<button class="brief-resort" data-visit="${r.id}" data-trip-date="${date}" data-show-prefecture>${getResortTitle(r)} ${arrow}</button></h2>
         <div class="brief-meta">${getPrefName(r.pref,r.pref_ja)} · ${t("planNow")} ${skiBadge(r)}
           ${rating==null?"":`<span title="${t("scoreLabel")}">${profile()} ${scoreTag(rating)}</span>`}
         </div>

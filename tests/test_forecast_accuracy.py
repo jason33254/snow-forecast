@@ -1,0 +1,61 @@
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import Mock, patch
+from urllib.parse import parse_qs, urlparse
+
+import fetch_snow_data as weather
+
+
+class ForecastAccuracy(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 31, 15, 1, tzinfo=timezone.utc)
+        self.days = weather.forecast_dates_jst(self.now)
+        self.resort = weather.RESORTS[0]
+        self.multi = {"daily": {"time": self.days, "snowfall_sum_best_match": [6]*17,
+                                "snowfall_sum_jma_seamless": [1]*12 + [None]*5}}
+        hours = [f"{day}T{h:02}:00" for day in self.days for h in range(24)]
+        hourly = {k: list(range(len(hours))) for k in
+                  ("snowfall", "snow_depth", "wind_speed_10m", "wind_direction_10m")}
+        hourly.update(time=hours, freezing_level_height=[None]*96 + [0]*312)
+        self.detail = {"daily": {"time": self.days}, "hourly": hourly}
+
+    @patch.object(weather.time, "sleep")
+    def test_all_batches_use_one_jst_window(self, sleep):
+        with patch.object(weather, "open_meteo_json", side_effect=[self.multi, self.detail]*2) as get:
+            weather.fetch_open_meteo_all([self.resort]*2, chunk_size=1, now=self.now)
+            self.assertEqual(get.call_count, 4)
+            for call in get.call_args_list:
+                params = parse_qs(urlparse(call.args[0].full_url).query)
+                self.assertEqual(params["start_date"], ["2026-12-29"])
+                self.assertEqual(params["end_date"], ["2027-01-14"])
+        self.detail["hourly"]["time"].pop(0)
+        with patch.object(weather, "open_meteo_json", side_effect=[self.multi, self.detail]):
+            with self.assertRaisesRegex(ValueError, "hourly timestamps"):
+                weather.fetch_open_meteo_chunk([self.resort], self.days)
+
+    def test_previous_evening_included_without_shifting_hourly_rows(self):
+        data = weather.windy_snapshot([self.resort], [self.detail], self.now)
+        self.assertEqual(data["time"][0], "2026-12-31T16:00")
+        self.assertEqual(data["time"][16], "2027-01-01T08:00")
+        self.assertEqual(data["time"][-1], "2027-01-05T23:00")
+        for row in data["resorts"][self.resort["id"]].values():
+            self.assertEqual(row, list(range(64, 192)))
+
+    def test_snapshot_distinguishes_missing_values_and_real_zero(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.multiple(
+            weather, datetime=Mock(now=lambda tz: self.now.astimezone(tz)), __file__=str(Path(tmp)/"fetch.py"), RESORTS=[self.resort], JMA_PREF_CONFIG={},
+            fetch_open_meteo_all=lambda *a, **kw: ([self.multi], [self.detail]),
+            fetch_metno_all=lambda *a: [[3]*7], sync_embedded_html=lambda *a: False
+        ):
+            (Path(tmp)/"data").mkdir()
+            weather.main()
+            row = json.loads((Path(tmp)/"snow_data.json").read_text())["resorts"][0]
+            self.assertEqual(row["all_freezing_level_m"][3:5], [None, 0])
+            self.assertEqual(row["models"]["metno"][:4], [None, None, None, 3])
+            self.assertEqual(row["models"]["consensus"][3], 2)
+            self.assertEqual(row["totals_7d_by_model"]["jma"], 7)
+            self.assertIsNone(row["totals_14d_by_model"]["jma"])
+            self.assertIsNone(row["total_14d_cm"])

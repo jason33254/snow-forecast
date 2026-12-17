@@ -521,7 +521,12 @@ def open_meteo_json(req):
             time.sleep(delay)
 
 
-def fetch_open_meteo_chunk(chunk):
+def forecast_dates_jst(now):
+    start = now.astimezone(JST).date() - timedelta(days=PAST_DAYS)
+    return [(start + timedelta(days=i)).isoformat() for i in range(PAST_DAYS + FORECAST_DAYS)]
+
+
+def fetch_open_meteo_chunk(chunk, dates):
     """Fetch 4 NWP models (best_match, JMA, ECMWF, GFS) + hourly snow depth in 2 small requests."""
     lats = ",".join(str(r["lat"]) for r in chunk)
     lons = ",".join(str(r["lon"]) for r in chunk)
@@ -535,8 +540,8 @@ def fetch_open_meteo_chunk(chunk):
         "daily": "snowfall_sum,temperature_2m_max,temperature_2m_min",
         "models": "best_match,jma_seamless,ecmwf_ifs025,gfs_seamless",
         "timezone": "Asia/Tokyo",
-        "past_days": str(PAST_DAYS),
-        "forecast_days": str(FORECAST_DAYS),
+        "start_date": dates[0],
+        "end_date": dates[-1],
     }
     url_multi = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_multi)
     req_a = urllib.request.Request(url_multi, headers={"User-Agent": USER_AGENT})
@@ -556,8 +561,8 @@ def fetch_open_meteo_chunk(chunk):
         "daily": "weather_code,wind_speed_10m_max,precipitation_probability_max",
         "hourly": "snow_depth,freezing_level_height,snowfall,wind_speed_10m,wind_direction_10m",
         "timezone": "Asia/Tokyo",
-        "past_days": str(PAST_DAYS),
-        "forecast_days": str(FORECAST_DAYS),
+        "start_date": dates[0],
+        "end_date": dates[-1],
     }
     url_detail = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_detail)
     req_b = urllib.request.Request(url_detail, headers={"User-Agent": USER_AGENT})
@@ -568,17 +573,23 @@ def fetch_open_meteo_chunk(chunk):
     if len(raw_detail) != len(chunk) or any(not isinstance(r, dict) or not isinstance(r.get("daily"), dict) or not isinstance(r.get("hourly"), dict) for r in raw_detail):
         raise ValueError("Incomplete Open-Meteo detail batch; snapshot not updated")
 
+    if any(item["daily"].get("time") != dates for item in raw_multi + raw_detail):
+        raise ValueError("Open-Meteo returned unexpected daily dates")
+    hours = [f"{date}T{hour:02}:00" for date in dates for hour in range(24)]
+    if any(item["hourly"].get("time") != hours for item in raw_detail):
+        raise ValueError("Open-Meteo returned unexpected hourly timestamps")
     return raw_multi, raw_detail
 
 
-def fetch_open_meteo_all(resorts, chunk_size=22):
+def fetch_open_meteo_all(resorts, chunk_size=22, *, now):
+    dates = forecast_dates_jst(now)
     all_multi, all_detail = [], []
     for i in range(0, len(resorts), chunk_size):
         chunk = resorts[i:i + chunk_size]
         if i:
             time.sleep(OPEN_METEO_REQUEST_GAP)
         print(f"    Open-Meteo batch {i // chunk_size + 1}/{(len(resorts) + chunk_size - 1) // chunk_size}", flush=True)
-        m, d = fetch_open_meteo_chunk(chunk)
+        m, d = fetch_open_meteo_chunk(chunk, dates)
         all_multi.extend(m)
         all_detail.extend(d)
     return all_multi, all_detail
@@ -759,6 +770,7 @@ def sync_embedded_html(html_path, payload):
 
     meta_json = json.dumps({
         "generated_at_jst": payload["generated_at_jst"],
+        "nullable_freezing_level": True,
         "past_days": payload["past_days"],
         "forecast_days": payload["forecast_days"],
         "all_dates": payload["all_dates"],
@@ -794,9 +806,9 @@ def sync_embedded_html(html_path, payload):
 
 
 def windy_snapshot(resorts, details, now):
-    """Keep five JST days so a rolling 72-hour window survives a delayed refresh."""
+    """Keep the previous evening and five JST days so a rolling 72-hour window survives a delayed refresh."""
     midnight = now.astimezone(JST).replace(hour=0, minute=0, second=0, microsecond=0)
-    times = [(midnight + timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(120)]
+    times = [(midnight + timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(-8, 120)]
     rows = {}
     for resort, detail in zip(resorts, details, strict=True):
         hourly = detail["hourly"]
@@ -822,11 +834,16 @@ def write_windy_snapshot(base_dir, resorts, details, now):
         f.write(text + "\n")
 
 
+def sum_optional(seq):
+    """Only publish a period total when every day has a reading."""
+    return round(sum(seq), 1) if seq and None not in seq else None
+
+
 def main():
     now_jst = datetime.now(JST)
 
     print(f"1/3 Fetching Open-Meteo 4-model NWP batch for {len(RESORTS)} resorts...")
-    raw_multi, raw_detail = fetch_open_meteo_all(RESORTS)
+    raw_multi, raw_detail = fetch_open_meteo_all(RESORTS, now=now_jst)
     all_dates = raw_multi[0]["daily"]["time"]
     n_days = len(all_dates)
     past_days = min(PAST_DAYS, max(0, n_days - FORECAST_DAYS))
@@ -855,12 +872,8 @@ def main():
         ecmwf_snow = parse_optional_series(md.get("snowfall_sum_ecmwf_ifs025"), n_days)
         gfs_snow = parse_optional_series(md.get("snowfall_sum_gfs_seamless"), n_days)
 
-        # MET Norway is forecast-only; prepend past 72h best_match only if MET Norway succeeded,
-        # otherwise keep None so unavailable sources are NEVER counted as 0 in consensus.
-        if metno_7d is not None and any(v is not None for v in metno_7d):
-            metno_snow = best_snow[:past_days] + metno_7d
-        else:
-            metno_snow = [None] * n_days
+        # Do not report Best Match history as MET Norway observations.
+        metno_snow = [None] * past_days + parse_optional_series(metno_7d, n_days - past_days)
 
         # Multi-source Consensus: average ONLY across models that actually reported data
         consensus_snow = []
@@ -875,7 +888,7 @@ def main():
         all_tmax = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_max_best_match", [None] * n_days)]
         all_tmin = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_min_best_match", [None] * n_days)]
         all_wind = [round(float(x), 1) if x is not None else None for x in dd.get("wind_speed_10m_max", [None] * n_days)]
-        all_wcode = [int(x) if x is not None else 0 for x in dd.get("weather_code", [0] * n_days)]
+        all_wcode = [int(x) if x is not None else None for x in dd.get("weather_code", [None] * n_days)]
         all_precip = [int(x) if x is not None else 0 for x in dd.get("precipitation_probability_max", [0] * n_days)]
 
         hourly_depth = dh.get("snow_depth", [])
@@ -895,11 +908,7 @@ def main():
             slice_d = [float(x) for x in hourly_depth[s:e] if x is not None]
             slice_f = [float(x) for x in hourly_flh[s:e] if x is not None]
             all_depth_cm.append(round(max(slice_d) * 100.0, 1) if slice_d else 0.0)
-            all_flh_m.append(round(sum(slice_f) / len(slice_f)) if slice_f else 0)
-
-        def sum_optional(seq):
-            valid = [v for v in seq if v is not None]
-            return round(sum(valid), 1) if valid else None
+            all_flh_m.append(round(sum(slice_f) / len(slice_f)) if slice_f else None)
 
         fcst_7_end = min(n_days, past_days + 7)
         past_snow = consensus_snow[:past_days]
@@ -934,9 +943,9 @@ def main():
             },
             "totals_7d_by_model": totals_by_model,
             "totals_14d_by_model": totals_14d_by_model,
-            "past_72h_cm": sum_optional(past_snow) or 0.0,
-            "total_7d_cm": totals_by_model["consensus"] or 0.0,
-            "total_14d_cm": totals_14d_by_model["consensus"] or 0.0,
+            "past_72h_cm": sum_optional(past_snow),
+            "total_7d_cm": totals_by_model["consensus"],
+            "total_14d_cm": totals_14d_by_model["consensus"],
             "base_depth_cm": base_depth_cm,
             "all_daily_depth_cm": all_depth_cm,
             "depth_7d_max_cm": depth_7d_max,
@@ -982,7 +991,7 @@ def main():
 
     print(f"Done! {len(results)} resorts across {len(jma_bulletins)} prefectures | Synced index.html: {synced}")
     fmt_v = lambda v: f"{v:5.1f}" if v is not None else "  N/A"
-    top = sorted(results, key=lambda r: r["total_7d_cm"], reverse=True)[:10]
+    top = sorted(results, key=lambda r: r["total_7d_cm"] if r["total_7d_cm"] is not None else -1, reverse=True)[:10]
     for i, r in enumerate(top, 1):
         t = r["totals_7d_by_model"]
         print(
