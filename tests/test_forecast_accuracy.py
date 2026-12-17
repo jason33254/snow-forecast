@@ -59,3 +59,23 @@ class ForecastAccuracy(unittest.TestCase):
             self.assertEqual(row["totals_7d_by_model"]["jma"], 7)
             self.assertIsNone(row["totals_14d_by_model"]["jma"])
             self.assertIsNone(row["total_14d_cm"])
+
+    def test_met_splits_new_year_by_jst_and_interpolates_temperature(self):
+        def sample(stamp, temp, mm=None):
+            data = {"instant": {"details": {"air_temperature": temp}}}
+            if mm is not None:
+                data["next_6_hours"] = {"details": {"precipitation_amount": mm}}
+            return {"time": stamp, "data": data}
+
+        # 21:00 to 03:00 JST, warming from -6 to +6 C. Only the first
+        # three hourly midpoints (-5, -3, -1 C) produce snow.
+        series = [sample("2026-12-31T12:00:00Z", -6, 12),
+                  sample("2026-12-31T18:00:00Z", 6)]
+        dates = ["2026-12-31", "2027-01-01", "2027-01-02"]
+        def totals():
+            return weather.parse_metno_daily({"properties": {"timeseries": series}}, dates)
+        self.assertEqual(totals(), [5.9, 0, None])
+        series.pop()
+        self.assertEqual(totals(), [7.5, 7.5, None])
+        series[0]["data"]["next_6_hours"]["details"]["precipitation_amount"] = None
+        self.assertEqual(totals(), [None, None, None])

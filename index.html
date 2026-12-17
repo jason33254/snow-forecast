@@ -4912,6 +4912,7 @@
         daily_depth_cm: fcstDepth,
         all_daily_depth_cm: allDepth,
         depth_7d_max_cm: maxDepth,
+        depth_14d_max_cm: Math.max(maxDepth,...allDepth.slice(pDays+7,pDays+14).filter(Number.isFinite)),
         depth_gain_cm: Math.round((maxDepth - baseDepth) * 10) / 10,
         tmax_c: allTmax.slice(pDays, fcst7End),
         tmin_c: allTmin.slice(pDays, fcst7End),
@@ -5811,6 +5812,12 @@
 
     function t(key) {
       const dict = I18N[state.lang] || I18N.en;
+      if(key==="baseToPeak" && state.timeframe==="forecast14")
+        return wording("目前積雪 → 14 天內最深","Base → 14d Peak","現在→14日間最大積雪");
+      if(key==="elevation" && state.unit==="imperial"){
+        const copy=dict.elevation;
+        return {...copy, freezing:copy.freezing.replace("0℃","32°F"),note:copy.note.replace(/0(?:°C|℃)/g,"32°F")};
+      }
       return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
     }
 
@@ -6056,11 +6063,18 @@
       if (!Number.isFinite(cm)) return "—";
       if (state.unit === "imperial") {
         const inches = cm / 2.54;
-        const txt = inches.toFixed(1);
+        const txt = cm === 0 ? "0" : inches.toFixed(1);
         return showUnit ? `${txt} in` : txt;
       }
       const txt = cm === 0 ? "0" : cm.toFixed(1);
       return showUnit ? `${txt} cm` : txt;
+    }
+
+    function windowDepth(r) {
+      return state.timeframe==="forecast14" ? r.depth_14d_max_cm ?? r.depth_7d_max_cm : r.depth_7d_max_cm;
+    }
+    function windowGain(r) {
+      return Math.round((windowDepth(r)-r.base_depth_cm)*10)/10;
     }
 
     function fmtDepth(cm, showUnit = true) {
@@ -6075,7 +6089,14 @@
     function fmtTemp(c) {
       if (c === null || c === undefined) return "—";
       if (state.unit === "imperial") return `${Math.round(c * 9 / 5 + 32)}°F`;
-      return `${c > 0 ? "+" : ""}${Math.round(c)}°C`;
+      return `${Math.round(c) > 0 ? "+" : ""}${Math.round(c)}°C`;
+    }
+
+    function windChillLabel(c, kmh) {
+      if (!Number.isFinite(c) || !Number.isFinite(kmh) || c>10 || kmh<4.8) return "";
+      const v=kmh**0.16;
+      const chill=13.12+0.6215*c-11.37*v+0.3965*c*v;
+      return wording("風寒指數","Wind chill","風冷指数")+" "+fmtTemp(chill);
     }
 
     function fmtElev(m) {
@@ -6155,7 +6176,7 @@
         return { label: state.lang === "zh" ? "乾燥少雪" : state.lang === "ja" ? "降雪少" : "Dry Spell", cls: "quality-muted" };
       }
       if (![tMax, tMin, flh].every(Number.isFinite)) return unknown;
-      if (tMax <= -3 && flh <= resort.forecast_elev_m) {
+      if (tMax <= -5 && flh <= resort.forecast_elev_m) {
         return { label: state.lang === "zh" ? "極品乾粉雪 · Japow" : state.lang === "ja" ? "極上乾雪 · Japow" : "Japow Dry Powder", cls: "quality-primary" };
       }
       if (tMax <= 0.5 || (tMin <= -2 && flh <= resort.forecast_elev_m + 200)) {
@@ -6182,13 +6203,13 @@
     }
 
     function snowLimit(cm) {
-      return state.unit === "metric" ? cm+" cm" : (cm/2.54).toFixed(2)+" in";
+      return state.unit === "metric" ? cm+" cm" : fmtSnow(cm,false)+" in";
     }
 
     function snowRange(grade, period) {
       const bands = SNOW_BANDS[period];
       if (grade === 0) return "0";
-      const limit = cm => state.unit === "metric" ? cm : (cm/2.54).toFixed(2);
+      const limit = cm => state.unit === "metric" ? cm : fmtSnow(cm,false);
       if (grade === 1) {
         const end = limit(bands[0]);
         return state.lang === "zh" ? "大於 0 至不足 "+end : state.lang === "ja" ? "0超〜"+end+"未満" : ">0 to <"+end;
@@ -6257,7 +6278,7 @@
       list.sort((a, b) => {
         if (state.sortBy === "active_window") {
           const diff = (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1);
-          return diff !== 0 ? diff : b.depth_7d_max_cm - a.depth_7d_max_cm;
+          return diff !== 0 ? diff : windowDepth(b) - windowDepth(a);
         }
         if (state.sortBy === "forecast_7d") {
           const diff = (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
@@ -6272,11 +6293,11 @@
           return diff !== 0 ? diff : (getWindowSnow(b) ?? -1) - (getWindowSnow(a) ?? -1);
         }
         if (state.sortBy === "snowpack") {
-          const diff = b.depth_7d_max_cm - a.depth_7d_max_cm;
+          const diff = windowDepth(b) - windowDepth(a);
           return diff !== 0 ? diff : (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
         }
         if (state.sortBy === "depth_gain") {
-          const diff = b.depth_gain_cm - a.depth_gain_cm;
+          const diff = windowGain(b) - windowGain(a);
           return diff !== 0 ? diff : (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1);
         }
         return 0;
@@ -6640,7 +6661,8 @@
       const topActive = byActive[0] || state.resorts[0];
       const byPast = [...pool].sort((a, b) => (b.past_72h_cm ?? -1) - (a.past_72h_cm ?? -1))[0] || state.resorts[0];
       const byFcst = [...pool].sort((a, b) => (b.total_7d_cm ?? -1) - (a.total_7d_cm ?? -1))[0] || state.resorts[0];
-      const byDepth = [...pool].sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm)[0] || state.resorts[0];
+      const depthMetric = state.timeframe==="past72" ? r=>r.base_depth_cm : windowDepth;
+      const byDepth = [...pool].sort((a, b) => depthMetric(b) - depthMetric(a))[0] || state.resorts[0];
       const readings = pool.map(r => getWindowSnow(r)).filter(Number.isFinite);
       const activeCount = readings.filter(v => v >= 3).length;
       const coverage = readings.length ? `${activeCount}/${readings.length} ≥${fmtSnow(3)}` : t("animNoData");
@@ -6651,7 +6673,7 @@
         cards = [
           { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
           { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
-          { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${getResortTitle(byDepth)} (${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
+          { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${getResortTitle(byDepth)} (${fmtDepth(windowDepth(byDepth))})`, id: byDepth.id, dot: "var(--success)" },
           { label: t("freshSnow72").replace(/3 ?cm/,fmtSnow(3)), value: readings.length ? `${activeCount} / ${readings.length}` : "—", sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
         ];
       } else if (state.timeframe === "forecast14") {
@@ -6662,7 +6684,7 @@
           { label: `${t("top14d")} · ${scopeLabel}`, value: fmtSnow(by14.total_14d_cm), sub: `${getResortTitle(by14)} · ${getResortSubName(by14)}`, id: by14.id, dot: "var(--accent)" },
           { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--combined)" },
           { label: t("biggestDump"), value: fmtSnow(topPeak14.peak_14d_cm), sub: `${getResortTitle(topPeak14)} (${pk14Info.short} ${getDowLabel(pk14Info)})`, id: topPeak14.id, dot: "var(--peak)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
+          { label: t("deepestBase"), value: fmtDepth(windowDepth(byDepth)), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
         ];
       } else {
         const topPeak = [...pool].sort((a, b) => b.peak_day_cm - a.peak_day_cm)[0] || state.resorts[0];
@@ -6671,7 +6693,7 @@
           { label: `${t("top7d")} · ${scopeLabel}`, value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
           { label: t("topPast72"), value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
           { label: t("biggestDump"), value: fmtSnow(topPeak.peak_day_cm), sub: `${getResortTitle(topPeak)} (${pkInfo.short} ${getDowLabel(pkInfo)})`, id: topPeak.id, dot: "var(--peak)" },
-          { label: t("deepestBase"), value: fmtDepth(byDepth.depth_7d_max_cm), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
+          { label: t("deepestBase"), value: fmtDepth(windowDepth(byDepth)), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
         ];
       }
 
@@ -8665,7 +8687,7 @@
           }
           const dw = getMapResortNum(b) - getMapResortNum(a);
           if (dw !== 0) return dw;
-          const dd = (b.depth_7d_max_cm || 0) - (a.depth_7d_max_cm || 0);
+          const dd = (windowDepth(b) || 0) - (windowDepth(a) || 0);
           if (dd !== 0) return dd;
           return getTrayVert(b) - getTrayVert(a);
         });
@@ -9070,7 +9092,7 @@
         }
         const dw = getMapResortNum(b) - getMapResortNum(a);
         if (dw !== 0) return dw;
-        const dd = (b.depth_7d_max_cm || 0) - (a.depth_7d_max_cm || 0);
+        const dd = (windowDepth(b) || 0) - (windowDepth(a) || 0);
         if (dd !== 0) return dd;
         return getResortVert(b) - getResortVert(a);
       });
@@ -9333,7 +9355,7 @@
             </div>
             <div class="tt-row">
               <span class="tt-row-label">${t("snowpackDepth")}:</span>
-              <span class="tt-row-val">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
+              <span class="tt-row-val">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r))}</span>
             </div>
             <div class="tt-cta">${pinCta}</div>
           `;
@@ -9710,6 +9732,16 @@
       `;
     }
 
+    function forecastZones(r,n) {
+      // The last available regional-model day can change on refresh.
+      let split=0;
+      for(let i=0;i<n;i++){
+        if(["jma","metno"].some(k=>Number.isFinite(r.models?.[k]?.[state.pastDays+i])))split=i+1;
+      }
+      const span=(a,b)=>wording(`第 ${a}–${b} 天`,`Days ${a}–${b}`,`${a}〜${b}日目`);
+      return {split,first:split?span(1,split):"",last:split<n?span(split+1,n):""};
+    }
+
     function buildExtended14dSvg(r) {
       const w = 460, h = 205;
       const padL = 36, padR = 14, padT = 26, padB = 34;
@@ -9740,11 +9772,9 @@
       const yPos = v => padT + plotH - (v / maxVal) * plotH;
       const barW = Math.max(8, Math.floor(stepW * 0.56));
 
-      const splitIdx = Math.min(9, n);
+      const {split:splitIdx,first:zone1Lbl,last:zone2Lbl}=forecastZones(r,n);
       const splitX = padL + splitIdx * stepW;
-      const zone1Lbl = state.lang === "zh" ? "第 1–9 天（4 個模型）" : state.lang === "ja" ? "1〜9日目 (4モデル)" : "DAYS 1–9 (4 MODELS)";
-      const zone2Lbl = state.lang === "zh" ? "第 10–14 天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日目 (ECMWF+GFS)" : "DAYS 10–14 (ECMWF+GFS)";
-      const zoneBg = splitIdx < n ? `
+      const zoneBg = splitIdx && splitIdx < n ? `
         <rect x="${splitX.toFixed(1)}" y="${padT}" width="${(w - padR - splitX).toFixed(1)}" height="${plotH}" fill="var(--combined)" opacity="0.06" rx="4" />
         <line x1="${splitX.toFixed(1)}" y1="${padT - 4}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65" />
         <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9" font-weight="700" fill="var(--accent)" text-anchor="middle">${zone1Lbl}</text>
@@ -9866,7 +9896,7 @@
         const dayCards = dates10.map((d, i) => {
           const info = parseDateInfo(d);
           const isPast = i < pDays;
-          const isToday = i === pDays;
+          const isToday = d === japanDate();
           const snow = r.raw_all_17d_cm[i];
           const isPeak = !isPast && snow > 0 && (i - pDays) === r.peak_day_idx;
           const fcstTagTxt = fmtDayNumTag((i - pDays) + 1);
@@ -9959,6 +9989,7 @@
                 ${snowBadge((hd.models[hourlyModelKey] || hd.models.consensus)[i],"hour")}
                 <div class="day-temp">${fmtTemp(hd.temp[i])}</div>
                 <div class="day-wind">${fmtWind(hd.wind[i])}</div>
+                <div class="day-wind">${windChillLabel(hd.temp[i],hd.wind[i])}</div>
               </div>
             `);
           }
@@ -9983,14 +10014,11 @@
           `;
         }
       } else if (activeChartMode === "extended14") {
-        const d19Lbl = state.lang === "zh" ? "第 1–9 天" : state.lang === "ja" ? "1〜9日" : "Days 1–9";
-        const d1014Lbl = state.lang === "zh" ? "第 10–14 天 (ECMWF+GFS)" : state.lang === "ja" ? "10〜14日 (ECMWF+GFS)" : "Days 10–14 (ECMWF+GFS)";
-        chartLegendHtml = `
-          <span class="legend-item"><span class="legend-bar" style="background:var(--accent);"></span>${d19Lbl}</span>
-          <span class="legend-item"><span class="legend-bar" style="background:var(--combined);"></span>${d1014Lbl}</span>
-        `;
-
         const dates14 = getForecast14Dates();
+        const zones=forecastZones(r,dates14.length);
+        chartLegendHtml = [zones.first,zones.last].map((label,i)=>label ?
+          `<span class="legend-item"><span class="legend-bar" style="background:var(--${i?"combined":"accent"});"></span>${label}</span>` : "").join("");
+
         chartSvg = buildExtended14dSvg(r);
         const rawSeries = r.raw_fcst_14d_cm || r.daily_snow_14d_cm || [];
         const nums = r.daily_snow_14d_cm || [];
@@ -10022,9 +10050,9 @@
           const sn = hasV ? Number(rawV) : 0;
           const isPeak = hasV && sn > 0 && i === peak14;
           const allIdx = pDays + i;
-          const tagHtml = i === 0
+          const tagHtml = d === japanDate()
             ? `<span class="day-tag today">${todayTag}</span>`
-            : `<span class="day-tag fcst"${i >= 9 ? ' style="color:var(--combined);"' : ""}>${fmtDayNumTag(i + 1)}</span>`;
+            : `<span class="day-tag fcst"${i >= zones.split ? ' style="color:var(--combined);"' : ""}>${fmtDayNumTag(i + 1)}</span>`;
           return `
             <div class="day-card ${isPeak ? "is-peak" : ""}" ${!hasV ? 'style="opacity:0.55;"' : ""}>
               ${tagHtml}
@@ -10038,11 +10066,7 @@
           `;
         }).join("");
 
-        const extTitle = state.lang === "zh"
-          ? "未來 14 天每日預報（第 10–14 天為 ECMWF + GFS）"
-          : state.lang === "ja"
-          ? "今後14日間の日別予報（10〜14日目は ECMWF + GFS）"
-          : "14-Day Forecast (Days 10–14: ECMWF + GFS)";
+        const extTitle = wording("未來 14 天每日預報","14-Day Forecast","今後14日間の日別予報");
         stripSectionHtml = `
           <div>
             <div class="day-strip-head">
@@ -10166,7 +10190,7 @@
             </div>
             <div class="mini-metric">
               <div class="mini-label">${t("baseToPeak")}</div>
-              <div class="mini-val">${fmtDepth(r.base_depth_cm, false)}→${fmtDepth(r.depth_7d_max_cm)}</div>
+              <div class="mini-val">${fmtDepth(r.base_depth_cm, false)}→${fmtDepth(windowDepth(r))}</div>
             </div>
             <div class="mini-metric">
               <div class="mini-label">${t("modelElev")}</div>
@@ -10642,7 +10666,7 @@
         const complete = Number.isFinite(winVal);
         const peakObj = getWindowPeak(r);
         const steadyTxt = state.lang === "zh" ? "持平" : state.lang === "ja" ? "横ばい" : "steady";
-        const gainTxt = r.depth_gain_cm > 0 ? `+${fmtDepth(r.depth_gain_cm, false)} ${unitStr}` : steadyTxt;
+        const gainTxt = windowGain(r) > 0 ? `+${fmtDepth(windowGain(r), false)} ${unitStr}` : steadyTxt;
 
         const compHtml = isPastMode
           ? `<span class="comp-pill forecast">${fmtSnow(r.total_7d_cm)}</span>`
@@ -10685,8 +10709,8 @@
               `;
             }).join("")}
             <td class="right num" style="padding-right:14px; white-space:nowrap;">
-              <div style="font-weight:700; color:var(--text);">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm, false)}</div>
-              <div style="font-size:11px; color:${r.depth_gain_cm > 0 ? "var(--success)" : "var(--text-muted)"};">${gainTxt}</div>
+              <div style="font-weight:700; color:var(--text);">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r), false)}</div>
+              <div style="font-size:11px; color:${windowGain(r) > 0 ? "var(--success)" : "var(--text-muted)"};">${gainTxt}</div>
             </td>
           </tr>
         `;
@@ -11420,7 +11444,7 @@
             <span class="trail-stat-pill">${elevLbl} ${vertDrop == null ? "—" : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})`}</span>
             <span class="trail-stat-pill" id="trail-snow" style="color:var(--accent);"></span>
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
-            <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(r.depth_7d_max_cm)}</span>
+            <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r))}</span>
           </div>
           <span class="num" style="font-size:11px; color:var(--text-muted);">${r.lat.toFixed(3)}°N, ${r.lon.toFixed(3)}°E</span>
         `;
@@ -11481,7 +11505,7 @@
             <div style="font-family:var(--font-mono); font-size:11.5px;">
               ${src7dLbl}: <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
               ${t("tfPast72")}: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
-              ${t("snowpackDepth")}: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(item.depth_7d_max_cm)}</strong>
+              ${t("snowpackDepth")}: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(windowDepth(item))}</strong>
             </div>
             ${popupGmLink}
           </div>

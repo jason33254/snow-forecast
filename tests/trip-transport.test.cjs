@@ -250,3 +250,11 @@ test("swaps move preferences by visit id and drop obsolete route selections",()=
   assert.deepEqual(remap({[ka]:opt},before,after),{[kb]:opt});
   assert.deepEqual(remap(records,before,[]),{});
 });
+
+test("Iroha terminus preserves the guest shuttle ID and United A/B offsets",()=>{
+  const [out,back]=lookup("niseko_hanazono","",date,11)[4];
+  assert.deepEqual(out[0],["08:00","09:13"]);
+  assert.deepEqual(back.at(-1),["20:00","21:13"]);
+  assert.deepEqual(lookup("niseko_annupuri","",date,11)[4][0][0],["08:00","08:04"]);
+  assert.match(lookup("niseko_annupuri","",date,10)[2],/甘露/);
+});

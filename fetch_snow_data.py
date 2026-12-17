@@ -2,7 +2,7 @@
 """Multi-source Japan ski resort snow data pipeline.
 
 Fetches elevation-adjusted past 72h (past_days=3) + 14-day snow forecasts
-for 281 ski resorts across 22 Japanese prefectures from 3 independent weather providers:
+for the Japanese ski resorts listed in RESORTS from 3 independent weather providers:
 
   1. Open-Meteo Multi-Model NWP API (4 models):
      - JMA MSM/GSM (Japan Meteorological Agency: jma_seamless)
@@ -603,7 +603,14 @@ def parse_metno_daily(data, forecast_dates):
     covered_days = set()
     covered_until = None
 
-    for step in data.get("properties", {}).get("timeseries", []):
+    series = data.get("properties", {}).get("timeseries", [])
+    temperatures = {
+        datetime.fromisoformat(step["time"].replace("Z", "+00:00")):
+            step["data"]["instant"]["details"]["air_temperature"]
+        for step in series
+        if step.get("data", {}).get("instant", {}).get("details", {}).get("air_temperature") is not None
+    }
+    for step in series:
         t_utc = datetime.fromisoformat(step["time"].replace("Z", "+00:00"))
         if covered_until is not None and t_utc < covered_until:
             continue
@@ -613,37 +620,31 @@ def parse_metno_daily(data, forecast_dates):
         n1 = dblock.get("next_1_hours")
         n6 = dblock.get("next_6_hours")
 
-        if n1 and "details" in n1 and "precipitation_amount" in n1["details"]:
+        if n1 and "details" in n1 and n1["details"].get("precipitation_amount") is not None:
             precip = float(n1["details"].get("precipitation_amount") or 0.0)
             dur = timedelta(hours=1)
-        elif n6 and "details" in n6 and "precipitation_amount" in n6["details"]:
+        elif n6 and "details" in n6 and n6["details"].get("precipitation_amount") is not None:
             precip = float(n6["details"].get("precipitation_amount") or 0.0)
             dur = timedelta(hours=6)
         else:
             continue
 
         covered_until = t_utc + dur
-        mid_jst = (t_utc + dur / 2).astimezone(JST).strftime("%Y-%m-%d")
-        if temp is not None and mid_jst in daily_cm:
-            covered_days.add(mid_jst)
-
-        if precip <= 0 or temp is None:
+        if temp is None:
             continue
-
-        # Temperature-dependent snow-to-liquid ratio (cm of snow per mm SWE)
-        if temp <= -6.0:
-            slr = 1.25
-        elif temp <= -2.0:
-            slr = 1.05
-        elif temp <= 0.0:
-            slr = 0.85
-        elif temp <= 0.8:
-            slr = 0.35
-        else:
-            slr = 0.0
-
-        if slr > 0 and mid_jst in daily_cm:
-            daily_cm[mid_jst] += precip * slr
+        # MET gives a block total. Spread it uniformly, estimating temperature
+        # at each hourly midpoint when a six-hour endpoint is available.
+        hours = int(dur.total_seconds() // 3600)
+        end_temp = temperatures.get(covered_until, temp) if hours > 1 else temp
+        for hour in range(hours):
+            mid = t_utc + timedelta(hours=hour, minutes=30)
+            day = mid.astimezone(JST).date().isoformat()
+            if day not in daily_cm:
+                continue
+            covered_days.add(day)
+            c = temp + (end_temp - temp) * (hour + 0.5) / hours
+            slr = 1.25 if c <= -6 else 1.05 if c <= -2 else 0.85 if c <= 0 else 0.35 if c <= 0.8 else 0
+            daily_cm[day] += max(0, precip) / hours * slr
 
     return [round(daily_cm[d], 1) if d in covered_days else None for d in forecast_dates]
 

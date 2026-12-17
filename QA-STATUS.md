@@ -1,0 +1,85 @@
+# Snow Forecast QA review
+
+This checklist tracks the 52 issues in the supplied master list. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
+
+## Reproduction
+
+Install dependencies with the same npm ci commands as the Pages workflow. Run the following from the repository root.
+
+```sh
+node --test tests/*.test.cjs server/push/worker.test.mjs
+python3 -m unittest discover -s tests
+python3 tools/build_dashboard.py _site
+```
+
+The optional browser suite needs Playwright with installed browsers and Leaflet 1.9.4 resolvable by Node. Set LEAFLET_DIST to a local Leaflet dist directory or CHROMIUM_PATH to a custom Chromium executable if necessary.
+
+```sh
+node tests/browser-smoke.cjs chromium _site
+node tests/browser-smoke.cjs firefox _site
+node tests/browser-smoke.cjs webkit _site
+```
+
+## Issue checklist
+
+| ID | Finding and verification |
+|---|---|
+| QA-001 | Transport and bus reminder tests cover separate morning and evening stays, including checkout without a new hotel. |
+| QA-002 | Live refresh test matches MET Norway by calendar date across midnight. |
+| QA-003 | Pages workflow runs Node, Worker and Python tests before upload. Deploy depends on the build job. |
+| QA-004 | Kanronomori regression test keeps the later departure for equal arrival times and skips departed transfers. |
+| QA-005 | Transport test retains outbound details after advancing the return. |
+| QA-006 | Snapshot and live refresh tests distinguish missing freezing levels from zero. |
+| QA-007 | Forecast tests exercise incomplete model windows, including unavailable totals and genuine zero. |
+| QA-008 | Python and leaderboard tests cover the previous 16:00 JST start. Checked the stored hourly series begins on the preceding evening. |
+| QA-009 | Hour-ending intervals, fractional totals and cache expiry tested. Hourly consensus note identifies three models. |
+| QA-010 | Source switching and refresh invalidate Windy. Hourly tray identifies Best Match. |
+| QA-011 | Weather icon tests cover precipitation and hazardous WMO codes. |
+| QA-012 | JST batch window, historical MET gaps and nullable temperatures covered by Python and live refresh tests. |
+| QA-013 | Clock skew, 365-day horizon, 150-event cap, localized labels and calendar escaping tested. Physical push delivery remains a device check. |
+| QA-014 | Maps parser tests cover country domains and mobile share text. |
+| QA-015 | Browser smoke checks overview overflow down to 320 px. Region controls allow wrapping. |
+| QA-016 | Inspected responsive form sizing. Browser smoke covers planner overflow at 768 and 1366 px. |
+| QA-017 | Inspected viewport fit, safe-area padding and 16 px coarse input styles. Native iOS zoom still requires device confirmation. |
+| QA-018 | Preferences tests check corrupt records are backed up before recovery and saving still works. |
+| QA-019 | Cache tests cover mesh and sheet reuse, retry and eviction. Reviewed reusable rendering buffers. No production heap benchmark claimed. |
+| QA-020 | Ranking tests use complete windows consistent with Matrix. Elevation explanation explicitly limits terrain interpretation. |
+| QA-021 | Reviewed persisted unit and model preferences and restore path. |
+| QA-022 | Checked 44 px Leaflet controls and coarse touch rules including landscape. Dense grid cells are exempt to avoid overflow. |
+| QA-023 | Reviewed footer, live refresh and language fallback. Browser suite exercises all three locales. |
+| QA-024 | Tested rounding before temperature signs. Mountain thresholds now show 19 and 31 mph. Elevation and ski notes convert temperatures. |
+| QA-025 | Browser suite checks different light and dark Leaflet colors. Reviewed themed alerts and popup styles. |
+| QA-026 | Reviewed active-view rendering and observer cleanup in the dashboard. |
+| QA-027 | Walking links use numeric coordinates. Iroha uses an approximate hotel location. |
+| QA-028 | Preferences and reminder tests cover malformed data, date swaps, stale routes and offline reminder migration. |
+| QA-029 | Tests distinguish revoked or missing subscriptions from transient failures. |
+| QA-030 | Reviewed standalone detection and cancellable request timeouts. Real iOS notification permissions remain a device check. |
+| QA-031 | Reviewed journey overlap guard, deduplication and trip overview scope. Verified conflict warning in the planner. |
+| QA-032 | OCR candidate filter and streamed Maps request tests pass. The independent Cloudflare Maps Worker requires a separate release. |
+| QA-033 | Reviewed forecast date guards. Verified reminder details stay expanded during transit time edits. |
+| QA-034 | New Year fixture checks hourly interpolation, proportional splitting at JST midnight and missing data. Chart zones follow available JMA and MET days. |
+| QA-035 | Trip cards use the same consensus as scoring. Missing snow stays unavailable. |
+| QA-036 | Both powder thresholds use −5 °C. Display clamps below-sea-level freezing heights. Tests restrict valley fallback to an available model surface vector and UI identifies it. |
+| QA-037 | Build tests cover deferred and minified assets. Reviewed Safari CSS and Pages staging exclusions. |
+| QA-038 | Zero and threshold formatting tested for imperial units. |
+| QA-039 | Browser checks cover unit aria-pressed and Matrix placeholder width. |
+| QA-040 | Inspected transport-neutral location confirmation text. |
+| QA-041 | Lodging tests cover adjacent independent ski days and the night before the first ski day. |
+| QA-042 | United A and B offsets and guest shuttle ID tested against the 2026/27 timetable amended November 28. Return lookup guards empty trips. |
+| QA-043 | Reviewed reminder refresh on locale switch and missing-resort guard in updateHearts. |
+| QA-044 | Browser test checks 14-day depth against each resort. Unit tests cover window changes and wind chill. Both daily strips compare against the JST date. |
+| QA-045 | Pipeline description references the resort list directly to prevent stale counts. |
+| QA-046 | Bus reminder tests cover fixed stops on check-in and hotel change days. |
+| QA-047 | Forecast tests check cumulative scaling within available model days. |
+| QA-048 | Trail tests verify language precedence, unidentified names and route codes. |
+| QA-049 | Reviewed Japanese refresh, retry strings and localized Niseko stops. |
+| QA-050 | Blocked tiles and rejected clipboard writes trigger visible fallbacks in browser tests. |
+| QA-051 | Reviewed separate mobile navigation row and scrolling app container. Checked narrow layouts in browser tests. |
+| QA-052 | Browser tests measure calendar and planner overflow. Reviewed grid exceptions for calendar, timeline and mountain buttons. |
+
+## Operational checks
+
+- The updated MET calculation runs on the next data refresh. Existing forecast snapshots retain their original values.
+- Browser engines cannot establish delivery to a real phone. Check an installed iOS home-screen app with permission granted and verify a test notification opens its intended day.
+- The Maps resolver and reminder Worker are separate deployments from Pages. Test the deployed resolver with a shared Maps place link after updating it.
+- Iroha uses the [hotel's published pin](https://goo.gl/maps/ud1ho) for proximity. Confirm the boarding point on site and consult the [official winter timetable](https://www.niseko.ne.jp/en/niseko/getting-to-niseko3/#shuttle). Scheduled times do not account for delays.

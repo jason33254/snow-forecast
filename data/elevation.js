@@ -61,7 +61,7 @@ function parseElevationForecast(rows, heights, dates, windData) {
     const peak=peaks[peakLevel];
     values.forEach((v,k)=>{
       const wind=peak?.values[k];
-      if(wind)Object.assign(v,windVector(wind.speed,wind.bearing));
+      if(wind)Object.assign(v,windVector(wind.speed,wind.bearing),{surfaceFallback:wind.surfaceFallback});
       if(peaks[k])v.maximum={...peaks[k].values[k],time:peaks[k].date.slice(11)};
     });
     return {date, values, split, peakLevel, windTime:peak?.date.slice(11), hours:frames, freezing: freezing.length === 24
@@ -144,12 +144,12 @@ function elevationPanel(r, part="both") {
   const header = order.map(i => `<th scope="col">${copy.levels[i]}<small>${fmtElev(heights[i])}</small></th>`).join("");
   const rows = entry.days.map(({date, values, freezing, split}) => {
     const info = parseDateInfo(date);
-    const range = freezing ? [...new Set(freezing.map(m => Math.round(imperial ? m*3.28084 : m)))]
-      .map(m => m.toLocaleString()).join("–") + (imperial ? " ft" : " m") : "—";
+    const range = freezing ? [...new Set(freezing.map(m => Math.max(0,Math.round(imperial ? m*3.28084 : m))))]
+      .map(m => m===0 && freezing[0]<0 ? "≤0" : m.toLocaleString()).join("–") + (imperial ? " ft" : " m") : "—";
     const cells = order.map(i => {
       const v = values[i];
       const peak=v.maximum, alert=windAlert(peak?.speed);
-      const peakText=peak ? windText(peak)+'<small>'+windAlertText(alert)+' '+peak.time+'</small>' : '—';
+      const peakText=peak ? windText(peak)+(peak.surfaceFallback?' <small>'+wording('近地風估算','Surface estimate','地上風推定')+'</small>':'')+'<small>'+windAlertText(alert)+' '+peak.time+'</small>' : '—';
       return `<td><div class="elev-values"><strong data-grade="${snowGrade(v.snow, "day") ?? ""}">${skiAmount(v.snow)}</strong>
         <small>${temp(v.high)} / ${temp(v.low)}</small>
         <span class="elev-phase">${weatherIcon(v,true)}</span>

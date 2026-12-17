@@ -152,6 +152,6 @@ function planningCard(day,resort,now,hours){
     ${wording(
       "夜間為前一天 16:00 至當天 08:00，包含已過時段的模型數值。比較 08:00–16:00 內連續 3 小時的風速、山腰氣溫、降雪及可用的能見度。排除強風、雨、大雪、極低溫、雷暴及已知能見度低於 500 米的時段。乾粉雪條件指有降雪且氣溫不高於 −5°C。近 6 小時曾下雨或高於 0°C 後降至冰點以下，提示再結冰風險。雪質為推算，無法判斷實際積雪或壓雪情況。",
       "Overnight runs from 16:00 the previous day to 08:00 and includes modelled past hours. Three-hour windows between 08:00 and 16:00 compare wind, mid temperature, snow and available visibility. High winds, rain, heavy snow, extreme cold, storms and known visibility below 500 m are excluded. Powder is possible with snow at −5°C or colder. Freezing after rain or a thaw in the last 6 hours suggests refreeze risk. Estimates cannot establish actual surface or grooming.",
-      "夜間は前日16時から当日8時までの過去分を含むモデル値です。8～16時の連続3時間を風・中腹の気温・雪・利用可能な視程で比較し、強風、雨、大雪、極低温、雷、視程500m未満を除きます。降雪時に−5°C以下でパウダーの可能性、過去6時間の雨やプラス気温の後に氷点下で再凍結に注意。雪質は推定で圧雪状況は反映されません。")}
+      "夜間は前日16時から当日8時までの過去分を含むモデル値です。8～16時の連続3時間を風・中腹の気温・雪・利用可能な視程で比較し、強風、雨、大雪、極低温、雷、視程500m未満を除きます。降雪時に−5°C以下でパウダーの可能性、過去6時間の雨やプラス気温の後に氷点下で再凍結に注意。雪質は推定で圧雪状況は反映されません。").replace(/−5°C|0°C/g,m=>state.unit==="imperial"?(m==="0°C"?"32°F":"23°F"):m)}
     </details>`;
 }

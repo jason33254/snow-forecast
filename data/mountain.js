@@ -485,8 +485,8 @@
         <div class="mt-grade" ${lines.length?"":"hidden"}>${["easy","intermediate","advanced",null].map(d=>`<span><i style="background:${trailColors[trailClass(d)]}"></i>${trailName(d)}</span>`).join("")}</div>
         <div class="mt-description"><strong></strong><span></span> ${copy.caveat}</div>
         <div class="mt-thresholds">
-          <b data-wind="watch">${windAlertText('watch')} ≥ ${state.unit==='metric'?'30 km/h':'18.6 mph'}</b>
-          <b data-wind="high">${windAlertText('high')} ≥ ${state.unit==='metric'?'50 km/h':'31.1 mph'}</b>
+          <b data-wind="watch">${windAlertText('watch')} ≥ ${state.unit==='metric'?'30 km/h':'19 mph'}</b>
+          <b data-wind="high">${windAlertText('high')} ≥ ${state.unit==='metric'?'50 km/h':'31 mph'}</b>
           <div>${wording('網站風速提示，纜車運行以雪場公告為準。','Planning thresholds only. Check resort lift reports.','サイトの目安です。リフト運行は公式情報をご確認ください。')}</div>
         </div>
         <div class="mt-foot"><span>${copy.terrain} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
@@ -587,6 +587,8 @@
           el.querySelector("em").textContent=(hourly?"":"09h · ")+qualityText(v.quality);
           el.classList.toggle("mt-risk",["ice","rain","mixed"].includes(v.quality));
           const temperature=hourly?fmtTemp(v.high):[fmtTemp(v.high),fmtTemp(v.low)].join(" / ");
+          const chill=hourly ? windChillLabel(v.high,v.speed) : "";
+          if(chill)el.querySelector("em").textContent+=" · "+chill;
           el.querySelector("i").innerHTML=weatherIcon(v);
           const risk=windAlert(v.speed);
           phase.dataset.wind=view.field==="speed"?"":risk;
@@ -606,7 +608,9 @@
           : f.windTime ? wording(peakName+'風速最高時','Peak wind · '+peakName,peakName+'の最大風速時')+' · '+f.windTime+' JST'
           : wording('暫無風場資料','Wind unavailable','風データなし');
         const missing=e.levels.filter((_,i)=>!available[i]).join(' / ');
-        const source=wording('山頂・山腰為高空風估算，山腳為近地風','Summit & mid: winds aloft · Base: 10 m wind','山頂・中腹は上空の推定風、山麓は地上10m風');
+        const surface=e.levels.filter((_,i)=>f.values[i].surfaceFallback).join(" / ");
+        const source=surface ? surface+wording(" 採用 GFS 近地風估算"," uses GFS surface wind"," はGFS地上風推定") :
+          wording('山頂・山腰為高空風估算，山腳為近地風','Summit & mid: winds aloft · Base: 10 m wind','山頂・中腹は上空の推定風、山麓は地上10m風');
         $(".mt-wind-note").textContent=source+(missing?' · '+missing+wording(' 缺資料',' unavailable',' 欠測'):'');
         const day=days.find(d=>f.date.startsWith(d.date));
         const plan=$(".mt-plan");
@@ -619,7 +623,7 @@
         }
         this.dispatchEvent(new CustomEvent("mountain-time",{bubbles:true,
           detail:{date:f.date.slice(0,10),stamp:f.date,hourly,following}}));
-        $(".mt-info span").textContent=e.freezing+" "+(f.freezing?[...new Set(f.freezing.map(fmtElev))].join(" – "):"—");
+        $(".mt-info span").textContent=e.freezing+" "+(f.freezing?[...new Set(f.freezing.map(m=>m<0?"≤"+fmtElev(0):fmtElev(m)))].join(" – "):"—");
         $(".mt-info b").hidden=!f.split;
         updateTrail();draw();
       };

@@ -23,6 +23,10 @@ const tripTransport = (() => {
     [42.850224, 140.703764, 32, 33],
     [42.846151, 140.675562, 45, 16],
     [42.863808, 140.712908, 12, 52],
+    null, // ID 10 is reserved for the Kanronomori guest shuttle.
+    // United 2026/27 A +73, B -4. Approximate terminus at the hotel's
+    // published location https://goo.gl/maps/ud1ho (confirm boarding point).
+    [42.850048, 140.641664, 73, -4],
   ];
   const hotel = 10;
   const hotelPin = [42.846507, 140.622952];
@@ -52,8 +56,8 @@ const tripTransport = (() => {
       metres(stay.pin, hotelPin) <= 100 &&
       /甘露の森|kanro\s*no\s*mori/i.test(stay.name || "");
     const choices = points
-      .map((pt, i) => ({ i, m: metres(stay.pin, pt) }))
-      .filter((x) => compatible(x.i, n))
+      .map((pt, i) => pt && ({ i, m: metres(stay.pin, pt) }))
+      .filter((x) => x && compatible(x.i, n))
       .sort((a, b) => a.m - b.m);
     if (guest) choices.unshift({ i: hotel, m: metres(stay.pin, hotelPin) });
     return choices[0].m <= 10000 ? choices[0] : null;
@@ -179,7 +183,7 @@ const tripTransport = (() => {
             804, 904, 1004, 1104, 1204, 1304, 1404, 1504, 1534, 1604, 1634,
             1704, 1804, 1904, 2004,
           ];
-      const offset = points.map((pt) => pt[A ? 2 : 3]);
+      const offset = points.map((pt) => pt?.[A ? 2 : 3]);
       return starts
         .filter((_, k) => peak || (k < 11 && (A || ![7, 9].includes(k))))
         .map((x) =>
@@ -328,6 +332,7 @@ const tripTransport = (() => {
         w("二世古綠葉酒店", "The Green Leaf Niseko Village", "ザ・グリーンリーフ・ニセコビレッジ"),
         w("泉鄉", "Izumikyo", "泉郷"),
         w("甘露之森酒店", "Hotel KANRONOMORI", "ホテル甘露の森"),
+        w("二世古湯宿 Iroha", "Ikoi no Yuyado Iroha", "いこいの湯宿いろは"),
       ],
       eids = {
         gala_yuzawa: "gala",

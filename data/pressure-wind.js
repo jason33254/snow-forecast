@@ -31,7 +31,7 @@ const pressureWind = (() => {
         const speed='wind_speed_'+suffix, direction='wind_direction_'+suffix;
         if(units[speed]!=='km/h'||units[direction]!=='°')return;
         const v=windVector(h[speed]?.[i],h[direction]?.[i]);
-        if(Number.isFinite(v.speed))profile.push({z,...v});
+        if(Number.isFinite(v.speed))profile.push({z,surface:suffix==="10m",...v});
       }
       add(ground,'10m');
       for(const p of pressures){
@@ -47,6 +47,10 @@ const pressureWind = (() => {
 
   function atHeight(profile,z) {
     if(!profile?.length || !Number.isFinite(z))return {};
+    // A valley below the model grid cannot be interpolated from pressure levels.
+    const ground=profile[0];
+    if(ground.surface && z<ground.z)
+      return {...windVector(ground.speed,ground.bearing),surfaceFallback:true};
     const i=profile.findIndex(point=>point.z>=z);
     if(i<0)return {};
     const b=profile[i];

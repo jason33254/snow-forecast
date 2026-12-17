@@ -1,0 +1,154 @@
+const pw = require("playwright"),
+  fs = require("fs"),
+  assert = require("node:assert/strict");
+// Optional integration test. See QA-STATUS.md for dependency and build instructions.
+const pathUtil = require("node:path");
+const root = pathUtil.resolve(process.argv[3] || "_site");
+const leaflet =
+  process.env.LEAFLET_DIST || pathUtil.dirname(require.resolve("leaflet"));
+(async () => {
+  const engine = process.argv[2],
+    browser = pw[engine];
+  const b = await browser.launch({
+    executablePath:
+      (engine === "chromium" && process.env.CHROMIUM_PATH) ||
+      browser.executablePath(),
+    timeout: 30000,
+  });
+  try {
+    console.log(engine, b.version());
+    const p = await b.newPage({
+      hasTouch: true,
+      viewport: { width: 320, height: 568 },
+    });
+    const errors = [];
+    p.on("pageerror", (e) => {
+      errors.push(e.message);
+      console.log(e.message.slice(0, 180));
+    });
+    await p.route("**/*", (r) => {
+      const u = new URL(r.request().url());
+      if (u.hostname === "cdn.jsdelivr.net" && u.pathname.includes("/leaflet@"))
+        return r.fulfill({
+          path: pathUtil.join(
+            leaflet,
+            u.pathname.endsWith(".css") ? "leaflet.css" : "leaflet.js",
+          ),
+        });
+      const path = root + (u.pathname === "/" ? "/index.html" : u.pathname);
+      if (u.host !== "site.test" || !fs.existsSync(path)) return r.abort();
+      return r.fulfill({ path });
+    });
+    await p.goto("https://site.test/");
+    await p.evaluate(() => {
+      setOpeningFilter(false);
+      selectResort("appi", false);
+    });
+    await p.locator("#mountain-card").scrollIntoViewIfNeeded();
+    await p.evaluate(async () => {
+      await ensureLeaflet();
+      initResortTrailMap(state.allResorts.find((r) => r.id === "appi"));
+    });
+    await p.waitForFunction(
+      () => document.querySelector("#trail-tile-status")?.hidden === false,
+    );
+    const res = await p.evaluate(async () => {
+      const q = (s) => document.querySelector(s);
+      const control = q("#resort-trail-map .leaflet-control-zoom-in");
+      const dims = [control.offsetWidth, control.offsetHeight];
+      const colors = ["dark", "light"].map((t) => {
+        applyTheme(t);
+        return getComputedStyle(control).backgroundColor;
+      });
+      const status = !q("#trail-tile-status").hidden;
+      q("#unit-imperial").click();
+      showTimeframe("forecast14");
+      assertDepth();
+      function assertDepth() {
+        if (
+          !document.querySelector(".ext14-summary") ||
+          !t("baseToPeak").includes("14")
+        )
+          throw Error("Missing fortnight forecast");
+        for (const r of state.allResorts) {
+          const peak = Math.max(
+            r.base_depth_cm,
+            ...r.all_daily_depth_cm.slice(state.pastDays, state.pastDays + 14),
+          );
+          if (windowDepth(r) !== peak) throw Error("Depth mismatch " + r.id);
+        }
+      }
+      const pressed = q("#unit-imperial").getAttribute("aria-pressed");
+      state.view = "poster";
+      syncViewTabs();
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async () => {
+            throw Error("denied");
+          },
+        },
+      });
+      q("#btn-copy-ranking").click();
+      await new Promise((r) => setTimeout(r, 40));
+      const manual = q("#ranking-manual");
+      return {
+        dims,
+        colors,
+        status,
+        pressed,
+        manual: !manual.hidden && manual.value.includes("Top 10"),
+      };
+    });
+    console.log(res);
+    assert.deepEqual(res.dims, [44, 44]);
+    assert.notEqual(...res.colors);
+    assert.equal(res.pressed, "true");
+    assert.ok(res.status && res.manual);
+    for (const [width, height] of [
+      [320, 568],
+      [375, 812],
+      [390, 844],
+      [844, 390],
+      [768, 1024],
+      [1366, 768],
+    ]) {
+      await p.setViewportSize({ width, height });
+      for (const lang of ["zh", "ja", "en"]) {
+        const v = await p.evaluate((lang) => {
+          applyLanguage(lang);
+          const w = [];
+          for (const view of ["matrix", "poster", "explorer"]) {
+            state.view = view;
+            syncViewTabs();
+            w.push(document.documentElement.scrollWidth - innerWidth);
+            if (view === "matrix") {
+              const el = document.querySelector("#search-input"),
+                style = getComputedStyle(el);
+              const ctx = document.createElement("canvas").getContext("2d");
+              ctx.font = style.fontSize + " " + style.fontFamily;
+              w.push(
+                ctx.measureText(el.placeholder).width +
+                  parseFloat(style.paddingLeft) +
+                  parseFloat(style.paddingRight) -
+                  el.clientWidth,
+              );
+            }
+          }
+          openPlanner("trip");
+          const m = document.querySelector("#month-grid");
+          w.push(
+            m.scrollWidth - m.clientWidth,
+            planner.scrollWidth - planner.clientWidth,
+          );
+          planner.close();
+          return w;
+        }, lang);
+        if (Math.max(...v) > 1) errors.push([width, lang, v]);
+      }
+    }
+    console.log(errors);
+    assert.equal(errors.length, 0);
+  } finally {
+    await b.close();
+  }
+})();

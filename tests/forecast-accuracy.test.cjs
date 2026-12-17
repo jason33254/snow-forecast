@@ -13,7 +13,7 @@ function dashboard() {
   vm.runInContext(fs.readFileSync(require.resolve("../data/weather.js"),"utf8"),ctx);
   for (const name of ["isSingleDay","getActiveDates","getActiveDayIndices","snowTotal",
     "applySourceToResort","getWindowSnow","getMapResortVal","getPowderQuality","weatherIconSvg",
-    "markWindyDirty","setWeatherSource","fmtSnow","hourlyFresh","ensureHourlyForecastData","getMapScaleMax","getPosterData"]) {
+    "markWindyDirty","setWeatherSource","fmtSnow","hourlyFresh","ensureHourlyForecastData","getMapScaleMax","getPosterData","fmtTemp","snowLimit","windChillLabel","windowDepth","windowGain","forecastZones"]) {
     vm.runInContext(html.match(new RegExp("(?:async )?function "+name+"\\([\\s\\S]*?\\n    }"))[0],ctx);
   }
   vm.runInContext(html.match(/function getForecastDates\(\)[\s\S]*?(?=function getActiveDates\()/)[0],ctx);
@@ -143,4 +143,37 @@ test("overnight leaderboard includes today before 08:00 JST and advances at 08:0
   d.updateNights(data);
   assert.equal(d.nightRank.day,"2027-01-02");
   assert.equal(d.nightRank.totals.get("appi"),32);
+});
+
+test("extended chart follows actual model coverage and depth window",()=>{
+  const d=dashboard();
+  const r={base_depth_cm:10,depth_7d_max_cm:14,depth_14d_max_cm:22,
+    models:{jma:Array(12).fill(0),metno:Array(13).fill(1)}};
+  assert.equal(d.forecastZones(r,14).last,"Days 11–14");
+  r.models.metno[12]=null;
+  assert.equal(d.forecastZones(r,14).first,"Days 1–9");
+  assert.equal(d.windowDepth(r),22);
+  assert.equal(d.windowGain(r),12);
+  d.state.timeframe="forecast";
+  assert.equal(d.windowDepth(r),14);
+});
+
+test("round signed values, snow thresholds and wind chill in the selected unit",()=>{
+  const d=dashboard();
+  d.state.unit="metric";
+  assert.equal(d.fmtTemp(0.2),"0°C");
+  assert.equal(d.windChillLabel(-20,50),"Wind chill -35°C");
+  assert.equal(d.windChillLabel(null,50),"");
+  d.state.unit="imperial";
+  assert.equal(d.fmtSnow(0),"0 in");
+  assert.equal(d.snowLimit(3),d.fmtSnow(3));
+  assert.match(d.windChillLabel(-20,50),/°F$/);
+});
+test("use marked surface wind below model terrain only with a real surface observation",()=>{
+  const ctx=dashboard();
+  const wind=vm.runInContext(fs.readFileSync(require.resolve("../data/pressure-wind.js"),"utf8")+"\npressureWind",ctx);
+  const ground={z:910,speed:20,bearing:90,surface:true};
+  assert.equal(wind.atHeight([ground],650).surfaceFallback,true);
+  assert.equal(wind.atHeight([{...ground,surface:false}],650).speed,undefined);
+  assert.equal(wind.atHeight([ground],1200).speed,undefined);
 });
