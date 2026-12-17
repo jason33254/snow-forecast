@@ -2224,7 +2224,15 @@
         radial-gradient(110% 75% at 88% 8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
         linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--surface) 60%, color-mix(in srgb, var(--past) 9%, var(--surface)) 100%);
     }
-    #poster-yotei {width:640px;max-width:96%;bottom:25px;opacity:.22}
+    #poster-peak {width:760px;max-width:100%;right:0;bottom:0;opacity:.22}
+    #poster-bg-map {bottom:70px;opacity:.09}
+    .poster-signature {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      gap:8px;margin-top:24px;font-size:11px;color:var(--text-muted)}
+    .poster-signature a {color:inherit}
+    #poster-summit {margin-left:auto;font-weight:700;font-size:14px;color:var(--text);text-align:right;
+      border-radius:20px;padding:5px 12px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+    @media(max-width:640px){.poster-signature{margin-top:10px} #poster-summit{font-size:12px}}
+    .poster-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .poster-bg-svg {
       position: absolute;
       right: -10px;
@@ -3613,7 +3621,8 @@
           <select id="poster-more" class="pref-select"></select>
         </div>
 
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div class="poster-actions">
+          <button id="btn-save-ranking" class="icon-btn" type="button" data-i18n="saveRanking">Save PNG</button>
           <button id="btn-copy-ranking" type="button" class="icon-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span id="copy-ranking-label" data-i18n="copyTop10">Copy Top 10 Text</span>
@@ -3624,11 +3633,7 @@
       <div class="night-tools" id="poster-night" hidden><select class="pref-select night-day"></select></div>
       <textarea id="ranking-manual" class="search-input" rows="5" readonly hidden></textarea>
       <div class="poster-card">
-        <svg id="poster-yotei" class="poster-bg-svg" viewBox="0 0 500 250" aria-hidden="true" hidden>
-          <path fill="var(--accent)" d="M0 234Q54 211 104 186L156 154 198 118 243 65 267 24 285 20 299 24 318 22 333 31 360 81 392 125 430 158 500 196V250H0Z"/>
-          <path fill="var(--surface)" d="M104 186L156 154 198 118 243 65 267 24 285 20 299 24 318 22 333 31 360 81 392 125 430 158 365 111 338 76 356 120 313 57 325 114 301 74 288 103 295 46 257 135 267 76 229 128 250 82 193 148 221 103Z"/>
-          <path fill="none" stroke="var(--surface)" stroke-width="3" d="M281 57L246 140 180 211M321 97L345 152 391 202M156 194L203 161 224 135M301 99L282 163 245 230"/>
-        </svg>
+        <svg id="poster-peak" class="poster-bg-svg" viewBox="0 0 800 260" aria-hidden="true"></svg>
         <svg id="poster-bg-map" viewBox="0 0 600 540" class="poster-bg-svg" aria-hidden="true"></svg>
 
         <div class="poster-inner">
@@ -3661,6 +3666,10 @@
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--text-muted); padding-top:8px; border-top:1px solid var(--border);">
             <span data-i18n="posterFooterHint">Click any resort row to jump to its prefecture on the map &amp; inspect full charts</span>
             <span style="font-weight:600;">Weather data by Open-Meteo.com · MET Norway · JMA</span>
+          </div>
+          <div class="poster-signature">
+            <a href="https://maps.gsi.go.jp/development/ichiran.html#dem" rel="noopener" target="_blank" data-i18n="terrainCredit">Terrain adapted from GSI Japan</a>
+            <span id="poster-summit"></span>
           </div>
         </div>
       </div>
@@ -3767,6 +3776,7 @@
   <script src="data/dashboard-mountain.js?v=10"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
+  <script src="data/poster-peaks.js"></script>
   <script src="data/place-scan.js"></script>
   <script src="data/stay-location.js?v=4"></script>
   <script src="data/bus-reminders.js?v=2"></script>
@@ -5042,6 +5052,7 @@
         storageError: "Could not save. Check browser storage permissions.",
         saveResort: "Save resort",
         unsave: "Remove favourite",
+        saveRanking: "Save PNG", terrainCredit: "Terrain adapted from GSI Japan",
         modelCredits: "Multi-source snow models", officialJma: "JMA Official",
         planSnow: "Snow",
         planTemp: "High / low",
@@ -5315,6 +5326,7 @@
         storageError: "保存できません。ブラウザの設定をご確認ください。",
         saveResort: "お気に入りに追加",
         unsave: "お気に入りから削除",
+        saveRanking: "画像を保存", terrainCredit: "地理院タイル（標高）を加工",
         modelCredits: "降雪予報モデル", officialJma: "気象庁公式",
         planSnow: "降雪",
         planTemp: "最高 / 最低",
@@ -5588,6 +5600,7 @@
         storageError: "無法儲存，請檢查瀏覽器的儲存權限。",
         saveResort: "加入收藏",
         unsave: "取消收藏",
+        saveRanking: "儲存圖片", terrainCredit: "地形改繪自日本國土地理院",
         modelCredits: "降雪預報模型", officialJma: "日本氣象廳官方網站",
         planSnow: "降雪量",
         planTemp: "最高 / 最低",
@@ -10849,7 +10862,7 @@
         areas.add(key);
         const label=j ? journeys.title(j) : getPrefName(visit.r.pref,visit.r.pref_ja);
         scopes.push({id,label:t("navTrip")+" · "+label,date:visit.date,
-          list:state.resorts.filter(matches),hokkaido:region.every(r=>r.pref==="Hokkaido")});
+          list:state.resorts.filter(matches),...posterPeaks.scope(keys,region)});
       }
       const map=getActiveMapScope();
       const query=state.search.trim().toLowerCase();
@@ -10857,9 +10870,9 @@
         const region=state.allResorts.filter(r=>(!map || map.prefSet.has(r.pref)) && (!query || matchesResort(r,query)));
         if(!areas.has(signature(region))) scopes.push({id:"map",
           label:wording("地圖","Map","地図")+" · "+[map?.labelDisplay,state.search.trim()].filter(Boolean).join(" · "),
-          list:getFilteredResorts(),hokkaido:region.length>0 && region.every(r=>r.pref==="Hokkaido")});
+          list:getFilteredResorts(),...posterPeaks.scope(map?[map.id]:[],region)});
       }
-      scopes.push({id:"all",label:wording("全日本","All Japan","全国"),list:state.resorts});
+      scopes.push({id:"all",label:wording("全日本","All Japan","全国"),list:state.resorts,peak:"Fuji",national:true});
       return scopes;
     }
 
@@ -10905,9 +10918,10 @@
       if (state.view !== "poster") return;
       const {rows,title,kicker,subtitle,badge,scopes,scope,labels}=getPosterData();
       document.getElementById("ranking-manual").hidden=true;
-      const hokkaido=scope.hokkaido;
-      document.getElementById("poster-yotei").style.display=hokkaido?"block":"none";
-      document.getElementById("poster-bg-map").style.display=hokkaido?"none":"block";
+      posterPeaks.render(document.getElementById("poster-peak"),scope.peak);
+      document.getElementById("poster-summit").textContent=posterPeaks.caption(scope.peak,state.lang,state.unit==="imperial");
+      document.getElementById("poster-bg-map").style.display=scope.national?"block":"none";
+      document.getElementById("btn-save-ranking").disabled=!rows.length;
       const mode=state.posterMode, overnight=mode==="night";
       const el=id=>document.getElementById("poster-"+id);
       el("scopes").replaceChildren(...scopes.map(s=>{
@@ -13278,11 +13292,12 @@
       renderPosterCard();
     };
 
+    document.getElementById("btn-save-ranking").addEventListener("click",downloadRanking);
     document.getElementById("btn-copy-ranking").addEventListener("click", async () => {
       const {rows,title,kicker,subtitle,badge}=getPosterData();
       const lines=[title,badge,kicker,subtitle,"",...rows.map(({r,value},i)=>
         `${i+1}. ${getResortTitle(r)} (${getPrefName(r.pref,r.pref_ja)}) — ${value}`)];
-      lines.push("", "Weather data by Open-Meteo.com · MET Norway · JMA");
+      lines.push("", "▲ "+document.getElementById("poster-summit").textContent, "Weather data by Open-Meteo.com · MET Norway · JMA");
       const manual=document.getElementById("ranking-manual");
       const text=lines.join("\n");
       manual.hidden=true;
