@@ -12,8 +12,10 @@ let firstForecast = (() => {
   const fresh = age >= 0 && age < 86400000;
   const open = new Set(fresh ? OPENING_SNAPSHOT.resort_ids : []);
   let lang = "en", theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  let visit;
+  let visit, imperial=false;
+  const amount = v => imperial ? Math.round(v/2.54*10)/10+" in" : v+" cm";
   try {
+    imperial = localStorage.getItem("japan-snow-unit")==="imperial";
     const saved = localStorage.getItem("japan-snow-lang");
     if (["en","zh","ja"].includes(saved)) lang = saved;
     const style = localStorage.getItem("japan-snow-theme");
@@ -49,8 +51,8 @@ let firstForecast = (() => {
     const row = byId.get(visit.resort), i = dates.indexOf(visit.date);
     const name = title(row);
     const snow = row[12][0][i], wind = row[17][i];
-    summary.textContent = [visit.date, name, Number.isFinite(snow) && snow+" cm",
-      Number.isFinite(wind) && wind+" km/h", i<0 && t.planOutside].filter(Boolean).join(" · ");
+    summary.textContent = [visit.date, name, Number.isFinite(snow) && amount(snow),
+      Number.isFinite(wind) && (imperial ? Math.round(wind/1.609344)+" mph" : wind+" km/h"), i<0 && t.planOutside].filter(Boolean).join(" · ");
     el("home-lead").append(summary);
   }
 
@@ -107,12 +109,12 @@ let firstForecast = (() => {
     const box = selected ? computeMultiPrefViewBox([pref]) : ZOOM_PRESETS[zoom];
     svg.setAttribute("viewBox",box.join(" "));
     el("map-legend-title").textContent = date || t.tfForecast;
-    el("map-legend-max").textContent = max+" cm";
+    el("map-legend-max").textContent = amount(max);
     el("timeframe-summary-hint").textContent = date || dates[first].slice(5)+" – "+dates[end-1].slice(5)+" JST";
     picker.replaceChildren(new Option(t.allJapan,""));
     svg.innerHTML = JAPAN_PREFECTURES.map(p => {
       const snow = peaks.get(p.en);
-      if (snow !== undefined) picker.add(new Option(prefecture(p)+" · "+snow+" cm",p.en,false,p.en===pref));
+      if (snow !== undefined) picker.add(new Option(prefecture(p)+" · "+amount(snow),p.en,false,p.en===pref));
       const pct = snow ? Math.round(16+52*snow/max) : 11;
       const fill = snow === undefined ? "var(--map-land-muted)" : "color-mix(in srgb, var(--accent) "+pct+"%, var(--map-land))";
       return '<path class="pref-shape '+(snow===undefined?"no-resorts":"has-resorts")+'" data-pref="'+p.en+

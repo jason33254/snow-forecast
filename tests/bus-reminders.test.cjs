@@ -46,3 +46,52 @@ test("no guessed departure for missing or out-of-season schedules", () => {
     ["last"],
   );
 });
+
+test("push sync enforces a rolling year, earliest 150 due alerts and bounded clock skew",()=>{
+  const {pushBatch,acceptedCount}=require("../data/bus-reminders.js");
+  const alert=at=>({at,lead:10});
+  const year=365*86400000, now=0;
+  assert.deepEqual(pushBatch([alert(year+1),alert(year),alert(600000)],now),[alert(year)]);
+  const batch=pushBatch(Array.from({length:160},(_,i)=>alert((170-i)*60000)),now);
+  assert.equal(batch.length,150);
+  assert.equal(batch[0].at,660000);
+  assert.equal(batch.at(-1).at,160*60000);
+  assert.equal(acceptedCount(149,batch,now),true);
+  assert.equal(acceptedCount(148,batch,now),false);
+  assert.equal(acceptedCount(151,batch,now),false);
+});
+
+test("Check-in and move days keep fixed-stop return and last buses",t=>{
+  const stay={start:day,end:"2027-01-18",confirmed:true};
+  global.personal={stays:[stay]};
+  t.after(()=>delete global.personal);
+  const plan=()=>departures(day,id,transport.preferences(day,id),transport);
+  assert.deepEqual(plan(),{back:"16:30",last:"17:10"});
+  personal.stays.push({start:"2027-01-15",end:day,confirmed:true});
+  assert.deepEqual(plan(),{out:"07:57",back:"16:30",last:"17:10"});
+});
+test("calendar uses localized routes and escapes calendar metacharacters",()=>{
+  const rows=events(day,id,{out:"08:00"},opt,"zh",0);
+  rows[0].label="盛岡站 → 安比, 岩手";
+  const ics=calendar(rows,{out:"去程"});
+  assert.ok(ics.includes("SUMMARY:去程 08:00 JST · 盛岡站 → 安比\\, 岩手"));
+});
+
+test("service worker displays the local route and opens the JST trip on tap",async()=>{
+  const handlers={};
+  const at=Date.parse(day+"T07:57:00+09:00");
+  const label="Echoland SPICY → 白馬 Cortina";
+  let notification,url,done;
+  const self={
+    registration:{scope:"https://example.org/snow/",showNotification:(title,data)=>{notification=data}},
+    addEventListener:(type,fn)=>handlers[type]=fn
+  };
+  const caches={open:async()=>({match:async()=>({json:async()=>({[id+"/"+at+"/out/zh"]:label})})})};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("../bus-sw.js"),"utf8"),
+    {self,caches,URL,clients:{openWindow:target=>{url=target}}});
+  handlers.push({data:{json:()=>({id,at,kind:"out",lang:"zh"})},waitUntil:p=>done=p});
+  await done;
+  assert.equal(notification.body,label);
+  handlers.notificationclick({notification:{...notification,close(){}},waitUntil:()=>{}});
+  assert.equal(url,"https://example.org/snow/?open=my-trips&day="+day);
+});

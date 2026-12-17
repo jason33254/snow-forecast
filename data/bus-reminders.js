@@ -56,6 +56,37 @@ const busReminders = (() => {
     }
     return list;
   }
+  function pushBatch(rows, now = Date.now()) {
+    return rows.filter(e => e.at <= now + 365 * 86400000 && e.at - e.lead * 60000 > now)
+      .sort((a,b) => (a.at - b.at) - (a.lead - b.lead) * 60000).slice(0,150);
+  }
+  function acceptedCount(count, rows, now = Date.now()) {
+    // The Worker drops alerts that expire in transit. Allow one minute of clock skew.
+    const future = rows.filter(e => e.at - e.lead * 60000 > now + 60000);
+    return Number.isInteger(count) && count >= future.length && count <= rows.length;
+  }
+  function describe(rows, day, r, plan) {
+    const name = getResortTitle(r);
+    for (const e of rows) {
+      const leg = e.kind === "out" ? plan : plan.returnPlan || plan;
+      const info = tripTransport.lookup(r.id, name, day, leg.station, leg.free);
+      let stop = "";
+      if (info && day >= info[0] && day <= info[1]) {
+        const ride = info[4][e.kind === "out" ? 0 : 1].find(x => x[0] === clock(e.at));
+        stop = e.kind === "out" && ride?.[4] ? ride[2] : info[2];
+      }
+      e.label = !stop ? name : e.kind === "out" ? stop+" → "+name : name+" → "+stop;
+    }
+    return rows;
+  }
+  async function saveLabels(rows) {
+    // Keep localized stop names on this device, outside the push server payload.
+    const cache = await caches.open("snow-bus-labels-v1");
+    const path = new URL("bus-labels.json",document.baseURI);
+    if (!rows.length) return cache.delete(path);
+    const names = Object.fromEntries(rows.map(e=>[[e.id,e.at,e.kind,e.lang].join("/"),e.label]));
+    await cache.put(path, new Response(JSON.stringify(names)));
+  }
   const labels = () => ({
     out: w("去程", "Outbound", "往路"),
     back: w("回程", "Return", "復路"),
@@ -111,7 +142,8 @@ const busReminders = (() => {
       "PRODID:-//Japan Snow//Bus//EN",
     ];
     for (const e of rows) {
-      const title = names[e.kind] + " " + clock(e.at) + " JST · " + e.id;
+      const title = names[e.kind] + " " + clock(e.at) + " JST · " +
+        (e.label || e.id).replace(/([\\,;])/g,"\\$1").replace(/\r?\n/g,"\\n");
       lines.push(
         "BEGIN:VEVENT",
         "UID:" + e.id + "-" + e.at + "-" + e.kind + "@japan-snow",
@@ -136,8 +168,14 @@ const busReminders = (() => {
     const el = document.getElementById("bus-sync-status");
     if (el) el.textContent = msg;
   }
+  function timeoutSignal(ms) {
+    if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), ms);
+    return controller.signal;
+  }
   async function sync(options, enable) {
-    const rows = [],
+    const pending = [],
       next = {};
     for (const { date, resort: id } of personal.trips) {
       const ref = date + "/" + id,
@@ -146,7 +184,8 @@ const busReminders = (() => {
       if (!opt || p.mode !== "transit") continue;
       const list = events(date, id, departures(date, id, p), opt, state.lang);
       if (list.length) {
-        rows.push(...list);
+        const r = state.allResorts.find(item=>item.id===id);
+        pending.push(...(r ? describe(list,date,r,p) : list));
         next[ref] = opt;
       }
     }
@@ -154,7 +193,7 @@ const busReminders = (() => {
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub && enable) {
-      const res = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(endpoint, { signal: timeoutSignal(8000) });
       if (!res.ok) throw Error();
       const { key } = await res.json();
       const applicationServerKey = Uint8Array.from(
@@ -167,18 +206,26 @@ const busReminders = (() => {
       });
     }
     if (!sub) throw Error();
+    const rows = pushBatch(pending);
+    let partial = pending.length !== rows.length;
     if (sub) {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscription: sub, events: rows }),
-        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ subscription: sub, events: rows.map(({label,...event})=>event) }),
+        signal: timeoutSignal(10000),
       });
-      if (!res.ok || (await res.json()).count !== rows.length) throw Error();
-      if (!rows.length) await sub.unsubscribe();
+      if (!res.ok) throw Error();
+      const {count} = await res.json();
+      if (!acceptedCount(count, rows)) throw Error();
+      partial ||= count !== rows.length;
+      try { await saveLabels(rows); } catch { /* Notifications can fall back to the ID. */ }
+      if (!pending.length) await sub.unsubscribe();
     }
     localStorage.setItem(key, JSON.stringify(next));
-    report("");
+    report(partial ? w("只同步未來 365 日內最早 150 個未到期提醒。",
+      "Only the next 150 unexpired alerts within 365 days are synced.",
+      "365日以内の未通知の先着150件のみ同期します。") : "");
   }
   function update(change) {
     queue = queue
@@ -223,6 +270,7 @@ const busReminders = (() => {
         options(),
         state.lang,
       );
+      describe(rows, day, r, tripTransport.preferences(day,r.id));
       get("preview").innerHTML = rows.length
         ? "<div><b>JST</b><b>" +
           w("通知", "Alert", "通知") +
@@ -271,6 +319,12 @@ const busReminders = (() => {
         );
         return;
       }
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (action === "save" && ios && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches)
+        return message(w("請用 Safari 分享 → 加入主畫面，再從主畫面開啟以設定推送。",
+          "In Safari, tap Share → Add to Home Screen, then open from there to enable alerts.",
+          "Safariの共有からホーム画面に追加し、ホーム画面から開いて通知を設定してください。"));
       if (
         !("serviceWorker" in navigator) ||
         !window.PushManager ||
@@ -308,7 +362,7 @@ const busReminders = (() => {
         node.querySelector("[data-message]").textContent =
           action === "off"
             ? w("已取消", "Cancelled", "解除済み")
-            : w("已同步", "Synced", "同期済み");
+            : warning || w("已同步", "Synced", "同期済み");
       } catch {
         message(
           warning ||
@@ -322,6 +376,8 @@ const busReminders = (() => {
   return {
     events,
     calendar,
+    pushBatch,
+    acceptedCount,
     departures,
     panel,
     bind,

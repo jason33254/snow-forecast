@@ -66,3 +66,13 @@ test("service accepts preflight only on the configured origin and route",async()
   assert.equal((await check(origin,"other")).status,403);
   assert.equal((await check(origin,"maps-place")).status,204);
 });
+
+test("accept one mobile share link and reject lookalikes or multiple places",async()=>{
+  const {parseLink}=await parser;
+  for(const domain of ["de","com.au","ca","com.sg","co.kr","fr"]) {
+    assert.deepEqual(parseLink("雪場\n"+example.replace("google.com","google."+domain)+"\nJapan"),expected);
+  }
+  assert.deepEqual(parseLink("ホテル： https://maps.app.goo.gl/Example123。"),{short:"maps.app.goo.gl",token:"Example123"});
+  assert.equal(parseLink(example+" "+example),null);
+  assert.equal(parseLink(example.replace("google.com","google.de.fake")),null);
+});

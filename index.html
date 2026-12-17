@@ -5,7 +5,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="bus-icon.png" />
   <meta name="maps-resolver" content="" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Japan Ski Resorts — Multi-Source Snow Forecast &amp; Trail Map | 全国スキー場 降雪予報</title>
   <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 281 resorts in 22 prefectures." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -811,7 +811,7 @@
       left: 12px;
       z-index: 9;
       background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 7px 10px;
@@ -847,7 +847,7 @@
       right: 12px;
       z-index: 11;
       background: color-mix(in srgb, var(--surface) 90%, transparent);
-      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
       border: 1px solid var(--border-strong);
       border-radius: 11px;
       padding: 7px 11px;
@@ -2827,7 +2827,7 @@
     .ski-status.suspended { --dot:#f97316; }
     .ski-status.closed { --dot:var(--danger); }
     :is(#planner, #comparison) { background:var(--surface); color:var(--text); padding:22px; width:min(680px,94vw); max-height:88dvh; border-radius:var(--radius-lg); border:1px solid var(--border-strong); box-shadow:var(--shadow-lg); overscroll-behavior:contain; }
-    :is(#planner, #comparison)::backdrop { background:rgba(4,14,30,.68); backdrop-filter:blur(4px); }
+    :is(#planner, #comparison)::backdrop { background:rgba(4,14,30,.68); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
     body:has(dialog[open]) { overflow:hidden; }
     .trip-header { display:flex; justify-content:space-between; align-items:center; gap:8px;
       position:sticky; top:-1px; background:var(--surface); padding:6px 0; z-index:1; }
@@ -3072,6 +3072,32 @@
     #month-grid button[data-tone]::before { content:attr(data-mark); position:absolute; left:0; top:0; font-size:10px; }
     #month-grid button.best-day { box-shadow:inset 0 0 0 2px var(--peak); }
     #month-key { font-size:11px; color:var(--text-secondary); margin:8px 0; }
+    #weather-map-section .map-controls { flex-wrap:wrap; min-width:0; align-items:center; }
+    #weather-map-section .map-controls #pref-select { flex:1 1 180px; min-width:min(180px,100%); height:44px; white-space:nowrap; }
+    #map-zoom-controls { flex:1 1 max-content; max-width:100%; flex-wrap:wrap; }
+    #map-zoom-controls button { flex:1 0 auto; }
+    @media (max-width:480px) {
+      #map-zoom-controls { flex-basis:100%; }
+      #mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+      #mobile-nav button { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+    }
+    @media (max-width:760px) {
+      body { min-height:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; height:100vh; height:100dvh; overflow:hidden; }
+      #app { overflow:auto; min-height:0; padding-bottom:24px; scroll-padding-block:12px; }
+      #app > * { flex-shrink:0; }
+      #mobile-nav { position:static; }
+    }
+    @media (pointer:coarse), (max-width:760px) {
+      body :is(button,select,input:not([type=checkbox],[type=radio]),textarea):not(.leaflet-control) {
+        min-height:44px !important; min-width:44px;
+      }
+      #map-zoom-controls button { white-space:normal; }
+    }
+    @media (pointer:coarse) {
+      html body :is(input,select,textarea):not([type=range]) { font-size:max(16px,1em) !important; }
+      body { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); }
+      #mobile-nav { padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right)); }
+    }
   </style>
 </head>
 <body>
@@ -5870,6 +5896,7 @@
         if (!ready) { picker.value = state.weatherSource; return; }
       }
       state.weatherSource = sourceKey;
+      try { localStorage.setItem("japan-snow-source",sourceKey); } catch {}
       for (const r of state.allResorts) {
         applySourceToResort(r, sourceKey, state.pastDays, state.allDates);
       }
@@ -6597,7 +6624,7 @@
       const byDepth = [...pool].sort((a, b) => b.depth_7d_max_cm - a.depth_7d_max_cm)[0] || state.resorts[0];
       const readings = pool.map(r => getWindowSnow(r)).filter(Number.isFinite);
       const activeCount = readings.filter(v => v >= 3).length;
-      const coverage = readings.length ? `${activeCount}/${readings.length} ≥3cm` : t("animNoData");
+      const coverage = readings.length ? `${activeCount}/${readings.length} ≥${fmtSnow(3)}` : t("animNoData");
 
       let cards;
       if (state.timeframe === "past72") {
@@ -6606,7 +6633,7 @@
           { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
           { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
           { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${getResortTitle(byDepth)} (${fmtDepth(byDepth.depth_7d_max_cm)})`, id: byDepth.id, dot: "var(--success)" },
-          { label: t("freshSnow72"), value: readings.length ? `${activeCount} / ${readings.length}` : "—", sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
+          { label: t("freshSnow72").replace(/3 ?cm/,fmtSnow(3)), value: readings.length ? `${activeCount} / ${readings.length}` : "—", sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
         ];
       } else if (state.timeframe === "forecast14") {
         const by14 = [...pool].sort((a, b) => (b.total_14d_cm ?? -1) - (a.total_14d_cm ?? -1))[0] || state.resorts[0];
@@ -10223,13 +10250,13 @@
             state.view = "matrix";
             syncViewTabs();
             if (restoreScroll) {
-              window.scrollTo({ top: state.matrixScrollY, behavior: "smooth" });
+              pageScroll().scrollTo({ top: state.matrixScrollY, behavior: "smooth" });
             } else {
               const matSec = document.getElementById("view-matrix");
               if (matSec) {
                 matSec.scrollIntoView({ behavior: "smooth", block: "start" });
               } else {
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                pageScroll().scrollTo({ top: 0, behavior: "smooth" });
               }
             }
             return;
@@ -10244,7 +10271,7 @@
           if (mapSec) {
             mapSec.scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            pageScroll().scrollTo({ top: 0, behavior: "smooth" });
           }
         });
       });
@@ -10635,14 +10662,14 @@
           const day=event.target.closest("[data-matrix-date]")?.dataset.matrixDate;
           if(day && day>=japanDate() && day<=japanDate(6))followMountainTime(day);
           state.detailChartMode = state.timeframe === "forecast14" ? "extended14" : "snowfall";
-          state.matrixScrollY = window.scrollY || 0;
+          state.matrixScrollY = pageScroll().scrollTop || window.scrollY || 0;
           state.view = "explorer";
           syncViewTabs();
           if (window.innerWidth <= 1080) {
             selectResort(rid, true, "matrix");
           } else {
             selectResort(rid, false, "matrix");
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            pageScroll().scrollTo({ top: 0, behavior: "smooth" });
           }
         });
       });
@@ -10653,7 +10680,7 @@
           state.view = "explorer";
           syncViewTabs();
           selectPrefecture(btn.getAttribute("data-row-pref"));
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          pageScroll().scrollTo({ top: 0, behavior: "smooth" });
         });
       });
 
@@ -11144,10 +11171,11 @@
     const trailCanvas = document.getElementById("resort-trail-map");
     let trailNear = false;
     let loadingTrails = false;
-    new IntersectionObserver(([entry]) => {
+    const trailObserver = new IntersectionObserver(([entry]) => {
       trailNear = entry.isIntersecting;
       if (trailNear) renderResortTrailMap();
-    }, {rootMargin:"320px 0px"}).observe(document.getElementById("mountain-card"));
+    }, {rootMargin:"320px 0px"});
+    trailObserver.observe(document.getElementById("mountain-card"));
 
     async function prepareTrailMap() {
       if (loadingTrails || trailCanvas.querySelector("[data-retry-map]")) return;
@@ -11219,6 +11247,8 @@
 
       trailMapCtrl.markersLayer = L.layerGroup().addTo(map);
       trailMapCtrl.map = map;
+      trailObserver.disconnect();
+      trailNear = true;
 
       if (typeof ResizeObserver !== "undefined") {
         new ResizeObserver(() => {
@@ -11675,7 +11705,7 @@
         state.view = "explorer";
         syncViewTabs();
       }
-      renderTable();
+      if (state.view === "matrix") renderTable();
       renderJapanMap(false);
       renderDetailPanels();
       renderResortTrailMap(false);
@@ -11767,12 +11797,12 @@
       renderKPIs();
       renderSnowGuide();
       renderControls();
-      renderTable();
+      if (state.view === "matrix") renderTable();
       renderJapanMap(applyMapViewBox);
       renderDetailPanels();
       renderResortTrailMap(false);
       renderResortLiveCams(false);
-      renderPosterCard();
+      if (state.view === "poster") renderPosterCard();
     }
 
     // Personal ski plans stay in this browser. Only resort IDs refer to forecast data.
@@ -11788,10 +11818,35 @@
     let editing = null;
     let personal = { saved: [], trips: [] };
 
+    let recoveredPlans = false;
     function readPlans() {
       const raw = localStorage.getItem(storageKey);
-      const data = raw ? JSON.parse(raw) : { saved: [], trips: [] };
-      if (!Array.isArray(data.saved) || !Array.isArray(data.trips)) throw new Error("Invalid ski plans");
+      if (raw === null) return { saved: [], trips: [] };
+      let data;
+      try { data = JSON.parse(raw); } catch {}
+      const valid = data && Array.isArray(data.saved) && Array.isArray(data.trips);
+      if (!data || typeof data !== "object" || Array.isArray(data)) data = {};
+      data.saved ??= [];
+      data.trips ??= [];
+      let damaged = !valid;
+      const clean = (key, check) => {
+        if (!(key in data)) return;
+        const list = data[key];
+        data[key] = Array.isArray(list) ? list.filter(check) : [];
+        if (!Array.isArray(list) || list.length !== data[key].length) damaged = true;
+      };
+      const date = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
+      clean("saved", v => typeof v === "string");
+      clean("trips", v => date(v?.date) && typeof v.resort === "string");
+      clean("lockedDays", date);
+      clean("stays", v => date(v?.start) && date(v.end));
+      clean("journeys", v => Array.isArray(v?.days) && v.days.length && v.days.every(date) && Array.isArray(v.areas) && v.areas.every(a=>typeof a==="string"));
+      if (damaged) {
+        // Never overwrite the only copy if backup fails (e.g. storage quota).
+        localStorage.setItem(storageKey+"-recovery-"+Date.now(), raw);
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        recoveredPlans = true;
+      }
       return data;
     }
 
@@ -12724,12 +12779,13 @@
       moreDates.parentElement.classList.toggle("expanded", open);
     }
     moreDates.onclick = () => expandDates(moreDates.getAttribute("aria-expanded") !== "true");
+    const pageScroll = () => matchMedia("(max-width:760px)").matches ? document.getElementById("app") : window;
     const backTop = document.getElementById("back-top");
     new IntersectionObserver(([entry]) => {
       backTop.classList.toggle("hidden", entry.isIntersecting);
     }).observe(document.querySelector(".masthead"));
     backTop.onclick = () => {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      pageScroll().scrollTo({ top: 0, behavior: "instant" });
       quickSearch.focus({ preventScroll: true });
     };
     document.getElementById("source-toggle").onclick = event => {
@@ -12895,7 +12951,8 @@
       state.tripDate = date;
       // Switching between visits in the same hourly window reuses its snapshot.
       showTimeframe(mode, stamp && (hourlyRequest || mapHours?.times.includes(stamp)));
-      if (stamp) followMountainTime(stamp);
+      // Opening the dashboard selects the visit day without downloading hourly maps.
+      if (stamp && (explicit || mapHours)) followMountainTime(stamp);
     }
     document.querySelectorAll("#timeframe-switcher [data-tf]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -12987,18 +13044,18 @@
       }
     });
 
-    document.getElementById("unit-metric").addEventListener("click", () => {
-      state.unit = "metric";
-      document.getElementById("unit-metric").className = "seg-btn active-subtle";
-      document.getElementById("unit-imperial").className = "seg-btn";
-      renderAll(false);
-    });
-    document.getElementById("unit-imperial").addEventListener("click", () => {
-      state.unit = "imperial";
-      document.getElementById("unit-imperial").className = "seg-btn active-subtle";
-      document.getElementById("unit-metric").className = "seg-btn";
-      renderAll(false);
-    });
+    function applyUnit(unit) {
+      state.unit = unit;
+      for (const id of ["metric","imperial"])
+        document.getElementById("unit-"+id).classList.toggle("active-subtle",id===unit);
+    }
+    for (const unit of ["metric","imperial"]) {
+      document.getElementById("unit-"+unit).addEventListener("click", () => {
+        applyUnit(unit);
+        try { localStorage.setItem("japan-snow-unit",unit); } catch {}
+        renderAll(false);
+      });
+    }
 
     document.getElementById("btn-theme").addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");
@@ -13048,7 +13105,7 @@
 
     document.getElementById("search-input").addEventListener("input", e => {
       state.search = e.target.value;
-      renderTable();
+      if (state.view === "matrix") renderTable();
       renderJapanMap(false);
     });
 
@@ -13142,10 +13199,26 @@
       applyLanguage(I18N[saved] ? saved : "en", false);
     })();
 
+    let preferredSource;
+    try {
+      if (localStorage.getItem("japan-snow-unit")==="imperial") applyUnit("imperial");
+      preferredSource = localStorage.getItem("japan-snow-source");
+    } catch {}
+    if (recoveredPlans) {
+      const notice=document.createElement("div");
+      notice.setAttribute("role","status");
+      notice.className="bus-alert";
+      notice.textContent=wording("部分行程資料損壞。原始資料已備份到此瀏覽器，可以繼續儲存。",
+        "Some trip data was damaged. The original is backed up in this browser. You can save again.",
+        "旅程データの一部が破損しています。元のデータはブラウザにバックアップ済みです。再び保存できます。");
+      document.getElementById("app").prepend(notice);
+    }
     // Initial Render
     applyOpeningSnapshot(OPENING_SNAPSHOT);
     renderAll(true);
     syncViewTabs();
+    if (preferredSource !== "consensus" && Object.hasOwn(SOURCE_INFO,preferredSource))
+      setWeatherSource(preferredSource);
     busReminders.refresh();
     const notificationParams=new URLSearchParams(location.search);
     if(notificationParams.get("open")==="my-trips"){

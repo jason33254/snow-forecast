@@ -236,7 +236,7 @@ const dashboardMountain = (() => {
   }
 
   function showDay(date){
-    state.matrixScrollY=window.scrollY;
+    state.matrixScrollY=pageScroll().scrollTop || window.scrollY;
     state.detailReturnTarget="matrix";
     state.elevationStamp=date;
     mode="3d";

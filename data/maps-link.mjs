@@ -10,7 +10,13 @@ export function parseLink(input) {
   if (typeof input !== "string" || input.length > 4096) return null;
   let url, path;
   try {
-    url = new URL(input.trim());
+    const links = input.match(/https:\/\/[^\s<>「」【】]+/gi);
+    if (links?.length !== 1) return null;
+    const before = input.slice(0,input.indexOf(links[0]));
+    if (before && !/[\s(<「【：]$/.test(before)) return null;
+    let link = links[0].replace(/[.,。。，、）]+$/u,"");
+    if (before.endsWith("(")) link = link.replace(/\)$/, "");
+    url = new URL(link);
     path = decodeURIComponent(url.pathname);
   } catch { return null; }
   if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
@@ -20,7 +26,7 @@ export function parseLink(input) {
       : /^\/([a-zA-Z0-9_-]{5,100})\/?$/.exec(path);
     return match ? {short:host,token:match[1]} : null;
   }
-  if (!/^(?:(?:maps|www)\.)?google\.(?:com|co\.jp|com\.hk|com\.tw|co\.uk)$/.test(host)) return null;
+  if (!/^(?:(?:maps|www)\.)?google\.(?:com|co\.jp|com\.hk|com\.tw|co\.uk|com\.au|co\.nz|com\.sg|com\.my|co\.kr|co\.th|co\.in|co\.id|com\.ph|com\.vn|ca|de|fr|it|es|nl|ch|at|pl|se|no|fi|dk|ie|be|pt|cz|com\.br|com\.mx)$/.test(host)) return null;
   if (!(host.startsWith("maps.") && path === "/") && !/^\/maps(?:\/|$)/.test(path)) return null;
   const q = url.searchParams;
   if (/^\/maps\/(?:dir|embed|preview|d)(?:\/|$)/i.test(path) ||

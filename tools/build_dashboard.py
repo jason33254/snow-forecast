@@ -1,8 +1,10 @@
-"""Build the Pages dashboard from the current embedded snapshot (standard library only)."""
+"""Build the Pages dashboard from the current embedded snapshot (npm ci --prefix tools enables minification)."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 
@@ -17,6 +19,18 @@ def daily_spread(models, days):
         vals = [round(m[i] * 10) for m in models if i < len(m) and m[i] is not None]
         result.append((max(vals) - min(vals)) / 10 if len(vals) > 1 else None)
     return result
+
+
+def minify(source, text, loader):
+    binary = source / "tools/node_modules/.bin" / ("esbuild.cmd" if os.name == "nt" else "esbuild")
+    if not binary.exists():
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            raise RuntimeError("Run npm ci --prefix tools before building")
+        return text
+    # Classic scripts share globals with the inline snapshot and inline handlers.
+    return subprocess.run([str(binary), "--loader=" + loader, "--target=es2022",
+                           "--minify-whitespace", "--minify-syntax", "--charset=utf8"],
+                          input=text, capture_output=True, encoding="utf-8", check=True).stdout
 
 
 def asset(folder, name, suffix, text):
@@ -41,7 +55,12 @@ def build(source, output):
             raise ValueError(f"No matching dashboard assets for {pattern}")
         return separator.join((source / path).read_text(encoding="utf-8") for path in files)
 
-    css = asset(output, "dashboard", "css", bundle(css_pattern, "\n"))
+    # Keep cascade order and cache the page styles across weather refreshes.
+    html, rest = html.split("  <style>", 1)
+    inline, tail = rest.split("  </style>", 1)
+    html += tail
+    styles = bundle(css_pattern, "\n") + "\n" + inline
+    css = asset(output, "dashboard", "css", minify(source, styles, "css"))
     helpers = bundle(js_pattern, "\n;\n")
     css_link = f'<link rel="stylesheet" href="{css}" />'
     first_css = re.search(css_pattern, html).start()
@@ -90,13 +109,14 @@ def build(source, output):
         raise ValueError("Unexpected HTML in first forecast")
     # Load the full, cacheable application after the initial forecast. Keep the
     # snapshot in the page, so weather refreshes need no new application bundle.
-    app = asset(output, "app", "js", helpers + "\n;\n" + script + "\nfirstForecast(); firstForecast = null;")
+    app_js = helpers + "\n;\n" + script + "\nfirstForecast(); firstForecast = null;"
+    app = asset(output, "app", "js", minify(source, app_js, "js"))
     # Start fetching the controls once the page shell has arrived. Preloading
     # in the head competes with the first map on slower mobile connections.
     head += f'<link rel="preload" href="{app}" as="script" fetchpriority="low" />'
 
     html = (head.rstrip() + "\n  <script>\n" + first_script +
-            f'\n</script>\n  <script id="dashboard-app" src="{app}"></script>' + tail)
+            f'\n</script>\n  <script id="dashboard-app" src="{app}" defer></script>' + tail)
     for name in ("bus-sw.js", "bus-icon.png", "bus-small.png", "manifest.webmanifest"):
         (output / name).write_bytes((source / name).read_bytes())
     (output / "index.html").write_text(html, encoding="utf-8")

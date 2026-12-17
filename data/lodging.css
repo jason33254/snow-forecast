@@ -98,3 +98,5 @@
 .bus-reminders [data-preview] {margin:10px 0;font-variant-numeric:tabular-nums}
 .bus-reminders [data-preview]>div {display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;padding:5px;border-bottom:1px solid var(--border)}
 .bus-reminders [data-preview]>div:first-child {color:var(--accent);background:var(--accent-soft)}
+
+[data-theme="dark"] .bus-alert { background:#402d15; color:#ffda96; border:1px solid #926626; }

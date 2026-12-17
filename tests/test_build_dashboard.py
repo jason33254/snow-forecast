@@ -39,6 +39,8 @@ class DashboardBuildTest(unittest.TestCase):
             bundles = re.findall(r'(?:src|href)="(data/(?:app|dashboard)-[a-f0-9]+\.(?:js|css))"', html)
             self.assertEqual(len(set(bundles)), 2)
             script = re.search(r'id="dashboard-app" src="([^"]+)"', html)[1]
+            self.assertIn(f'id="dashboard-app" src="{script}" defer', html)
+            self.assertNotIn("<style>", html.split("</head>", 1)[0])
             self.assertEqual(html.count(f'rel="preload" href="{script}" as="script"'), 1)
             for path in bundles:
                 self.assertTrue((site / path).is_file())

@@ -30,6 +30,19 @@
     }
   };
   let routes, lastTrail;
+  // Keep only a few static meshes. Forecast, camera and selections stay per view.
+  const meshes = new Map();
+  function terrainMesh(id) {
+    let result = meshes.get(id);
+    if (result) meshes.delete(id);
+    else result = loadTerrain(id).then(buildMesh).catch(error => {
+      if (meshes.get(id) === result) meshes.delete(id);
+      throw error;
+    });
+    meshes.set(id,result);
+    if (meshes.size > 4) meshes.delete(meshes.keys().next().value);
+    return result;
+  }
   async function loadTerrain(id) {
     const files = window.mountainPreview;
     if (!routes) routes = files ? Promise.resolve(files.routes) : fetch(new URL("routes.json",terrainURL))
@@ -130,10 +143,18 @@
     const {canvas,yaw,pitch,zoom,selected,showLines}=view;
     const {heights,shade,low,high,scale,lines}=mesh;
     const dpr=coarse ? 1 : Math.min(2, Math.max(1.5,window.devicePixelRatio));
-    const W=canvas.width=Math.round(canvas.clientWidth*dpr),H=canvas.height=Math.round(canvas.clientHeight*dpr);
+    const W=Math.round(canvas.clientWidth*dpr),H=Math.round(canvas.clientHeight*dpr);
     if(!W||!H)return;
-    const ctx=canvas.getContext("2d"), image=ctx.createImageData(W,H), pixels=image.data;
-    const depth=new Float32Array(W*H).fill(-2);
+    const ctx=canvas.getContext("2d");
+    if (!view.image || view.image.width!==W || view.image.height!==H) {
+      canvas.width=W;
+      canvas.height=H;
+      view.image=ctx.createImageData(W,H);
+      view.depth=new Float32Array(W*H);
+    }
+    const image=view.image, pixels=image.data, depth=view.depth;
+    pixels.fill(0);
+    depth.fill(-2);
     const s=Math.sin(yaw), c=Math.cos(yaw), st=Math.sin(pitch),ct=Math.cos(pitch);
     const extent=Math.abs(s)+Math.abs(c), mid=(high+low)*.5;
     const unit=Math.min(W*.875/extent,H*.81/(st*extent+(high-low)*scale*ct))*zoom;
@@ -373,7 +394,7 @@
       try {
         const coverage=this.hasAttribute("data-matrix-link")
           ? trailForecast.loadCoverage(new URL("coverage.csv",terrainURL)).catch(()=>null) : null;
-        mesh=buildMesh(await loadTerrain(id));
+        mesh=await terrainMesh(id);
         bounds=(await coverage)?.get(id);
       }
       catch(error) {

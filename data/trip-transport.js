@@ -592,7 +592,7 @@ const tripTransport = (() => {
       station: manual >= 0 ? manual : (near?.i ?? -1),
       near,
       direction,
-      unavailable: direction === "back" && !near && manual < 0,
+      unavailable: direction === "back" && nids.includes(id) && !near && manual < 0,
       manual,
       miss: [time(raw.miss?.[0], ""), time(raw.miss?.[1], "")],
       manualOut: time(raw.manualOut, ""),
@@ -672,7 +672,9 @@ const tripTransport = (() => {
     if (p.near && date >= min && date <= max) {
       const { i, m } = p.near;
       const name = lookup(r.id, getResortTitle(r), date, i, false)[2];
-      const dist = m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
+      const dist = typeof state !== "undefined" && state.unit === "imperial"
+        ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
+        : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
       hint =
         "<p><b>" +
         (i === hotel
@@ -688,7 +690,7 @@ const tripTransport = (() => {
       if (i !== hotel) {
         const legs = lodging.legs(personal.stays, date);
         const pin = (outbound ? legs.from : legs.to).pin.join(",");
-        const stop = name + " Niseko Hokkaido Japan";
+        const stop = points[i].slice(0,2).join(",");
         const walk = outbound
           ? lodging.directions(pin, stop, "walking")
           : lodging.directions(stop, pin, "walking");

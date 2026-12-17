@@ -180,6 +180,13 @@ const stayLocation=(()=>{
     };
     address.oninput=invalidate;
     link.oninput=invalidate;
+    link.onpaste=event=>{
+      const text=event.clipboardData?.getData("text/plain");
+      if (!text || !/[\r\n]/.test(text)) return;
+      event.preventDefault();
+      link.value=text.replace(/[\r\n]+/g," ");
+      invalidate();
+    };
     field("start").onchange=field("end").onchange=show;
     field("coords").value=coords();
     field("coords").oninput=()=>{

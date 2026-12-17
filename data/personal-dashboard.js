@@ -77,14 +77,15 @@ const personalDashboard = (() => {
   function hourlyBrief(r,date) {
     const source = mapHours?.snapshot;
     const row = source?.resorts[r.id];
-    if (!row || !mapHours.times.some(stamp=>stamp.startsWith(date))) return "";
+    const hour = tripTimeline(date,state.allDates,Date.now(),MAP_HOURS).stamp;
+    if (!hour) return "";
+    if (!row || !mapHours.times.some(stamp=>stamp.startsWith(date)))
+      return `<div class="brief-hours"><button type="button" data-brief-hours="${hour}">${t("mapHours")} · Best Match ${arrow}</button></div>`;
     const read = stamp => row.snowfall[source.time.indexOf(stamp)];
     const amount = period => {
       const cm = skiForecast.total(date,period,read);
       return cm===null ? "—" : fmtSnow(cm);
     };
-    const hour = tripTimeline(date,state.allDates,Date.now(),MAP_HOURS).stamp;
-    if (!hour) return "";
     const wind = row.wind_speed_10m[source.time.indexOf(hour)];
     const periods = snowPeriods();
     return `<div class="brief-hours">
@@ -344,6 +345,10 @@ const personalDashboard = (() => {
     if(!btn || !root.contains(btn))return;
     let selector;
     if(btn.hasAttribute("data-brief-hours")){
+      if (btn.dataset.briefHours) {
+        manualTimeline=true;
+        followMountainTime(btn.dataset.briefHours);
+      }
       document.getElementById("map-anim-bar").scrollIntoView({block:"center",behavior:"smooth"});
       return;
     }

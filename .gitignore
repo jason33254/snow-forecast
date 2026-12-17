@@ -7,3 +7,4 @@ tools/place-scan/node_modules/
 data/place-ocr/
 server/push/node_modules/
 server/push/.wrangler/
+tools/node_modules/
