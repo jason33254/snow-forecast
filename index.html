@@ -279,7 +279,8 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
-      transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+      /* Swap foreground and surface together when changing themes. */
+      transition: transform 120ms ease;
       white-space: nowrap;
     }
     .icon-btn:hover {
@@ -2190,7 +2191,13 @@
     #poster-scopes,#poster-mode-buttons {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     #poster-scopes {width:100%;padding-bottom:10px;border-bottom:1px solid var(--border)}
     #poster-scopes button {white-space:normal}
-    #poster-more {max-width:180px}
+    #poster-more, #poster-day {max-width:180px}
+    #poster-day:not([hidden]) {min-height:44px;width:auto}
+    #poster-day[hidden] {display:none}
+    .poster-table.regional td {overflow-wrap:anywhere}
+    .poster-table.regional .poster-meta {line-height:1.45}
+    .poster-table.regional td:last-child {width:32%}
+    @media(max-width:480px){.poster-table.regional #poster-val-header {font-size:11px;white-space:normal!important}}
     #view-poster .poster-card {width:100%}
     .poster-meta {font-size:12px;color:var(--text-muted);margin-top:3px}
     .poster-table.single-period tr>:nth-child(2),#poster-mode-buttons [hidden] {display:none}
@@ -2316,6 +2323,7 @@
     }
 
     /* Footer */
+    @media(min-width:761px){ .site-footer { margin-bottom:76px; } }
     .site-footer {
       display: flex;
       flex-wrap: wrap;
@@ -2971,7 +2979,7 @@
     @media (max-width:360px) {
       .brand-block > svg { display:none; }
       #compare-start svg { display:none; }
-      #compare-start { padding-inline:7px; }
+      #compare-start { flex:none; padding-inline:10px; }
       #weather-map-section #map-zoom-controls button { padding-inline:4px !important; }
     }
     @media (max-width: 760px) {
@@ -3614,6 +3622,7 @@
       <div class="poster-controls">
         <div id="poster-scopes"></div>
         <div id="poster-mode-buttons">
+          <select id="poster-day" class="pref-select" hidden></select>
           <button type="button" data-mode="day" class="filter-pill"></button>
           <button type="button" data-mode="tomorrow" class="filter-pill" data-i18n="tomorrow"></button>
           <button type="button" data-mode="night" class="filter-pill"></button>
@@ -3665,7 +3674,7 @@
 
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--text-muted); padding-top:8px; border-top:1px solid var(--border);">
             <span data-i18n="posterFooterHint">Click any resort row to jump to its prefecture on the map &amp; inspect full charts</span>
-            <span style="font-weight:600;">Weather data by Open-Meteo.com · MET Norway · JMA</span>
+            <span style="font-weight:600;"><span data-i18n="weatherCredit">Weather data by</span> Open-Meteo.com · MET Norway · JMA</span>
           </div>
           <div class="poster-signature">
             <a href="https://maps.gsi.go.jp/development/ichiran.html#dem" rel="noopener" target="_blank" data-i18n="terrainCredit">Terrain adapted from GSI Japan</a>
@@ -4147,7 +4156,7 @@
       ["kuju_forest","九重森林公園スキー場","Kuju Forest Park Ski Resort","Kansai / West","関西・西日本","Oita","大分県",33.09786,131.18437,1159,1319,1280,[[0.0,0.0,0.0,0.0,0.2,10.1,0.0,0.0,0.0,0.0,0.1,1.0,1.8,2.2,1.0,0.3,0.9],[0.0,0.0,0.0,0.0,0.4,13.7,0.0,0.0,0.0,0.0,0.1,1.7,2.2,null,null,null,null],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,0.4,0.0,0.3,0.4,0.7],[0.0,0.0,0.0,0.0,0.0,4.5,0.0,0.0,0.0,0.0,0.0,0.6,3.2,4.4,1.7,0.3,1.2],[null,null,null,0.0,0.3,22.4,0.0,0.0,0.0,0.0,0.2,1.4,1.4,null,null,null,null]],0.0,[0.0,0.0,0.0,0.0,0.0,3.0,1.0,0.0,0.0,0.0,0.0,1.0,2.0,2.0,2.0,3.0,3.0],[5.9,7.8,8.4,5.0,3.9,1.8,4.1,6.3,8.8,7.2,5.9,-0.3,-6.6,-4.1,-1.5,-2.1,-1.8],[1.1,2.2,-0.1,-1.1,-0.2,-1.3,-3.6,-4.1,-2.5,-3.3,-3.3,-7.8,-9.9,-9.9,-6.3,-5.4,-5.8],[13.7,18.7,23.8,16.4,15.1,18.6,13.3,6.1,4.2,9.7,22.3,28.9,26.9,20.9,21.2,19.8,21.7],[3,53,61,3,73,75,45,45,53,53,51,85,71,3,85,85,85],[0,100,100,0,86,100,10,6,15,22,24,15,21,22,8,12,12],[2616,2725,2956,2499,2471,1616,1198,1537,2129,2424,2580,1226,354,587,1052,1084,1293]]
     ];
     // __SNOW_SNAPSHOT_END__
-    const OPENING_SNAPSHOT = {"as_of":"2026-12-18T09:05:18+09:00","resort_ids":["appi","asarigawa","dynaland","furano","grandeco","hakuba47","hakuba_goryu","hakuba_tsugaike","kamui","karuizawa","kazawa","kiroro","kurodake","marunuma","mount_racey","nekoma","niseko","niseko_annupuri","niseko_hanazono","okuibuki","rusutsu","sahoro","sapporo_bankei","sapporo_kokusai","sayama","shiga_central","shiga_kumanoyu","shiga_yakebitaiyama","shirakaba_2in1","sugadaira","tambara","teine","tengendai","tomamu","washigatake","whitepia","yeti"],"statuses":{"sapporo_kokusai":"open","kiroro":"open","niseko":"open","teine":"open","niseko_annupuri":"open","asarigawa":"open","tomamu":"open","mount_racey":"open","kurodake":"open","niseko_hanazono":"open","sayama":"open","marunuma":"partial","shiga_yakebitaiyama":"partial","sugadaira":"partial","hakuba_tsugaike":"partial","okuibuki":"partial","grandeco":"partial","nekoma":"partial","appi":"partial","tambara":"partial","hakuba_goryu":"partial","dynaland":"partial","furano":"partial","rusutsu":"partial","tengendai":"partial","shirakaba_2in1":"partial","kamui":"partial","washigatake":"partial","sahoro":"partial","shiga_kumanoyu":"partial","whitepia":"partial","karuizawa":"partial","hakuba47":"partial","yeti":"partial","kazawa":"partial","shiga_central":"partial","sapporo_bankei":"partial","kagura":"suspended","osorakan":"suspended","nozawa":"suspended","hunter_mt":"suspended","kawaba":"suspended","zao":"suspended","geto":"suspended","yunomaru":"suspended","okutadami":"suspended","wing_hills":"suspended","yachiho":"suspended","ryuoo":"suspended","shiratori_kogen":"suspended","akita_hachimantai":"suspended","rokko":"suspended","nayoro_piyashiri":"suspended"}};
+    const OPENING_SNAPSHOT = {"as_of":"2026-12-18T10:05:18+09:00","resort_ids":["appi","asarigawa","dynaland","furano","hakuba47","hakuba_goryu","hakuba_tsugaike","hunter_mt","kamui","karuizawa","kazawa","kiroro","kotobiki","kurodake","marunuma","mount_racey","nekoma","niseko","niseko_annupuri","niseko_hanazono","okuibuki","rusutsu","sahoro","sapporo_bankei","sapporo_kokusai","sayama","shiga_central","shiga_kumanoyu","shiga_yakebitaiyama","shirakaba_2in1","shiratori_kogen","snow_cruise_onze","sugadaira","tambara","teine","tomamu","washigatake","whitepia","yeti"],"statuses":{"sapporo_kokusai":"open","kiroro":"open","niseko":"open","teine":"open","niseko_annupuri":"open","asarigawa":"open","tomamu":"open","mount_racey":"open","snow_cruise_onze":"open","kurodake":"open","niseko_hanazono":"open","sayama":"open","marunuma":"partial","hunter_mt":"partial","shiga_yakebitaiyama":"partial","sugadaira":"partial","hakuba_tsugaike":"partial","okuibuki":"partial","nekoma":"partial","appi":"partial","tambara":"partial","hakuba_goryu":"partial","dynaland":"partial","furano":"partial","rusutsu":"partial","shirakaba_2in1":"partial","kamui":"partial","washigatake":"partial","sahoro":"partial","shiga_kumanoyu":"partial","whitepia":"partial","karuizawa":"partial","hakuba47":"partial","yeti":"partial","shiratori_kogen":"partial","kotobiki":"partial","kazawa":"partial","shiga_central":"partial","sapporo_bankei":"partial","kagura":"suspended","osorakan":"suspended","nozawa":"suspended","kawaba":"suspended","zao":"suspended","geto":"suspended","yunomaru":"suspended","tengendai":"suspended","okutadami":"suspended","wing_hills":"suspended","yachiho":"suspended","ryuoo":"suspended","onikobe":"suspended","akita_hachimantai":"suspended","rokko":"suspended","nayoro_piyashiri":"suspended","gala_yuzawa":"closed","kandatsu":"closed","oze_iwakura":"closed","takasu":"closed","maiko":"closed","ishiuchi_maruyama":"closed","meiho":"closed","katashina_kogen":"closed","madarao":"closed","grandeco":"suspended","joetsu_kokusai":"closed","togakushi":"closed","yuzawa_nakazato":"closed","kiso_fukushima":"closed","takatsue":"closed","inawashiro":"closed","nyuto":"closed","lotte_arai":"closed","iwappara":"closed","myoko_suginohara":"closed","akakura":"closed","naeba":"closed","hodaigi":"closed","spring_valley_izumi":"closed","ogna_hotaka":"closed","biwako":"closed","charmant_hiuchi":"closed","ontake":"closed","miyagi_zao_eboshi":"closed","muica":"closed","ikenotaira":"closed","palcall_tsumagoi":"closed","togari_onsen":"closed","daikura":"closed","hakkaisan":"closed","chikusa":"closed","fujimi_panorama":"closed","kurohime":"closed","dynasty":"closed","sky_valley":"closed","yogo_yap":"closed","hyonosen_kokusai":"closed","kusatsu":"closed","pilatus_tateshina":"closed","minakami_kogen":"closed","nikko_yumoto":"closed","takahata":"closed","yudonosan":"closed","tangram":"closed","naspa":"closed","mizuho_highland":"closed","shirakaba_kokusai":"closed","sakae_club":"closed","ichirino":"closed","chateraise_koumi":"closed","wakasa_hyonosen":"closed","oze_tokura":"closed","shizukuishi":"closed","yawata191":"closed","hyper_tohachi":"closed","sun_meadows":"closed","yuzawa_park":"closed","ojiro":"closed","nango":"closed","yonezawa_ski":"closed","amihari_onsen":"closed","akakura_onsen":"closed","yuzawa_kogen":"closed","zao_liza":"closed","taira_toyama":"closed","jibuzaka":"closed","ushidake":"closed","sapporo_moiwa":"closed","hirayu_onsen":"closed","chateau_shiozawa":"closed","hiruzen_bear":"closed","kamui_misaka":"closed","ani":"suspended","okunakayama":"closed","up_kannabe":"closed","romance_no_kamisama":"closed","iwaki":"closed","miyagi_zao_shiroishi":"closed","fukui_izumi":"closed","chausuyama":"closed","chokai_yashima":"closed","chateraise_nobeyama":"closed","jungle_jungle":"closed","osa_ski":"closed","numajiri":"closed","shirakabako_royal_hill":"closed","iizuna_resort":"closed","fujiten":"closed","yomase_onsen":"closed","taiheizan_opas":"closed","manza_onsen":"closed","jeunesse_kurikoma":"closed","urabandai":"closed","kuzuryu":"closed","onbara":"closed","izumigatake":"closed","pippu":"closed","greenland_white_park":"closed","hirugano":"closed","wakasugi_oya":"closed","iwate_kogen":"closed","imajo365":"closed","hakodate_nanae":"closed","kutsuki":"closed","ookuradake":"closed","owani_onsen":"closed","takanbo":"closed","iwaki_hyakuzawa":"closed","gozaisho":"closed","nukabira":"closed","minenohara":"closed","imakane_pirika":"closed","adatara":"closed","oirase_onsen":"closed","hida_takayama":"closed","bibai":"closed","listel":"closed","dogoyama":"closed","ishizuchi":"closed","tateshina_tokyu":"closed","fujimi_kogen":"closed","kunimidaira":"closed","asahi_shizenkan":"closed","matsurube":"closed","katsurazawa":"closed","hanawa_ski":"closed","kijima_snow_park":"closed","hakkaisanroku":"closed","ibukinosato":"closed","hiraya":"closed","riverwell_ikawa":"closed","xjam_takaifuji":"closed","komagane":"closed","hiraniwa":"closed","kaneyama":"closed","nakayama_toge":"closed","kamafuseyama":"closed","hidaka_kokusai":"closed","northern_arc":"closed","shibetsu_hinata":"closed","dorogawa":"closed","wassamu_higashiyama":"closed","otoifuji":"closed","hagurosan":"closed","hida_kawai":"closed","hanagasa_kogen":"closed","tendo_kogen":"closed","wakkanai_komadori":"closed","minamifurano":"closed","nihonmatsu_shiozawa":"closed","ipponsugi":"closed","zao_sarukura":"closed","suishozan":"closed","shichinohe":"closed","asahi_prime":"closed","soma_romantopia":"closed","toyotomi_onsen":"closed","inawashiro_minowa":"closed","memuro":"closed"}};
 
     const REGIONS = [
       { id: "All", label: "All Japan", labelJa: "全国", labelZh: "全日本" },
@@ -4645,6 +4654,9 @@
       if (!text || lang === "ja") return text || "";
       const norm = text.replace(/\u3000+/g, " ").replace(/\s+/g, " ").trim();
       const rulesEn = [
+        [/雨\s*か\s*雪/g, "rain or snow"],
+        [/雪\s*か\s*雨/g, "snow or rain"],
+        [/(?:で\s*)?ふぶく/g, " with blowing snow"],
         [/所により 夜遅く 雷を伴い 激しく 降る/g, ", locally heavy rain with thunder late at night"],
         [/所により 雷を伴い 激しく 降る/g, ", locally heavy rain with thunder"],
         [/所により 夜遅く 雷 を伴う/g, ", isolated thunder late at night"],
@@ -4740,6 +4752,7 @@
         [/のち/g, "轉"],
         [/雪/g, "降雪"],
         [/雨/g, "降雨"],
+        [/\s*(?:で\s*)?ふぶく/g, "伴吹雪"],
         [/霧/g, "霧"],
         [/雷/g, "雷"],
         [/から/g, "起"],
@@ -4751,6 +4764,9 @@
       }
       if (lang === "zh") {
         res = res
+          .replace(/降雨\s*か\s*降雪/g, "雨或雪")
+          .replace(/降雪\s*か\s*降雨/g, "雪或雨")
+          .replace(/^，/, "")
           .replace(/夜間間/g, "夜間")
           .replace(/深夜間/g, "深夜")
           .replace(/大降雪/g, "大雪")
@@ -4763,7 +4779,7 @@
           .replace(/\s*，\s*/g, "，")
           .trim();
       } else {
-        res = res.replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+        res = res.replace(/\s+/g, " ").replace(/\s+,/g, ",").trim().replace(/^,\s*/, "");
         if (res) res = res[0].toUpperCase() + res.slice(1);
       }
       return res;
@@ -4995,6 +5011,7 @@
         timerId: null
       },
       posterScope: "auto",
+      regionalDay: "",
       posterMode: "7day"        // "weekday" | "7day" | "past72" | "peak" | "snowpack"
     };
 
@@ -5052,7 +5069,7 @@
         storageError: "Could not save. Check browser storage permissions.",
         saveResort: "Save resort",
         unsave: "Remove favourite",
-        saveRanking: "Save PNG", terrainCredit: "Terrain adapted from GSI Japan",
+        weatherCredit: "Weather data by", saveRanking: "Save PNG", terrainCredit: "Terrain adapted from GSI Japan",
         modelCredits: "Multi-source snow models", officialJma: "JMA Official",
         planSnow: "Snow",
         planTemp: "High / low",
@@ -5326,7 +5343,7 @@
         storageError: "保存できません。ブラウザの設定をご確認ください。",
         saveResort: "お気に入りに追加",
         unsave: "お気に入りから削除",
-        saveRanking: "画像を保存", terrainCredit: "地理院タイル（標高）を加工",
+        weatherCredit: "気象データ提供", saveRanking: "画像を保存", terrainCredit: "地理院タイル（標高）を加工",
         modelCredits: "降雪予報モデル", officialJma: "気象庁公式",
         planSnow: "降雪",
         planTemp: "最高 / 最低",
@@ -5600,7 +5617,7 @@
         storageError: "無法儲存，請檢查瀏覽器的儲存權限。",
         saveResort: "加入收藏",
         unsave: "取消收藏",
-        saveRanking: "儲存圖片", terrainCredit: "地形改繪自日本國土地理院",
+        weatherCredit: "天氣資料來源", saveRanking: "儲存圖片", terrainCredit: "地形改繪自日本國土地理院",
         modelCredits: "降雪預報模型", officialJma: "日本氣象廳官方網站",
         planSnow: "降雪量",
         planTemp: "最高 / 最低",
@@ -5829,7 +5846,7 @@
         return wording("目前積雪 → 14 天內最深","Base → 14d Peak","現在→14日間最大積雪");
       if(key==="elevation" && state.unit==="imperial"){
         const copy=dict.elevation;
-        return {...copy, freezing:copy.freezing.replace("0℃","32°F"),note:copy.note.replace(/0(?:°C|℃)/g,"32°F")};
+        return {...copy, freezing:state.lang==="zh"?"結冰線 (32°F)":copy.freezing.replace("0℃","32°F"),note:copy.note.replace("零度層","結冰線").replace(/0(?:°C|℃)/g,"32°F")};
       }
       return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
     }
@@ -10873,7 +10890,28 @@
           list:getFilteredResorts(),...posterPeaks.scope(map?[map.id]:[],region)});
       }
       scopes.push({id:"all",label:wording("全日本","All Japan","全国"),list:state.resorts,peak:"Fuji",national:true});
+      scopes.push({id:"regions",regional:true,label:wording("地區排名","Region rankings","地域ランキング"),
+        list:state.resorts,peak:"Fuji",national:true});
       return scopes;
+    }
+
+    // Each resort belongs to one leaf region. Central is a combined map shortcut.
+    function rankRegions(sorted, depth) {
+      const areas=new Map();
+      for (const row of sorted) {
+        const key=row.r.region;
+        if (!areas.has(key)) areas.set(key,{...row,sum:0,count:0});
+        const area=areas.get(key);
+        area.sum+=row.amount;
+        area.count++;
+      }
+      return Array.from(areas,([key,area])=>{
+        const region=getRegionDisplayLabel(REGIONS.find(g=>g.id===key)) || key;
+        const average=(depth?fmtDepth:fmtSnow)(area.sum/area.count);
+        const stats=wording("平均 "+average+" · "+area.count+" 場",
+          "Avg "+average+" · "+area.count+(area.count===1?" resort":" resorts"),"平均 "+average+" · "+area.count+" 施設");
+        return {...area,region,stats};
+      });
     }
 
     function getPosterData() {
@@ -10881,8 +10919,8 @@
       const scope=scopes.find(s=>s.id===state.posterScope) || scopes[0];
       const mode=state.posterMode;
       const daily=mode==="day", night=mode==="night", depth=mode==="snowpack";
-      const day=getActiveDates()[0];
       const week=getForecastDates();
+      const day=scope.regional ? (week.includes(state.regionalDay)?state.regionalDay:week[0]) : getActiveDates()[0];
       const dates=night ? [nightRank.day] : daily ? [day] : mode==="past72" ? getPastDates()
         : mode==="weekday" ? week.filter(d=>!parseDateInfo(d).isWeekend) : week;
       const indices=dates.map(d=>state.allDates.indexOf(d));
@@ -10904,19 +10942,20 @@
       rows.sort((a,b)=>b.amount-a.amount);
       const badge=night ? nightRank.day || "—" : daily ? day :
         parseDateInfo(dates[0]).short+" – "+parseDateInfo(dates.at(-1)).short;
-      const title=scope.label+" · "+labels[mode]+" · Top 10";
+      const title=scope.label+" · "+(scope.regional && daily ? wording("單日降雪","Daily snowfall","日別降雪量"):labels[mode])+
+        (scope.regional?"":" · Top 10");
       const kicker=(night?"Open-Meteo · Best Match":getSourceShort(state.weatherSource))+
         (state.openOnly?" · "+t("openOnly"):"");
       const outside=scope.date && !state.allDates.includes(scope.date);
       const subtitle=(outside ? parseDateInfo(scope.date).short+" · "+
         wording("未有行程日預報，以下為所選時段參考","Trip forecast pending. Showing the selected period","旅行日の予報は未発表。選択期間の参考値")+" · " : "")+
         (night ? nightInfo() : state.generatedAt);
-      return {rows:rows.slice(0,10),title,kicker,subtitle,badge,scopes,scope,labels};
+      return {rows:scope.regional?rankRegions(rows,depth):rows.slice(0,10),title,kicker,subtitle,badge,scopes,scope,labels,day};
     }
 
     function renderPosterCard() {
       if (state.view !== "poster") return;
-      const {rows,title,kicker,subtitle,badge,scopes,scope,labels}=getPosterData();
+      const {rows,title,kicker,subtitle,badge,scopes,scope,labels,day}=getPosterData();
       document.getElementById("ranking-manual").hidden=true;
       posterPeaks.render(document.getElementById("poster-peak"),scope.peak);
       document.getElementById("poster-summit").textContent=posterPeaks.caption(scope.peak,state.lang,state.unit==="imperial");
@@ -10924,6 +10963,25 @@
       document.getElementById("btn-save-ranking").disabled=!rows.length;
       const mode=state.posterMode, overnight=mode==="night";
       const el=id=>document.getElementById("poster-"+id);
+      const regional=!!scope.regional;
+      const picker=el("day");
+      picker.hidden=!regional;
+      if(regional){
+        const prompt=wording("單日降雪","Daily snowfall","日別降雪量");
+        picker.setAttribute("aria-label",prompt+" JST");
+        picker.replaceChildren(new Option(prompt,""),...getForecastDates().map(d=>
+          new Option(parseDateInfo(d).short+" "+getDowLabel(parseDateInfo(d)),d)));
+        picker.options[0].disabled=true;
+        picker.value=mode==="day"?day:"";
+      }
+      const table=el("tbody").closest("table");
+      table.classList.toggle("regional",regional);
+      table.querySelector('[data-i18n="colSkiArea"]').textContent=regional?
+        wording("地區 · 代表雪場","Region · Leading resort","地域・最多のスキー場"):t("colSkiArea");
+      document.querySelector('[data-i18n="posterFooterHint"]').textContent=regional?
+        wording("按區內最高值排名，平均只計有完整資料的雪場。點選查看代表雪場。",
+          "Ranked by the highest value per region. Averages include only resorts with complete data. Select a row to see its leading resort.",
+          "地域内の最大値順。平均は全期間のデータがある施設のみ。行を選ぶと該当施設を表示。"):t("posterFooterHint");
       el("scopes").replaceChildren(...scopes.map(s=>{
         const btn=document.createElement("button");
         btn.type="button";
@@ -10931,6 +10989,10 @@
         btn.setAttribute("aria-pressed",String(s===scope));
         btn.textContent=s.label;
         btn.onclick=()=>{
+          if(s.regional && !regional){
+            state.regionalDay=isSingleDay()?getActiveDates()[0]:getForecastDates()[0];
+            state.posterMode="day";
+          } else if(regional && !s.regional && mode==="day" && !isSingleDay()) state.posterMode="7day";
           state.posterScope=s.id;
           if (s.date) {
             if (state.allDates.includes(s.date)) syncTripTimeline(s.date,true);
@@ -10952,29 +11014,30 @@
       more.value=["day","7day","night"].includes(mode)?"":mode;
       el("mode-buttons").querySelectorAll("button").forEach(b=>{
         const key=b.dataset.mode;
-        b.hidden=key==="day" && (!isSingleDay() || state.timeframe==="tomorrow");
+        b.hidden=regional ? ["day","tomorrow"].includes(key) : key==="day" && (!isSingleDay() || state.timeframe==="tomorrow");
         b.textContent=key==="tomorrow"?t("tomorrow"):labels[key];
         const active=mode==="day" && state.timeframe==="tomorrow"?key==="tomorrow":key===mode;
         b.classList.toggle("active",active);
         b.setAttribute("aria-pressed",String(active));
       });
       const unit=state.unit==="imperial"?2.54:1;
-      const high=mode==="day" ? Math.max(0,...scope.list.map(r=>Math.max(0,...r.all_daily_snow_17d_cm))) : rows[0]?.amount || 0;
+      const high=!regional && mode==="day" ? Math.max(0,...scope.list.map(r=>Math.max(0,...r.all_daily_snow_17d_cm))) : rows[0]?.amount || 0;
       const step=Math.max(1,Math.ceil(high/(4*unit)));
       const showPeak=!["day","night"].includes(mode);
       document.querySelector(".poster-table").classList.toggle("single-period",!showPeak);
       const peakTitle=mode==="snowpack"?wording("積雪最深日","Peak depth","最大積雪日"):t("colPeak");
       document.querySelector('.poster-table [data-i18n="colPeak"]').textContent=peakTitle;
-      el("val-header").innerHTML=(mode==="snowpack"?t("snowpackDepth"):wording("新雪","New snow","降雪量"))+
+      el("val-header").innerHTML=(regional?wording("區內最高","Max","最大"):mode==="snowpack"?t("snowpackDepth"):wording("新雪","New snow","降雪量"))+
         ' ('+(unit===1?'cm':'in')+')<div class="poster-meter">'+[0,1,2,3,4].map(i=>`<span>${i*step}</span>`).join("")+'</div>';
-      el("tbody").innerHTML=rows.map(({r,amount,value,peak,wind},i)=>{
+      el("tbody").innerHTML=rows.map(({r,amount,value,peak,wind,region,stats},i)=>{
         const peakLabel=parseDateInfo(peak).short;
         const warning=wind>=0 ? riskBadge(2)+" "+parseDateInfo(state.allDates[wind]).short+" · "+fmtWind(r.all_wind_kmh[wind]) : "";
         return `<tr data-poster-resort="${r.id}">
           <td><span class="rank-badge rank-${i<3?i+1:"other"}">${i+1}</span></td>
           <td class="num">${peakLabel}</td>
-          <td><strong>${getResortTitle(r)}</strong> ${heart(r)}
-            <div class="poster-meta">${getPrefName(r.pref,r.pref_ja)} ${skiBadge(r)}
+          <td><strong>${regional?region:getResortTitle(r)}</strong> ${regional?"":heart(r)}
+            ${regional?`<div class="poster-meta">${getResortTitle(r)}</div>`:""}
+            <div class="poster-meta">${regional?stats:getPrefName(r.pref,r.pref_ja)} ${regional?"":skiBadge(r)}
             ${showPeak?`<span class="poster-mobile-peak">${peakTitle} ${peakLabel}</span>`:""}</div>
             ${warning?`<div class="poster-meta">${warning}</div>`:""}</td>
           <td style="text-align:right"><span class="poster-val">${value}</span>
@@ -10990,6 +11053,11 @@
           state.selectedId = rid;
           syncViewTabs();
           if (r) selectPrefecture(r.pref, false);
+          if(regional && mode==="day"){
+            manualTimeline=true;
+            state.tripDate=day;
+            showTimeframe(day===japanDate()?"today":day===japanDate(1)?"tomorrow":"trip");
+          }
           if(mode==="night"){
             dashboardMountain.showMode("3d");
             followMountainTime(nightRank.day);
@@ -11017,7 +11085,7 @@
 
       btn.disabled = true;
       icon.classList.add("spin");
-      label.textContent = state.lang === "zh" ? "更新中…" : "Fetching...";
+      label.textContent = wording("更新中…","Fetching...","更新中…");
       status.classList.add("hidden");
 
       try {
@@ -11289,6 +11357,7 @@
       baseLayers: {},
       pisteLayer: null,
       activeLayerKey: "topo",
+      layerChosen: false,
       markersLayer: null,
       fittedResortId: null,
       lastResortId: null
@@ -11786,6 +11855,7 @@
     // =========================================================================
     function applyTheme(theme) {
       state.theme = theme;
+      if (!trailMapCtrl.layerChosen) setTrailBaseLayer(theme === "dark" ? "dark" : "topo");
       document.documentElement.setAttribute("data-theme", theme);
       const icon = document.getElementById("theme-icon");
       const lbl = document.getElementById("theme-label");
@@ -13063,6 +13133,7 @@
 
     document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
+        trailMapCtrl.layerChosen = true;
         setTrailBaseLayer(btn.getAttribute("data-layer"));
       });
     });
@@ -13080,6 +13151,8 @@
       state.timeframe = nextTf;
       expandDates(!["today", "tomorrow", "forecast","trip"].includes(nextTf));
       if (isSingleDay()) {
+        if (state.posterScope==="regions")
+          state.regionalDay=nextTf==="trip"?state.tripDate:japanDate(nextTf==="tomorrow"?1:0);
         state.posterMode = "day";
         state.sortBy = "active_window";
         document.getElementById("sort-select").value = state.sortBy;
@@ -13287,6 +13360,11 @@
       });
     });
 
+    document.getElementById("poster-day").onchange=event=>{
+      state.regionalDay=event.target.value;
+      state.posterMode="day";
+      renderPosterCard();
+    };
     document.getElementById("poster-more").onchange=event=>{
       state.posterMode=event.target.value;
       renderPosterCard();
@@ -13295,9 +13373,10 @@
     document.getElementById("btn-save-ranking").addEventListener("click",downloadRanking);
     document.getElementById("btn-copy-ranking").addEventListener("click", async () => {
       const {rows,title,kicker,subtitle,badge}=getPosterData();
-      const lines=[title,badge,kicker,subtitle,"",...rows.map(({r,value},i)=>
+      const lines=[title+(rows[0]?.region?wording(" · 區內最高"," · Regional max"," · 地域内最大"):""),badge,kicker,subtitle,"",...rows.map(({r,value,region,stats},i)=>
+        region ? `${i+1}. ${region} — ${value} · ${getResortTitle(r)} · ${stats}` :
         `${i+1}. ${getResortTitle(r)} (${getPrefName(r.pref,r.pref_ja)}) — ${value}`)];
-      lines.push("", "▲ "+document.getElementById("poster-summit").textContent, "Weather data by Open-Meteo.com · MET Norway · JMA");
+      lines.push("", "▲ "+document.getElementById("poster-summit").textContent, t("weatherCredit")+" Open-Meteo.com · MET Norway · JMA");
       const manual=document.getElementById("ranking-manual");
       const text=lines.join("\n");
       manual.hidden=true;

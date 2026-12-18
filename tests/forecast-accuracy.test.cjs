@@ -13,7 +13,7 @@ function dashboard() {
   vm.runInContext(fs.readFileSync(require.resolve("../data/weather.js"),"utf8"),ctx);
   for (const name of ["isSingleDay","getActiveDates","getActiveDayIndices","snowTotal",
     "applySourceToResort","getWindowSnow","getMapResortVal","getPowderQuality","weatherIconSvg",
-    "markWindyDirty","setWeatherSource","fmtSnow","hourlyFresh","ensureHourlyForecastData","getMapScaleMax","getPosterData","fmtTemp","snowLimit","windChillLabel","windowDepth","windowGain","forecastZones"]) {
+    "markWindyDirty","setWeatherSource","fmtSnow","hourlyFresh","ensureHourlyForecastData","getMapScaleMax","rankRegions","getPosterData","fmtTemp","snowLimit","windChillLabel","windowDepth","windowGain","forecastZones"]) {
     vm.runInContext(html.match(new RegExp("(?:async )?function "+name+"\\([\\s\\S]*?\\n    }"))[0],ctx);
   }
   vm.runInContext(html.match(/function getForecastDates\(\)[\s\S]*?(?=function getActiveDates\()/)[0],ctx);
@@ -176,4 +176,30 @@ test("use marked surface wind below model terrain only with a real surface obser
   assert.equal(wind.atHeight([ground],650).surfaceFallback,true);
   assert.equal(wind.atHeight([{...ground,surface:false}],650).speed,undefined);
   assert.equal(wind.atHeight([ground],1200).speed,undefined);
+});
+
+test("JMA mixed precipitation and blowing snow translate as phrases", () => {
+  const translate = vm.runInNewContext("("+html.slice(html.indexOf("function translateJmaWeather("),html.indexOf("function renderJmaBulletinHtml("))+")");
+  assert.match(translate("所により 雨か雪","en"),/Locally rain or snow/);
+  assert.equal(translate("雪か雨","en"),"Snow or rain");
+  assert.equal(translate("雪 で ふぶく","zh"),"降雪伴吹雪");
+  assert.equal(translate("雪 で ふぶく","ja"),"雪 で ふぶく");
+});
+
+test("region ranking groups the entire eligible list before truncating, excluding missing values but retaining zero",()=>{
+  const d=dashboard(),s=d.state;
+  const resort=(region,v)=>({region,raw_all_17d_cm:Array(17).fill(v)});
+  const list=[...Array.from({length:11},()=>resort("A",5)),resort("B",4),resort("A",0),resort("B",null)];
+  Object.assign(d,{posterScopes:()=>[{regional:true,list}],getWindowTitleShort:()=>"",nightLabel:()=>"",
+    wording:x=>x,parseDateInfo:()=>({short:""}),liftRisk:()=>0,getSourceShort:()=>"",
+    getRegionDisplayLabel:r=>r.id,REGIONS:[{id:"A"},{id:"B"}]});
+  s.posterMode="day";
+  s.regionalDay=s.allDates[4];
+  list[11].raw_all_17d_cm[4]=8;
+  const {rows,badge}=d.getPosterData();
+  assert.equal(badge,s.regionalDay);
+  assert.deepEqual(Array.from(rows,x=>[x.region,x.amount,x.count]),[["B",8,1],["A",5,12]]);
+  assert.match(rows[1].stats,/4\.6 cm/);
+  s.posterMode="7day";
+  assert.deepEqual(Array.from(d.getPosterData().rows,x=>x.amount),[35,32]);
 });

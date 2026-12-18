@@ -233,6 +233,32 @@ const tripTransport = (() => {
     const t = (s) => +s.slice(0, 2) * 60 + +s.slice(-2);
     const routes = (s, line = "V2") =>
       s.split(" ").map((x) => [t(x.slice(0, 4)), t(x.slice(4)), line]);
+    // Peak-season V2 columns only (omit 7-2/27-2 south and 20-2/27-2 north). A dash skips the stop.
+    const v2Source = "https://www.hakubavalley.com/cms/wp-content/themes/hv_themes/common/img/shuttlebus/timetable/v2.png";
+    const north = "- - 737 757 - 817 827 837 847 857 - 927 947 1017 1047 1117 1147 1217 1247 1317 1347 1417 1447 1517 1547 1607 1627 1657 1727";
+    const south = "741 821 833 912 933 1012 1033 1112 1133 1222 1233 1312 1333 1412 1423 1443 1512 1523 1532 1543 1602 1612 1622 1632 1642 1652 1712 1732 - 1812";
+    function v2Pairs(start, end) {
+      const arrivals = end.split(" ");
+      return start.split(" ").flatMap((x,i) => x==="-" || arrivals[i]==="-" ? [] :
+        routes(x.padStart(4,"0")+arrivals[i].padStart(4,"0")));
+    }
+    const v2Stops = {
+      hakuba_happo: [w("八方尾根・名木山","Happo Nakiyama","八方尾根・名木山"),
+        "- - 745 805 - 825 - 845 855 905 - 935 955 1025 1055 1125 1155 1225 1255 1325 1355 1425 1455 1525 1555 1615 1635 1705 1735",
+        "733 813 825 904 925 1004 1025 1104 1125 1214 1225 1304 1325 1404 1415 1435 1504 1515 1524 1535 1554 1604 1614 1624 1634 1644 1704 1724 - 1804"],
+      hakuba_iwatake: [w("白馬岩岳","Hakuba Iwatake","白馬岩岳"),
+        "726 746 806 826 836 846 855 906 908 926 936 948 1016 1038 1108 1138 1208 1238 1308 1338 1408 1438 1508 1538 1608 1628 1656 1728 -",
+        "- - 812 842 912 942 1012 1042 1112 1152 1212 1242 1312 1342 1402 1422 1442 1502 1502 1522 1532 1542 1552 1602 1612 1622 1642 1702 1722 1742"],
+      hakuba_tsugaike: [w("栂池纜車","Tsugaike Gondola","栂池ゴンドラ"),
+        "741 801 821 841 851 901 906 921 923 941 951 1003 1031 1053 1131 1153 1231 1253 1331 1353 1431 1453 1531 1601 1631 1651 - 1741 -",
+        "- - 757 827 857 927 957 1027 1057 1137 1157 1227 1257 1327 1347 1407 1427 1447 1447 1507 1517 1527 - 1547 1557 1607 1627 1647 1707 1727"],
+      hakuba_norikura: [w("白馬乘鞍溫泉","Hakuba Norikura Onsen","白馬乗鞍温泉"),
+        "748 808 828 848 858 908 913 928 - 948 958 - 1038 - 1138 - 1238 - 1338 - 1438 - 1538 - 1638 1658 - 1748 -",
+        "- - - 820 - 920 - 1020 - 1130 - 1220 - 1320 - - 1420 - 1440 - - 1520 - 1540 - 1600 - 1640 - 1720"],
+      hakuba47: ["Hakuba47 Mountain Resort",
+        "756 836 848 927 948 1027 - 1127 - 1237 - 1327 - 1427 - - 1527 - 1547 - - 1627 - 1647 - 1707 - - - -",
+        "- - - - - - - - - - - - - - 1020 - 1120 - 1220 - 1320 - 1420 1450 1520 1540 1600 1630 1700"],
+    };
     const hakuba = [
       [
         w("白馬 Cortina", "Hakuba Cortina", "白馬コルチナ"),
@@ -347,6 +373,14 @@ const tripTransport = (() => {
         i = iids.indexOf(id),
         n = nids.indexOf(id),
         e = eids[id];
+      if (Object.hasOwn(v2Stops, id)) {
+        const [to, out, back] = v2Stops[id];
+        const runs = id === "hakuba47"
+          ? [v2Pairs(south, out), v2Pairs(back, north)]
+          : [v2Pairs(north, out), v2Pairs(back, south)];
+        return ["2026-12-23", "2027-03-08", "Echoland SPICY", to, runs.map(clock), v2Source,
+          w("白馬谷接駁車", "Hakuba Valley Shuttle", "白馬バレーシャトル")];
+      }
       if (h >= 0) {
         const [to, , , a, b] = hakuba[h];
         return [

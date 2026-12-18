@@ -12,7 +12,7 @@ for the Japanese ski resorts listed in RESORTS from 3 independent weather provid
   2. MET Norway Locationforecast 2.0 (api.met.no / Yr.no):
      - Independent Norwegian Meteorological Institute precipitation & altitude temp model
   3. Japan Meteorological Agency Official Public Forecast (www.jma.go.jp/bosai/forecast):
-     - Official prefecture-level Japanese weather bulletins from 22 local JMA offices
+     - Official prefecture-level Japanese weather bulletins from the configured local JMA offices
 
 Outputs:
   - data/windy_hourly.json: hourly Open-Meteo Best Match fields for map playback
@@ -651,7 +651,7 @@ def parse_metno_daily(data, forecast_dates):
 
 def fetch_metno_all(resorts, forecast_dates):
     """Fetch independent forecasts from MET Norway Locationforecast 2.0 (Yr.no)
-    over a single polite HTTPS keep-alive connection (~9s for 65 resorts)."""
+    over a single polite HTTPS keep-alive connection for the current resort list."""
     headers = {"User-Agent": USER_AGENT, "Connection": "keep-alive"}
     conn = http.client.HTTPSConnection("api.met.no", timeout=10)
     results = []

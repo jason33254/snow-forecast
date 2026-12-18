@@ -39,3 +39,26 @@ test("summit labels translate and follow the selected elevation unit", () => {
   assert.equal(caption("Shirouma", "zh"), "白馬三山 · 白馬岳 · 2,932 m");
   assert.equal(caption("Iwate", "ja"), "岩手山 · 2,038 m");
 });
+
+test("single-day exports omit the redundant date and format wind dates consistently", () => {
+  const vm = require("node:vm");
+  const source = require("node:fs").readFileSync(require.resolve("../data/poster-peaks.js"),"utf8");
+  const labels=[];
+  const ctx={fillText:s=>labels.push(s)};
+  const canvas={getContext:()=>new Proxy(ctx,{get:(target,name)=>target[name]||(()=>{})}),toBlob:()=>{}};
+  const env={
+    document:{createElement:()=>canvas}, getComputedStyle:()=>({getPropertyValue:()=>"white"}),
+    Path2D:class {}, state:{lang:"en",posterMode:"day",allDates:["2026-12-19"]},
+    getPosterData:()=>({scope:{peak:"Yotei"},rows:[{r:{all_wind_kmh:[60]},amount:1,peak:"2026-12-19",wind:0}]}),
+    getResortTitle:()=>"Resort",getPrefName:()=>"Hokkaido",fmtWind:()=>"60 km/h",t:()=>"Source"
+  };
+  vm.runInNewContext(source,env);
+  for(const mode of ["day","night","7day"]){
+    labels.length=0;
+    env.state.posterMode=mode;
+    env.downloadRanking();
+    const note=labels.find(s=>s?.startsWith("Hokkaido"));
+    assert.equal(note.match(/12\/19/g).length,mode==="7day"?2:1);
+    assert.ok(!note.includes("12-19"));
+  }
+});

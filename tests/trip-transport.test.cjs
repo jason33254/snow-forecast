@@ -4,7 +4,7 @@ const { lookup, match } = require("../data/trip-transport.js");
 const { directions } = require("../data/lodging.js");
 const resorts = require("../snow_data.json").resorts;
 const date = "2027-01-17";
-test("all resorts accept both Maps modes, with 19 reference timetables", () => {
+test("all resorts accept both Maps modes, with 24 reference timetables", () => {
   let count = 0;
   for (const r of resorts) {
     const dest = [r.name_ja, r.pref_ja, "日本"].join(" ");
@@ -25,7 +25,7 @@ test("all resorts accept both Maps modes, with 19 reference timetables", () => {
       });
     }
   }
-  assert.equal(count, 19);
+  assert.equal(count, 24);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -257,4 +257,21 @@ test("Iroha terminus preserves the guest shuttle ID and United A/B offsets",()=>
   assert.deepEqual(back.at(-1),["20:00","21:13"]);
   assert.deepEqual(lookup("niseko_annupuri","",date,11)[4][0][0],["08:00","08:04"]);
   assert.match(lookup("niseko_annupuri","",date,10)[2],/甘露/);
+});
+
+test("V2 pairs only columns serving both stops in the full service period", () => {
+  for (const [id, first, arrival, last] of [
+    ["hakuba_happo","07:37","07:45","18:04"],
+    ["hakuba_iwatake","07:37","08:06","17:42"],
+    ["hakuba_tsugaike","07:37","08:21","17:27"],
+    ["hakuba_norikura","07:37","08:28","17:20"],
+    ["hakuba47","07:41","07:56","17:00"],
+  ]) {
+    const [start,end,,, [out,back]] = lookup(id,"",date);
+    assert.deepEqual([start,end],["2026-12-23","2027-03-08"]);
+    assert.deepEqual(out[0],[first,arrival,"V2"]);
+    assert.equal(back.at(-1)[0],last);
+    assert.equal(new Set(out.map(row=>row[0])).size,out.length);
+  }
+  assert.ok(!lookup("hakuba_norikura","",date)[4][0].some(row=>row[0]==="08:47"));
 });

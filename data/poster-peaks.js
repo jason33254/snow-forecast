@@ -156,16 +156,19 @@ function downloadRanking() {
   ctx.restore();
   label("JAPAN   /   SNOW FORECAST",54,68,26,510,accent,800);
   label(badge,1026,68,27,450,ink,700,"right");
-  label(title,54,139,48,972,ink,800);
+  label(title+(scope.regional?wording(" · 區內最高"," · Regional max"," · 地域内最大"):""),54,139,48,972,ink,800);
   label(kicker,54,188,26,972,muted);
   label(subtitle,54,228,23,972,muted,400);
+  const showPeak=!["day","night"].includes(state.posterMode);
+  const shortDate=date=>date.slice(5).replace("-", "/");
   const max=rows[0].amount;
-  rows.forEach(({r,value,amount,peak,wind},i)=>{
-    const y=302+i*87;
+  rows.forEach(({r,value,amount,peak,wind,region,stats},i)=>{
+    const y=302+i*(region?124:87);
     label(String(i+1).padStart(2,"0"),54,y,32,56,accent,800);
-    label(getResortTitle(r),131,y,32,530,ink,700);
-    const note=getPrefName(r.pref,r.pref_ja)+"   ·   "+peak.slice(5).replace("-","/")+
-      (wind>=0?"   ·   ⚠ "+state.allDates[wind].slice(5)+" "+fmtWind(r.all_wind_kmh[wind]):"");
+    label(region || getResortTitle(r),131,y,32,530,ink,700);
+    if(region)label(stats,131,y+63,22,530,muted);
+    const note=(region?getResortTitle(r):getPrefName(r.pref,r.pref_ja))+(showPeak?"   ·   "+shortDate(peak):"")+
+      (wind>=0?"   ·   ⚠ "+shortDate(state.allDates[wind])+" "+fmtWind(r.all_wind_kmh[wind]):"");
     label(note,131,y+32,21,525,muted);
     label(value,1026,y,34,333,ink,800,"right");
     ctx.fillStyle=accent;
@@ -175,7 +178,7 @@ function downloadRanking() {
     if(max>0)ctx.fillRect(694,y+17,332*amount/max,10);
   });
   label(posterPeaks.caption(scope.peak,state.lang,state.unit==="imperial"),1026,1220,31,964,ink,700,"right");
-  label("Open-Meteo  ·  MET Norway  ·  JMA",54,1327,19,540,muted,500);
+  label(t("weatherCredit")+" Open-Meteo · MET Norway · JMA",54,1327,19,540,muted,500);
   label("地理院タイル（標高）加工   /   GSI Japan",1026,1327,19,457,muted,500,"right");
   canvas.toBlob(blob=>{
     if(!blob)return;

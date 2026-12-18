@@ -58,8 +58,24 @@ const leaflet =
       const dims = [control.offsetWidth, control.offsetHeight];
       const colors = ["dark", "light"].map((t) => {
         applyTheme(t);
+        if (trailMapCtrl.activeLayerKey !== (t === "dark" ? "dark" : "topo"))
+          throw Error("Default trail layer out of sync");
+        for (const btn of document.querySelectorAll('#compare-start, #btn-theme, .quick-tools [data-panel="saved"]')) {
+          const style = getComputedStyle(btn);
+          const luminance = rgb => rgb.match(/\d+/g).reduce((sum, v, i) => {
+            const c = Number(v) / 255;
+            return sum + [0.2126,0.7152,0.0722][i] * (c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
+          }, .05);
+          const ratio = luminance(style.color)/luminance(style.backgroundColor);
+          if (!(Math.max(ratio, 1/ratio) >= 4.5)) throw Error("Theme contrast: "+btn.outerHTML);
+        }
         return getComputedStyle(control).backgroundColor;
       });
+      q('[data-layer="satellite"]').click();
+      applyTheme("dark");
+      if (trailMapCtrl.activeLayerKey !== "satellite") throw Error("Lost chosen base layer");
+      applyTheme("light");
+      q('[data-layer="topo"]').click();
       const status = !q("#trail-tile-status").hidden;
       q("#unit-imperial").click();
       showTimeframe("forecast14");

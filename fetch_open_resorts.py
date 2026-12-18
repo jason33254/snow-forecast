@@ -86,18 +86,49 @@ def shiga_open_areas():
     return areas
 
 
+CONDITIONS = {
+    "全面滑走可": "open", "滑走可": "open",
+    "大部分滑走可": "partial", "一部滑走可": "partial",
+    "滑走不可": "suspended", "閉鎖中": "suspended",
+    "一時閉鎖中": "suspended", "営業終了": "closed",
+    "オープン前": "closed", "シーズン終了": "closed",
+}
+
+
+def map_reports(html, resorts, timestamp):
+    """Fill gaps from the nationwide tenki.jp map, never infer status from absence."""
+    stamp = re.match(r"<!-- season/ski/map/.*?generate at ([\d :-]+) -->", html)
+    if not stamp:
+        return {}
+    generated = datetime.fromisoformat(stamp[1]).replace(tzinfo=JST)
+    if generated.date() != timestamp.date() or abs((timestamp-generated).total_seconds()) > 3600:
+        return {}
+    rows = re.findall(
+        r'L\.marker\(\[([\d.]+),\s*([\d.]+)\].*?/season/ski/\d+/\d+/(\d+)/index.html'
+        r'.*?class="map-point-ski-name"[^>]*>([^<]+).*?滑走状況：([^<]+)', html
+    )
+    reports = {}
+    for lat, lon, code, name, condition in rows:
+        status = CONDITIONS.get(condition.strip())
+        if not status or code == "15126":
+            continue
+        matches = [
+            r["id"] for r in resorts
+            if (r["id"] == ALIASES[code] if code in ALIASES else normalize(r["name_ja"]) == normalize(unescape(name)))
+            and ((float(lat)-r["lat"])*111)**2 + ((float(lon)-r["lon"])*90)**2 <= 4**2
+        ]
+        if len(matches) == 1:
+            reports.setdefault(matches[0], set()).add(status)
+    return {key: next(iter(values)) for key, values in reports.items() if len(values) == 1}
+
+
 def check_condition(candidate):
     path, resort_id = candidate
     try:
         with urllib.request.urlopen("https://tenki.jp" + path, timeout=15) as response:
             html = response.read().decode("utf-8")
         condition = re.search(r'<div class="condition">状況<br>\s*<span>([^<]+)</span>', html)
-        status = {
-            "全面滑走可": "open", "滑走可": "open",
-            "大部分滑走可": "partial", "一部滑走可": "partial",
-            "一時閉鎖中": "suspended", "営業終了": "closed",
-            "オープン前": "closed", "シーズン終了": "closed",
-        }.get(condition[1].strip() if condition else "")
+        status = CONDITIONS.get(condition[1].strip() if condition else "")
         if not status:
             return {}
         if resort_id == "shiga_joint":
@@ -153,6 +184,13 @@ def main():
                 statuses[resort_id] = status
     if candidates and not statuses:
         raise ValueError("No resort reports could be verified; keeping the previous snapshot")
+    try:
+        with urllib.request.urlopen("https://tenki.jp/season/ski/map/", timeout=15) as response:
+            extra = map_reports(response.read().decode("utf-8"), resorts, timestamp)
+        for key, status in extra.items():
+            statuses.setdefault(key, status)
+    except (OSError, ValueError) as error:
+        print(f"Supplementary ski conditions unavailable: {error}")
     confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
     result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses}
     save_snapshot(result)
