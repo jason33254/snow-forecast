@@ -189,17 +189,23 @@ test("JMA mixed precipitation and blowing snow translate as phrases", () => {
 test("region ranking groups the entire eligible list before truncating, excluding missing values but retaining zero",()=>{
   const d=dashboard(),s=d.state;
   const resort=(region,v)=>({region,raw_all_17d_cm:Array(17).fill(v)});
-  const list=[...Array.from({length:11},()=>resort("A",5)),resort("B",4),resort("A",0),resort("B",null)];
-  Object.assign(d,{posterScopes:()=>[{regional:true,list}],getWindowTitleShort:()=>"",nightLabel:()=>"",
+  const list=[...Array.from({length:11},()=>resort("Hokkaido",5)),resort("Nagano / Hakuba",4),resort("Hokkaido",0),resort("Nagano / Hakuba",null)];
+  Object.assign(d,{posterPeaks:require("../data/poster-peaks.js"),posterScopes:()=>[{regional:true,list,peak:"Fuji",national:true}],getWindowTitleShort:()=>"",nightLabel:()=>"",
     wording:x=>x,parseDateInfo:()=>({short:""}),liftRisk:()=>0,getSourceShort:()=>"",
-    getRegionDisplayLabel:r=>r.id,REGIONS:[{id:"A"},{id:"B"}]});
+    getRegionDisplayLabel:r=>r.id,REGIONS:[{id:"Hokkaido"},{id:"Nagano / Hakuba"}]});
   s.posterMode="day";
   s.regionalDay=s.allDates[4];
   list[11].raw_all_17d_cm[4]=8;
-  const {rows,badge}=d.getPosterData();
+  const {rows,badge,scope}=d.getPosterData();
+  assert.equal(scope.peak,"Shirouma");
+  assert.equal(scope.national,false);
   assert.equal(badge,s.regionalDay);
-  assert.deepEqual(Array.from(rows,x=>[x.region,x.amount,x.count]),[["B",8,1],["A",5,12]]);
+  assert.deepEqual(Array.from(rows,x=>[x.region,x.amount,x.count]),[["Nagano / Hakuba",8,1],["Hokkaido",5,12]]);
   assert.match(rows[1].stats,/4\.6 cm/);
   s.posterMode="7day";
   assert.deepEqual(Array.from(d.getPosterData().rows,x=>x.amount),[35,32]);
+  assert.equal(d.getPosterData().scope.peak,"Yotei");
+  list.length=0;
+  assert.equal(d.getPosterData().scope.peak,"Fuji");
+  assert.equal(d.getPosterData().scope.national,true);
 });

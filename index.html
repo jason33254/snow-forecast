@@ -10960,7 +10960,11 @@
       const subtitle=(outside ? parseDateInfo(scope.date).short+" · "+
         wording("未有行程日預報，以下為所選時段參考","Trip forecast pending. Showing the selected period","旅行日の予報は未発表。選択期間の参考値")+" · " : "")+
         (night ? nightInfo() : state.generatedAt);
-      return {rows:scope.regional?rankRegions(rows,depth):rows.slice(0,10),title,kicker,subtitle,badge,scopes,scope,labels,day};
+      const ranked=scope.regional?rankRegions(rows,depth):rows.slice(0,10);
+      // The card and PNG share the winning region's skyline, independent of UI language.
+      const artwork=scope.regional && ranked.length
+        ? {...scope,...posterPeaks.scope([ranked[0].r.region],[])} : scope;
+      return {rows:ranked,title,kicker,subtitle,badge,scopes,scope:artwork,labels,day};
     }
 
     function renderPosterCard() {
