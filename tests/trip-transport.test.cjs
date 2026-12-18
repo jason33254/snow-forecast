@@ -4,7 +4,7 @@ const { lookup, match } = require("../data/trip-transport.js");
 const { directions } = require("../data/lodging.js");
 const resorts = require("../snow_data.json").resorts;
 const date = "2027-01-17";
-test("all resorts accept both Maps modes, with 59 reference timetables", () => {
+test("all resorts accept both Maps modes, with built-in and imported reference timetables", () => {
   let count = 0;
   for (const r of resorts) {
     const dest = [r.name_ja, r.pref_ja, "日本"].join(" ");
@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with 59 reference timetables", () => {
       });
     }
   }
-  assert.equal(count, 59);
+  assert.equal(count, 59 + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];

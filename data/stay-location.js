@@ -36,8 +36,16 @@ const stayLocation=(()=>{
         if(part.length>=3&&!/\.{2,}$/.test(part)&&!/^(hotel|ホテル)$/i.test(part))names.add(part);
       }
     }
-    const short=q.match(/^.{2,}[温溫]泉(ホテル.{2,})$/u);
+    // OCR often splits Japanese characters, includes a postal code or adds a brand suffix.
+    const compact=q.replace(/(?<=[一-龥ぁ-んァ-ヶー]) +(?=[一-龥ぁ-んァ-ヶー])/gu,"")
+      .replace(/^〒?\s*\d{3}[-ー−]?\d{4}\s*(?=[一-龥])/u,"").replace(/(?<=\d)[−ー–](?=\d)/gu,"-");
+    if(compact.length>=3)names.add(compact);
+    const base=q.split(/,\s+(?:a |an |by |tapestry |autograph |curio )|\s+by\s+(?:hilton|marriott|ihg|hyatt)\b/i)[0];
+    if(base.length>=5&&english.test(base))names.add(base);
+    const short=compact.match(/^.{2,}[温溫]泉((?:ホテル|旅館|民宿|ペンション|ロッジ).{2,}|[ぁ-んァ-ヶー一-龥]{4,})$/u);
     if(short)names.add(short[1]);
+    const kana=compact.replace(/[ぁ-ゖ]/gu,c=>String.fromCharCode(c.charCodeAt(0)+96));
+    if(kana!==compact&&!/\d/.test(kana))names.add(kana);
     return [...names].slice(0,3);
   }
   // Only exact normalized aliases resolve locally. The Niseko Village hotel,
@@ -61,21 +69,44 @@ const stayLocation=(()=>{
         "グリーンリーフ","ザ・グリーンリーフ・ニセコビレッジ","グリーンリーフニセコビレッジ",
         "二世古綠葉酒店","二世谷綠葉酒店","二世古綠葉","二世谷綠葉","綠葉酒店"]}
   ];
-  const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[\s・,·-]+/gu,"").replace("溫泉","温泉");
+  const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/(?<=\d)[−ー–](?=\d)/gu,"-").replace(/[\s・,·]+|(?<!\d)-|-(?!\d)/gu,"").replace("溫泉","温泉");
   const aliases=new Map(hotels.flatMap(h=>[h.name,h.address,...h.aliases].map(n=>[normalize(n),h])));
-  async function findPlaces(q,areas,byName,signal,fetcher=fetch){
+  function savedMatches(q,stays){
+    const key=normalize(q);
+    const found=new Map();
+    for(const s of stays){
+      if(!key||!confirmed(s)||typeof s.name!=="string"||!s.name.trim())continue;
+      const address=typeof s.address==="string"?s.address:"";
+      if(![s.name,address].some(value=>normalize(value)===key))continue;
+      found.set(s.pin.join(","),{name:s.name,address,pin:[...s.pin],source:"saved",hotel:true});
+    }
+    return [...found.values()];
+  }
+  async function findPlaces(q,areas,byName,signal,fetcher=fetch,stays=[]){
     const queries=byName?nameVariants(q):[q];
     if(byName){
       const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
       if(hotel)return [{name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has(hotel.pref),hotel:true,source:"official"}];
+      const saved=savedMatches(q,stays);
+      if(saved.length)return saved;
     }
+    const found=new Map(), keys=new Set(queries.map(normalize));
+    const rank=item=>Number(keys.has(normalize(item.name)))*4+Number(item.local)*2+Number(item.hotel);
     for(const query of queries){
-      const response=await fetcher(searchUrl(query),{signal,referrerPolicy:"no-referrer"});
-      if(!response.ok)throw new Error("Search unavailable");
-      const items=results(await response.json(),areas);
-      if(items.length)return items;
+      try{
+        const response=await fetcher(searchUrl(query),{signal,referrerPolicy:"no-referrer"});
+        if(!response.ok)throw new Error("Search unavailable");
+        for(const item of results(await response.json(),areas)){
+          const key=item.pin.join(",");
+          if(!found.has(key)||rank(item)>rank(found.get(key)))found.set(key,item);
+        }
+      }catch(error){
+        if(!found.size||signal?.aborted)throw error;
+        break;
+      }
+      if([...found.values()].some(item=>item.hotel&&keys.has(normalize(item.name))))break;
     }
-    return [];
+    return [...found.values()].sort((a,b)=>rank(b)-rank(a)).slice(0,10);
   }
 
   // Keep map links (including malformed share text) out of the geocoder.
@@ -158,7 +189,7 @@ const stayLocation=(()=>{
       linkStatus.textContent="";
       el("find-results").replaceChildren();
       el("find-maps").hidden=true;
-      el("find-credit").hidden=!match||source==="google"||source==="official";
+      el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official";
       officialLink(source==="official"?pin:null);
     }
     function show(){
@@ -267,12 +298,13 @@ const stayLocation=(()=>{
       searching(true);
       message.textContent=wording("搜尋中…","Searching…","検索中…");
       try{
-        const items=await findPlaces(q,areas,true,controller.signal);
+        const items=await findPlaces(q,areas,true,controller.signal,fetch,personal.stays||[]);
         if(request!==controller)return;
         const official=items[0]?.source==="official";
-        el("find-credit").hidden=official;
+        const saved=items[0]?.source==="saved";
+        el("find-credit").hidden=official||saved;
         officialLink(official?items[0].pin:null);
-        message.textContent=items.length?
+        message.textContent=saved?wording("來自已確認住宿，請再次核對位置。","Saved stay. Check the location again.","保存済みの宿泊先です。位置をご確認ください。"):items.length?
           (areas.size&&!items.some(item=>item.local)?
           wording("未找到符合行程地區的結果，請核對縣市再選擇。","No confirmed match in your trip area. Check the prefecture.","旅行先の地域に一致する結果がありません。都道府県を確認してください。"):
           wording("請核對地點和地址，再選擇位置。","Check the place and address before choosing.","場所と住所を照合して選んでください。")):
@@ -370,7 +402,7 @@ const stayLocation=(()=>{
         if(!el("read-link").disabled)readLink();
       }
     };
-    el("find-credit").hidden=!match||source==="google"||source==="official";
+    el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official";
       officialLink(source==="official"?pin:null);
     show();
     return {value:()=>({name:label(),address,pin,confirmed:checked,match,source}),dispose:()=>{

@@ -131,3 +131,36 @@ test("Yukotan no Mori resolves the booking name and address locally in Iwate",as
   const [away]=await findPlaces("ゆこたんの森",new Set(["北海道"]),true);
   assert.equal(away.local,false);
 });
+
+test("reuse confirmed stays without disclosing the query or trusting a draft",async()=>{
+  const rows=[{name:"森の宿",address:"長野県白馬村",confirmed:true,pin:[36.7,137.8],notes:"private"}];
+  const offline=()=>assert.fail("unexpected network lookup");
+  const [hit]=await findPlaces("森ノ宿",new Set(),true,null,offline,rows);
+  assert.equal(hit.source,"saved");
+  assert.equal(hit.notes,undefined);
+  assert.equal(place(hit),null);
+  rows[0].confirmed=false;
+  const empty=async()=>({ok:true,json:async()=>({features:[]})});
+  assert.deepEqual(await findPlaces("森の宿",new Set(),true,null,empty,rows),[]);
+});
+test("search retries a bilingual hotel after a weak place match and merges identical pins",async()=>{
+  const lookup=async url=>{
+    const hotel=new URL(url).searchParams.get("q")==="Pine Lodge";
+    return {ok:true,json:async()=>({features:[{geometry:{type:"Point",coordinates:[hotel?141:140,42]},
+      properties:{countrycode:"JP",name:hotel?"Pine Lodge":"Pine",osm_key:"tourism",osm_value:hotel?"hotel":"viewpoint"}}]})};
+  };
+  const found=await findPlaces("パインロッジ (Pine Lodge)",new Set(),true,null,lookup);
+  assert.deepEqual(found.map(r=>r.name),["Pine Lodge","Pine"]);
+});
+test("OCR address, hotel brand and onsen queries have bounded alternatives",async()=>{
+  for(const [name,expected] of [["〒123-4567 長 野 県 白 馬 村 1−2","長野県白馬村 1-2"],
+    ["Pine Lodge by Hilton","Pine Lodge"],["花巻温泉 旅館若葉","旅館若葉"]]){
+    const seen=[];
+    await findPlaces(name,new Set(),true,null,async url=>{
+      seen.push(new URL(url).searchParams.get("q"));
+      return {ok:true,json:async()=>({features:[]})};
+    });
+    assert.ok(seen.includes(expected),seen.join("|"));
+    assert.ok(seen.length<=3);
+  }
+});

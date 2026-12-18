@@ -215,6 +215,10 @@ const tripTransport = (() => {
     "zao": "https://zaomountainresort.com/parking/",
     "zao_sarukura": "https://www.zao-sarukura.co.jp/access/index.html"
   };
+  const additions = typeof module === "undefined" ? winterImports : require("./transport-imports.js");
+  const imported = new Map(additions.map(row => [row.id,row]));
+  for (const row of additions) access[row.id] = row.url;
+
   function schedules() {
     const fmt = (m) =>
       [Math.floor(m / 60), m % 60]
@@ -650,7 +654,11 @@ const tripTransport = (() => {
           "",
           !r,
         ];
-      return winterRoute(id, name, d);
+      const builtIn = winterRoute(id, name, d);
+      if (builtIn) return builtIn;
+      const row = imported.get(id);
+      if (!row || !row.days.includes(d)) return;
+      return [row.days[0],row.days.at(-1),row.origin,row.destination,row.runs,row.url,row.note,"",row.approx];
     }
     // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
     // on the same run, JST. Bounds are the supported 2026–27 winter window.

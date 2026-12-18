@@ -112,3 +112,15 @@ Hourly playback uses Open-Meteo Best Match at each resort’s forecast elevation
 GitHub Actions (`.github/workflows/pages-and-refresh.yml`) runs `python3 fetch_snow_data.py` (Python 3 stdlib only) twice daily at **06:00 & 18:00 JST**, updates `snow_data.json`, `data/windy_hourly.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages automatically.
 
 Operating reports refresh alongside both weather runs. Extra status-only runs in November–May (UTC months) target 00:00, 07:00, 08:00, 09:00, 10:00, 12:00, 14:00 and 16:00 JST. GitHub scheduling and publication can be delayed. Visible pages check for new reports every 15 minutes and on resume when overdue. Reports expire after 24 hours. These are published snapshots and cannot guarantee live lift operations.
+
+### Review winter transport batches
+
+Run `node tools/import-transport.cjs WINTER_TRANSPORT.json` for a read-only JSON report.
+The importer reads a JSON array, `routes`, or `phase1_new_42_resorts`. It excludes the baseline inventory.
+Each new resort needs a single direct stop pair and a single timetable with these fields:
+
+- `resort_id`, `applicable_season` ("2026-2027"), `is_prior_season` (false), `last_verified_date`, `official_source_url`, `fare_reservation_eligibility`.
+- `operating_dates` with start and end, plus `service_dates` listing actual operating days in ascending YYYY-MM-DD order. Unlisted dates have no recommendation.
+- `stops.origin`, `stops.destination`, `outbound_trips`, `return_trips` (arrays of "HH:MM-HH:MM" JST pairs), `last_bus_return` (departure HH:MM) and boolean `approximate_arrivals`.
+
+Compare the operator notice, stops and timetable before applying. Validation does not establish that a source is current. Multiple calendars, transfers, stop coordinates, disputed services and replacements for existing routes need separate review. After checking the selected records, run `node tools/import-transport.cjs WINTER_TRANSPORT.json --apply-reviewed RESORT_ID` with one or more IDs. This rewrites the local generated module only if every selected record passes. Run the test suite and build before publication.
