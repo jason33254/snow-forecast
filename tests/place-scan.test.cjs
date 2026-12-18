@@ -44,3 +44,21 @@ test("both the full OCR line and short onsen name resolve without sending bookin
     assert.equal(item.name,"雫石南網張ありね温泉 ゆこたんの森");
   }
 });
+
+const {booking}=require("../data/place-scan.js");
+const range={start:"2027-01-17",end:"2027-01-20"};
+const timed={...range,checkInTime:"16:30",checkOutTime:"10:00"};
+test("read two-column Japanese booking OCR with sparse lines and a phone clock",()=>{
+  assert.deepEqual(booking("3:33\n予約 詳細\nチェ ッ ク イ ン\nチェ ッ ク ア ウト\n２０２７ 年 1 月 17 日 (日 )\n2027 年 1 月 20 日 ( 水 )\n16：30\n10:00\nキャンセル 2027年1月15日"),timed);
+});
+test("pair labelled dates and times across languages",()=>{
+  assert.deepEqual(booking("Check-in 2027-01-17 4:30 PM\nCheck-out 2027-01-20 10:00 AM"),timed);
+  assert.deepEqual(booking("入住2027年1月17日 16:30\n退房2027年1月20日 10:00"),timed);
+  assert.deepEqual(booking("入住 退房\n2027/1/17 2027/1/20\n16:30"),range);
+});
+test("reject ambiguous dates, unrelated times, invalid dates and reversed stays",()=>{
+  for(const text of ["2027/1/17 2027/1/20","入住 退房 2027/2/30 2027/3/1","入住 退房 2027/1/20 2027/1/17","入住 退房 2027/1/17 2027/1/20 2027/1/22"])
+    assert.equal(booking(text),null);
+  for(const time of ["25:00 10:00","16:30 10:00 12:00","16:30 - 19:00","取消 16:30 10:00"])
+    assert.deepEqual(booking("入住 退房 2027/1/17 2027/1/20 "+time),range);
+});

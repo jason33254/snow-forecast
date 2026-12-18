@@ -217,7 +217,13 @@ const stayLocation=(()=>{
     };
     field("start").onchange=field("end").onchange=show;
     el("clear-pin").onclick=()=>{link.value="";invalidate();link.focus();};
-    const clearScan=placeScan.setup(dialog,row=>{
+    const clearScan=placeScan.setup(dialog,(row,booking)=>{
+      if(booking){
+        for(const [key,value] of Object.entries(booking))field(key).value=value;
+        if(booking.checkInTime)field("times").open=true;
+        field("verify").hidden=false;
+      }
+      if(!row){field("start").scrollIntoView({block:"center"});return;}
       link.value=row;
       invalidate();
       link.scrollIntoView({block:"center"});

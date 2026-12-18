@@ -119,6 +119,14 @@ const lodging = (() => {
           <label>${wording("入住","Check-in","チェックイン")}<input id="stay-start" type="date" required></label>
           <label>${wording("退房","Check-out","チェックアウト")}<input id="stay-end" type="date" required></label>
         </div>
+        <details class="stay-more" id="stay-times">
+          <summary>${wording("入住及退房時間（選填）","Check-in and check-out times (optional)","チェックイン・アウト時刻（任意）")}</summary>
+          <div class="stay-dates">
+            <label>${wording("入住時間","Check-in time","チェックイン時刻")}<input id="stay-checkInTime" type="time"></label>
+            <label>${wording("退房時間","Check-out time","チェックアウト時刻")}<input id="stay-checkOutTime" type="time"></label>
+          </div>
+        </details>
+        <small id="stay-verify" hidden>${wording("請核對截圖辨識結果，未讀到的欄位保留原值。","Check the scanned details. Unread fields keep their previous values.","読み取り結果をご確認ください。未読の項目は元のままです。")}</small>
         <details class="stay-more" ${stay?.notes?"open":""}>
           <summary>${wording("備註（選填）","Notes (optional)","メモ（任意）")}</summary>
           <textarea id="stay-notes" aria-label="${wording("備註","Notes","メモ")}" rows="2" maxlength="400"></textarea>
@@ -130,6 +138,8 @@ const lodging = (() => {
     const field=id=>byId("stay-"+id);
     field("start").value=stay?.start||start;
     field("end").value=stay?.end||suggestedEnd;
+    for(const key of ["checkInTime","checkOutTime"])field(key).value=stay?.[key]||"";
+    field("times").open=!!(field("checkInTime").value||field("checkOutTime").value);
     field("notes").value=stay?.notes||"";
     locationEditor=locationCheck.setup(dialog,day,j,stay,pinOn,preview);
     dialog.onclose=()=>{if(!dialog.open)dispose();};
@@ -139,6 +149,7 @@ const lodging = (() => {
     function save(remove) {
       const error=field("error");
       const item={id:stay?.id||crypto.getRandomValues(new Uint32Array(4)).join("-"),start:field("start").value,end:field("end").value,
+        checkInTime:field("checkInTime").value,checkOutTime:field("checkOutTime").value,
         notes:field("notes").value.trim(),...locationEditor.value()};
       if(!remove&&!item.name){
         error.textContent=wording("請先標記位置，或輸入名稱或地址暫存。","Select a location or enter a name or address for a draft.","位置を指定するか、下書き用に名前または住所を入力してください。");

@@ -29,6 +29,34 @@ const placeScan=(()=>{
     return [...new Set(ranked)].filter(v=>!ranked.some(longer=>longer!==v&&longer.startsWith(v))).slice(0,5);
   }
 
+  // Sparse OCR may read both column headings before either date.
+  function booking(text){
+    const input=text.normalize("NFKC").split(/\r?\n/).map(clean).join("\n");
+    const labels=[...input.matchAll(/チェックイン|チェックアウト|入住|退房|check[ -]?(?:in|out)\b/gi)];
+    const entry=labels.findIndex(m=>/イン|入住|in$/i.test(m[0]));
+    if(entry<0||!labels[entry+1]||!/アウト|退房|out$/i.test(labels[entry+1][0]))return null;
+    const start=labels[entry].index,end=labels[entry+1].index-start;
+    const block=input.slice(start,start+220).split(/キャンセル|取消|cancel|支払|付款|payment|breakfast|朝食|チェックイン・アウト/i)[0];
+    const dates=[...block.matchAll(/(?<!\d)(20\d\d)\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})(?!\d)/g)];
+    if(dates.length!==2||dates[1].index<end)return null;
+    const pad=n=>String(n).padStart(2,"0");
+    const iso=dates.map(([,y,m,d])=>y+"-"+pad(m)+"-"+pad(d));
+    if(iso.some(s=>!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)||iso[0]>=iso[1])return null;
+    const result={start:iso[0],end:iso[1]};
+    const times=[...block.matchAll(/(?<![\d:])(\d{1,2})\s*:\s*(\d\d)(?![\d:])(?:\s*([ap])\.?m\.?)?/gi)];
+    const paired=dates[0].index>end
+      ? times[0]?.index>dates[1].index
+      : times[0]?.index<end && times[1]?.index>end;
+    if(times.length===2&&paired&&!/午前|午後|上午|下午|[~〜～]|から|まで|\d\s*[-–]\s*\d{1,2}:/.test(block)){
+      const values=times.map(([,h,m,am])=>{
+        if(+m>59||+h>23||(am&&(+h<1||+h>12)))return null;
+        return pad(am?+h%12+(/p/i.test(am)?12:0):h)+":"+m;
+      });
+      if(values.every(Boolean))[result.checkInTime,result.checkOutTime]=values;
+    }
+    return result;
+  }
+
   function html(){
     return `<div class="stay-shortcuts">
       <button id="scan-open" class="icon-btn" type="button">${wording("從截圖找地點","Find in screenshot","画像から探す")}</button>
@@ -73,7 +101,7 @@ const placeScan=(()=>{
       await worker.setParameters({tessedit_pageseg_mode:ocr.PSM.SPARSE_TEXT});
       if(signal.aborted)return [];
       const {data}=await worker.recognize(canvas);
-      return candidates(data.text);
+      return {rows:candidates(data.text),stay:booking(data.text)};
     }finally{
       stop();
       signal.removeEventListener("abort",stop);
@@ -107,16 +135,25 @@ const placeScan=(()=>{
       const failure=wording("無法辨認。請裁剪至地點名稱或地址後重試，或直接在地圖標記。","Try cropping to the place name or address, or drop a pin.","地名・住所だけに切り抜いて再試行するか、地図で指定してください。");
       const timer=setTimeout(()=>{if(!signal.aborted){job.abort();status.textContent=failure;}},60000);
       try{
-        const rows=await recognise(selected,signal,n=>{
+        const {rows,stay}=await recognise(selected,signal,n=>{
           if(!signal.aborted)status.textContent=wording("正在裝置上辨認","Reading on this device","端末内で認識中")+" "+n+"%";
         });
         if(signal.aborted)return;
         status.textContent=rows.length?wording("選擇地點，核對文字後再搜尋。","Pick a place and check the text before searching.","候補を選び、文字を確認してから検索してください。"):failure;
+        if(stay){
+          const range=stay.start+" "+(stay.checkInTime||"")+" → "+stay.end+" "+(stay.checkOutTime||"");
+          status.textContent=(rows.length?wording("選擇住宿會一併填入","Selecting a place also fills in","宿泊先を選ぶと自動入力"):"")+" "+range;
+          const dates=document.createElement("button");
+          dates.type="button";
+          dates.textContent=wording("只套用日期及時間","Apply dates and times only","日付・時刻のみ反映");
+          dates.onclick=()=>{clear();choose(null,stay);};
+          choices.append(dates);
+        }
         for(const row of rows){
           const button=document.createElement("button");
           button.type="button";
           button.textContent=row;
-          button.onclick=()=>{clear();choose(row);};
+          button.onclick=()=>{clear();choose(row,stay);};
           choices.append(button);
         }
       }catch{
@@ -125,6 +162,6 @@ const placeScan=(()=>{
     };
     return clear;
   }
-  return {candidates,html,setup};
+  return {booking,candidates,html,setup};
 })();
 if(typeof module!=="undefined")module.exports=placeScan;
