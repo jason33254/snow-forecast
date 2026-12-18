@@ -51,3 +51,13 @@ test("visible reasons distinguish wind, snow and travel without claiming ties",(
   assert.deepEqual(reasons.get(b),["wind","duration"]);
   assert.deepEqual(picks.highlights([a],0).get(a),[]);
 });
+
+test("daily transit uses the translated resort title on both legs",t=>{
+  global.personal={stays:[]};
+  t.after(()=>{delete global.personal;delete global.getResortTitle});
+  for(const name of ["高鷲滑雪公園","Takasu Snow Park"]){
+    global.getResortTitle=()=>name;
+    const result=service("takasu");
+    assert.deepEqual(result.legs.map(l=>l.to),[name,name]);
+  }
+});

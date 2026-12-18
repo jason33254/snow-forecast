@@ -77,7 +77,9 @@ const stayLocation=(()=>{
     const q=raw.normalize("NFKC").trim();
     const coords=q.match(/^([+-]?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)([+-]?\d+(?:\.\d+)?)$/);
     if(coords)return {kind:"coords",point:coords.slice(1).map(Number)};
-    if(/(?:[:@?#=]|\/\/|\.[a-z]{2,}\b|[-+]?\d+\.\d+\s*,\s*[-+]?\d+)/i.test(q))return {kind:"link"};
+    const linkLike=/(?:\/\/|\b(?:https?|geo|mailto|tel|javascript|data):|[?#=]|\S+@\S+|[-+]?\d+\.\d+\s*,\s*[-+]?\d+)/i;
+    const host=/\b(?:[a-z0-9-]+\.)+(?:[a-z]{2,}(?=[:/]|$)|com|org|net|jp|gl|app|hotel|travel)\b/i;
+    if(linkLike.test(q)||host.test(q))return {kind:"link"};
     return {kind:q.length>0 && q.length<=240?"text":"invalid"};
   }
 

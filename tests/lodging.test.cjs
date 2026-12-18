@@ -112,10 +112,10 @@ test("Green Leaf aliases resolve locally to the Hilton hotel, never the namesake
 
 test("one lodging field distinguishes local coordinates, place queries and shared URLs",()=>{
   const {classify}=require("../data/stay-location.js");
-  for(const q of ["greenleaf niseko","北海道虻田郡ニセコ町東山温泉","048-1592","3-25 Moriokaekimaedori"])
+  for(const q of ["Hoshino Resorts TOMAMU: The Tower","Hotel @ Niseko","Mt.Naeba Prince Hotel","greenleaf niseko","北海道虻田郡ニセコ町東山温泉","048-1592","3-25 Moriokaekimaedori"])
     assert.equal(classify(q).kind,"text");
   for(const q of ["42.8467177,140.6761153","42.8467177 140.6761153","４２.８４６７１７７，１４０.６７６１１５３"])
     assert.deepEqual(classify(q),{kind:"coords",point:[42.8467177,140.6761153]});
-  for(const q of ["Hotel name\nhttps://maps.app.goo.gl/abcdef","maps.app.goo.gl/abcd","https://invalid.example","https://maps.google.co.jp/?q=42.8,140.6"])
+  for(const q of ["Hotel name\nhttps://maps.app.goo.gl/abcdef","maps.app.goo.gl/abcd","https://invalid.example","hotel@example.jp","google.co.jp/maps","geo:42,140","https://maps.google.co.jp/?q=42.8,140.6"])
     assert.equal(classify(q).kind,"link");
 });

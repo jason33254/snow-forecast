@@ -211,6 +211,17 @@ test("region ranking groups the entire eligible list before truncating, excludin
   assert.equal(national.scope.peak,"Yotei");
   assert.equal(national.scope.national,false);
   assert.equal(national.rows.length,10);
+  list[11].raw_all_17d_cm.fill(5);
+  for(const mode of [{id:"all"},{regional:true}]){
+    d.posterScopes=()=>[{...mode,list,peak:"Fuji",national:true}];
+    list[0].raw_all_17d_cm.fill(5);
+    assert.equal(d.getPosterData().scope.peak,"Fuji");
+    assert.equal(d.getPosterData().scope.national,false);
+    list[0].raw_all_17d_cm.fill(6);
+    assert.equal(d.getPosterData().scope.peak,"Yotei");
+  }
+  for(const r of list)r.raw_all_17d_cm.fill(0);
+  assert.equal(d.getPosterData().scope.peak,"Fuji");
   list.length=0;
   assert.equal(d.getPosterData().scope.peak,"Fuji");
   assert.equal(d.getPosterData().scope.national,true);

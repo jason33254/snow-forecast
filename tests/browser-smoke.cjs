@@ -40,6 +40,17 @@ const leaflet =
       return r.fulfill({ path });
     });
     await p.goto("https://site.test/");
+    const dates = await p.evaluate(()=>Array.from({length:7},(_,i)=>japanDate(i)));
+    await p.route("https://api.open-meteo.com/v1/forecast?*",route=>{
+      const params=new URL(route.request().url()).searchParams;
+      if(!params.has("elevation"))return route.fallback();
+      const time=dates.flatMap(d=>Array.from({length:24},(_,h)=>d+"T"+String(h).padStart(2,"0")+":00"));
+      return route.fulfill({json:params.get("elevation").split(",").map(m=>({
+        elevation:Number(m),utc_offset_seconds:32400,
+        daily:{time:dates,snowfall_sum:dates.map(()=>0)},
+        hourly:{time,snowfall:time.map(()=>0),temperature_2m:time.map(()=>-5)}
+      }))});
+    });
     await p.evaluate(() => {
       setOpeningFilter(false);
       selectResort("appi", false);
@@ -52,12 +63,28 @@ const leaflet =
     await p.waitForFunction(
       () => document.querySelector("#trail-tile-status")?.hidden === false,
     );
+    await p.locator('[data-resort-map="3d"]').click();
+    await p.waitForSelector(".mt-plan .ski-heading",{timeout:8000});
+    for(const [lang,label] of [["en","Ski day"],["ja","滑走日の予報"],["zh","滑雪日預報"]]){
+      await p.evaluate(l=>applyLanguage(l),lang);
+      assert.equal(await p.locator(".mt-plan .ski-heading b").first().textContent(),label);
+    }
+    await p.locator('[data-resort-map="2d"]').click();
+    for(const [width,height] of [[390,844],[393,852]]){
+      await p.setViewportSize({width,height});
+      await p.locator("#mountain-card").scrollIntoViewIfNeeded();
+      assert.equal(await p.locator("#back-top").isVisible(),false);
+    }
+    await p.setViewportSize({width:320,height:568});
     const res = await p.evaluate(async () => {
       const q = (s) => document.querySelector(s);
       const control = q("#resort-trail-map .leaflet-control-zoom-in");
       const dims = [control.offsetWidth, control.offsetHeight];
       const colors = ["dark", "light"].map((t) => {
         applyTheme(t);
+        if(t==="dark")q('[data-layer="dark"]').click();
+        if(q("#resort-trail-map").classList.contains("trail-dark")!==(t==="dark"))
+          throw Error("Trail tile filter out of sync");
         if (trailMapCtrl.activeLayerKey !== (t === "dark" ? "dark" : "topo"))
           throw Error("Default trail layer out of sync");
         for (const btn of document.querySelectorAll('#compare-start, #btn-theme, .quick-tools [data-panel="saved"]')) {

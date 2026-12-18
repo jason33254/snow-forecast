@@ -8,13 +8,14 @@ const dailyPicks = (() => {
   }
 
   function service(transport, date, r, plan, now="") {
+    const title = typeof getResortTitle==="function" ? getResortTitle(r) : r.name_ja || r.id;
     const legs = [];
     for (const direction of ["out","back"]) {
       const out = direction==="out";
       const p = out ? plan : plan.returnPlan || plan;
       if (p.direction!=="both" && p.direction!==direction) continue;
       if (p.unavailable) return null;
-      const info = transport.lookup(r.id,r.name_ja,date,p.station,p.free);
+      const info = transport.lookup(r.id,title,date,p.station,p.free);
       if (!info || date<info[0] || date>info[1]) return null;
       const [,,from,to,runs,src,note,,approx] = info;
       const available = runs.map(list=>list.filter(([dep])=>dep>=now));

@@ -2943,7 +2943,7 @@
       .brand-meta { font-size:10px; white-space:nowrap; }
       .filter-row { flex-direction:column; align-items:stretch; gap:7px; }
       .filter-row .timeframe-left { width:100%; }
-      #back-top { bottom:calc(78px + env(safe-area-inset-bottom)); right:12px; }
+      #back-top { display:none; }
       .quick-tools { gap:7px; flex-wrap:nowrap; }
       .quick-tools .search-input { padding-left:33px; padding-right:6px; }
       .quick-tools .search-wrap svg { left:10px; }
@@ -10966,7 +10966,11 @@
       const ranked=scope.regional?rankRegions(rows,depth):rows.slice(0,10);
       // The card and PNG share the winning region's skyline, independent of UI language.
       if ((scope.regional || scope.id==="all") && ranked.length) {
-        Object.assign(scope,posterPeaks.scope([ranked[0].r.region],[]));
+        const {amount,r:{region}}=ranked[0];
+        // Check every eligible resort, including ties outside the displayed top ten.
+        const uniqueRegion=amount>0 && !rows.some(row=>row.amount===amount && row.r.region!==region);
+        scope.peak=uniqueRegion ? posterPeaks.scope([region],[]).peak : "Fuji";
+        scope.national=false; // Use only the skyline, including the Fuji fallback.
       }
       return {rows:ranked,title,kicker,subtitle,badge,scopes,scope,labels,day};
     }
@@ -13119,8 +13123,10 @@
 
     document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
       btn.addEventListener("click", () => {
-        trailMapCtrl.layerChosen = true;
-        setTrailBaseLayer(btn.getAttribute("data-layer"));
+        const layer = btn.dataset.layer;
+        // Selecting the theme default again restores automatic switching.
+        trailMapCtrl.layerChosen = layer !== (state.theme === "dark" ? "dark" : "topo");
+        setTrailBaseLayer(layer);
       });
     });
 

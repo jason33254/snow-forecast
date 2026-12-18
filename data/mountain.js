@@ -616,7 +616,7 @@
         const plan=$(".mt-plan");
         const nextDay=days[days.indexOf(day)+1];
         const target=hourly && Number(f.date.slice(11,13))>=16 && nextDay?nextDay:day;
-        const planKey=target.date+":"+Math.floor(now()/60000);
+        const planKey=[target.date,state.lang,state.unit,Math.floor(now()/60000)].join(":");
         if(plan.dataset.key!==planKey){
           plan.dataset.key=planKey;
           plan.innerHTML=planningCard(target,resort,now(),hours);
