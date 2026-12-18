@@ -23,6 +23,63 @@ ALIASES = {
     "15124": "shiga_central",
     "15191": "zao",
     "15116": "nozawa",
+    "10133": "tadami",
+    "10135": "taranokidai",
+    "10144": "santa_present_park",
+    "10170": "abira_anpeizan",
+    "10184": "kyowa_ski",
+    "10187": "odai_ski",
+    "10191": "tayama",
+    "10265": "churui_hakugindai",
+    "10280": "gassan",
+    "10285": "sannokura",
+    "10304": "mineyama",
+    "10306": "saku_parada",
+    "11720": "haginoyama",
+    "11729": "fus_snow",
+    "11801": "greenpia_onuma",
+    "12101": "namari_onsen",
+    "12127": "moya_hills",
+    "12128": "hakkoda",
+    "12523": "miyagi_zao_sumikawa",
+    "12529": "yamagata_akakura",
+    "12530": "kamuro",
+    "14134": "tenjindaira",
+    "15122": "shiga_okushiga",
+    "15128": "yamaboku",
+    "15132": "hakuba_iwatake",
+    "15133": "hakuba_happo",
+    "15136": "hakuba_sanosaka",
+    "15137": "kashimayari",
+    "15141": "jiigatake",
+    "15142": "norikura_mt",
+    "15143": "nomugi_toge",
+    "15145": "kirigamine",
+    "15147": "kurumayama",
+    "15169": "shirakaba_ikenotaira",
+    "15172": "hakuba_cortina",
+    "15182": "saku_parada",
+    "15185": "kitashiga_komaruyama",
+    "15187": "takeshi_banshogahara",
+    "15605": "hida_nagareha",
+    "15606": "hida_nagareha",
+    "15609": "honokidaira",
+    "15613": "mont_deus",
+    "15653": "ina_ski",
+    "15658": "heavens_sonohara",
+    "15810": "skijam",
+    "15828": "hakusan_seymour",
+    "15844": "tateyama",
+    "15845": "unazuki",
+    "15857": "iox_arosa",
+    "16101": "ohana_resort",
+    "16103": "hakodateyama",
+    "16501": "hachikita",
+    "16506": "hachikita",
+    "16524": "manba",
+    "16610": "daisen",
+    "18033": "megahira",
+    "19302": "kuju_forest",
 }
 
 
@@ -95,7 +152,7 @@ CONDITIONS = {
 }
 
 
-def map_reports(html, resorts, timestamp):
+def map_reports(html, resorts, timestamp, sources=None):
     """Fill gaps from the nationwide tenki.jp map, never infer status from absence."""
     stamp = re.match(r"<!-- season/ski/map/.*?generate at ([\d :-]+) -->", html)
     if not stamp:
@@ -104,11 +161,12 @@ def map_reports(html, resorts, timestamp):
     if generated.date() != timestamp.date() or abs((timestamp-generated).total_seconds()) > 3600:
         return {}
     rows = re.findall(
-        r'L\.marker\(\[([\d.]+),\s*([\d.]+)\].*?/season/ski/\d+/\d+/(\d+)/index.html'
+        r'L\.marker\(\[([\d.]+),\s*([\d.]+)\].*?(/season/ski/\d+/\d+/(\d+)/index\.html)'
         r'.*?class="map-point-ski-name"[^>]*>([^<]+).*?滑走状況：([^<]+)', html
     )
     reports = {}
-    for lat, lon, code, name, condition in rows:
+    paths = {}
+    for lat, lon, path, code, name, condition in rows:
         status = CONDITIONS.get(condition.strip())
         if not status or code == "15126":
             continue
@@ -119,6 +177,9 @@ def map_reports(html, resorts, timestamp):
         ]
         if len(matches) == 1:
             reports.setdefault(matches[0], set()).add(status)
+            paths.setdefault(matches[0], []).append(path)
+    if sources is not None:
+        sources.update({key: paths[key] for key, values in reports.items() if len(values) == 1})
     return {key: next(iter(values)) for key, values in reports.items() if len(values) == 1}
 
 
@@ -174,9 +235,11 @@ def main():
         if len(matches) == 1:
             candidates.append((path, matches[0]))
     statuses = {}
+    sources = {}
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for report in pool.map(check_condition, candidates):
+        for (path, _), report in zip(candidates, pool.map(check_condition, candidates)):
             for resort_id, status in report.items():
+                sources.setdefault(resort_id, []).append(path)
                 # Different slopes at one resort can report different conditions.
                 if resort_id in statuses and statuses[resort_id] != status:
                     previous = statuses[resort_id]
@@ -186,13 +249,15 @@ def main():
         raise ValueError("No resort reports could be verified; keeping the previous snapshot")
     try:
         with urllib.request.urlopen("https://tenki.jp/season/ski/map/", timeout=15) as response:
-            extra = map_reports(response.read().decode("utf-8"), resorts, timestamp)
+            map_sources = {}
+            extra = map_reports(response.read().decode("utf-8"), resorts, timestamp, map_sources)
         for key, status in extra.items():
             statuses.setdefault(key, status)
+            sources.setdefault(key, map_sources[key])
     except (OSError, ValueError) as error:
         print(f"Supplementary ski conditions unavailable: {error}")
     confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
-    result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses}
+    result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses, "sources": sources}
     save_snapshot(result)
     print(f"Matched {len(confirmed)} resorts from {len(listings)} tenki.jp listings at {timestamp}")
 

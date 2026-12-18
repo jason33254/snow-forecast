@@ -40,9 +40,9 @@ test("last return only alerts once, missed departures disappear", () => {
 });
 test("no guessed departure for missing or out-of-season schedules", () => {
   assert.equal(departures("2027-04-12", id, p, transport).manual, true);
-  const v = departures(day, "takasu", { ...p, manualLast: "17:22" }, transport);
+  const v = departures(day, "unlisted", { ...p, manualLast: "17:22" }, transport);
   assert.deepEqual(
-    events(day, "takasu", v, opt, "zh", 0).map((e) => e.kind),
+    events(day, "unlisted", v, opt, "zh", 0).map((e) => e.kind),
     ["last"],
   );
 });
@@ -138,4 +138,10 @@ test("move reminders immediately on consecutive edits even when offline, prune o
   await Promise.all(pending);
   await api.refresh(c,[]);
   assert.deepEqual(JSON.parse(stored),{});
+});
+
+test("Takasu reminders use Dainichi departures only within the published season", () => {
+  const v = departures(day, "takasu", p, transport);
+  assert.deepEqual(v, {out:"08:00", back:"16:20", last:"17:20"});
+  assert.equal(departures("2027-03-23", "takasu", p, transport).manual, true);
 });

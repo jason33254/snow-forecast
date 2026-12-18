@@ -4,7 +4,7 @@ const { lookup, match } = require("../data/trip-transport.js");
 const { directions } = require("../data/lodging.js");
 const resorts = require("../snow_data.json").resorts;
 const date = "2027-01-17";
-test("all resorts accept both Maps modes, with 24 reference timetables", () => {
+test("all resorts accept both Maps modes, with 50 reference timetables", () => {
   let count = 0;
   for (const r of resorts) {
     const dest = [r.name_ja, r.pref_ja, "日本"].join(" ");
@@ -16,6 +16,8 @@ test("all resorts accept both Maps modes, with 24 reference timetables", () => {
     const service = lookup(r.id, r.name_ja, date);
     if (!service) continue;
     count++;
+    assert.ok(service[0] <= date && date <= service[1], r.id);
+    assert.match(service[5], /^https:/,r.id);
     for (const runs of service[4]) {
       assert.ok(runs.length);
       runs.forEach(([a, b], i) => {
@@ -25,7 +27,7 @@ test("all resorts accept both Maps modes, with 24 reference timetables", () => {
       });
     }
   }
-  assert.equal(count, 24);
+  assert.equal(count, 50);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -274,4 +276,20 @@ test("V2 pairs only columns serving both stops in the full service period", () =
     assert.equal(new Set(out.map(row=>row[0])).size,out.length);
   }
   assert.ok(!lookup("hakuba_norikura","",date)[4][0].some(row=>row[0]==="08:47"));
+});
+
+test("winter routes respect service days, holiday exceptions and reservations", () => {
+  const times = (id,d=date) => lookup(id,id,d)?.[4];
+  assert.equal(times("jungle_jungle","2027-01-12"),undefined);
+  assert.deepEqual(times("jungle_jungle","2027-01-11")[0][0],["08:10","08:35"]);
+  assert.deepEqual(times("jungle_jungle","2027-03-22")[1],[["16:10","16:40"]]);
+  assert.equal(times("minakami_kogen","2027-01-18"),undefined);
+  assert.equal(times("zao")[0][0][0],"07:00");
+  assert.equal(times("zao","2027-01-12")[0][0][0],"08:00");
+  assert.equal(times("shiga_central","2027-01-15")[0].at(-1)[0],"21:00");
+  assert.equal(times("shiga_central")[0].at(-1)[0],"17:05");
+  assert.match(lookup("sahoro","",date)[6],/只限酒店住客/);
+  assert.deepEqual(times("takasu")[1].at(-1),["17:20","17:40"]);
+  assert.equal(times("kamui")[1].at(-1)[0],"16:50");
+  assert.equal(times("santa_present_park")[1].at(-1)[0],"17:12");
 });

@@ -102,6 +102,116 @@ const tripTransport = (() => {
       });
     return [connect(out, united(3, n)), connect(united(n, 3), back)];
   }
+  const access = {
+    "akakura": "https://akr-ski.com/access",
+    "amihari_onsen": "https://www.qkamura.or.jp/iwate/access/",
+    "appi": "https://www.appi.co.jp/snow-mountain-resort/access/",
+    "asahi_shizenkan": "https://www.shizenkan.jp/access/",
+    "biwako": "https://www.biwako-valley.com/all_season/access",
+    "canmore": "https://www.canmore-ski.jp/access/",
+    "charmant_hiuchi": "https://charmant-hiuchi.jp/access/",
+    "chateau_shiozawa": "https://chateau-shiozawa.jp/access",
+    "chateraise_koumi": "https://koumi.chateraiseski.jp/access/",
+    "chateraise_nobeyama": "https://nobeyama.chateraiseski.jp/access/",
+    "consadole_niki": "https://www.niki-kanko.jp/access/",
+    "daikura": "https://daikura.net/access/",
+    "dorogawa": "https://zaisanku.weebly.com/access.html",
+    "dynaland": "https://www.dynaland.co.jp/access/",
+    "fujimi_panorama": "https://www.fujimipanorama.com/snow/access/",
+    "fujiten": "https://www.fujiten.net/access/",
+    "fus_snow": "https://www.fujino-yagai-sports.jp//winter/access",
+    "gala_yuzawa": "https://gala.co.jp/winter/access/",
+    "gassan": "https://mt-gassan.com/snow/access/",
+    "geto": "https://www.getokogen.com/winter/05access/index.html",
+    "gorinzaka": "https://ugokanko.com/access/",
+    "gozaisho": "https://www.gozaisho.co.jp/access/",
+    "grandeco": "https://grandecoresort.co.jp/snow/access/",
+    "hachikita": "https://www.hachi-hachikita.co.jp/hachikita/access.html",
+    "hachimantai": "https://www.hachimantai.co.jp/winter/shuttle-bus/",
+    "hachimantai_shimokura": "https://www.hachimantai.co.jp/winter/shuttle-bus/",
+    "hagurosan": "https://www.qkamura.or.jp/haguro/access/",
+    "hakkaisan": "https://www.princehotels.co.jp/ski/hakkaisan/winter/access/",
+    "hakodate_nanae": "https://hakodate-nanae.jp/",
+    "hakuba_happo": "https://www.happo-one.jp/access/shuttle-bus/",
+    "hakuba_iwatake": "https://iwatake-mountain-resort.com/access/",
+    "hakuba_tsugaike": "https://www.tsugaike.gr.jp/access",
+    "honokidaira": "https://hounoki-daira.com/access/",
+    "hunter_mt": "https://www.hunter.co.jp/winter/access/",
+    "ibukinosato": "https://www.ibukinosato.co.jp/access-ski",
+    "ikenotaira": "https://alpenblick-resort.com/access",
+    "inawashiro": "https://www.inawashiro-ski.com/access/",
+    "inawashiro_minowa": "https://inawashiro-minowa.com/access/",
+    "ishiuchi_maruyama": "https://ishiuchi.or.jp/winter/access",
+    "iwaki": "https://aomorispring.com/ja/access",
+    "jiigatake": "https://jiigatake.com/access/",
+    "joetsu_kokusai": "https://jkokusai.co.jp/ski/access/",
+    "jungle_jungle": "https://jxj.co.jp/access/",
+    "kagura": "https://www.princehotels.co.jp/ski/kagura/winter/access/",
+    "kamui": "https://www.kamui-skilinks.com/access/",
+    "kandatsu": "https://www.kandatsu.com/access",
+    "karuizawa": "https://www.princehotels.co.jp/ski/karuizawa/winter/access/",
+    "kashimayari": "https://www.kashimayari.net/snow/access/",
+    "katashina_kogen": "https://katashinakogen.co.jp/access-way/",
+    "kawaba": "https://www.kawaba.co.jp/access/",
+    "kijima_snow_park": "https://kijima.snowpark.jp/snow/access/",
+    "kiroro": "https://www.kiroro.co.jp/ja/access-winter/",
+    "kuju_forest": "https://www.kujyuski.co.jp/facility/access",
+    "kunimidaira": "https://www.kunimidaira.com/05access/index.html",
+    "kusatsu": "https://www.932-onsen.com/common/access/",
+    "maiko": "https://www.maiko-resort.com/hotel/access.html",
+    "marunuma": "https://www.marunuma.jp/winter/access/",
+    "minakami_kogen": "https://www.minakami-ski.jp/access/",
+    "mineyama": "https://mineyama-kogen-resort.com/access/",
+    "miyagi_zao_shiroishi": "https://nposki.com/access/",
+    "muica": "https://www.muikamachi.com/access.php",
+    "naeba": "https://www.princehotels.co.jp/naeba/access/",
+    "nakayama_toge": "https://nakayama-ski.com/access",
+    "nakazato_snow_wood": "https://www.angel-g.co.jp/snowinformation/bus/index.html",
+    "nekoma": "https://www.nekoma.co.jp/access/",
+    "niseko_hanazono": "https://hanazononiseko.com/ja/winter/resort/access",
+    "nozawa": "https://nozawaski.com/winter/access/bus/",
+    "ogna_hotaka": "https://k-hotaka.jp/ogna/access",
+    "ojiro": "https://www.ojiro.or.jp/access/",
+    "okuibuki": "https://www.okuibuki.co.jp/access/public_transport/",
+    "okunakayama": "https://www.okunakayamakogen.jp/access/%e7%84%a1%e6%96%99%e5%b7%a1%e5%9b%9e%e3%83%90%e3%82%b9%ef%bc%88%e4%b8%80%e6%88%b8%e7%94%ba%e3%83%bb%e5%b2%a9%e6%89%8b%e7%94%ba%ef%bc%89/",
+    "ontake": "https://ontakeskijo.com/access/",
+    "osorakan": "https://osorakan.co.jp/winter/bus",
+    "otaru_tenguyama": "https://tenguyama.ckk.chuo-bus.co.jp/access/",
+    "pippu": "https://pippu.ski/access/",
+    "romance_no_kamisama": "https://kijimadaira-ski.com/access",
+    "rusutsu": "https://rusutsu.com/access-shuttle-bus-new-chitose-airport/",
+    "ryuoo": "https://ryuoo.com/access/",
+    "sahoro": "https://sahoro-resort.com/access/sougei_bus",
+    "sapporo_bankei": "https://www.bankei.co.jp/access",
+    "sapporo_kokusai": "https://www.sapporo-kokusai.jp/access/",
+    "sapporo_moiwa": "https://sapporo-moiwa.jp/access",
+    "shiga": "https://www.nagadenbus.co.jp/express/winter/shigakogen/",
+    "shiga_central": "https://shigakogen.co.jp/access/",
+    "shiga_kogen": "https://yokoteyama2307.com/shuttle_bus/",
+    "shiga_shibutoge": "https://yokoteyama2307.com/shuttle_bus/",
+    "shirakaba_2in1": "https://whitebirch.co.jp/winter-season/menu-winter/",
+    "shirakaba_ikenotaira": "https://www.shirakabaresort.jp/access/index.html",
+    "shizukuishi": "https://www.princehotels.co.jp/ski/shizukuishi/winter/access/",
+    "soma_romantopia": "https://www.hyakuzawa-ski.com/soma/soma-access.html",
+    "sugadaira": "https://sugadaira-snowresort.com/access/",
+    "takamine": "https://asama2000.com/access.html",
+    "takasu": "https://www.takasu.gr.jp/access/",
+    "takatsue": "https://www.takatsue.jp/access/",
+    "tambara": "https://www.tambara.co.jp/winter/access/",
+    "tangram": "https://www.tangram.jp/ski/access/train.php",
+    "tateshina_tokyu": "https://www.tateshinatokyuhotel.com/access/",
+    "teine": "https://sapporo-teine.com/snow/school/junior-lesson/bus-map",
+    "togari_onsen": "https://togari.jp/winter/access/",
+    "washigatake": "https://ski.washigatake.jp/access/",
+    "yamaboku": "https://yamaboku.co.jp/access/",
+    "yudonosan": "https://yudonosan.com/access/",
+    "yunomaru": "https://yunomaru.co.jp/access/",
+    "yuzawa_kogen": "https://www.yuzawakogen.com/topics/4shuttle_bus/",
+    "yuzawa_nakazato": "https://www.yuzawa-nakazato.com/winter/access/",
+    "yuzawa_park": "https://www.park-resort.com/access/",
+    "zao": "https://zaomountainresort.com/parking/",
+    "zao_sarukura": "https://www.zao-sarukura.co.jp/access/index.html"
+  };
   function schedules() {
     const fmt = (m) =>
       [Math.floor(m / 60), m % 60]
@@ -537,6 +647,113 @@ const tripTransport = (() => {
           "",
           !r,
         ];
+      return winterRoute(id, name, d);
+    }
+    // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
+    // on the same run, JST. Bounds are the supported 2026–27 winter window.
+    function winterRoute(id, name, d) {
+      const weekend = [0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay()) || holidays.includes(d);
+      const peak = weekend || (d >= "2026-12-29" && d <= "2027-01-03");
+      const free = w("免費", "Free", "無料");
+      const paid = w("付費", "Paid", "有料");
+      const reserve = w("須預約", "Reservation required", "要予約");
+      const operating = w("只限雪場營業日", "Resort operating days only", "スキー場営業日のみ");
+      const date = s => (s.startsWith("12") || s.startsWith("11") ? "2026-" : "2027-") + s.slice(0,2) + "-" + s.slice(2);
+      const parse = s => s.split(" ").map(p => [p.slice(0,2)+":"+p.slice(2,4),p.slice(4,6)+":"+p.slice(6)]);
+      const pair = (start,end,from,to,out,back,source,note) => [
+        date(start), date(end), from, to, [parse(out),parse(back)], access[source], note,
+      ];
+      const jr = w("豬苗代站","Inawashiro Station","猪苗代駅");
+      const nagano = w("長野站東口","Nagano Station East","長野駅東口");
+      const iiyama = w("飯山站","Iiyama Station","飯山駅");
+      const lake = w("白樺湖湖畔廣場","Lake Shirakaba Lakeside Plaza","白樺湖畔広場") + " ⑥";
+      const pass = w("付費或持適用共通券","Fare or eligible joint pass","有料・対象共通券利用可");
+      const yunohira = w("湯之平溫泉","Yunohira Onsen","湯の平温泉");
+      const friday = d >= "2027-01-08" && d <= "2027-03-19" && new Date(d+"T00:00:00Z").getUTCDay() === 5;
+      const ex23 = (stop, out, back, late) => pair("1205","0405",nagano,stop,
+        out + (friday ? " 2100"+late : ""),back,"shiga","Ex23 · "+paid+(friday ? " · 21:00 "+reserve : ""));
+      switch (id) {
+        case "zao":
+          return pair("1219","0314",w("仙台站東口","Sendai Station East","仙台駅東口")+" #76",
+            w("藏王溫泉巴士總站","Zao Onsen Bus Terminal","蔵王温泉バスターミナル"),
+            (peak?"07000825 ":"")+"08000925 09001025 10001125",
+            (peak?"10301155 ":"")+"15301655 16301755 17301855","zao","¥2,800 · "+reserve);
+        case "grandeco":
+          return pair("1128","0411",jr,"Grandeco Mountain Center","09201005 12101255 17001745","08050850 11051150 15501635",
+            id,free+" · "+w("前一天 17:00 前預約","Reserve by 17:00 the day before","前日17時までに予約"));
+        case "inawashiro":
+          return pair("1218","0322",jr,name,"09150935 10101030 11001120 12101230","15201540 16201640 17201740",id,operating);
+        case "jungle_jungle": {
+          if (!weekend) return null;
+          const march = d >= "2027-03-06";
+          return pair(march?"0306":"1219",march?"0328":"0228",w("櫻桃東根站","Sakuranbo Higashine Station","さくらんぼ東根駅"),name,
+            march?"08100835":"08100835 09401010",march?"16101640":"15401610 17001730",id,free+" · "+w("週末及日本假期","Weekends and Japanese holidays","土日祝"));
+        }
+        case "tangram":
+          return pair("1219","0331",iiyama,"Hotel Tangram","10051050 12451330 15151600","11001145 12501335 16051650",id,paid);
+        case "madarao":
+          return pair("1219","0331",iiyama,w("斑尾高原","Madarao Kogen","斑尾高原"),"10051027 12451307 15151537","11201145 13101335 16251650","tangram",paid);
+        case "shiga_central":
+          return ex23("S25 "+w("一之瀨滑雪場","Ichinose Ski Resort","一の瀬スキー場"),
+            "09101041 10301211 11151246 13201451 14301611 17051836","08000944 09551145 11551339 14101554 15001644 16151759 17351919","2234");
+        case "shiga_yakebitaiyama":
+          return ex23("S29 "+w("王子酒店東館","Prince Hotel East","プリンスホテル東館"),
+            "09101046 10301216 11151251 13201456 14301616 17051841","07550944 09501145 11501339 14051554 14551644 16101759 17301919","2239");
+        case "shiga_okushiga":
+          return ex23("S32 "+w("奧志賀纜車","Okushiga Gondola","奥志賀ゴンドラ"),
+            "09101053 10301223 11151258 13201503 14301623 17051848","07500944 09451145 11451339 14001554 14501644 16051759 17251919","2246");
+        case "shiga_kumanoyu":
+          return pair("1205","0405",nagano,"K25 "+name,"13101441","15061644","shiga","Ex22 · "+paid);
+        case "takasu":
+          return pair("1219","0322","Dynaland",name,"08000820 09401000 11301150 13001320 14101430 15001520 16001620 17001720",
+            "10101030 11101130 13451405 14301445 15401555 16201635 17201740","takasu","Dainichi · "+free);
+        case "hirugano":
+          return pair("1219","0322","Dynaland",name,"08000835 09401015 13001335 14101445 15001535 16001635 17001735",
+            "09551030 10551120 14151445 15251555","takasu","Dainichi · "+free);
+        case "dynaland":
+          return pair("1219","0322",yunohira,name,"08150835 10151035 13151335 15151535","09000920 11001120 14001420 16001620","takasu","Washigatake 2 · "+free);
+        case "washigatake":
+          return pair("1219","0322",yunohira,name,"09200935 11201135 14201435 16201635","08000815 10001015 13001315 15001515","takasu","Washigatake 2 · "+free);
+        case "whitepia":
+          return pair("1219","0322","Washigatake / Hotel Rainbow",name,"08450925 11001125 13451410 15051530","10251050 12201245 16301705","takasu","Washigatake 1 · "+free);
+        case "shirakaba_kokusai":
+          return pair("1219","0328",lake,name+" ③","08200828 09220930 11181126 13171325 15151523 16181626",
+            "08410849 09470955 11451153 13381346 15301538 16411649","shirakaba_2in1",pass);
+        case "shirakaba_2in1":
+          return pair("1219","0328",lake,"2in1 Core House ⑧","08540859 10051010 10271032 13041309 13481353 14411446 15401545",
+            "09150920 10201025 11081113 13111316 14241429 15081513 16111616",id,pass);
+        case "kamui":
+        case "santa_present_park": {
+          const kamui = id === "kamui";
+          const series = (a,b) => clock(Array.from({length:8},(_,i)=>[a+30*i,b+30*i]));
+          return [date("1219"),date("0331"),w("旭川站","Asahikawa Station","旭川駅")+" #22",name,
+            [series(450,kamui?490:468),series(kamui?800:822,837)],access.kamui,"455 · "+paid+" · "+operating];
+        }
+        case "hakodate_nanae":
+          return pair("1212","0331",w("大沼公園站","Onuma Koen Station","大沼公園駅"),name,
+            "09300945 10451100 12051220","13401355 15001515 16001615",id,free+" · "+operating);
+        case "rusutsu":
+          return pair("1219","0330",w("新千歲機場國內線","New Chitose Airport Domestic","新千歳空港国内線"),"Rusutsu Resort Hotel & Convention",
+            "10151215 11151315 12301430 13151515 14151615 15151715 17001900","09001100 10001200 11301330 13001500 14001600 16001800 17301930",
+            id,"Big Runs · "+paid+" · "+w("網上預約須提前 7 天","Book online 7 days ahead","オンライン予約は7日前まで"));
+        case "hunter_mt":
+          return pair("1212","0328",w("那須鹽原站","Nasushiobara Station","那須塩原駅"),name,
+            weekend?"08100930 09501110":"08301000","16301745",id,free+" · "+reserve);
+        case "minakami_kogen":
+          if (["13","18","21","28"].some(day=>d==="2027-01-"+day)) return null;
+          return pair("1218","0404",w("上毛高原站","Jomo Kogen Station","上毛高原駅"),"Minakami Kogen Hotel",
+            "08100920 11351245 15001610","10001110 13401450 17001810",id,paid+" · "+w("建議預約","Booking recommended","予約推奨"));
+        case "tateshina_tokyu":
+          return pair("1201","0331",w("茅野站東口","Chino Station East","茅野駅東口"),"Tateshina Tokyu Hotel",
+            "10401121 13201401 14301511 17201801","09080950 11431225 12381320 15431625",id,w("酒店站下車","Hotel stop","ホテル下車"));
+        case "fujimi_panorama":
+          return pair("0101","0228",w("富士見站","Fujimi Station","富士見駅"),name,"09150925 10001010","15001510 17001710",id,operating);
+        case "sahoro":
+          return pair("1201","0331",w("新得站","Shintoku Station","新得駅"),"Sahoro Resort Hotel",
+            "09200935 10151030 11251138 13051320 14001415 16001615 18101825 19451958 20502103 21552210",
+            "06500705 08000815 08550910 11051120 12501305 13351350 15101525 17501805",id,
+            w("只限酒店住客，前一天 17:00 前預約","Hotel guests only. Reserve by 17:00 the day before","宿泊者限定・前日17時までに予約"));
+      }
     }
     return route;
   }
@@ -705,6 +922,15 @@ const tripTransport = (() => {
       p.free,
       p.near?.i,
     );
+    if (!info && Object.hasOwn(access, r.id)) {
+      const message = r.id === "minakami_kogen"
+        ? w("此班車當日停駛。","This service does not run on this date.","当日は運休です。")
+        : r.id === "jungle_jungle"
+          ? w("只收錄週末及日本假期班次。","Only weekends and Japanese holidays are covered.","土日祝のみ収録しています。")
+          : w("本站未收錄當日班次。","No schedule on file for this date.","この日の時刻表は未収録です。");
+      return '<small>' + message + ' <a target="_blank" rel="noreferrer" href="' +
+        access[r.id] + '">' + w("交通資訊","Access information","アクセス") + ' ↗</a></small>';
+    }
     if (!info)
       return (
         "<small>" +
