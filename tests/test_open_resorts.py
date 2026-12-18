@@ -47,3 +47,30 @@ class SupplementaryReports(unittest.TestCase):
         self.assertEqual(hakunori_status(page.replace("batsu","maru"), stamp), "open")
         for bad in (page.replace("14:01","08:01"), page.replace("batsu","unknown",1),page.replace(row,"",1)):
             self.assertIsNone(hakunori_status(bad, stamp))
+
+class NorthernBulletins(unittest.TestCase):
+    def test_current_ski_evidence_required(self):
+        from fetch_open_resorts import northern_status
+        day = datetime.fromisoformat("2026-12-18T15:05:18+09:00")
+        previous = day.replace(day=17)
+        cases = {
+            "orofure": ("R8、オロフレスキー場オ－プン予定未定（雪不足の為） 今日の天気 2026年12月 18日", "closed"),
+            "sanlaiva": ("第1リフト： ×<br>第2リフト： × 第3リフト：9:00～16:00 更新：2026/12/18 06:06 2026年12月18日更新 本日も9:00より営業いたします", "partial"),
+            "asahidake": ("圧雪コース利用開始※ 2026年12月18日より持ち込みが可能 利用可能コースはBコース~Cコース ロープウェイ運行状況 運行中 本日 2026/12/18 の運行時間","partial"),
+            "miyagi_zao_shichikashuku": ("2026 12/18 Fri AM 8:00 更新 第1リフト0:00〜0:00 第2リフト0:00〜0:00 第3リフト0:00〜0:00 積雪不足により営業開始を延期","closed"),
+        }
+        for key, (page, status) in cases.items():
+            self.assertEqual(northern_status(key, page, day), status, key)
+            self.assertIsNone(northern_status(key, page, previous))
+            self.assertIsNone(northern_status(key, "<!--"+page+"-->", day))
+        self.assertIsNone(northern_status("asahidake", "ロープウェイ運行状況 運行中 本日 2026/12/18 の運行時間", day))
+
+    def test_niseko_village_requires_both_reports_on_same_jst_day(self):
+        from fetch_open_resorts import village_status
+        day = datetime.fromisoformat("2026-12-18T15:05:18+09:00")
+        reports = [dict(name=name, updateDate="2026-12-17T22:26:58Z", cource_state="一部可能") for name in ("山頂","山麓")]
+        self.assertEqual(village_status(reports, day), "partial")
+        self.assertIsNone(village_status(reports[:1], day))
+        self.assertIsNone(village_status(reports, day.replace(day=19)))
+        reports[0]["cource_state"] = ""
+        self.assertIsNone(village_status(reports, day))

@@ -1,7 +1,8 @@
 {
-  "as_of": "2026-12-18T14:05:19+09:00",
+  "as_of": "2026-12-18T15:05:18+09:00",
   "resort_ids": [
     "appi",
+    "asahidake",
     "asarigawa",
     "dynaland",
     "furano",
@@ -23,9 +24,11 @@
     "niseko",
     "niseko_annupuri",
     "niseko_hanazono",
+    "niseko_village",
     "okuibuki",
     "rusutsu",
     "sahoro",
+    "sanlaiva",
     "sapporo_bankei",
     "sapporo_kokusai",
     "sayama",
@@ -319,7 +322,12 @@
     "inawashiro_minowa": "closed",
     "memuro": "closed",
     "yamaboku": "closed",
-    "hakuba_norikura": "suspended"
+    "hakuba_norikura": "suspended",
+    "asahidake": "partial",
+    "sanlaiva": "partial",
+    "orofure": "closed",
+    "miyagi_zao_shichikashuku": "closed",
+    "niseko_village": "partial"
   },
   "sources": {
     "sapporo_kokusai": [
@@ -1153,6 +1161,21 @@
     ],
     "hakuba_norikura": [
       "https://www.hakunori.com/"
+    ],
+    "asahidake": [
+      "https://asahidake.hokkaido.jp/ja/"
+    ],
+    "sanlaiva": [
+      "https://sanlaiva.com/"
+    ],
+    "orofure": [
+      "https://orofure.web.fc2.com/"
+    ],
+    "miyagi_zao_shichikashuku": [
+      "https://zao-7kashuku.jp/ski/"
+    ],
+    "niseko_village": [
+      "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
     ]
   }
 }

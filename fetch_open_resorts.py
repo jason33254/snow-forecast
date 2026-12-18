@@ -1,5 +1,6 @@
 """Match tenki.jp's currently skiable listings to the dashboard's resort IDs."""
 
+import gzip
 import json
 import re
 import unicodedata
@@ -231,6 +232,86 @@ def check_condition(candidate):
         return {}
 
 
+NORTHERN_REPORTS = {
+    "niseko_village": "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v",
+    "asahidake": "https://asahidake.hokkaido.jp/ja/",
+    "sanlaiva": "https://sanlaiva.com/",
+    "orofure": "https://orofure.web.fc2.com/",
+    "miyagi_zao_shichikashuku": "https://zao-7kashuku.jp/ski/",
+}
+
+
+def northern_status(key, html, timestamp):
+    """Require a matching Japan-local bulletin date and explicit skiing evidence."""
+    clean = re.sub(r"<!--.*?-->|<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    text = unicodedata.normalize("NFKC", unescape(re.sub(r"<[^>]+>", " ", clean)))
+    text = "".join(text.split())
+    day = timestamp.strftime("%Y/%m/%d")
+    jp = f"{timestamp.year}年{timestamp.month}月{timestamp.day}日"
+    if key == "sanlaiva":
+        if f"更新:{day}" not in text or f"{jp}更新" not in text:
+            return None
+        if "営業を中止しました" in text or "営業を終了しました" in text:
+            return None
+        lifts = re.search(r"第1リフト:(.*?)第2リフト:(.*?)第3リフト:(.*?)更新:", text)
+        if lifts and re.search(r"本日も?\d+:\d+より営業いたします", text):
+            times = [bool(re.fullmatch(r"\d{1,2}:\d{2}[~〜-]\d{1,2}:\d{2}", v)) for v in lifts.groups()]
+            if any(times) and "×" in lifts.groups():
+                return "partial"
+    elif key == "asahidake":
+        # The ropeway also carries sightseers. Require explicit course permission.
+        if f"本日{day}の運行時間" in text and "ロープウェイ運行状況運行中" in text:
+            notice = re.search(r"圧雪コース利用開始※(\d{4})年(\d{1,2})月(\d{1,2})日.{0,75}持ち込みが可能.{0,28}利用可能コースはBコース[〜~]Cコース", text)
+            if notice and "滑走禁止" not in text:
+                start = datetime(*map(int, notice.groups()), tzinfo=JST)
+                if start.date() <= timestamp.date() and timestamp < datetime(start.year+1, 6, 1, tzinfo=JST):
+                    return "partial"
+    elif key == "orofure":
+        if f"今日の天気{jp}" in text and f"R{timestamp.year-2018}、オロフレスキー場オ-プン予定未定(雪不足の為)" in text:
+            return "closed"
+    elif key == "miyagi_zao_shichikashuku":
+        if (re.search(timestamp.strftime("%Y%m/%d") + r"[A-Za-z]{3}[AP]M\d+:\d+更新", text)
+                and "積雪不足により営業開始を延期" in text
+                and all(f"第{i}リフト0:00〜0:00" in text for i in range(1, 4))):
+            return "closed"
+    return None
+
+
+def village_status(rows, timestamp):
+    # Niseko United uses area 394. The feed spells the course field "cource_state".
+    # Lift statuses can be weeks old, so require two fresh course bulletins.
+    if not isinstance(rows, list) or len(rows) != 2:
+        return None
+    if any(not isinstance(row, dict) for row in rows) or {r.get("name") for r in rows} != {"山麓", "山頂"}:
+        return None
+    for row in rows:
+        updated = datetime.fromisoformat(str(row.get("updateDate")).replace("Z", "+00:00"))
+        if (updated.tzinfo is None or updated.astimezone(JST).date() != timestamp.date()
+                or updated > timestamp + timedelta(hours=1) or row.get("cource_state") != "一部可能"):
+            return None
+    return "partial"
+
+
+def northern_report(key, timestamp):
+    url = NORTHERN_REPORTS[key]
+    if key == "niseko_village":
+        url = "https://web-api.yukiyama.biz/web-api/latest-weather/backward?lang=ja&skiareaId=394"
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "SnowForecast/1.0 (+https://jason33254.github.io/snow-forecast/)"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            body = response.read()
+            if response.headers.get("Content-Encoding") == "gzip":
+                body = gzip.decompress(body)
+            if key == "niseko_village":
+                payload = json.loads(body)
+                return village_status(payload.get("results"), timestamp) if isinstance(payload, dict) else None
+            return northern_status(key, body.decode("utf-8"), timestamp)
+    except (OSError, ValueError, EOFError) as error:
+        print(f"{key} bulletin unavailable: {error}")
+        return None
+
+
 def save_snapshot(result):
     # Keep the standalone page usable when the separate JSON request fails.
     page = ROOT / "index.html"
@@ -294,6 +375,12 @@ def main():
                 sources["hakuba_norikura"] = [HAKUNORI]
         except (OSError, ValueError) as error:
             print(f"Hakunori course report unavailable: {error}")
+    missing = [key for key in NORTHERN_REPORTS if key not in statuses]
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for key, status in zip(missing, pool.map(lambda k: northern_report(k, timestamp), missing)):
+            if status:
+                statuses[key] = status
+                sources[key] = [NORTHERN_REPORTS[key]]
     confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
     result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses, "sources": sources}
     save_snapshot(result)
