@@ -1,8 +1,7 @@
 {
-  "as_of": "2026-12-18T15:05:18+09:00",
+  "as_of": "2026-12-19T00:05:18+09:00",
   "resort_ids": [
     "appi",
-    "asahidake",
     "asarigawa",
     "dynaland",
     "furano",
@@ -15,7 +14,6 @@
     "kazawa",
     "kiroro",
     "kotobiki",
-    "kurodake",
     "marunuma",
     "megahira",
     "miyagi_zao_sumikawa",
@@ -24,14 +22,14 @@
     "niseko",
     "niseko_annupuri",
     "niseko_hanazono",
-    "niseko_village",
     "okuibuki",
+    "rokko",
     "rusutsu",
     "sahoro",
-    "sanlaiva",
     "sapporo_bankei",
     "sapporo_kokusai",
     "sayama",
+    "shibetsu_hinata",
     "shiga_central",
     "shiga_kumanoyu",
     "shiga_yakebitaiyama",
@@ -56,7 +54,6 @@
     "tomamu": "open",
     "mount_racey": "open",
     "snow_cruise_onze": "open",
-    "kurodake": "open",
     "miyagi_zao_sumikawa": "open",
     "niseko_hanazono": "open",
     "sayama": "open",
@@ -87,7 +84,9 @@
     "kotobiki": "partial",
     "kazawa": "partial",
     "shiga_central": "partial",
+    "rokko": "partial",
     "sapporo_bankei": "partial",
+    "shibetsu_hinata": "partial",
     "kagura": "suspended",
     "osorakan": "suspended",
     "nozawa": "suspended",
@@ -101,9 +100,8 @@
     "wing_hills": "suspended",
     "yachiho": "suspended",
     "ryuoo": "suspended",
-    "onikobe": "suspended",
+    "kurodake": "suspended",
     "akita_hachimantai": "suspended",
-    "rokko": "suspended",
     "nayoro_piyashiri": "suspended",
     "gala_yuzawa": "closed",
     "hachikita": "closed",
@@ -112,7 +110,7 @@
     "takasu": "closed",
     "maiko": "closed",
     "skijam": "closed",
-    "ishiuchi_maruyama": "closed",
+    "ishiuchi_maruyama": "suspended",
     "meiho": "closed",
     "katashina_kogen": "closed",
     "madarao": "closed",
@@ -190,6 +188,7 @@
     "hakkoda": "closed",
     "yonezawa_ski": "closed",
     "amihari_onsen": "closed",
+    "onikobe": "closed",
     "akakura_onsen": "closed",
     "yuzawa_kogen": "closed",
     "zao_liza": "closed",
@@ -297,7 +296,6 @@
     "kamafuseyama": "closed",
     "hidaka_kokusai": "closed",
     "northern_arc": "closed",
-    "shibetsu_hinata": "closed",
     "dorogawa": "closed",
     "wassamu_higashiyama": "closed",
     "otoifuji": "closed",
@@ -322,12 +320,7 @@
     "inawashiro_minowa": "closed",
     "memuro": "closed",
     "yamaboku": "closed",
-    "hakuba_norikura": "suspended",
-    "asahidake": "partial",
-    "sanlaiva": "partial",
-    "orofure": "closed",
-    "miyagi_zao_shichikashuku": "closed",
-    "niseko_village": "partial"
+    "hakuba_norikura": "suspended"
   },
   "sources": {
     "sapporo_kokusai": [
@@ -356,9 +349,6 @@
     ],
     "snow_cruise_onze": [
       "/season/ski/1/2/10001/index.html"
-    ],
-    "kurodake": [
-      "/season/ski/1/1/11402/index.html"
     ],
     "miyagi_zao_sumikawa": [
       "/season/ski/2/7/12523/index.html"
@@ -450,8 +440,14 @@
     "shiga_central": [
       "/season/ski/3/23/15124/index.html"
     ],
+    "rokko": [
+      "/season/ski/6/31/10129/index.html"
+    ],
     "sapporo_bankei": [
       "/season/ski/1/2/11731/index.html"
+    ],
+    "shibetsu_hinata": [
+      "/season/ski/1/1/10148/index.html"
     ],
     "kagura": [
       "/season/ski/4/18/13117/index.html"
@@ -493,14 +489,11 @@
     "ryuoo": [
       "/season/ski/3/23/15118/index.html"
     ],
-    "onikobe": [
-      "/season/ski/2/7/12526/index.html"
+    "kurodake": [
+      "/season/ski/1/1/11402/index.html"
     ],
     "akita_hachimantai": [
       "/season/ski/2/8/12322/index.html"
-    ],
-    "rokko": [
-      "/season/ski/6/31/10129/index.html"
     ],
     "nayoro_piyashiri": [
       "/season/ski/1/1/11407/index.html"
@@ -760,6 +753,9 @@
     ],
     "amihari_onsen": [
       "/season/ski/2/6/12105/index.html"
+    ],
+    "onikobe": [
+      "/season/ski/2/7/12526/index.html"
     ],
     "akakura_onsen": [
       "/season/ski/4/18/13140/index.html"
@@ -1084,9 +1080,6 @@
     "northern_arc": [
       "/season/ski/1/3/10002/index.html"
     ],
-    "shibetsu_hinata": [
-      "/season/ski/1/1/10148/index.html"
-    ],
     "dorogawa": [
       "/season/ski/6/32/10292/index.html"
     ],
@@ -1161,21 +1154,6 @@
     ],
     "hakuba_norikura": [
       "https://www.hakunori.com/"
-    ],
-    "asahidake": [
-      "https://asahidake.hokkaido.jp/ja/"
-    ],
-    "sanlaiva": [
-      "https://sanlaiva.com/"
-    ],
-    "orofure": [
-      "https://orofure.web.fc2.com/"
-    ],
-    "miyagi_zao_shichikashuku": [
-      "https://zao-7kashuku.jp/ski/"
-    ],
-    "niseko_village": [
-      "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
     ]
   }
 }
