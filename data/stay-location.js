@@ -72,36 +72,35 @@ const stayLocation=(()=>{
     return [];
   }
 
+  // Keep map links (including malformed share text) out of the geocoder.
+  function classify(raw){
+    const q=raw.normalize("NFKC").trim();
+    const coords=q.match(/^([+-]?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)([+-]?\d+(?:\.\d+)?)$/);
+    if(coords)return {kind:"coords",point:coords.slice(1).map(Number)};
+    if(/(?:[:@?#=]|\/\/|\.[a-z]{2,}\b|[-+]?\d+\.\d+\s*,\s*[-+]?\d+)/i.test(q))return {kind:"link"};
+    return {kind:q.length>0 && q.length<=240?"text":"invalid"};
+  }
+
   function linkHtml(){
     return `<div id="stay-link-box">
-      <label for="stay-link">${wording("搜尋住宿或貼上 Google Maps 連結","Find lodging or paste a Google Maps link","宿泊先を検索・Google マップのリンク")}</label>
-      <div><input id="stay-link" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-        placeholder="${wording("酒店名稱或分享連結","Hotel name or link","宿泊先名またはリンク")}">
+      <label for="stay-link">${wording("搜尋住宿","Find lodging","宿泊先を検索")}</label>
+      <div><input id="stay-link" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="${wording("名稱、地址或連結","Name or address","名称・住所・リンク")}">
         <button id="read-link" class="icon-btn" type="button">${wording("搜尋","Search","検索")}</button></div>
-      <small>${wording("輸入名稱，例如 Greenleaf Niseko，或貼上 Google Maps 分享連結。搜尋名稱時可能查詢 Photon，短碼或地點編號會經本站服務向 Google 查詢。",
-        "Enter a name like Greenleaf Niseko or paste a Google Maps share link. Name searches may use Photon. Short codes or place IDs go to Google via our service.",
-        "宿名（例 Greenleaf Niseko）または Google マップの共有リンクを入力。名称検索は Photon、短縮コードや地点 ID は当サービス経由で Google に照会します。")}</small>
+      <small>${wording("例如 Greenleaf Niseko，亦可貼上 Google Maps 分享連結或座標。","Try Greenleaf Niseko, a Google Maps link or coordinates.","例 Greenleaf Niseko、または Google マップの共有リンク・座標")}</small>
       <div id="link-status" role="status"></div>
     </div>`;
   }
 
   function html(){
     return `<section id="location-box">
-      <div class="stay-find">
-        <button class="icon-btn" id="find-name" type="button">${wording("搜尋地點","Find place","場所を検索")}</button>
-        <button class="icon-btn" id="find-address" type="button">${wording("搜尋地址","Find address","住所を検索")}</button>
-      </div>
-      <small>${wording("按搜尋才會將該欄文字傳送至 Photon。優先顯示行程地區的結果。","Search sends only the chosen field to Photon. Trip areas appear first.","検索時に選んだ欄だけを Photon に送信します。旅行先の地域を優先します。")}</small>
       <p id="find-message" role="status"></p><div id="find-results"></div>
       <a id="find-maps" target="_blank" rel="noopener noreferrer" hidden>${wording("在 Google Maps 搜尋並複製地點連結","Find in Google Maps and copy the place link","Google マップで検索して共有リンクをコピー")} ↗</a>
       <a id="stay-official" hidden target="_blank" rel="noopener noreferrer">${wording("酒店官網","Hotel website","ホテル公式サイト")} ↗</a>
       <small id="find-credit" hidden>Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
-      <details id="stay-pin"><summary>${wording("在地圖標記或貼上座標","Drop a pin or paste coordinates","地図で指定・座標を入力")}</summary>
+      <details id="stay-pin"><summary>${wording("核對地圖位置","Review map","地図で位置を確認")}</summary>
         <small>${wording("移動地圖，再點選出入口或停車場。不必填寫名稱。","Move the map, then tap an entrance or parking area. No name needed.","地図を動かして入口や駐車場をタップ。名称は不要です。")}</small>
         <div id="stay-map"></div>
-        <label>${wording("或貼上緯度、經度","Or paste latitude, longitude","または緯度、経度を入力")}
-          <input id="stay-coords" placeholder="39.70276, 141.13573" autocomplete="off"></label>
-        <button type="button" class="icon-btn" id="use-coords">${wording("使用座標","Use coordinates","座標を使用")}</button>
       </details>
       <div id="pin-review" hidden>
         <strong id="pin-name"></strong><small id="pin-address"></small>
@@ -112,13 +111,18 @@ const stayLocation=(()=>{
       </div>
       <div id="pin-status" role="status"></div>
       <div id="stay-preview"></div>
-    </section>`;
+    </section>
+    <details class="stay-more"><summary>${wording("搜尋及私隱說明","Search and privacy","検索とプライバシー")}</summary>
+      <small>${wording("截圖只在本機辨認。搜尋文字可能傳送至 Photon。Google Maps 短碼或地點編號會經本站服務向 Google 查詢。住宿只儲存在此瀏覽器，開啟導航時會將起點和終點交給 Google Maps。",
+      "Screenshots stay on device. Text searches may use Photon. Maps codes or place IDs go to Google via our service. Stays are saved in this browser. Directions share endpoints with Google Maps.",
+      "画像は端末内で認識します。検索語は Photon、地図の短縮コードや地点 ID は当サービス経由で Google に送信される場合があります。宿泊先はブラウザに保存し、経路を開くと出発地と目的地を Google マップに送信します。")}</small>
+    </details>`;
   }
 
   function setup(dialog,day,journey,stay,mark,preview){
     const el=id=>dialog.querySelector("#"+id);
     const field=key=>el("stay-"+key);
-    const name=field("name"), address=field("address"), message=el("find-message");
+    const message=el("find-message");
     const visits=personal.trips.filter(v=>v.date===day);
     const local=state.allResorts.filter(r=>visits.some(v=>v.resort===r.id) || (journey&&tripAreas.includes(journey.areas,r)));
     const areas=new Set(local.map(r=>r.pref_ja));
@@ -126,10 +130,11 @@ const stayLocation=(()=>{
     let pin=valid(stay?.pin)?stay.pin:null, checked=confirmed(stay), match=stay?.match||"";
     let map, marker, request, source=stay?.source||"";
     const link=field("link"),linkStatus=el("link-status");
-    let automaticName=false;
-    const label=()=>displayName(name.value,address.value,pin,wording("我的住宿","My stay","宿泊先"));
+    let address=stay?.address||"";
+    link.value=stay?.name||address;
+    const label=()=>displayName(pin||classify(link.value).kind==="text"?link.value:"",address,pin,wording("我的住宿","My stay","宿泊先"));
     const coords=()=>pin?.map(v=>v.toFixed(6)).join(", ")||"";
-    const searching=busy=>{el("read-link").disabled=el("find-name").disabled=el("find-address").disabled=busy;};
+    const searching=busy=>{el("read-link").disabled=busy;};
     function officialLink(point){
       const hotel=hotels.find(h=>point && h.pin[0]===point[0] && h.pin[1]===point[1]);
       const anchor=el("stay-official");
@@ -150,7 +155,7 @@ const stayLocation=(()=>{
     }
     function show(){
       const title=label();
-      name.placeholder=title;
+      el("pin-status").hidden=!pin;
       el("pin-review").hidden=!pin;
       el("pin-status").dataset.ready=String(checked);
       el("pin-status").textContent=checked?
@@ -177,30 +182,23 @@ const stayLocation=(()=>{
         message.textContent=wording("請輸入日本境內的緯度、經度。","Enter latitude and longitude in Japan.","日本国内の緯度・経度を入力してください。");
         return;
       }
-      if(!point&&automaticName)name.value="";
-      automaticName=false;
+
       match=description;pin=point;checked=false;source=provider;
       cancelSearch();
-      field("coords").value=coords();
       if(pin){
         field("error").textContent="";
-        if(!name.value.trim()){name.value=label();automaticName=true;}
+        if(classify(link.value).kind!=="text")link.value=displayName("",address,pin,wording("我的住宿","My stay","宿泊先"));
         field("pin").open=true;
         if(map)map.setView(pin,Math.max(16,map.getZoom()));
       }
       show();
     }
     function invalidate(){
-      cancelSearch();
-      if(pin)pick(null);
-      else show();
+      address="";
+      field("error").textContent="";
+      field("pin").open=false;
+      pick(null);
     }
-    name.oninput=()=>{
-      automaticName=false;
-      cancelSearch();
-      show();
-    };
-    address.oninput=invalidate;
     link.oninput=invalidate;
     link.onpaste=event=>{
       const text=event.clipboardData?.getData("text/plain");
@@ -210,25 +208,12 @@ const stayLocation=(()=>{
       invalidate();
     };
     field("start").onchange=field("end").onchange=show;
-    field("coords").value=coords();
-    field("coords").oninput=()=>{
-      const text=field("coords").value;
-      invalidate();
-      field("coords").value=text;
-    };
-    el("use-coords").onclick=()=>{
-      const values=field("coords").value.trim().split(/[,，\s]+/).map(Number);
-      pick(values);
-    };
-    el("clear-pin").onclick=()=>pick(null);
+    el("clear-pin").onclick=()=>{link.value="";invalidate();link.focus();};
     const clearScan=placeScan.setup(dialog,row=>{
-      automaticName=false;
-      name.value=row;
-      address.value=link.value="";
-      pick(null);
-      field("pin").open=false;
-      field("error").textContent="";
-      name.scrollIntoView({block:"center"});
+      link.value=row;
+      invalidate();
+      link.scrollIntoView({block:"center"});
+      link.focus();
     });
     el("pin-open").onclick=()=>{
       clearScan();
@@ -238,7 +223,6 @@ const stayLocation=(()=>{
     };
     el("confirm-pin").onclick=()=>{
       if(!valid(pin))return;
-      if(!name.value.trim())name.value=label();
       checked=true;
       field("pin").open=false;
       show();
@@ -261,9 +245,7 @@ const stayLocation=(()=>{
       map.on("click",e=>pick([e.latlng.lat,e.latlng.lng]));
       show();
     };
-    async function search(input){
-      const q=input.value.trim();
-      if(!q){input.focus();return;}
+    async function search(q){
       clearScan();
       pick(null);
       const controller=request=new AbortController();
@@ -271,7 +253,7 @@ const stayLocation=(()=>{
       searching(true);
       message.textContent=wording("搜尋中…","Searching…","検索中…");
       try{
-        const items=await findPlaces(q,areas,input!==address,controller.signal);
+        const items=await findPlaces(q,areas,true,controller.signal);
         if(request!==controller)return;
         const official=items[0]?.source==="official";
         el("find-credit").hidden=official;
@@ -289,9 +271,8 @@ const stayLocation=(()=>{
           small.textContent=(item.local?"★ ":"")+item.address;
           btn.append(small);
           btn.onclick=()=>{
-            if(input===link)link.value="";
-            if(input===link||item.source==="official")address.value=item.address.slice(0,address.maxLength);
-            if(input===link||!name.value.trim()||(input===name&&item.hotel))name.value=item.name.slice(0,name.maxLength);
+            link.value=item.name.slice(0,120);
+            address=item.address.slice(0,240);
             pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "),item.source);
             el("pin-review").scrollIntoView({block:"nearest"});
           };
@@ -305,7 +286,7 @@ const stayLocation=(()=>{
           const maps=el("find-maps");
           maps.href="https://www.google.com/maps/search/?"+new URLSearchParams({api:"1",query:q});
           maps.hidden=false;
-          if(input===link)message.scrollIntoView({block:"center"});
+          message.scrollIntoView({block:"center"});
           request=null;searching(false);
         }
       }
@@ -313,13 +294,19 @@ const stayLocation=(()=>{
     async function readLink(){
       const input=link.value.trim();
       if(!input){link.focus();return;}
-      // Never forward URLs, pasted share payloads or coordinates to Photon.
-      if(input.length<=120 && /\p{L}/u.test(input) &&
-          !/(?:[:：/@?#=]|\.[a-z]{2,}\b|[-+]?\d+\.\d+\s*[,，]\s*[-+]?\d+)/i.test(input)){
-        return search(link);
-      }
+      const {kind,point}=classify(input);
+      if(kind==="text")return search(input);
       clearScan();
       pick(null);
+      if(kind==="coords"){
+        pick(point);
+        if(pin)el("pin-review").scrollIntoView({block:"nearest"});
+        return;
+      }
+      if(kind==="invalid"){
+        linkStatus.textContent=wording("請縮短搜尋文字。","Please shorten your search.","検索語を短くしてください。");
+        return;
+      }
       const controller=request=new AbortController();
       const timer=setTimeout(()=>controller.abort(),10000);
       searching(true);
@@ -351,11 +338,8 @@ const stayLocation=(()=>{
           linkStatus.textContent=wording("請選擇日本境內的住宿位置。","Choose lodging in Japan.","日本国内の宿を選んでください。");
           return;
         }
-        if(item.name){
-          name.value=item.name.slice(0,name.maxLength);
-          address.value=item.label?.startsWith(item.name+", ")?item.label.slice(item.name.length+2, item.name.length+2+address.maxLength):"";
-        }
-        link.value="";
+        link.value=(item.name||"").slice(0,120);
+        address=item.name && item.label?.startsWith(item.name+", ")?item.label.slice(item.name.length+2,item.name.length+242):"";
         pick(item.pin,item.label||item.name||"","google");
         el("pin-review").scrollIntoView({block:"nearest"});
       }catch{
@@ -366,27 +350,22 @@ const stayLocation=(()=>{
       }
     }
     el("read-link").onclick=readLink;
-    el("find-name").onclick=()=>search(name);
-    el("find-address").onclick=()=>search(address);
-    field("form").addEventListener("keydown",e=>{
-      if(e.key==="Enter" && [link,name,address,field("coords")].includes(e.target)){
+    link.onkeydown=e=>{
+      if(e.key==="Enter" && !e.isComposing){
         e.preventDefault();
-        if(e.target===link)readLink();
-        else if(e.target===name&&pin)name.blur();
-        else if(e.target===field("coords"))el("use-coords").click();
-        else search(e.target);
+        if(!el("read-link").disabled)readLink();
       }
-    });
+    };
     el("find-credit").hidden=!match||source==="google"||source==="official";
       officialLink(source==="official"?pin:null);
     show();
-    return {value:()=>({name:label(),pin,confirmed:checked,match,source}),dispose:()=>{
+    return {value:()=>({name:label(),address,pin,confirmed:checked,match,source}),dispose:()=>{
       clearScan();
       request?.abort();request=null;
       field("pin").ontoggle=null;
       map?.remove();
     }};
   }
-  return {confirmed,displayName,results,searchUrl,findPlaces,setup,html,linkHtml};
+  return {classify,confirmed,displayName,results,searchUrl,findPlaces,setup,html,linkHtml};
 })();
 if(typeof module!=="undefined")module.exports=stayLocation;

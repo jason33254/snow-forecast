@@ -36,9 +36,8 @@
 .stay-resort {display:block;margin-top:10px;font-size:14px}
 #journey-choices details[open] {max-height: min(48dvh,420px);overflow-y:auto}
 #journey-choices details[open] summary {position:sticky;top:0;background:var(--bg-subtle);padding:7px 0;z-index:1}
-#location-box {border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--bg-subtle)}
-.stay-find {display:flex;gap:6px;margin-bottom:7px}
-.stay-find button {flex:1;min-height:38px}
+#location-box {display:contents}
+#location-box :is(#find-message,#find-results,#stay-preview):empty {display:none}
 #location-box [hidden] {display:none}
 #location-box a {color:var(--accent);text-decoration:underline}
 #location-box #find-message:not(:empty) {color:var(--text);margin:8px 0;font-weight:650}
@@ -47,7 +46,7 @@
 #find-results button:hover {background:var(--accent-soft)}
 #pin-review {padding:8px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
 #pin-review strong {display:block}
-#pin-review button,#use-coords {margin-top:6px;min-height:38px}
+#pin-review button {margin-top:6px;min-height:38px}
 #pin-review #confirm-pin {display:block;width:100%}
 #pin-review #confirm-pin[hidden] {display:none}
 #pin-status {color:var(--peak);font-weight:650;font-size:12px;line-height:1.55}
@@ -58,7 +57,6 @@
 }
 #stay-summary>.stay-pending {margin-top:6px}
 #stay-map {margin-bottom:8px}
-#stay-editor #stay-form #stay-coords {background:var(--surface)}
 #stay-link-box {display:grid;gap:6px;border-radius:12px;padding:10px;background:var(--accent-soft)}
 #stay-link-box>div:first-of-type {display:flex;gap:6px}
 #stay-form #stay-link {flex:1;background:var(--surface)}
@@ -100,3 +98,8 @@
 .bus-reminders [data-preview]>div:first-child {color:var(--accent);background:var(--accent-soft)}
 
 [data-theme="dark"] .bus-alert { background:#402d15; color:#ffda96; border:1px solid #926626; }
+#stay-form .stay-more summary {color:var(--text-secondary);padding:6px 0;cursor:pointer}
+#stay-form .stay-dates label {min-width:0}
+#stay-form .stay-dates input {box-sizing:border-box;max-width:100%}
+#stay-pin:not([open]) {display:none}
+#stay-form #find-results button {min-height:44px}

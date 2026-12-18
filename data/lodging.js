@@ -112,28 +112,22 @@ const lodging = (() => {
       <div class="stay-list">${group.map((s,i)=>`<button class="icon-btn" data-stay="${i}" aria-pressed="${s.id===stay?.id}">${place(s)?"":"⚠ "}${escape(s.name)} · ${format(s)}</button>`).join("")}
       ${stay?`<button id="stay-add" class="icon-btn">＋ ${add}</button>`:""}</div>
       <form id="stay-form">
-        ${placeScan.html()}
-        <small>${wording("截圖只在此裝置辨認，不會上傳或儲存原圖。建議裁剪至地點名稱或地址。","Screenshots are read on this device, never uploaded or saved. Crop to the name or address for best results.","画像はこの端末内で認識し、送信・保存しません。地名や住所だけに切り抜くと効果的です。")}</small>
         ${locationCheck.linkHtml()}
-        <label>${wording("地點或住宿名稱（選填）","Place or lodging name (optional)","地名・宿泊先名（任意）")}<input id="stay-name" maxlength="120" autocomplete="off"></label>
+        ${placeScan.html()}
+        ${locationCheck.html()}
         <div class="stay-dates">
           <label>${wording("入住","Check-in","チェックイン")}<input id="stay-start" type="date" required></label>
           <label>${wording("退房","Check-out","チェックアウト")}<input id="stay-end" type="date" required></label>
         </div>
-        <small>${wording("退房當天可入住另一間酒店。","You can change hotels on check-out day.","チェックアウト日に次の宿へ移れます。")}</small>
-        <label>${wording("地址（選填）","Address (optional)","住所（任意）")}<input id="stay-address" maxlength="240" autocomplete="off"></label>
-        ${locationCheck.html()}
-        <label>${wording("備註（選填）","Notes (optional)","メモ（任意）")}<textarea id="stay-notes" rows="2" maxlength="400"></textarea></label>
-        <small>${wording("住宿資料保存在此瀏覽器。點選導航才會將起點和終點交給 Google Maps，請確認雪場入口和冬季路況。",
-        "Saved in this browser. Route links send endpoints to Google Maps when opened. Check resort access and winter road closures.",
-        "このブラウザに保存します。経路を開くと出発地と目的地を Google マップに送ります。入口と冬の通行規制をご確認ください。")}</small>
+        <details class="stay-more" ${stay?.notes?"open":""}>
+          <summary>${wording("備註（選填）","Notes (optional)","メモ（任意）")}</summary>
+          <textarea id="stay-notes" aria-label="${wording("備註","Notes","メモ")}" rows="2" maxlength="400"></textarea>
+        </details>
         <div id="stay-error" role="alert"></div>
         <div class="stay-actions">${stay?`<button type="button" id="stay-delete" class="icon-btn">${t("planRemove")}</button>`:""}
         <button class="plan-submit" id="stay-save">${stay?t("saveChanges"):add}</button></div>
       </form>`;
     const field=id=>byId("stay-"+id);
-    field("name").value=stay?.name||"";
-    field("address").value=stay?.address||"";
     field("start").value=stay?.start||start;
     field("end").value=stay?.end||suggestedEnd;
     field("notes").value=stay?.notes||"";
@@ -145,7 +139,7 @@ const lodging = (() => {
     function save(remove) {
       const error=field("error");
       const item={id:stay?.id||crypto.getRandomValues(new Uint32Array(4)).join("-"),start:field("start").value,end:field("end").value,
-        address:field("address").value.trim(),notes:field("notes").value.trim(),...locationEditor.value()};
+        notes:field("notes").value.trim(),...locationEditor.value()};
       if(!remove&&!item.name){
         error.textContent=wording("請先標記位置，或輸入名稱或地址暫存。","Select a location or enter a name or address for a draft.","位置を指定するか、下書き用に名前または住所を入力してください。");
         return;
