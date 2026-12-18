@@ -10382,6 +10382,7 @@
     // =========================================================================
     function emptyOpeningMessage() {
       if (state.openingTime) return t("noneOpen");
+      if (state.openingExpired) return wording("營業資料已過期，請重試。","Opening report expired. Retry.","営業情報の有効期限が切れました。再試行してください。");
       return t(state.openingLoading ? "openLoading" : "openUnavailable");
     }
 
@@ -10482,11 +10483,29 @@
       renderAll(false);
     }
 
-    let openingExpiry;
+    const openingPollMs = 15 * 60 * 1000;
+    let openingExpiry, openingPoll, lastOpeningCheck = 0;
+    function expireOpeningStatus(){
+      if (!state.openingTime || Date.now()-state.openingTime < 86400000) return;
+      clearTimeout(openingExpiry);
+      state.openingExpired = true;
+      state.openingTime = null;
+      state.openingSources = {};
+      state.statuses = {};
+      state.openIds.clear();
+      state.openResorts = [];
+      setOpeningFilter(state.openOnly);
+    }
+    function pollOpeningStatus(){
+      expireOpeningStatus();
+      if (!document.hidden && (!state.openingTime || Date.now()-lastOpeningCheck >= openingPollMs))
+        loadOpeningStatus();
+    }
     function applyOpeningSnapshot({ as_of, resort_ids, statuses = {}, sources = {} }) {
       const timestamp = Date.parse(as_of);
       const age = Date.now() - timestamp;
       const remaining = 86400000 - age;
+      if (!state.openingTime && age >= 86400000) state.openingExpired = true;
       if (typeof as_of !== "string" || !(age >= 0 && remaining > 0) || !Array.isArray(resort_ids)) return;
       if (state.openingTime && timestamp <= state.openingTime) return;
 
@@ -10496,20 +10515,16 @@
       state.openIds = new Set(resort_ids);
       state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
       clearTimeout(openingExpiry);
-      openingExpiry = setTimeout(() => {
-        state.openingTime = null;
-        state.openingSources = {};
-        state.statuses = {};
-        state.openIds.clear();
-        state.openResorts = [];
-        setOpeningFilter(state.openOnly);
-        loadOpeningStatus();
-      }, remaining);
+      state.openingExpired = false;
+      openingExpiry = setTimeout(pollOpeningStatus, remaining);
     }
 
     async function loadOpeningStatus() {
       if (state.openingLoading) return;
       state.openingLoading = true;
+      lastOpeningCheck = Date.now();
+      clearInterval(openingPoll);
+      openingPoll = setInterval(pollOpeningStatus, openingPollMs);
       const previous = state.openingTime;
       if (!previous) {
         if (state.openOnly) renderAll(false);
@@ -13525,6 +13540,8 @@
       openPlanner("trip","",personal.trips.some(v=>v.date===day)?day:undefined);
     }
     loadOpeningStatus();
+    document.addEventListener("visibilitychange", pollOpeningStatus);
+    window.addEventListener("pageshow", pollOpeningStatus);
   </script>
 </body>
 </html>

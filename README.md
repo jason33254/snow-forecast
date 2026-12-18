@@ -110,3 +110,5 @@ Hourly playback uses Open-Meteo Best Match at each resort’s forecast elevation
 ## Automated Updates
 
 GitHub Actions (`.github/workflows/pages-and-refresh.yml`) runs `python3 fetch_snow_data.py` (Python 3 stdlib only) twice daily at **06:00 & 18:00 JST**, updates `snow_data.json`, `data/windy_hourly.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages automatically.
+
+Operating reports refresh alongside both weather runs. Extra status-only runs in November–May (UTC months) target 00:00, 07:00, 08:00, 09:00, 10:00, 12:00, 14:00 and 16:00 JST. GitHub scheduling and publication can be delayed. Visible pages check for new reports every 15 minutes and on resume when overdue. Reports expire after 24 hours. These are published snapshots and cannot guarantee live lift operations.
