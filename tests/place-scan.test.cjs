@@ -34,3 +34,13 @@ test("keep room and booking in lodging names but reject private fields",()=>{
   for(const name of ["Powder Room Lodge","Niseko Bed & Breakfast","Booking Lodge"])
     assert.deepEqual(candidates(name+"\nBooking number: 12345\nRoom 204"),[name]);
 });
+
+test("both the full OCR line and short onsen name resolve without sending booking text",async()=>{
+  const {findPlaces}=require("../data/stay-location.js");
+  const rows=candidates("予約詳細\n堆石南網張ありね温泉　ゆこたんの森\nチェックイン\n2027年1月17日(日) - 2027年1月20日(水)");
+  assert.deepEqual(rows,["堆石南網張ありね温泉ゆこたんの森","ゆこたんの森"]);
+  for(const row of rows){
+    const [item]=await findPlaces(row,new Set(["岩手県"]),true,null,()=>assert.fail("unexpected request"));
+    assert.equal(item.name,"雫石南網張ありね温泉 ゆこたんの森");
+  }
+});

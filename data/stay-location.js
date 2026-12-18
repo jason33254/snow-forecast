@@ -46,7 +46,8 @@ const stayLocation=(()=>{
     {pref:"岩手県",name:"雫石南網張ありね温泉 ゆこたんの森",
       address:"〒020-0585 岩手県岩手郡雫石町長山猫沢3-6",
       pin:[39.794563,140.951055],url:"https://www.yu-kotan.jp/access/index.html",
-      aliases:["ゆこたんの森","南網張ありね温泉 ゆこたんの森","Yukotan no Mori","Yukotan no Mori Shizukuishi",
+      // On-device OCR can misread 雫石 as 堆石 on dark booking screenshots.
+      aliases:["ゆこたんの森","堆石南網張ありね温泉ゆこたんの森","南網張ありね温泉 ゆこたんの森","Yukotan no Mori","Yukotan no Mori Shizukuishi",
         "岩手県岩手郡雫石町長山猫沢3-6","岩手県雫石町長山猫沢3-6","〒020-0585 岩手県雫石町長山猫沢3-6"]},
     {pref:"北海道",name:"Hotel KANRONOMORI",address:"ニセコ昆布温泉ホテル甘露の森 · 北海道虻田郡ニセコ町ニセコ415番地",
       pin:[42.846507,140.622952],url:"https://www.kanronomori.com/",
