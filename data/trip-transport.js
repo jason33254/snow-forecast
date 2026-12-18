@@ -103,6 +103,8 @@ const tripTransport = (() => {
     return [connect(out, united(3, n)), connect(united(n, 3), back)];
   }
   const access = {
+    "spring_valley_izumi": "https://www.springvalley.co.jp/news_w/4731",
+    "ichirino": "https://www.sam-hakusan.com/bus/",
     "akakura": "https://akr-ski.com/access",
     "amihari_onsen": "https://www.qkamura.or.jp/iwate/access/",
     "appi": "https://www.appi.co.jp/snow-mountain-resort/access/",
@@ -673,6 +675,22 @@ const tripTransport = (() => {
       const ex23 = (stop, out, back, late) => pair("1205","0405",nagano,stop,
         out + (friday ? " 2100"+late : ""),back,"shiga","Ex23 · "+paid+(friday ? " · 21:00 "+reserve : ""));
       switch (id) {
+        case "spring_valley_izumi":
+          if (d >= "2026-12-29" && d <= "2027-01-03") return;
+          return [...pair("1219","0328",w("仙台站東口觀光巴士站","Sendai Station East tour bus stop","仙台駅東口観光送迎バス乗降場"),name,
+            "08100910",d < "2027-03-07" ? "17301830" : "16401740",id,
+            w("滑雪巴士連雪票套票 · 前一天中午前預約 · 08:00 集合","Ski bus + lift ticket package · reserve by noon the day before · meet at 08:00","リフト券付きプラン限定・前日正午までに予約・8時集合")),"",true];
+        case "ichirino":
+          if (d >= "2027-01-01" && d <= "2027-01-03") return;
+          return pair("1201","0331",w("小松站","Komatsu Station","小松駅"),w("一里野溫泉","Ichirino Onsen","一里野温泉"),
+            "09351035 14451545","11001200 16001700",id,"White Ring · "+paid+" · "+operating+" · "+
+            w("提前 5 日預約","Reserve 5 days ahead","5日前までに予約"));
+        case "amihari_onsen":
+          // The operator publishes departures and an approximate one-hour journey.
+          return [...pair("0101","0228",w("盛岡站西口 27 號附近","Morioka Station West near stop 27","盛岡駅西口27番付近"),
+            w("休暇村岩手網張溫泉","Kyukamura Iwate Amihari Onsen","休暇村岩手網張温泉"),
+            "09301030 11301230 14451545 16451745","08300930 10301130 13451445 15451645",id,free+" · "+
+            w("滑雪季滑雪客可搭 · 前一天 17:00 前電話預約","Skiers in ski season · call by 17:00 the day before","スキーシーズンはスキー場利用者も可・前日17時までに電話予約")),"",true];
         case "zao":
           return pair("1219","0314",w("仙台站東口","Sendai Station East","仙台駅東口")+" #76",
             w("藏王溫泉巴士總站","Zao Onsen Bus Terminal","蔵王温泉バスターミナル"),
@@ -959,7 +977,7 @@ const tripTransport = (() => {
       p.near?.i,
     );
     if (!info && Object.hasOwn(access, r.id)) {
-      const message = r.id === "minakami_kogen"
+      const message = ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id)
         ? w("此班車當日停駛。","This service does not run on this date.","当日は運休です。")
         : r.id === "jungle_jungle"
           ? w("只收錄週末及日本假期班次。","Only weekends and Japanese holidays are covered.","土日祝のみ収録しています。")

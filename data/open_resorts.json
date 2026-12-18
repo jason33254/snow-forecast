@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-18T11:05:18+09:00",
+  "as_of": "2026-12-18T14:05:19+09:00",
   "resort_ids": [
     "appi",
     "asarigawa",
@@ -167,6 +167,8 @@
     "hakodateyama": "closed",
     "mizuho_highland": "closed",
     "shirakaba_kokusai": "closed",
+    "hachimantai": "closed",
+    "hachimantai_shimokura": "closed",
     "sakae_club": "closed",
     "nomugi_toge": "closed",
     "ichirino": "closed",
@@ -316,7 +318,8 @@
     "toyotomi_onsen": "closed",
     "inawashiro_minowa": "closed",
     "memuro": "closed",
-    "yamaboku": "closed"
+    "yamaboku": "closed",
+    "hakuba_norikura": "suspended"
   },
   "sources": {
     "sapporo_kokusai": [
@@ -689,6 +692,12 @@
     ],
     "shirakaba_kokusai": [
       "/season/ski/3/23/15150/index.html"
+    ],
+    "hachimantai": [
+      "/season/ski/2/6/12111/index.html"
+    ],
+    "hachimantai_shimokura": [
+      "/season/ski/2/6/12111/index.html"
     ],
     "sakae_club": [
       "/season/ski/3/23/15157/index.html"
@@ -1141,6 +1150,9 @@
     ],
     "yamaboku": [
       "/season/ski/3/23/15128/index.html"
+    ],
+    "hakuba_norikura": [
+      "https://www.hakunori.com/"
     ]
   }
 }

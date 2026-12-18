@@ -4,7 +4,7 @@ const { lookup, match } = require("../data/trip-transport.js");
 const { directions } = require("../data/lodging.js");
 const resorts = require("../snow_data.json").resorts;
 const date = "2027-01-17";
-test("all resorts accept both Maps modes, with 50 reference timetables", () => {
+test("all resorts accept both Maps modes, with 53 reference timetables", () => {
   let count = 0;
   for (const r of resorts) {
     const dest = [r.name_ja, r.pref_ja, "日本"].join(" ");
@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with 50 reference timetables", () => {
       });
     }
   }
-  assert.equal(count, 50);
+  assert.equal(count, 53);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -292,4 +292,18 @@ test("winter routes respect service days, holiday exceptions and reservations", 
   assert.deepEqual(times("takasu")[1].at(-1),["17:20","17:40"]);
   assert.equal(times("kamui")[1].at(-1)[0],"16:50");
   assert.equal(times("santa_present_park")[1].at(-1)[0],"17:12");
+});
+
+test("winter buses respect New Year closures, March changes and estimated arrivals",()=>{
+  const sendai=d=>lookup("spring_valley_izumi","Sendai",d);
+  for(const day of ["2026-12-29","2027-01-03"])assert.equal(sendai(day),undefined);
+  assert.deepEqual(sendai("2026-12-28")[4][0],[["08:10","09:10"]]);
+  assert.deepEqual(sendai("2027-03-06")[4][1],[["17:30","18:30"]]);
+  assert.deepEqual(sendai("2027-03-07")[4][1],[["16:40","17:40"]]);
+  assert.ok(sendai(date)[8]);
+  assert.equal(lookup("ichirino","", "2027-01-01"),undefined);
+  assert.deepEqual(lookup("ichirino","","2027-01-04")[4][1].at(-1),["16:00","17:00"]);
+  const amihari=lookup("amihari_onsen","",date);
+  assert.equal(amihari[8],true);
+  assert.equal(match(amihari[4],"10:30","16:00").last,"15:45");
 });

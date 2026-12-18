@@ -152,6 +152,27 @@ CONDITIONS = {
 }
 
 
+HAKUNORI = "https://www.hakunori.com/"
+
+
+def hakunori_status(html, timestamp):
+    # The ski course table and sightseeing lift table are separate.
+    stamp = re.search(r'天候／コンディション.{0,200}?<span>(\d{4}-\d\d-\d\d \d\d:\d\d)', html, re.S)
+    if not stamp:
+        return None
+    updated = datetime.fromisoformat(stamp[1]).replace(tzinfo=JST)
+    if updated.date() != timestamp.date() or abs(updated - timestamp) > timedelta(hours=1):
+        return None
+    table = re.search(r'<th>コース名</th>[^<]*<th[^>]*>オープン状況</th>(.*?)</table>', html, re.S)
+    if not table or table[1].count('class="first"') != 15:
+        return None
+    signs = re.findall(r'/sign_(maru|batsu)\.png"', table[1])
+    if len(signs) != 15:
+        return None
+    opened = signs.count("maru")
+    return "open" if opened == 15 else "partial" if opened else "suspended"
+
+
 def map_reports(html, resorts, timestamp, sources=None):
     """Fill gaps from the nationwide tenki.jp map, never infer status from absence."""
     stamp = re.match(r"<!-- season/ski/map/.*?generate at ([\d :-]+) -->", html)
@@ -169,6 +190,14 @@ def map_reports(html, resorts, timestamp, sources=None):
     for lat, lon, path, code, name, condition in rows:
         status = CONDITIONS.get(condition.strip())
         if not status or code == "15126":
+            continue
+        # A joint pre-opening or season-end bulletin applies to both areas.
+        # A positive report cannot establish which side is skiable.
+        if code == "12111":
+            if status == "closed" and "パノラマ" in name and "下倉" in name:
+                for key in ("hachimantai", "hachimantai_shimokura"):
+                    reports.setdefault(key, set()).add(status)
+                    paths.setdefault(key, []).append(path)
             continue
         matches = [
             r["id"] for r in resorts
@@ -256,6 +285,15 @@ def main():
             sources.setdefault(key, map_sources[key])
     except (OSError, ValueError) as error:
         print(f"Supplementary ski conditions unavailable: {error}")
+    if "hakuba_norikura" not in statuses:
+        try:
+            with urllib.request.urlopen(HAKUNORI, timeout=12) as response:
+                status = hakunori_status(response.read().decode("utf-8"), timestamp)
+            if status:
+                statuses["hakuba_norikura"] = status
+                sources["hakuba_norikura"] = [HAKUNORI]
+        except (OSError, ValueError) as error:
+            print(f"Hakunori course report unavailable: {error}")
     confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
     result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses, "sources": sources}
     save_snapshot(result)
