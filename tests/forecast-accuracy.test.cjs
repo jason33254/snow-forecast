@@ -205,6 +205,12 @@ test("region ranking groups the entire eligible list before truncating, excludin
   s.posterMode="7day";
   assert.deepEqual(Array.from(d.getPosterData().rows,x=>x.amount),[35,32]);
   assert.equal(d.getPosterData().scope.peak,"Yotei");
+  d.posterScopes=()=>[{id:"all",list,peak:"Fuji",national:true}];
+  const national=d.getPosterData();
+  assert.equal(national.scope,national.scopes[0]);
+  assert.equal(national.scope.peak,"Yotei");
+  assert.equal(national.scope.national,false);
+  assert.equal(national.rows.length,10);
   list.length=0;
   assert.equal(d.getPosterData().scope.peak,"Fuji");
   assert.equal(d.getPosterData().scope.national,true);

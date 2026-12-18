@@ -2199,6 +2199,9 @@
     .poster-table.regional td:last-child {width:32%}
     @media(max-width:480px){.poster-table.regional #poster-val-header {font-size:11px;white-space:normal!important}}
     #view-poster .poster-card {width:100%}
+    .poster-name {display:flex;align-items:center;gap:4px}
+    .poster-name strong {min-width:0;overflow-wrap:anywhere}
+    .poster-name .heart {flex:none;padding:0}
     .poster-meta {font-size:12px;color:var(--text-muted);margin-top:3px}
     .poster-table.single-period tr>:nth-child(2),#poster-mode-buttons [hidden] {display:none}
     @media(min-width:641px){.poster-mobile-peak {display:none}}
@@ -10962,9 +10965,10 @@
         (night ? nightInfo() : state.generatedAt);
       const ranked=scope.regional?rankRegions(rows,depth):rows.slice(0,10);
       // The card and PNG share the winning region's skyline, independent of UI language.
-      const artwork=scope.regional && ranked.length
-        ? {...scope,...posterPeaks.scope([ranked[0].r.region],[])} : scope;
-      return {rows:ranked,title,kicker,subtitle,badge,scopes,scope:artwork,labels,day};
+      if ((scope.regional || scope.id==="all") && ranked.length) {
+        Object.assign(scope,posterPeaks.scope([ranked[0].r.region],[]));
+      }
+      return {rows:ranked,title,kicker,subtitle,badge,scopes,scope,labels,day};
     }
 
     function renderPosterCard() {
@@ -11049,7 +11053,7 @@
         return `<tr data-poster-resort="${r.id}">
           <td><span class="rank-badge rank-${i<3?i+1:"other"}">${i+1}</span></td>
           <td class="num">${peakLabel}</td>
-          <td><strong>${regional?region:getResortTitle(r)}</strong> ${regional?"":heart(r)}
+          <td><div class="poster-name"><strong>${regional?region:getResortTitle(r)}</strong>${regional?"":heart(r)}</div>
             ${regional?`<div class="poster-meta">${getResortTitle(r)}</div>`:""}
             <div class="poster-meta">${regional?stats:getPrefName(r.pref,r.pref_ja)} ${regional?"":skiBadge(r)}
             ${showPeak?`<span class="poster-mobile-peak">${peakTitle} ${peakLabel}</span>`:""}</div>
