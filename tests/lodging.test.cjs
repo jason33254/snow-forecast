@@ -119,3 +119,15 @@ test("one lodging field distinguishes local coordinates, place queries and share
   for(const q of ["Hotel name\nhttps://maps.app.goo.gl/abcdef","maps.app.goo.gl/abcd","https://invalid.example","hotel@example.jp","google.co.jp/maps","geo:42,140","https://maps.google.co.jp/?q=42.8,140.6"])
     assert.equal(classify(q).kind,"link");
 });
+
+test("Yukotan no Mori resolves the booking name and address locally in Iwate",async()=>{
+  for(const q of ["ゆこたんの森","雫石南網張ありね温泉　ゆこたんの森","Yukotan no Mori",
+    "〒020-0585 岩手県岩手郡雫石町長山猫沢3-6","岩手県雫石町長山猫沢３－６"]){
+    const [item]=await findPlaces(q,new Set(["岩手県"]),true,null,()=>assert.fail("unexpected remote search"));
+    assert.deepEqual(item.pin,[39.794563,140.951055]);
+    assert.equal(item.local,true);
+    assert.equal(place(item),null);
+  }
+  const [away]=await findPlaces("ゆこたんの森",new Set(["北海道"]),true);
+  assert.equal(away.local,false);
+});

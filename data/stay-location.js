@@ -43,10 +43,15 @@ const stayLocation=(()=>{
   // Only exact normalized aliases resolve locally. The Niseko Village hotel,
   // its United shuttle stop and Hilton Niseko Village have distinct pins.
   const hotels=[
-    {name:"Hotel KANRONOMORI",address:"ニセコ昆布温泉ホテル甘露の森 · 北海道虻田郡ニセコ町ニセコ415番地",
+    {pref:"岩手県",name:"雫石南網張ありね温泉 ゆこたんの森",
+      address:"〒020-0585 岩手県岩手郡雫石町長山猫沢3-6",
+      pin:[39.794563,140.951055],url:"https://www.yu-kotan.jp/access/index.html",
+      aliases:["ゆこたんの森","南網張ありね温泉 ゆこたんの森","Yukotan no Mori","Yukotan no Mori Shizukuishi",
+        "岩手県岩手郡雫石町長山猫沢3-6","岩手県雫石町長山猫沢3-6","〒020-0585 岩手県雫石町長山猫沢3-6"]},
+    {pref:"北海道",name:"Hotel KANRONOMORI",address:"ニセコ昆布温泉ホテル甘露の森 · 北海道虻田郡ニセコ町ニセコ415番地",
       pin:[42.846507,140.622952],url:"https://www.kanronomori.com/",
       aliases:["kanronomori","ホテル甘露の森","ニセコ昆布温泉ホテル甘露の森","甘露の森"]},
-    {name:"The Green Leaf Niseko Village, Tapestry Collection by Hilton",
+    {pref:"北海道",name:"The Green Leaf Niseko Village, Tapestry Collection by Hilton",
       address:"ザ・グリーンリーフ・ニセコビレッジ · 北海道虻田郡ニセコ町東山温泉 048-1592",
       pin:[42.8467177,140.6761153],url:"https://www.hilton.com/en/hotels/ctsglup-the-green-leaf-niseko-village/",
       aliases:["greenleaf","the green leaf","greenleaf niseko","the green leaf niseko","niseko green leaf",
@@ -56,12 +61,12 @@ const stayLocation=(()=>{
         "二世古綠葉酒店","二世谷綠葉酒店","二世古綠葉","二世谷綠葉","綠葉酒店"]}
   ];
   const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[\s・,·-]+/gu,"").replace("溫泉","温泉");
-  const aliases=new Map(hotels.flatMap(h=>[h.name,...h.aliases].map(n=>[normalize(n),h])));
+  const aliases=new Map(hotels.flatMap(h=>[h.name,h.address,...h.aliases].map(n=>[normalize(n),h])));
   async function findPlaces(q,areas,byName,signal,fetcher=fetch){
     const queries=byName?nameVariants(q):[q];
     if(byName){
       const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
-      if(hotel)return [{name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has("北海道"),hotel:true,source:"official"}];
+      if(hotel)return [{name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has(hotel.pref),hotel:true,source:"official"}];
     }
     for(const query of queries){
       const response=await fetcher(searchUrl(query),{signal,referrerPolicy:"no-referrer"});
