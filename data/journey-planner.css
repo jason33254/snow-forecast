@@ -28,3 +28,15 @@
 .journey-pick small {display:block;color:var(--text-secondary);margin-top:4px;font-size:12px}
 #planner .trip-header {z-index:2}
 #smart-plan:not([hidden]) {margin-top:15px}
+.daily-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px;margin:10px 0}
+.daily-controls label {display:grid;gap:4px;min-width:0}
+.daily-controls :is(select,input) {min-width:0;width:100%;box-sizing:border-box;font-size:16px}
+.daily-pick {border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0;line-height:1.6;overflow-wrap:anywhere}
+.daily-pick:first-of-type {background:var(--accent-soft)}
+.daily-pick strong,.daily-pick a {color:var(--accent)}
+.daily-pick small {display:block;color:var(--text-secondary)}
+.daily-pick>div:first-child {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.pick-ride {border-top:1px solid var(--border);padding-top:6px;margin-top:6px}
+.daily-pick button {margin-top:8px;min-height:44px}
+.daily-pick .pick-reason {color:var(--accent);font-weight:650}
+.pick-explain {display:block;color:var(--text-secondary);line-height:1.5}

@@ -853,8 +853,7 @@ const tripTransport = (() => {
     }
     return result;
   }
-  function preferences(day, id) {
-    const raw = personal.transport?.[key(day, id)] || {};
+  function preferences(day, id, raw = personal.transport?.[key(day, id)] || {}) {
     const { from, to } = (
       typeof module === "undefined" ? lodging : require("./lodging.js")
     ).legs(personal.stays || [], day);
@@ -891,6 +890,43 @@ const tripTransport = (() => {
     };
     return { ...p, free: chooseFree(day, id, p) };
   }
+  function rideLine([a, b, l, exit, via], j, from, to, approx) {
+    const est = approx ? "≈ " : "";
+      if (via) {
+        const transfer = w("安努普利", "Annupuri", "アンヌプリ");
+        return (
+          "<b>" +
+          a +
+          "</b> " +
+          (j ? to : l) +
+          " → <b>" +
+          via[0] +
+          "</b> " +
+          transfer +
+          "<br><b>" +
+          via[1] +
+          "</b> " +
+          transfer +
+          " → <b>" +
+          b +
+          "</b> " +
+          (j ? from : to)
+        );
+      }
+      const station = from + (exit ? " " + exit : "");
+      return (
+        "<b>" +
+        a +
+        "</b> " +
+        (j ? to : station) +
+        " → <b>" +
+        est +
+        b +
+        "</b> " +
+        (j ? station : to) +
+        (l ? " · " + l : "")
+      );
+    }
   function timetable(date, r, p, miss = p.miss) {
     if (p.returnPlan && p.start >= p.end)
       return w(
@@ -1052,42 +1088,7 @@ const tripTransport = (() => {
     const est = approx ? "≈ " : "";
     const button = (act, label) =>
       '<button type="button" data-bus="' + act + '">' + label + "</button>";
-    const line = ([a, b, l, exit, via], j) => {
-      if (via) {
-        const transfer = w("安努普利", "Annupuri", "アンヌプリ");
-        return (
-          "<b>" +
-          a +
-          "</b> " +
-          (j ? to : l) +
-          " → <b>" +
-          via[0] +
-          "</b> " +
-          transfer +
-          "<br><b>" +
-          via[1] +
-          "</b> " +
-          transfer +
-          " → <b>" +
-          b +
-          "</b> " +
-          (j ? from : to)
-        );
-      }
-      const station = from + (exit ? " " + exit : "");
-      return (
-        "<b>" +
-        a +
-        "</b> " +
-        (j ? to : station) +
-        " → <b>" +
-        est +
-        b +
-        "</b> " +
-        (j ? station : to) +
-        (l ? " · " + l : "")
-      );
-    };
+    const line = (ride,j) => rideLine(ride,j,from,to,approx);
     const alert = (msg) => '<p class="bus-alert">' + msg + "</p>";
     let html =
       head +
@@ -1238,8 +1239,10 @@ const tripTransport = (() => {
                 delete plan.transport[k];
             return true;
           })
-        )
+        ) {
           personalDashboard.render();
+          journeys.refreshPicks();
+        }
         miss = preferences(day, r.id).miss;
         if (Object.keys(changes).some((k) => k.startsWith("manual"))) return;
         const expanded = node.querySelector(".bus-reminders")?.open;
@@ -1305,6 +1308,6 @@ const tripTransport = (() => {
       };
     });
   }
-  return { card, bind, preferences, match, lookup, remap, cleanTransport };
+  return { card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

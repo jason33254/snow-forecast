@@ -3791,7 +3791,8 @@
   <script src="data/bus-reminders.js?v=2"></script>
   <script src="data/trip-transport.js?v=4"></script>
   <script src="data/lodging.js?v=3"></script>
-  <script src="data/journey-planner.js?v=2"></script>
+  <script src="data/daily-picks.js"></script>
+  <script src="data/journey-planner.js?v=3"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=8"></script>
@@ -12388,7 +12389,6 @@
           line.append(controls,tripForecast(r,date));
           if (state.allDates.indexOf(date) >= state.pastDays) {
             line.append(tripWindAdvice(r,date));
-            line.insertAdjacentHTML("beforeend",alternatives(r,date));
           }
         }
         if (trip.notes) {
@@ -12528,22 +12528,13 @@
         Math.abs(Date.parse(v.date)-Date.parse(date)) <= 86400000);
     }
     function backups(r,date) {
-      const i = state.allDates.indexOf(date);
-      const radius = prefs().radius;
-      return state.openResorts.flatMap(other => {
-        if (r.id === other.id || other.base_m == null || alreadyPlanned(other.id,date)) return [];
-        if (!journeys.allowed(date,other)) return [];
-        const km = nearbyResorts.distance(r,other,radius);
-        if (km === null) return [];
-        const wind = other.all_wind_kmh[i], snow = other.models.consensus[i];
-        if (!Number.isFinite(wind) || wind < 0 || wind >= WIND_HIGH) return [];
-        if (liftRisk(r,i) >= 1 && (wind > r.all_wind_kmh[i]-5 || liftRisk(other,i) >= liftRisk(r,i))) return [];
-        const score = skiScore(other,date);
-        if (score == null) return [];
-        const saved = personal.saved.includes(other.id);
-        const rank = score + (saved ? 10 : 0) - 12*km/radius - wind/4;
-        return [{other,wind,snow,score,km,saved,rank,local:r.pref===other.pref}];
-      }).sort(nearbyResorts.compare).slice(0,3);
+      const i=state.allDates.indexOf(date);
+      const travel=dailyPicks.settings(personal.transport?.[date+"/"+r.id]);
+      const pool=state.allResorts.filter(other=>other.id!==r.id && journeys.allowed(date,other) &&
+        !alreadyPlanned(other.id,date) && nearbyResorts.distance(r,other,prefs().radius)!==null);
+      return dailyPicks.compare(pool,date,travel,r).filter(v=>!v.service?.check &&
+        (liftRisk(r,i)<1 || (v.risk<liftRisk(r,i) && v.r.all_wind_kmh[i]<=r.all_wind_kmh[i]-5)))
+        .slice(0,3).map(v=>({other:v.r,wind:v.r.all_wind_kmh[i],km:nearbyResorts.distance(r,v.r,prefs().radius)}));
     }
 
     function restDaySuggestion(r,i) {
@@ -12555,33 +12546,6 @@
         "No suitable backup nearby right now. How about a hot drink at home or at your lodge and a ski day another time?",
         "近くに条件に合うゲレンデが見つかりません。自宅や宿で温かい飲み物を楽しんで、別の日に滑るのはいかがですか。"
       )}</p>`;
-    }
-
-    function alternatives(r,date) {
-      const i = state.allDates.indexOf(date);
-      if (i < state.pastDays) return "";
-      const options = backups(r,date);
-      const units = state.unit === "imperial" ? "mi" : "km";
-      const distance = km => (units === "mi" ? km*0.621371 : km).toFixed(1) + " " + units;
-      const limit = distance(nearbyResorts.borderLimit(prefs().radius));
-      const rule = r.pref==="Hokkaido"
-        ? wording("限北海道內。","Within Hokkaido only.","北海道内のみ。")
-        : wording(`優先推薦同一縣的雪場，鄰縣限陸地相連且直線距離在 ${limit} 內。`,
-            `Same prefecture first. Neighbouring prefectures must share a land border and the resort must be within ${limit}.`,
-            `同じ県を優先。陸続きの隣県は直線距離 ${limit} 以内のみ。`);
-      const links = options.map(({other,wind,snow,score,km,saved}) => {
-        const url = "https://www.google.com/maps/dir/?api=1&origin=" + r.lat + "," + r.lon + "&destination=" + other.lat + "," + other.lon;
-        return `<div class="backup">
-          <button class="wind-option" data-visit="${other.id}">${saved ? "♥ " : ""}${getResortTitle(other)} · ${score}/100
-          <small>${t("planSnow")} ${fmtSnow(snow)} · ${fmtWind(wind)} · ${distance(km)}</small>
-          <small>${getPrefName(other.pref,other.pref_ja)} · ${t("planNow")} ${skiBadge(other)}</small></button>
-          <a target="_blank" rel="noopener noreferrer" href="${url}">Google Maps ↗</a></div>`;
-      }).join("");
-      const rest = links ? "" : restDaySuggestion(r,i);
-      return `<details class="backups" ${rest || (liftRisk(r,i)>=1 && links) ? "open" : ""}>
-        <summary>${t("backups")} · ${options.length} · ${t("directDistance")} ≤ ${distance(prefs().radius)}</summary>
-        <small class="trip-muted">${rule}</small>
-        ${links || rest || t("noBackup")}</details>`;
     }
 
     // A day with multiple visits contributes one mean score and one mean snowfall.
@@ -12983,6 +12947,11 @@
         const trip = { id: editing?.id || crypto.getRandomValues(new Uint32Array(4)).join("-"), date, resort, notes: planNotes.value.trim() };
         data.trips = data.trips.filter(item => item.id !== trip.id);
         data.trips.push(trip);
+        const travel = journeys.forDay(date)?.travel?.[date];
+        if (!editing && travel) {
+          data.transport ??= {};
+          data.transport[date+"/"+resort] = dailyPicks.settings(travel);
+        }
         return true;
       });
       if (ok) {
