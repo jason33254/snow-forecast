@@ -40,13 +40,28 @@ const stayLocation=(()=>{
     if(short)names.add(short[1]);
     return [...names].slice(0,3);
   }
-  // Official hotel marker and address, https://www.kanronomori.com/
-  const kanroNames=new Set(["hotelkanronomori","kanronomori","ホテル甘露の森","ニセコ昆布温泉ホテル甘露の森","甘露の森"]);
+  // Only exact normalized aliases resolve locally. The Niseko Village hotel,
+  // its United shuttle stop and Hilton Niseko Village have distinct pins.
+  const hotels=[
+    {name:"Hotel KANRONOMORI",address:"ニセコ昆布温泉ホテル甘露の森 · 北海道虻田郡ニセコ町ニセコ415番地",
+      pin:[42.846507,140.622952],url:"https://www.kanronomori.com/",
+      aliases:["kanronomori","ホテル甘露の森","ニセコ昆布温泉ホテル甘露の森","甘露の森"]},
+    {name:"The Green Leaf Niseko Village, Tapestry Collection by Hilton",
+      address:"ザ・グリーンリーフ・ニセコビレッジ · 北海道虻田郡ニセコ町東山温泉 048-1592",
+      pin:[42.8467177,140.6761153],url:"https://www.hilton.com/en/hotels/ctsglup-the-green-leaf-niseko-village/",
+      aliases:["greenleaf","the green leaf","greenleaf niseko","the green leaf niseko","niseko green leaf",
+        "green leaf niseko village","the green leaf niseko village","green leaf hotel niseko","green leaf hotel",
+        "ザ・グリーンリーフ・ニセコビレッジ タペストリー・コレクション by ヒルトン",
+        "グリーンリーフ","ザ・グリーンリーフ・ニセコビレッジ","グリーンリーフニセコビレッジ",
+        "二世古綠葉酒店","二世谷綠葉酒店","二世古綠葉","二世谷綠葉","綠葉酒店"]}
+  ];
+  const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[\s・,·-]+/gu,"").replace("溫泉","温泉");
+  const aliases=new Map(hotels.flatMap(h=>[h.name,...h.aliases].map(n=>[normalize(n),h])));
   async function findPlaces(q,areas,byName,signal,fetcher=fetch){
     const queries=byName?nameVariants(q):[q];
-    if(byName&&queries.some(part=>kanroNames.has(part.toLowerCase().replace(/\s+/gu,"").replace("溫泉","温泉")))){
-      return [{name:"Hotel KANRONOMORI",address:"ニセコ昆布温泉ホテル甘露の森 · 北海道虻田郡ニセコ町ニセコ415番地",
-        pin:[42.846507,140.622952],local:areas.has("北海道"),hotel:true,source:"official"}];
+    if(byName){
+      const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
+      if(hotel)return [{name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has("北海道"),hotel:true,source:"official"}];
     }
     for(const query of queries){
       const response=await fetcher(searchUrl(query),{signal,referrerPolicy:"no-referrer"});
@@ -59,13 +74,13 @@ const stayLocation=(()=>{
 
   function linkHtml(){
     return `<div id="stay-link-box">
-      <label for="stay-link">${wording("從 Google Maps 加入住宿","Add from Google Maps","Google マップから追加")}</label>
-      <div><input id="stay-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-        placeholder="${wording("貼上地點分享連結","Paste a place link","場所の共有リンクを貼り付け")}">
-        <button id="read-link" class="icon-btn" type="button">${wording("讀取位置","Locate","位置を取得")}</button></div>
-      <small>${wording("在 Google Maps 選擇住宿 → 分享 → 複製連結。按「讀取位置」後，短網址代碼或地點編號會經本站服務送至 Google 查詢。",
-        "Choose a place in Google Maps → Share → Copy link. Locate sends only the short code or place ID to Google through our service.",
-        "Google マップで宿を選択 → 共有 → リンクをコピー。位置取得時は短縮コードまたは地点 ID のみを当サービス経由で Google に送信します。")}</small>
+      <label for="stay-link">${wording("搜尋住宿或貼上 Google Maps 連結","Find lodging or paste a Google Maps link","宿泊先を検索・Google マップのリンク")}</label>
+      <div><input id="stay-link" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="${wording("酒店名稱或分享連結","Hotel name or link","宿泊先名またはリンク")}">
+        <button id="read-link" class="icon-btn" type="button">${wording("搜尋","Search","検索")}</button></div>
+      <small>${wording("輸入名稱，例如 Greenleaf Niseko，或貼上 Google Maps 分享連結。搜尋名稱時可能查詢 Photon，短碼或地點編號會經本站服務向 Google 查詢。",
+        "Enter a name like Greenleaf Niseko or paste a Google Maps share link. Name searches may use Photon. Short codes or place IDs go to Google via our service.",
+        "宿名（例 Greenleaf Niseko）または Google マップの共有リンクを入力。名称検索は Photon、短縮コードや地点 ID は当サービス経由で Google に照会します。")}</small>
       <div id="link-status" role="status"></div>
     </div>`;
   }
@@ -79,7 +94,7 @@ const stayLocation=(()=>{
       <small>${wording("按搜尋才會將該欄文字傳送至 Photon。優先顯示行程地區的結果。","Search sends only the chosen field to Photon. Trip areas appear first.","検索時に選んだ欄だけを Photon に送信します。旅行先の地域を優先します。")}</small>
       <p id="find-message" role="status"></p><div id="find-results"></div>
       <a id="find-maps" target="_blank" rel="noopener noreferrer" hidden>${wording("在 Google Maps 搜尋並複製地點連結","Find in Google Maps and copy the place link","Google マップで検索して共有リンクをコピー")} ↗</a>
-      <a id="stay-official" hidden href="https://www.kanronomori.com/" target="_blank" rel="noopener noreferrer">${wording("酒店官方地圖","Official hotel map","ホテル公式地図")} ↗</a>
+      <a id="stay-official" hidden target="_blank" rel="noopener noreferrer">${wording("酒店官網","Hotel website","ホテル公式サイト")} ↗</a>
       <small id="find-credit" hidden>Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
       <details id="stay-pin"><summary>${wording("在地圖標記或貼上座標","Drop a pin or paste coordinates","地図で指定・座標を入力")}</summary>
         <small>${wording("移動地圖，再點選出入口或停車場。不必填寫名稱。","Move the map, then tap an entrance or parking area. No name needed.","地図を動かして入口や駐車場をタップ。名称は不要です。")}</small>
@@ -115,6 +130,13 @@ const stayLocation=(()=>{
     const label=()=>displayName(name.value,address.value,pin,wording("我的住宿","My stay","宿泊先"));
     const coords=()=>pin?.map(v=>v.toFixed(6)).join(", ")||"";
     const searching=busy=>{el("read-link").disabled=el("find-name").disabled=el("find-address").disabled=busy;};
+    function officialLink(point){
+      const hotel=hotels.find(h=>point && h.pin[0]===point[0] && h.pin[1]===point[1]);
+      const anchor=el("stay-official");
+      anchor.hidden=!hotel;
+      if(hotel)anchor.href=hotel.url;
+      else anchor.removeAttribute("href");
+    }
     function cancelSearch(){
       request?.abort();
       request=null;
@@ -124,7 +146,7 @@ const stayLocation=(()=>{
       el("find-results").replaceChildren();
       el("find-maps").hidden=true;
       el("find-credit").hidden=!match||source==="google"||source==="official";
-      el("stay-official").hidden=source!=="official";
+      officialLink(source==="official"?pin:null);
     }
     function show(){
       const title=label();
@@ -249,11 +271,11 @@ const stayLocation=(()=>{
       searching(true);
       message.textContent=wording("搜尋中…","Searching…","検索中…");
       try{
-        const items=await findPlaces(q,areas,input===name,controller.signal);
+        const items=await findPlaces(q,areas,input!==address,controller.signal);
         if(request!==controller)return;
         const official=items[0]?.source==="official";
         el("find-credit").hidden=official;
-        el("stay-official").hidden=!official;
+        officialLink(official?items[0].pin:null);
         message.textContent=items.length?
           (areas.size&&!items.some(item=>item.local)?
           wording("未找到符合行程地區的結果，請核對縣市再選擇。","No confirmed match in your trip area. Check the prefecture.","旅行先の地域に一致する結果がありません。都道府県を確認してください。"):
@@ -267,7 +289,9 @@ const stayLocation=(()=>{
           small.textContent=(item.local?"★ ":"")+item.address;
           btn.append(small);
           btn.onclick=()=>{
-            if(!name.value.trim()||(input===name&&item.hotel))name.value=item.name.slice(0,name.maxLength);
+            if(input===link)link.value="";
+            if(input===link||item.source==="official")address.value=item.address.slice(0,address.maxLength);
+            if(input===link||!name.value.trim()||(input===name&&item.hotel))name.value=item.name.slice(0,name.maxLength);
             pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "),item.source);
             el("pin-review").scrollIntoView({block:"nearest"});
           };
@@ -281,6 +305,7 @@ const stayLocation=(()=>{
           const maps=el("find-maps");
           maps.href="https://www.google.com/maps/search/?"+new URLSearchParams({api:"1",query:q});
           maps.hidden=false;
+          if(input===link)message.scrollIntoView({block:"center"});
           request=null;searching(false);
         }
       }
@@ -288,6 +313,11 @@ const stayLocation=(()=>{
     async function readLink(){
       const input=link.value.trim();
       if(!input){link.focus();return;}
+      // Never forward URLs, pasted share payloads or coordinates to Photon.
+      if(input.length<=120 && /\p{L}/u.test(input) &&
+          !/(?:[:：/@?#=]|\.[a-z]{2,}\b|[-+]?\d+\.\d+\s*[,，]\s*[-+]?\d+)/i.test(input)){
+        return search(link);
+      }
       clearScan();
       pick(null);
       const controller=request=new AbortController();
@@ -348,7 +378,7 @@ const stayLocation=(()=>{
       }
     });
     el("find-credit").hidden=!match||source==="google"||source==="official";
-      el("stay-official").hidden=source!=="official";
+      officialLink(source==="official"?pin:null);
     show();
     return {value:()=>({name:label(),pin,confirmed:checked,match,source}),dispose:()=>{
       clearScan();
