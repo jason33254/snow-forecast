@@ -156,7 +156,7 @@ const tripTransport = (() => {
     "katashina_kogen": "https://katashinakogen.co.jp/access-way/",
     "kawaba": "https://www.kawaba.co.jp/access/",
     "kijima_snow_park": "https://kijima.snowpark.jp/snow/access/",
-    "kiroro": "https://www.kiroro.co.jp/ja/access-winter/",
+    "kiroro": "https://www.access-n.jp/winter2026/skibus/detail/otaru_kiroro.html",
     "kuju_forest": "https://www.kujyuski.co.jp/facility/access",
     "kunimidaira": "https://www.kunimidaira.com/05access/index.html",
     "kusatsu": "https://www.932-onsen.com/common/access/",
@@ -179,13 +179,14 @@ const tripTransport = (() => {
     "ontake": "https://ontakeskijo.com/access/",
     "osorakan": "https://osorakan.co.jp/winter/bus",
     "otaru_tenguyama": "https://tenguyama.ckk.chuo-bus.co.jp/access/",
+    "moya_hills": "https://moyahills.jp/acces/pg155.html",
     "pippu": "https://pippu.ski/access/",
     "romance_no_kamisama": "https://kijimadaira-ski.com/access",
     "rusutsu": "https://rusutsu.com/access-shuttle-bus-new-chitose-airport/",
     "ryuoo": "https://ryuoo.com/access/",
     "sahoro": "https://sahoro-resort.com/access/sougei_bus",
     "sapporo_bankei": "https://www.bankei.co.jp/access",
-    "sapporo_kokusai": "https://www.sapporo-kokusai.jp/access/",
+    "sapporo_kokusai": "https://www.access-n.jp/winter2026/skibus/detail/sapporo_kokusaiski.html",
     "sapporo_moiwa": "https://sapporo-moiwa.jp/access",
     "shiga": "https://www.nagadenbus.co.jp/express/winter/shigakogen/",
     "shiga_central": "https://shigakogen.co.jp/access/",
@@ -675,6 +676,45 @@ const tripTransport = (() => {
       const ex23 = (stop, out, back, late) => pair("1205","0405",nagano,stop,
         out + (friday ? " 2100"+late : ""),back,"shiga","Ex23 · "+paid+(friday ? " · 21:00 "+reserve : ""));
       switch (id) {
+        case "pippu":
+          return pair("0101","0228",w("JR 比布站（地域交流館）","JR Pippu Station (Fureai Hall)","JR比布駅（地域ふれあい館）"),name,
+            "08500905 11001115 13501405","13001350 16101630 17251805",id,free+" · "+operating);
+        case "sapporo_kokusai":
+          return pair("1202","0331",w("札幌新大谷 Inn","New Otani Inn Sapporo","ニューオータニイン札幌"),name,
+            "08401030","16001750",id,"407 / 408 · "+paid+" · "+reserve+" · "+operating);
+        case "kiroro": {
+          // Use only runs serving both the Hokuriku Bank stop and Mountain Center.
+          const early = d < "2026-12-19";
+          const a = d >= "2027-03-01" || [0,2,4,6].includes(new Date(d+"T00:00:00Z").getUTCDay());
+          return pair("1201","0314",w("小樽站中央通北陸銀行前","Otaru Station Chuo-dori (Hokuriku Bank)","小樽駅中央通り北陸銀行前"),
+            w("Kiroro 山麓中心","Kiroro Mountain Center","キロロマウンテンセンター"),
+            early ? "08000920" : "07350825 08000915 08400957"+(a?" 09451050":""),
+            early ? "15451640" : a ? "15101605 15301635 16101705 17201815" : "15301635 16101705 17051800",
+            id,"Kiroro Liner · "+paid+" · "+w("前一天 18:00 前網上預約","Book online by 18:00 the previous day","前日18時までにウェブ予約"));
+        }
+        case "inawashiro_minowa":
+          if (!weekend && (d < "2026-12-26" || d > "2027-01-03")) return;
+          return [...pair("1212","0322",w("福島站西口","Fukushima Station West","福島駅西口"),
+            w("箕輪休息站前","Minowa Rest House","箕輪レストハウス前"),"08550950","17101805",id,
+            free+" · "+w("前一天 16:00 前網上預約，雪板須入袋","Book online by 16:00 the previous day. Bag skis and boards.","前日16時までにウェブ予約・板はケースに収納")),"",true];
+        case "moya_hills":
+          if (d >= "2026-12-29" && d <= "2027-01-03") return;
+          return [...pair("1201","0331",w("青森站","Aomori Station","青森駅"),name,
+            weekend ? "09301011 13341413 15121551" : "07480840 09251007 13401422 15301612 16001648",
+            weekend ? "14481531 16251708" : "10351120 14511536 16441729 17051756",id,
+            paid+" · "+w("回程只列青森站為終點的班次","Only returns terminating at Aomori Station","復路は青森駅終着便のみ")),"",true];
+        case "geto": {
+          // Kitakami shuttle uses a published date list, not weekend rules.
+          const c = d > "2027-03-28";
+          if (c && !["2027-04-03","2027-04-04","2027-04-10","2027-04-11"].includes(d)) return;
+          const a = (d >= "2026-12-26" && d <= "2027-01-03") ||
+            ["01-09","01-10","01-11","01-16","01-17","01-23","01-24","01-30","01-31",
+             "02-06","02-07","02-11","02-12","02-13","02-14","02-20","02-21","02-22","02-23"].includes(d.slice(5));
+          return pair("1205","0411",w("北上站東口","Kitakami Station East","北上駅東口"),name,
+            c ? "06400730 07400830 09101000" : a ? "06400730 07100800 07400830 08400930 09101000 10001050 15401630" : "06400730 07400830 09101000 10001050 15401630",
+            c ? "08100900 14301520 16451735" : a ? "07400830 08400930 14001450 14301520 15151605 16151705 16451735 17151805" : "07400830 08400930 14301520 15151605 16451735 17151805",
+            id,(c?"C":a?"A":"B")+" · ¥1,000 · "+w("只收現金","Cash only","現金のみ"));
+        }
         case "spring_valley_izumi":
           if (d >= "2026-12-29" && d <= "2027-01-03") return;
           return [...pair("1219","0328",w("仙台站東口觀光巴士站","Sendai Station East tour bus stop","仙台駅東口観光送迎バス乗降場"),name,
@@ -977,7 +1017,10 @@ const tripTransport = (() => {
       p.near?.i,
     );
     if (!info && Object.hasOwn(access, r.id)) {
-      const message = ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id)
+      const noService = ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id) ||
+        (r.id === "geto" && date >= "2027-03-29" && date <= "2027-04-11") ||
+        (r.id === "inawashiro_minowa" && date >= "2026-12-12" && date <= "2027-03-22");
+      const message = noService
         ? w("此班車當日停駛。","This service does not run on this date.","当日は運休です。")
         : r.id === "jungle_jungle"
           ? w("只收錄週末及日本假期班次。","Only weekends and Japanese holidays are covered.","土日祝のみ収録しています。")

@@ -4,7 +4,7 @@ const { lookup, match } = require("../data/trip-transport.js");
 const { directions } = require("../data/lodging.js");
 const resorts = require("../snow_data.json").resorts;
 const date = "2027-01-17";
-test("all resorts accept both Maps modes, with 53 reference timetables", () => {
+test("all resorts accept both Maps modes, with 59 reference timetables", () => {
   let count = 0;
   for (const r of resorts) {
     const dest = [r.name_ja, r.pref_ja, "日本"].join(" ");
@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with 53 reference timetables", () => {
       });
     }
   }
-  assert.equal(count, 53);
+  assert.equal(count, 59);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -306,4 +306,33 @@ test("winter buses respect New Year closures, March changes and estimated arriva
   const amihari=lookup("amihari_onsen","",date);
   assert.equal(amihari[8],true);
   assert.equal(match(amihari[4],"10:30","16:00").last,"15:45");
+});
+test("Hokkaido direct runs respect Kiroro season changes and skipped stops", () => {
+  const kiroro = d => lookup("kiroro","",d)[4];
+  assert.deepEqual(kiroro("2026-12-18"),[[["08:00","09:20"]],[["15:45","16:40"]]]);
+  assert.deepEqual(kiroro("2026-12-19")[0].at(-1),["09:45","10:50"]);
+  // Monday uses B even on a Japanese holiday, then switches to A in March.
+  assert.deepEqual(kiroro("2027-01-11")[1].at(-1),["17:05","18:00"]);
+  assert.deepEqual(kiroro("2027-03-01")[1].at(-1),["17:20","18:15"]);
+  assert.equal(match(kiroro(date),"09:15","16:10").go[0],"08:00");
+  assert.deepEqual(lookup("sapporo_kokusai","",date)[4],[[["08:40","10:30"]],[["16:00","17:50"]]]);
+  assert.deepEqual(lookup("pippu","",date)[4][1].at(-1),["17:25","18:05"]);
+});
+test("Geto uses its own A/B/C calendar including spring service gaps", () => {
+  const runs = d => lookup("geto","",d)?.[4];
+  assert.equal(runs("2027-02-12")[0].length,7);
+  assert.equal(runs("2027-02-27")[0].length,5);
+  assert.equal(runs("2027-03-29"),undefined);
+  assert.equal(runs("2027-04-05"),undefined);
+  assert.deepEqual(runs("2027-04-10")[1].at(-1),["16:45","17:35"]);
+});
+test("Minowa booking period and Aomori Station holiday returns", () => {
+  const minowa = d => lookup("inawashiro_minowa","",d);
+  assert.equal(minowa("2027-01-04"),undefined);
+  assert.match(minowa("2026-12-28")[6],/16:00/);
+  assert.deepEqual(minowa("2027-01-11")[4][1][0],["17:10","18:05"]);
+  const moya = d => lookup("moya_hills","",d)?.[4];
+  assert.equal(moya("2027-01-01"),undefined);
+  assert.deepEqual(moya("2027-01-11")[1].at(-1),["16:25","17:08"]);
+  assert.deepEqual(moya("2027-01-12")[1].at(-1),["17:05","17:56"]);
 });
