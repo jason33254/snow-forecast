@@ -126,7 +126,7 @@ const stayLocation=(()=>{
       <div><input id="stay-link" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
         placeholder="${wording("名稱、地址或連結","Name or address","名称・住所・リンク")}">
         <button id="read-link" class="icon-btn" type="button">${wording("搜尋","Search","検索")}</button></div>
-      <small>${wording("例如 Greenleaf Niseko，亦可貼上 Google Maps 分享連結或座標。","Try Greenleaf Niseko, a Google Maps link or coordinates.","例 Greenleaf Niseko、または Google マップの共有リンク・座標")}</small>
+      <small>${wording("可貼上 Google Maps 分享連結或座標。","You can paste a Google Maps link or coordinates.","Google マップの共有リンクや座標も貼り付けられます。")}</small>
       <div id="link-status" role="status"></div>
     </div>`;
   }
