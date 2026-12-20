@@ -169,7 +169,7 @@ const tripTransport = (() => {
     "naeba": "https://www.princehotels.co.jp/naeba/access/",
     "nakayama_toge": "https://nakayama-ski.com/access",
     "nakazato_snow_wood": "https://www.angel-g.co.jp/snowinformation/bus/index.html",
-    "nekoma": "https://www.nekoma.co.jp/access/",
+    "nekoma": "https://www.aizubus.com/sightseeing/bus/nekoma-line",
     "niseko_hanazono": "https://hanazononiseko.com/ja/winter/resort/access",
     "nozawa": "https://nozawaski.com/winter/access/bus/",
     "ogna_hotaka": "https://k-hotaka.jp/ogna/access",
@@ -185,7 +185,7 @@ const tripTransport = (() => {
     "rusutsu": "https://rusutsu.com/access-shuttle-bus-new-chitose-airport/",
     "ryuoo": "https://ryuoo.com/access/",
     "sahoro": "https://sahoro-resort.com/access/sougei_bus",
-    "sapporo_bankei": "https://www.bankei.co.jp/access",
+    "sapporo_bankei": "https://bankei-bus.com/route_bus/",
     "sapporo_kokusai": "https://www.access-n.jp/winter2026/skibus/detail/sapporo_kokusaiski.html",
     "sapporo_moiwa": "https://sapporo-moiwa.jp/access",
     "shiga": "https://www.nagadenbus.co.jp/express/winter/shigakogen/",
@@ -685,6 +685,27 @@ const tripTransport = (() => {
       const ex23 = (stop, out, back, late) => pair("1205","0405",nagano,stop,
         out + (friday ? " 2100"+late : ""),back,"shiga","Ex23 · "+paid+(friday ? " · 21:00 "+reserve : ""));
       switch (id) {
+        case "sapporo_bankei": {
+          // Maruyama line, operator revision 2026-10-20. Use the ski area
+          // stop, not the tennis courts where the last three returns start.
+          const special = d === "2026-12-31" || d === "2027-01-01";
+          return pair("1220","0331",w("圓山公園站前","Maruyama Koen Station","円山公園駅前"),
+            w("札幌盤溪滑雪場","Sapporo Bankei Ski Area","さっぽろばんけいスキー場"),
+            special ? "08400853 09400953 10401053 14401453 16401653 18401853" :
+              "07440757 08100823 08400853 09100923 09400953 10101023 10401053 11101123 11401153 12401253 14101423 14401453 15101523 15401553 16101623 16401653 17101723 17401753 18101823 18401853 19101923",
+            special ? "08130826 09130926 10131026 14131426 16131626 18131826" :
+              "07140727 07440757 08130826 08440857 09130926 09440957 10131026 10441057 11131126 12131226 13441357 14131426 14441457 15131526 15441557 16131626 16441657 17131726 17441757 18131826 18441857 19421955 20422055 21322145",
+            id,w("圓山線 · 成人 ¥240，兒童 ¥120","Maruyama line · Adult ¥240, child ¥120","円山線・大人240円、小人120円") +
+              (special ? w(" · 年末年初特別班表"," · New Year timetable","・年末年始特別ダイヤ") : ""));
+        }
+        case "nekoma":
+          // Aizu Bus public route to the south base, not the reserved Koriyama shuttle.
+          return pair("1212","0404",w("會津若松站前（去程公園側，回程站內）","Aizu-Wakamatsu Station (depart park side, return inside terminal)","会津若松駅前（往路は公園側、復路は構内）"),
+            w("貓魔山南區","Nekoma Mountain South Area","ネコマ マウンテン南エリア"),
+            "08000845 15301615","09531037 17051813",id,
+            w("會津巴士 · 成人單程 ¥1,000，現金下車付款。免預約，先到先得。",
+              "Aizu Bus · ¥1,000 per adult each way. Pay cash on exit. No booking, first come first served.",
+              "会津バス・大人片道1,000円。降車時に現金払い。予約不要・先着順座席定員制。"));
         case "pippu":
           return pair("0101","0228",w("JR 比布站（地域交流館）","JR Pippu Station (Fureai Hall)","JR比布駅（地域ふれあい館）"),name,
             "08500905 11001115 13501405","13001350 16101630 17251805",id,free+" · "+operating);

@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 59 + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  assert.equal(count, 61 + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -369,4 +369,36 @@ test("hotel-only buses remain viewable without automatic picks or alerts",()=>{
     assert.equal(values.manual,true);
     assert.equal(values.last,undefined);
   }
+});
+
+test("Bankei Maruyama line uses ski stop times and the two New Year exceptions",()=>{
+  for(const d of ["2026-12-20","2026-12-30","2027-01-02",date,"2027-03-31"]){
+    const row=lookup("sapporo_bankei","",d);
+    assert.deepEqual(row[4].map(list=>list.length),[21,24]);
+    assert.deepEqual(row[4][0][0],["07:44","07:57"]);
+    assert.deepEqual(match(row[4],"09:00","21:32"),{
+      go:["08:40","08:53"],ret:["21:32","21:45"],last:"21:32"
+    });
+    assert.equal(match(row[4],"09:00","21:33").ret,undefined);
+  }
+  for(const d of ["2026-12-31","2027-01-01"]){
+    const row=lookup("sapporo_bankei","",d);
+    assert.deepEqual(row[4].map(list=>list.length),[6,6]);
+    assert.deepEqual(match(row[4],"08:00","18:14"),{
+      go:["08:40","08:53"],ret:undefined,last:"18:13"
+    });
+    assert.equal(require("../data/bus-reminders.js").departures(d,"sapporo_bankei",
+      {direction:"both",start:"09:00",end:"16:00"},require("../data/trip-transport.js")).last,"18:13");
+  }
+});
+test("Aizu-Wakamatsu public service serves Nekoma South and respects winter bounds",()=>{
+  const row=lookup("nekoma","",date);
+  assert.match(row[3],/南區/);
+  assert.deepEqual(match(row[4],"09:00","16:00"),{
+    go:["08:00","08:45"],ret:["17:05","18:13"],last:"17:05"
+  });
+  assert.deepEqual(row.slice(0,2),["2026-12-12","2027-04-04"]);
+  const alerts=require("../data/bus-reminders.js");
+  for(const [id,d] of [["nekoma","2027-04-05"],["sapporo_bankei","2026-12-19"]])
+    assert.equal(alerts.departures(d,id,{direction:"both"},require("../data/trip-transport.js")).manual,true);
 });
