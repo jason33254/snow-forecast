@@ -1,9 +1,8 @@
 {
-  "as_of": "2026-12-20T14:05:18+09:00",
+  "as_of": "2026-12-20T21:05:18+09:00",
   "resort_ids": [
     "akita_hachimantai",
     "appi",
-    "asahidake",
     "asarigawa",
     "dynaland",
     "furano",
@@ -43,6 +42,7 @@
     "sanlaiva",
     "sapporo_bankei",
     "sapporo_kokusai",
+    "sapporo_moiwa",
     "sayama",
     "shibetsu_hinata",
     "shiga_central",
@@ -112,6 +112,7 @@
     "karuizawa": "partial",
     "hakuba47": "partial",
     "yeti": "partial",
+    "sapporo_moiwa": "partial",
     "kamui_misaka": "partial",
     "shiratori_kogen": "partial",
     "manza_onsen": "partial",
@@ -226,7 +227,6 @@
     "ohana_resort": "closed",
     "ushidake": "closed",
     "gassan": "closed",
-    "sapporo_moiwa": "closed",
     "hirayu_onsen": "closed",
     "chateau_shiozawa": "closed",
     "hiruzen_bear": "closed",
@@ -343,7 +343,6 @@
     "yamaboku": "closed",
     "hakuba_norikura": "suspended",
     "niseko_village": "partial",
-    "asahidake": "partial",
     "sanlaiva": "partial",
     "orofure": "closed"
   },
@@ -485,6 +484,9 @@
     ],
     "yeti": [
       "/season/ski/5/25/15301/index.html"
+    ],
+    "sapporo_moiwa": [
+      "/season/ski/1/2/11730/index.html"
     ],
     "kamui_misaka": [
       "/season/ski/3/22/14414/index.html"
@@ -829,9 +831,6 @@
     ],
     "gassan": [
       "/season/ski/2/9/10280/index.html"
-    ],
-    "sapporo_moiwa": [
-      "/season/ski/1/2/11730/index.html"
     ],
     "hirayu_onsen": [
       "/season/ski/5/24/15610/index.html"
@@ -1182,9 +1181,6 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
-    ],
-    "asahidake": [
-      "https://asahidake.hokkaido.jp/ja/"
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
