@@ -38,3 +38,14 @@ test("reject incomplete, duplicate, rolled over, unsafe or disputed transport ro
   }
   assert.ok(audit([route,route]).every(r=>r.issues.includes("duplicate resort")));
 });
+test("validate every localized label and stop pair",()=>{
+  const origin={zh:"車站",en:"Station",ja:"駅"};
+  const stops={origin,destination:"Hotel"};
+  assert.deepEqual(audit([{...route,stops}])[0].issues,[]);
+  for(const change of [
+    {stops:{origin:{en:"Station"},destination:"Hotel"}},
+    {stops:{origin,destination:"駅"}},
+    {stops:{origin:{...origin,en:"A / B"},destination:"Hotel"}},
+    {fare_reservation_eligibility:{...origin,ja:"<script>"}}
+  ]) assert.ok(audit([{...route,...change}])[0].issues.length);
+});

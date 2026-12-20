@@ -658,7 +658,8 @@ const tripTransport = (() => {
       if (builtIn) return builtIn;
       const row = imported.get(id);
       if (!row || !row.days.includes(d)) return;
-      return [row.days[0],row.days.at(-1),row.origin,row.destination,row.runs,row.url,row.note,"",row.approx];
+      const local = value => typeof value==="string" ? value : w(value.zh,value.en,value.ja);
+      return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),row.runs,row.url,local(row.note),"",row.approx];
     }
     // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
     // on the same run, JST. Bounds are the supported 2026–27 winter window.
@@ -1158,6 +1159,20 @@ const tripTransport = (() => {
     const button = (act, label) =>
       '<button type="button" data-bus="' + act + '">' + label + "</button>";
     const line = (ride,j) => rideLine(ride,j,from,to,approx);
+    const allTrips = () => (
+      "<details><summary>" +
+      w("查看本線班次", "All scheduled trips", "時刻表") +
+      "</summary>" +
+      runs
+        .map((arr, j) =>
+          (j ? !returning : !outbound)
+            ? ""
+            : "<p>" + arr.map((x) => line(x, j)).join("<br>") + "</p>",
+        )
+        .join("") +
+      "</details>"
+    );
+    if (guestsOnly(r.id)) return head + allTrips();
     const alert = (msg) => '<p class="bus-alert">' + msg + "</p>";
     let html =
       head +
@@ -1243,20 +1258,7 @@ const tripTransport = (() => {
       );
     if ((outbound && miss[0]) || (returning && miss[1]))
       html += button("reset", w("還原班次", "Reset times", "時刻を戻す"));
-    return (
-      html +
-      "<details><summary>" +
-      w("查看本線班次", "All scheduled trips", "時刻表") +
-      "</summary>" +
-      runs
-        .map((arr, j) =>
-          (j ? !returning : !outbound)
-            ? ""
-            : "<p>" + arr.map((x) => line(x, j)).join("<br>") + "</p>",
-        )
-        .join("") +
-      "</details>"
-    );
+    return html + allTrips();
   }
   function card(day, r, miss) {
     const p = preferences(day, r.id),
@@ -1377,6 +1379,8 @@ const tripTransport = (() => {
       };
     });
   }
-  return { card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
+  // A lodging pin cannot establish guest eligibility or a confirmed booking.
+  const guestsOnly = id => id==="shizukuishi" || id==="sahoro";
+  return { guestsOnly, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

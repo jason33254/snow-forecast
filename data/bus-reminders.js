@@ -24,7 +24,7 @@ const busReminders = (() => {
       back = p.direction !== "out";
     if (p.unavailable) return {};
     const info = transport.lookup(id, id, date, p.station, p.free);
-    if (!info || date < info[0] || date > info[1])
+    if (transport.guestsOnly?.(id) || !info || date < info[0] || date > info[1])
       return {
         manual: true,
         ...(out ? { out: p.manualOut } : {}),
@@ -71,7 +71,7 @@ const busReminders = (() => {
       const leg = e.kind === "out" ? plan : plan.returnPlan || plan;
       const info = tripTransport.lookup(r.id, name, day, leg.station, leg.free);
       let stop = "";
-      if (info && day >= info[0] && day <= info[1]) {
+      if (!tripTransport.guestsOnly?.(r.id) && info && day >= info[0] && day <= info[1]) {
         const ride = info[4][e.kind === "out" ? 0 : 1].find(x => x[0] === clock(e.at));
         stop = e.kind === "out" && ride?.[4] ? ride[2] : info[2];
       }

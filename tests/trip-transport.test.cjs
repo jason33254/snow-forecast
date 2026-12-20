@@ -336,3 +336,37 @@ test("Minowa booking period and Aomori Station holiday returns", () => {
   assert.deepEqual(moya("2027-01-11")[1].at(-1),["16:25","17:08"]);
   assert.deepEqual(moya("2027-01-12")[1].at(-1),["17:05","17:56"]);
 });
+
+test("2026–27 Tohoku service windows, exact departures and last returns", () => {
+  const hotel = lookup("shizukuishi", "", date);
+  assert.match(hotel[6], /只限.*住客.*3 日/);
+  assert.deepEqual(match(hotel[4],"09:00","16:30"), {
+    go:["09:00","09:50"],ret:["16:30","17:25"],last:"16:30"
+  });
+  const jr = lookup("hakkoda", "", date);
+  assert.match(jr[6], /1,290.*去程須預約/);
+  assert.deepEqual(match(jr[4],"09:10","15:03"), {
+    go:["08:10","09:10"],ret:["15:03","15:58"],last:"15:03"
+  });
+  assert.equal(match(jr[4],"09:10","15:04").ret,undefined);
+  for(const [id,before,start,end,after] of [
+    ["shizukuishi","2026-12-17","2026-12-18","2027-03-28","2027-03-29"],
+    ["hakkoda","2026-11-11","2026-11-12","2027-03-31","2027-04-01"]
+  ]) {
+    for(const d of [before,after]) assert.equal(lookup(id,"",d),undefined);
+    for(const d of [start,end]) assert.ok(lookup(id,"",d));
+  }
+});
+test("hotel-only buses remain viewable without automatic picks or alerts",()=>{
+  const transport=require("../data/trip-transport.js");
+  const picks=require("../data/daily-picks.js");
+  const alerts=require("../data/bus-reminders.js");
+  const plan={direction:"both",start:"10:00",end:"16:00",miss:[]};
+  for(const id of ["shizukuishi","sahoro"]){
+    assert.ok(lookup(id,"",date));
+    assert.equal(picks.service(transport,date,{id},plan),null);
+    const values=alerts.departures(date,id,plan,transport);
+    assert.equal(values.manual,true);
+    assert.equal(values.last,undefined);
+  }
+});

@@ -11,6 +11,10 @@ const holds = new Map([
 const civil = d => typeof d==="string" && /^202[67]-\d\d-\d\d$/.test(d)
   && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
 const label = v => typeof v==="string" && !!v.trim() && v.length<=260 && !/[<>\x00-\x1f]/.test(v);
+const languages = ["zh","en","ja"];
+const localized = (v,lang) => typeof v==="string" ? v : v?.[lang];
+const validText = v => label(v) || (v && Object.keys(v).length===languages.length &&
+  languages.every(lang=>label(v[lang])));
 const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 function runs(values){
   if(!Array.isArray(values)||!values.length)return null;
@@ -49,9 +53,12 @@ function audit(batch){
     if(!label(url)||!/^https:\/\/[^\s"'<>]+$/.test(url)||!URL.canParse(url)||new URL(url).username)
       issues.push("official HTTPS URL");
     const {origin,destination}=r.stops||{},note=r.fare_reservation_eligibility;
-    if(!label(origin)||!label(destination)||origin===destination||[origin,destination].some(s=>s.includes(" / ")))
+    if(!validText(origin)||!validText(destination)||languages.some(lang=>{
+      const a=localized(origin,lang), b=localized(destination,lang);
+      return a.trim()===b.trim()||a.includes(" / ")||b.includes(" / ");
+    }))
       issues.push("single stop pair required");
-    if(!label(note))issues.push("fare and restrictions");
+    if(!validText(note))issues.push("fare and restrictions");
     if(typeof r.approximate_arrivals!=="boolean")issues.push("arrival precision");
     const out=runs(r.outbound_trips),back=runs(r.return_trips);
     if(!out)issues.push("outbound pairs");

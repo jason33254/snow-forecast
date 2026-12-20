@@ -8,6 +8,7 @@ const dailyPicks = (() => {
   }
 
   function service(transport, date, r, plan, now="") {
+    if (transport.guestsOnly?.(r.id)) return null;
     const title = typeof getResortTitle==="function" ? getResortTitle(r) : r.name_ja || r.id;
     const legs = [];
     for (const direction of ["out","back"]) {
