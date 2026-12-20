@@ -189,6 +189,30 @@ const leaflet =
         if (Math.max(...v) > 1) errors.push([width, lang, v]);
       }
     }
+    // A confirmed stay alone is enough to browse, even beyond forecast dates.
+    await p.setViewportSize({width:320,height:640});
+    await p.evaluate(()=>{
+      personal={saved:[],trips:[],stays:[{id:"hotel",confirmed:true,name:"Green Leaf",
+        pin:[42.8467177,140.6761153],start:japanDate(59),end:japanDate(62)}]};
+      localStorage.setItem(storageKey,JSON.stringify(personal));
+      openPlanner("trip","",japanDate(60));
+    });
+    await p.locator('#journey-choices [data-daily="radius"]').selectOption("10");
+    await p.locator('#journey-choices [data-daily="mode"]').selectOption("transit");
+    const candidates=p.locator(".flex-resort");
+    assert.ok(await candidates.count()>1);
+    assert.ok(await p.evaluate(()=>planner.scrollWidth<=planner.clientWidth+1));
+    const candidate=candidates.first();
+    const id=await candidate.locator("[data-pick]").getAttribute("data-pick");
+    await candidate.locator("[data-heart]").click();
+    assert.deepEqual(await p.evaluate(()=>readPlans().saved),[id]);
+    await candidate.locator("[data-pick]").click();
+    assert.equal(await p.evaluate(()=>readPlans().trips.length),0);
+    await p.locator("#plan-submit").click();
+    assert.deepEqual(await p.evaluate(()=>{
+      const data=readPlans(),trip=data.trips[0];
+      return [data.trips.length,trip.resort,data.transport[trip.date+"/"+trip.resort].mode];
+    }),[1,id,"transit"]);
     console.log(errors);
     assert.equal(errors.length, 0);
   } finally {

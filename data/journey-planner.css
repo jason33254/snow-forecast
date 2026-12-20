@@ -40,3 +40,11 @@
 .daily-pick button {margin-top:8px;min-height:44px}
 .daily-pick .pick-reason {color:var(--accent);font-weight:650}
 .pick-explain {display:block;color:var(--text-secondary);line-height:1.5}
+.flex-list {margin-block:14px;line-height:1.55;overflow-wrap:anywhere}
+.flex-list small {display:block;color:var(--text-secondary)}
+.flex-resort {border-top:1px solid var(--border);padding:10px 0;margin-top:8px}
+.flex-resort>div:first-child {display:flex;align-items:center;gap:6px}
+.flex-resort .trip-name {flex:1;min-width:0;text-align:start;white-space:normal}
+.flex-resort button {min-height:44px}
+.flex-resort .icon-btn {margin-top:6px}
+.flex-resort summary {color:var(--accent);padding-block:8px;cursor:pointer}

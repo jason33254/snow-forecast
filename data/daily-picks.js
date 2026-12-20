@@ -43,20 +43,27 @@ const dailyPicks = (() => {
         b.rank-a.rank || a.r.id.localeCompare(b.r.id));
   }
 
+  function base(date) {
+    const {from,to}=lodging.legs(personal.stays||[],date);
+    // A move day starts at the old hotel. Never substitute a return-only pin.
+    const stay=from||to;
+    return stayLocation.confirmed(stay)?stay:null;
+  }
+  function hotelDistance(pin,r,radius) {
+    return nearbyResorts.distance({lat:pin[0],lon:pin[1],pref:r.pref},r,radius);
+  }
   function compare(pool,date,travel,anchor) {
     const i=state.allDates.indexOf(date), today=japanDate();
     if (i<state.pastDays || date<today) return [];
     const now=date===today ? new Date(Date.now()+9*3600000).toISOString().slice(11,16) : "";
-    const {from,to}=lodging.legs(personal.stays||[],date);
-    const pin=stayLocation.confirmed(from)?from.pin:stayLocation.confirmed(to)?to.pin:null;
+    const pin=base(date)?.pin;
     const radius=prefs().radius;
     const transit=travel.mode==="transit";
     const rows=[];
     for(const r of pool){
       if(needsCheck(r.id)) continue;
-      const origin=pin ? {lat:pin[0],lon:pin[1],pref:r.pref} : anchor;
-      const km=origin ? nearbyResorts.distance(origin,r,radius) : null;
-      if(origin && km===null) continue;
+      const km=pin ? hotelDistance(pin,r,radius) : anchor ? nearbyResorts.distance(anchor,r,radius) : null;
+      if((pin||anchor) && km===null) continue;
       const plan=transit && tripTransport.preferences(date,r.id,personal.transport?.[date+"/"+r.id]||travel);
       rows.push({r,km,fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
         status:openingStatus(r.id),saved:personal.saved.includes(r.id),transit,
@@ -83,6 +90,6 @@ const dailyPicks = (() => {
     }
     return reasons;
   }
-  return {settings,service,rank,compare,highlights};
+  return {settings,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

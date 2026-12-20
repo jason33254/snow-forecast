@@ -23,7 +23,9 @@ const journeys=(()=>{
   function reset(date) {
     draft=null;
     const next=plans().filter(j=>j.days.some(d=>d>=japanDate())).sort((a,b)=>nextDay(a).localeCompare(nextDay(b)))[0];
-    const day=date || [next && nextDay(next), ...personal.trips.map(t=>t.date)].filter(d=>d>=japanDate()).sort()[0] || japanDate();
+    const today=japanDate();
+    const stays=(personal.stays||[]).filter(stayLocation.confirmed).map(s=>s.start<today && today<=s.end?today:s.start);
+    const day=date || [next && nextDay(next), ...stays, ...personal.trips.map(t=>t.date)].filter(d=>d>=japanDate()).sort()[0] || japanDate();
     active=plans().find(j=>j.days.includes(day))?.id||"";
     return day;
   }
@@ -202,13 +204,15 @@ const journeys=(()=>{
     return dailyPicks.compare(resorts(j.areas),date,dailyPicks.settings(j.travel?.[date]))
       .filter(v=>!v.service?.check).slice(0,3);
   }
+  const travelFor=date=>forDay(date)?.travel?.[date] ?? personal.flexTravel?.[date];
   function refreshPicks(){
     const date=calendarDay, j=forDay(date), i=state.allDates.indexOf(date);
     const visits=personal.trips.filter(v=>v.date===date);
     const trip=visits[0], anchor=state.allResorts.find(r=>r.id===trip?.resort);
-    if(!j && !anchor) return;
-    const pool=j?resorts(j.areas):state.allResorts.filter(r=>nearbyResorts.distance(anchor,r,prefs().radius)!==null);
-    const travel=dailyPicks.settings(trip?personal.transport?.[date+"/"+trip.resort]:j.travel?.[date]);
+    const hotel=!trip && date>=japanDate() && dailyPicks.base(date);
+    if(!j && !anchor && !hotel) return;
+    const pool=j?resorts(j.areas):hotel?state.allResorts:state.allResorts.filter(r=>nearbyResorts.distance(anchor,r,prefs().radius)!==null);
+    const travel=dailyPicks.settings(trip?personal.transport?.[date+"/"+trip.resort]:travelFor(date));
     const transit=travel.mode==="transit", w=wording;
     const ranked=dailyPicks.compare(pool.filter(r=>!visits.slice(1).some(v=>v.resort===r.id)),date,travel,anchor);
     const top=ranked.filter(v=>!v.service?.check).slice(0,3);
@@ -226,6 +230,15 @@ const journeys=(()=>{
       distance:w("距離最近","Closest","最も近い")
     };
     const canChange=trip && visits.length===1 && !locked(date);
+    function rideSummary(service){
+      if(!service)return "";
+      const rides=service.legs.map(l=>`<div class="pick-ride">${tripTransport.rideLine(l.ride,!l.out,l.from,l.to,l.approx)}
+        ${!l.out?`<small>${l.ride[0]===l.last?"⚠ ":""}${w("此線尾班","Last on route","この路線の最終")} ${l.last}</small>`:""}
+        </div>`).join("")||"";
+      const sources=[...new Map(service.legs.map(l=>[l.src,l.note])).entries()];
+      return `<small>${w("車程合計","Time in transit","移動時間計")} ${service.duration} ${w("分鐘","min","分")}</small>${rides}
+        ${sources.map(([src,note])=>`<small>${note} · <a href="${src}" target="_blank" rel="noreferrer">${w("班表","Timetable","時刻表")} ↗</a></small>`).join("")}`;
+    }
     const show=(v,n)=>{
       const {r,score,km,service}=v;
       const current=trip?.resort===r.id;
@@ -233,18 +246,13 @@ const journeys=(()=>{
         n===0?w("首選","Top pick","おすすめ"):w("後備","Backup","予備候補")+" "+n;
       const distance=km==null?"":(v.fromHotel?w("住宿直線距離","From lodging, direct","宿から直線"):t("directDistance"))+" "+
         (state.unit==="imperial"?(km*.621371).toFixed(1)+" mi":km.toFixed(1)+" km");
-      const rides=service?.legs.map(l=>`<div class="pick-ride">${tripTransport.rideLine(l.ride,!l.out,l.from,l.to,l.approx)}
-        ${!l.out?`<small>${l.ride[0]===l.last?"⚠ ":""}${w("此線尾班","Last on route","この路線の最終")} ${l.last}</small>`:""}
-        </div>`).join("")||"";
-      const sources=[...new Map((service?.legs||[]).map(l=>[l.src,l.note])).entries()];
       return `<article class="daily-pick">
         <div><strong>${label}</strong> ${current?t("navTrip"):""} <small>${t("scoreLabel")} ${scoreTag(score)}</small></div>
-        <b>${v.saved?"♥ ":""}${getResortTitle(r)}</b> ${skiBadge(r)}
+        <b>${getResortTitle(r)}</b> ${heart(r)} ${skiBadge(r)}
         <div>${t("planSnow")} <b>${fmtSnow(r.models.consensus[i])}</b> · ${fmtWind(r.all_wind_kmh[i])} ${riskBadge(v.risk)}</div>
         ${reasons.get(v)?.length?`<small class="pick-reason">${w("推薦之中","Among picks","候補内")} · ${reasons.get(v).map(k=>labels[k]).join(" · ")}</small>`:""}
         ${distance?`<small>${distance}</small>`:""}
-        ${service?`<small>${w("車程合計","Time in transit","移動時間計")} ${service.duration} ${w("分鐘","min","分")}</small>`:""}${rides}
-        ${sources.map(([src,note])=>`<small>${note} · <a href="${src}" target="_blank" rel="noreferrer">${w("班表","Timetable","時刻表")} ↗</a></small>`).join("")}
+        ${rideSummary(service)}
         <button type="button" class="icon-btn" data-visit="${r.id}" data-trip-date="${date}">${w("查看雪場","View resort","詳細")}</button>
         ${!current&&(!trip||canChange)?`<button type="button" class="icon-btn" data-pick="${r.id}">${trip?w("改去此雪場","Review switch","変更を確認"):t("addTrip")} ›</button>`:""}
       </article>`;
@@ -256,25 +264,57 @@ const journeys=(()=>{
       ${transit?`<label>${w("最遲到達","Arrive by","到着期限")}<input type="time" data-daily="start" value="${travel.start}"></label>
       <label>${w("最早回程","Return from","復路出発")}<input type="time" data-daily="end" value="${travel.end}"></label>`:""}`;
     const hasForecast=i>=state.pastDays && date>=japanDate();
+    const radius=prefs().radius;
+    const range=hotel?`<label>${t("radius")}<select data-daily="radius">${[10,20,30,50,75,100].map(k=>
+      `<option value="${k}" ${k===radius?"selected":""}>${k} km</option>`).join("")}</select></label>`:"";
     const rows=j?pool.map(r=>`<button class="journey-pick" data-add-resort="${r.id}"><span>${getResortTitle(r)}<small>${getPrefName(r.pref,r.pref_ja)}</small></span>${hasForecast?skiBadge(r):""} ＋</button>`).join(""):"";
-    choices.innerHTML=`${date<japanDate()?"":`<strong>${w("每日推薦","Daily picks","今日の候補")} · ${date}</strong>
-      <div class="daily-controls">${select}${controls}</div>
+    let nearby="";
+    if(hotel){
+      const shown=new Set([...top,...check].map(v=>v.r.id));
+      const options=pool.map(r=>({r,km:dailyPicks.hotelDistance(hotel.pin,r,radius)}))
+        .filter(v=>v.km!==null&&!shown.has(v.r.id)).sort((a,b)=>a.km-b.km);
+      const now=date===japanDate()?new Date(Date.now()+9*3600000).toISOString().slice(11,16):"";
+      const cards=options.map(({r,km})=>{
+        const service=transit && dailyPicks.service(tripTransport,date,r,tripTransport.preferences(date,r.id,travel),now);
+        const distance=state.unit==="imperial"?(km*.621371).toFixed(1)+" mi":km.toFixed(1)+" km";
+        const snow=r.models.consensus[i],wind=r.all_wind_kmh[i];
+        return `<article class="flex-resort">
+          <div><button class="trip-name" type="button" data-visit="${r.id}" data-trip-date="${date}">${getResortTitle(r)}</button>${heart(r)}</div>
+          <small>${distance} · ${skiBadge(r)}</small>
+          ${hasForecast?`<small>${t("planSnow")} ${Number.isFinite(snow)?fmtSnow(snow):"—"} · ${fmtWind(wind)}</small>`:""}
+          ${!transit?"":service?`<details><summary>${service.check?w("核對上車站","Check stop","乗り場を確認"):w("查看班次","Bus times","バス時刻")} · ${service.duration} ${w("分鐘","min","分")}</summary>${rideSummary(service)}</details>`:
+            `<small>${tripTransport.guestsOnly(r.id)?w("住客專車，請向酒店確認","Guest shuttle, check with hotel","宿泊者専用・ホテルに確認"):w("未能配對班次","No matching schedule","該当便を確認できません")}</small>`}
+          <button type="button" class="icon-btn" data-pick="${r.id}">${w("選擇此雪場","Choose resort","このスキー場を選択")} ›</button>
+        </article>`;
+      }).join("");
+      nearby=`<section class="flex-list"><strong>${shown.size?w("其他附近雪場","More nearby resorts","その他の周辺スキー場"):w("附近雪場","Nearby resorts","周辺のスキー場")} (${options.length})</strong>
+        <small>${w("按住宿直線距離排列","By straight-line distance from lodging","宿からの直線距離順")}</small>
+        ${cards||(!shown.size?w("此範圍內未找到雪場，試下擴大搜尋半徑。","No resorts nearby. Try a larger radius.","検索範囲を広げてください。"):"")}</section>`;
+      if(!cards&&shown.size)nearby="";
+    }
+    choices.innerHTML=`${date<japanDate()?"":`<strong>${hotel?w("彈性行程","Flexible day","フリープラン"):w("每日推薦","Daily picks","今日の候補")} · ${date}</strong>
+      <div class="daily-controls">${select}${range}${controls}</div>
       <small class="pick-explain">${why} · ${transit?w("同時考慮車程","Includes journey time","乗車時間も考慮"):w("同時考慮距離","Includes distance when available","距離も考慮")}</small>
       <small class="pick-explain">${w("綜合預報 · 營業狀態只反映目前","Consensus forecast · Current opening status only","総合予報・営業状況は現時点")} ${transit?w("· 預定班次 JST，未計步程","· Scheduled JST, walking excluded","・予定時刻 JST、徒歩を除く"):""}</small>
       ${top.map(show).join("")||`<p class="trip-muted">${!hasForecast?t("planOutside"):check.length?w("有符合時間的班次，請先核對上車站。","Times match. Check the boarding stop below.","時刻が合う便があります。乗り場をご確認ください。"):transit?w("暫無符合時間及天氣條件、可配對車站的推薦。","No matched stop and service for these times and conditions.","時間・天候・停留所の条件に合う候補はありません。"):t("noBackup")}</p>`}
       ${check.length?`<details ${!top.length?"open":""}><summary>${w("需自行核對住宿至車站交通","Check travel between lodging and stop","宿と停留所間の移動を要確認")} (${check.length})</summary>${check.map(show).join("")}</details>`:""}`}
+      ${nearby}
       ${rows?`<details><summary>${w("瀏覽區內所有雪場","Browse all resorts in these areas","エリア内の全スキー場")} (${pool.length})</summary>${rows}</details>`:""}`;
     choices.onchange=e=>{
       const k=e.target.dataset.daily, value=e.target.value;
       if(!k)return;
       if(changePlans(data=>{
-        if(k==="profile"){
+        if(k==="radius"){
+          data.preferences={...prefs(),radius:Number(value)};
+        }else if(k==="profile"){
           if(!profiles[value])return false;
           data.preferences={...prefs(),mode:value,weights:profiles[value]};
         }else{
           const item=data.journeys?.find(item=>item.id===j?.id && item.days.includes(date));
-          if(!item)return false;
-          item.travel={...item.travel,[date]:dailyPicks.settings({...travel,[k]:value})};
+          const settings=dailyPicks.settings({...travel,[k]:value});
+          if(item)item.travel={...item.travel,[date]:settings};
+          else if(hotel)data.flexTravel={...data.flexTravel,[date]:settings};
+          else return false;
         }
         return true;
       })){renderPlans();personalDashboard.render();}
@@ -315,5 +355,5 @@ const journeys=(()=>{
     }
     return loose;
   }
-  return {reset,render,refreshPicks,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
+  return {reset,render,refreshPicks,travelFor,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
 })();

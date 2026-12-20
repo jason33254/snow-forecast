@@ -61,3 +61,15 @@ test("daily transit uses the translated resort title on both legs",t=>{
     assert.deepEqual(result.legs.map(l=>l.to),[name,name]);
   }
 });
+test("flexible days use the departure hotel until checkout and skip unconfirmed pins",t=>{
+  global.personal={stays:[stay,{...stay,id:"next",start:stay.end,end:"2027-01-23"}]};
+  global.lodging=require("../data/lodging.js");
+  global.stayLocation=require("../data/stay-location.js");
+  t.after(()=>{delete global.personal;delete global.lodging;delete global.stayLocation;});
+  assert.equal(picks.base(stay.start),stay);
+  assert.equal(picks.base(stay.end),stay);
+  assert.equal(picks.base("2027-01-20").id,"next");
+  personal.stays[0]={...stay,confirmed:false};
+  assert.equal(picks.base(stay.end),null);
+  assert.equal(picks.base("2027-01-25"),null);
+});

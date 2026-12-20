@@ -12778,7 +12778,7 @@
           ${[...Object.keys(profiles),"custom"].map(k=>`<option value="${k}" ${k===mode?"selected":""}>${t(k)}</option>`).join("")}
         </select></label>
         <label>${t("radius")}<select id="trip-radius">
-          ${[20,30,50,75,100].map(k=>`<option value="${k}" ${k===radius?"selected":""}>${k} km</option>`).join("")}
+          ${[10,20,30,50,75,100].map(k=>`<option value="${k}" ${k===radius?"selected":""}>${k} km</option>`).join("")}
         </select></label>
         <div id="weight-controls">${factors.map((k,i)=>`<label>${t(k)}
           <input type="range" min="0" max="100" step="5" value="${weights[i]}" ${mode==="custom"?"":"disabled"}>
@@ -12986,7 +12986,7 @@
         for (const {trip, resort} of visits) {
           if (trip.date === calendarDay) list.append(resortLine(resort, trip));
         }
-        if (!list.children.length && !journeys.forDay(calendarDay)) list.textContent = t("emptyDay");
+        if (!list.children.length && !journeys.forDay(calendarDay) && !dailyPicks.base(calendarDay)) list.textContent = t("emptyDay");
       }
       planner.append(toolbar);
     }
@@ -13033,7 +13033,7 @@
         const trip = { id: editing?.id || crypto.getRandomValues(new Uint32Array(4)).join("-"), date, resort, notes: planNotes.value.trim() };
         data.trips = data.trips.filter(item => item.id !== trip.id);
         data.trips.push(trip);
-        const travel = journeys.forDay(date)?.travel?.[date];
+        const travel = journeys.travelFor(date);
         if (!editing && travel) {
           data.transport ??= {};
           data.transport[date+"/"+resort] = dailyPicks.settings(travel);
