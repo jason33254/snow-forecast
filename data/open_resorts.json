@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-20T08:05:17+09:00",
+  "as_of": "2026-12-20T09:05:18+09:00",
   "resort_ids": [
     "akita_hachimantai",
     "appi",
@@ -35,6 +35,7 @@
     "rokko",
     "rusutsu",
     "sahoro",
+    "sanlaiva",
     "sapporo_bankei",
     "sapporo_kokusai",
     "sayama",
@@ -336,6 +337,7 @@
     "yamaboku": "closed",
     "hakuba_norikura": "suspended",
     "niseko_village": "partial",
+    "sanlaiva": "partial",
     "orofure": "closed"
   },
   "sources": {
@@ -1173,6 +1175,9 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
+    ],
+    "sanlaiva": [
+      "https://sanlaiva.com/"
     ],
     "orofure": [
       "https://orofure.web.fc2.com/"
