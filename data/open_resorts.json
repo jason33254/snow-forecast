@@ -1,12 +1,15 @@
 {
-  "as_of": "2026-12-20T09:05:18+09:00",
+  "as_of": "2026-12-20T14:05:18+09:00",
   "resort_ids": [
     "akita_hachimantai",
     "appi",
+    "asahidake",
     "asarigawa",
     "dynaland",
     "furano",
+    "geto",
     "grandeco",
+    "hakodate_nanae",
     "hakuba47",
     "hakuba_goryu",
     "hakuba_happo",
@@ -32,8 +35,10 @@
     "niseko_village",
     "northern_arc",
     "okuibuki",
+    "pippu",
     "rokko",
     "rusutsu",
+    "ryuoo",
     "sahoro",
     "sanlaiva",
     "sapporo_bankei",
@@ -55,6 +60,7 @@
     "washigatake",
     "whitepia",
     "wing_hills",
+    "yachiho",
     "yawata191",
     "yeti",
     "yunomaru"
@@ -86,6 +92,7 @@
     "nekoma": "partial",
     "appi": "partial",
     "tambara": "partial",
+    "geto": "partial",
     "yunomaru": "partial",
     "hakuba_goryu": "partial",
     "dynaland": "partial",
@@ -93,9 +100,11 @@
     "megahira": "partial",
     "miyagi_zao_eboshi": "partial",
     "wing_hills": "partial",
+    "yachiho": "partial",
     "shirakaba_2in1": "partial",
     "kamui": "partial",
     "washigatake": "partial",
+    "ryuoo": "partial",
     "sahoro": "partial",
     "shiga_kumanoyu": "partial",
     "whitepia": "partial",
@@ -107,10 +116,12 @@
     "shiratori_kogen": "partial",
     "manza_onsen": "partial",
     "kotobiki": "partial",
+    "pippu": "partial",
     "akita_hachimantai": "partial",
     "kazawa": "partial",
     "shiga_central": "partial",
     "rokko": "partial",
+    "hakodate_nanae": "partial",
     "nayoro_piyashiri": "partial",
     "sapporo_bankei": "partial",
     "northern_arc": "partial",
@@ -120,14 +131,12 @@
     "nozawa": "suspended",
     "kawaba": "suspended",
     "zao": "suspended",
-    "geto": "suspended",
     "okutadami": "suspended",
-    "yachiho": "suspended",
-    "ryuoo": "suspended",
     "wakasa_hyonosen": "suspended",
     "kurodake": "suspended",
     "onbara": "suspended",
     "kaneyama": "suspended",
+    "hanagasa_kogen": "suspended",
     "gala_yuzawa": "closed",
     "hachikita": "closed",
     "kandatsu": "closed",
@@ -252,13 +261,11 @@
     "kuzuryu": "closed",
     "haginoyama": "closed",
     "izumigatake": "closed",
-    "pippu": "closed",
     "greenland_white_park": "closed",
     "hirugano": "closed",
     "wakasugi_oya": "closed",
     "iwate_kogen": "closed",
     "imajo365": "closed",
-    "hakodate_nanae": "closed",
     "namari_onsen": "closed",
     "hakuba_sanosaka": "closed",
     "kutsuki": "closed",
@@ -316,7 +323,6 @@
     "otoifuji": "closed",
     "hagurosan": "closed",
     "hida_kawai": "closed",
-    "hanagasa_kogen": "closed",
     "tendo_kogen": "closed",
     "churui_hakugindai": "closed",
     "wakkanai_komadori": "closed",
@@ -337,6 +343,7 @@
     "yamaboku": "closed",
     "hakuba_norikura": "suspended",
     "niseko_village": "partial",
+    "asahidake": "partial",
     "sanlaiva": "partial",
     "orofure": "closed"
   },
@@ -419,6 +426,9 @@
     "tambara": [
       "/season/ski/3/13/14114/index.html"
     ],
+    "geto": [
+      "/season/ski/2/6/12132/index.html"
+    ],
     "yunomaru": [
       "/season/ski/3/23/15171/index.html"
     ],
@@ -440,6 +450,9 @@
     "wing_hills": [
       "/season/ski/5/24/15647/index.html"
     ],
+    "yachiho": [
+      "/season/ski/3/23/15108/index.html"
+    ],
     "shirakaba_2in1": [
       "/season/ski/3/23/15149/index.html"
     ],
@@ -448,6 +461,9 @@
     ],
     "washigatake": [
       "/season/ski/5/24/15625/index.html"
+    ],
+    "ryuoo": [
+      "/season/ski/3/23/15118/index.html"
     ],
     "sahoro": [
       "/season/ski/1/3/11105/index.html"
@@ -482,6 +498,9 @@
     "kotobiki": [
       "/season/ski/7/35/18029/index.html"
     ],
+    "pippu": [
+      "/season/ski/1/1/11405/index.html"
+    ],
     "akita_hachimantai": [
       "/season/ski/2/8/12322/index.html"
     ],
@@ -493,6 +512,9 @@
     ],
     "rokko": [
       "/season/ski/6/31/10129/index.html"
+    ],
+    "hakodate_nanae": [
+      "/season/ski/1/4/11804/index.html"
     ],
     "nayoro_piyashiri": [
       "/season/ski/1/1/11407/index.html"
@@ -522,17 +544,8 @@
     "zao": [
       "/season/ski/2/9/15191/index.html"
     ],
-    "geto": [
-      "/season/ski/2/6/12132/index.html"
-    ],
     "okutadami": [
       "/season/ski/4/18/13133/index.html"
-    ],
-    "yachiho": [
-      "/season/ski/3/23/15108/index.html"
-    ],
-    "ryuoo": [
-      "/season/ski/3/23/15118/index.html"
     ],
     "wakasa_hyonosen": [
       "/season/ski/7/34/16601/index.html"
@@ -545,6 +558,9 @@
     ],
     "kaneyama": [
       "/season/ski/2/10/10132/index.html"
+    ],
+    "hanagasa_kogen": [
+      "/season/ski/2/9/10137/index.html"
     ],
     "gala_yuzawa": [
       "/season/ski/4/18/13155/index.html"
@@ -920,9 +936,6 @@
     "izumigatake": [
       "/season/ski/2/7/10193/index.html"
     ],
-    "pippu": [
-      "/season/ski/1/1/11405/index.html"
-    ],
     "greenland_white_park": [
       "/season/ski/1/2/11728/index.html"
     ],
@@ -937,9 +950,6 @@
     ],
     "imajo365": [
       "/season/ski/4/21/15809/index.html"
-    ],
-    "hakodate_nanae": [
-      "/season/ski/1/4/11804/index.html"
     ],
     "namari_onsen": [
       "/season/ski/2/6/12101/index.html"
@@ -1113,9 +1123,6 @@
     "hida_kawai": [
       "/season/ski/5/24/15638/index.html"
     ],
-    "hanagasa_kogen": [
-      "/season/ski/2/9/10137/index.html"
-    ],
     "tendo_kogen": [
       "/season/ski/2/9/12545/index.html"
     ],
@@ -1175,6 +1182,9 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
+    ],
+    "asahidake": [
+      "https://asahidake.hokkaido.jp/ja/"
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
