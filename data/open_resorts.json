@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-21T09:05:18+09:00",
+  "as_of": "2026-12-21T15:05:18+09:00",
   "resort_ids": [
     "akita_hachimantai",
     "appi",
@@ -35,7 +35,6 @@
     "niseko_village",
     "northern_arc",
     "okuibuki",
-    "pippu",
     "rokko",
     "rusutsu",
     "ryuoo",
@@ -77,6 +76,7 @@
     "asarigawa": "open",
     "tomamu": "open",
     "mount_racey": "open",
+    "sahoro": "open",
     "snow_cruise_onze": "open",
     "miyagi_zao_sumikawa": "open",
     "niseko_hanazono": "open",
@@ -106,7 +106,6 @@
     "kamui": "partial",
     "washigatake": "partial",
     "ryuoo": "partial",
-    "sahoro": "partial",
     "shiga_kumanoyu": "partial",
     "whitepia": "partial",
     "yawata191": "partial",
@@ -118,7 +117,6 @@
     "shiratori_kogen": "partial",
     "manza_onsen": "partial",
     "kotobiki": "partial",
-    "pippu": "partial",
     "akita_hachimantai": "partial",
     "kazawa": "partial",
     "shiga_central": "partial",
@@ -138,6 +136,7 @@
     "kurodake": "suspended",
     "onbara": "suspended",
     "kaneyama": "suspended",
+    "kamafuseyama": "suspended",
     "hanagasa_kogen": "suspended",
     "gala_yuzawa": "closed",
     "hachikita": "closed",
@@ -191,7 +190,7 @@
     "hyonosen_kokusai": "closed",
     "kusatsu": "closed",
     "pilatus_tateshina": "closed",
-    "minakami_kogen": "closed",
+    "minakami_kogen": "suspended",
     "nikko_yumoto": "closed",
     "iox_arosa": "closed",
     "takahata": "closed",
@@ -262,6 +261,7 @@
     "kuzuryu": "closed",
     "haginoyama": "closed",
     "izumigatake": "closed",
+    "pippu": "suspended",
     "greenland_white_park": "closed",
     "hirugano": "closed",
     "wakasugi_oya": "closed",
@@ -317,7 +317,6 @@
     "komagane": "closed",
     "hiraniwa": "closed",
     "nakayama_toge": "closed",
-    "kamafuseyama": "closed",
     "hidaka_kokusai": "closed",
     "dorogawa": "closed",
     "wassamu_higashiyama": "closed",
@@ -346,6 +345,7 @@
     "niseko_village": "partial",
     "asahidake": "partial",
     "sanlaiva": "partial",
+    "orofure": "closed",
     "miyagi_zao_shichikashuku": "closed"
   },
   "sources": {
@@ -378,6 +378,9 @@
     ],
     "mount_racey": [
       "/season/ski/1/2/11721/index.html"
+    ],
+    "sahoro": [
+      "/season/ski/1/3/11105/index.html"
     ],
     "snow_cruise_onze": [
       "/season/ski/1/2/10001/index.html"
@@ -466,9 +469,6 @@
     "ryuoo": [
       "/season/ski/3/23/15118/index.html"
     ],
-    "sahoro": [
-      "/season/ski/1/3/11105/index.html"
-    ],
     "shiga_kumanoyu": [
       "/season/ski/3/23/15125/index.html"
     ],
@@ -501,9 +501,6 @@
     ],
     "kotobiki": [
       "/season/ski/7/35/18029/index.html"
-    ],
-    "pippu": [
-      "/season/ski/1/1/11405/index.html"
     ],
     "akita_hachimantai": [
       "/season/ski/2/8/12322/index.html"
@@ -562,6 +559,9 @@
     ],
     "kaneyama": [
       "/season/ski/2/10/10132/index.html"
+    ],
+    "kamafuseyama": [
+      "/season/ski/2/5/10181/index.html"
     ],
     "hanagasa_kogen": [
       "/season/ski/2/9/10137/index.html"
@@ -937,6 +937,9 @@
     "izumigatake": [
       "/season/ski/2/7/10193/index.html"
     ],
+    "pippu": [
+      "/season/ski/1/1/11405/index.html"
+    ],
     "greenland_white_park": [
       "/season/ski/1/2/11728/index.html"
     ],
@@ -1103,9 +1106,6 @@
     "nakayama_toge": [
       "/season/ski/1/2/11809/index.html"
     ],
-    "kamafuseyama": [
-      "/season/ski/2/5/10181/index.html"
-    ],
     "hidaka_kokusai": [
       "/season/ski/1/4/11725/index.html"
     ],
@@ -1189,6 +1189,9 @@
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
+    ],
+    "orofure": [
+      "https://orofure.web.fc2.com/"
     ],
     "miyagi_zao_shichikashuku": [
       "https://zao-7kashuku.jp/ski/"
