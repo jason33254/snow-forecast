@@ -20,7 +20,7 @@ const route={
 test("staged routes feed lookup and last-bus selection on listed days only",()=>{
   const [row]=audit({phase1_new_42_resorts:[route]});
   assert.deepEqual(row.issues,[]);
-  const transport=vm.runInNewContext(render([row.record])+fs.readFileSync(require.resolve("../data/trip-transport.js"),"utf8")+"\ntripTransport");
+  const transport=vm.runInNewContext(render([row.record])+fs.readFileSync(require.resolve("../data/winter-gtfs.js"),"utf8")+fs.readFileSync(require.resolve("../data/trip-transport.js"),"utf8")+"\ntripTransport");
   const times=transport.lookup(route.resort_id,"","2027-01-02");
   assert.equal(times[2],"Test Station");
   assert.equal(transport.match(times[4],"08:45","16:30").last,"16:30");

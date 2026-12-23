@@ -3,9 +3,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {lookup} = require("../data/trip-transport.js");
 const previous = require("../data/transport-imports.js");
+const gtfs = require("../data/winter-gtfs.js");
 const ids = new Set(require("../snow_data.json").resorts.map(r=>r.id));
 const holds = new Map([
-  ["kurumayama","Opening postponed. Verify the revised dates and distinguish the slope stop from the hotel."],
   ["shiga_shibutoge","Shared Akari stop with shiga_kogen. Verify onward travel to Shibutoge."]
 ]);
 const civil = d => typeof d==="string" && /^202[67]-\d\d-\d\d$/.test(d)
@@ -65,7 +65,7 @@ function audit(batch){
     if(!back)issues.push("return pairs");
     if(back&&back.at(-1)[0]!==r.last_bus_return)issues.push("last bus mismatch");
     if(out&&back&&!out.some(pair=>pair[1]<=back.at(-1)[0]))issues.push("no possible return");
-    if(previous.some(p=>p.id===id)||lookup(id,id,"2027-01-17")||
+    if(Object.hasOwn(gtfs,id)||previous.some(p=>p.id===id)||lookup(id,id,"2027-01-17")||
        (!issues.length&&days.some(d=>lookup(id,id,d))))issues.push("existing timetable");
     if(issues.length)return {id,issues};
     return {id,issues,record:{id,days,origin,destination,runs:[out,back],url,note,

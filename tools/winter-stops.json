@@ -1,0 +1,365 @@
+{
+  "1010": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/dbadfccc-670e-49b9-be77-c3f346ee3160/download/hokkaido_chuo.zip",
+    "routes": {
+      "otaru_tenguyama": [
+        {
+          "ja": "小樽駅前",
+          "en": "Otaru Station",
+          "zh": "小樽站"
+        },
+        {
+          "ja": "天狗山",
+          "en": "Mt. Tengu",
+          "zh": "天狗山"
+        }
+      ],
+      "asarigawa": [
+        {
+          "ja": "小樽駅前",
+          "en": "Otaru Station",
+          "zh": "小樽站"
+        },
+        {
+          "ja": "朝里川温泉",
+          "en": "Asarigawa Onsen",
+          "zh": "朝里川溫泉"
+        }
+      ],
+      "takino": [
+        {
+          "ja": "真駒内駅",
+          "en": "Makomanai Station",
+          "zh": "真駒內站"
+        },
+        {
+          "ja": "すずらん公園中央口",
+          "en": "Suzuran Park Central Gate",
+          "zh": "鈴蘭公園中央口"
+        }
+      ],
+      "greenland_white_park": [
+        {
+          "ja": "岩見沢ターミナル",
+          "en": "Iwamizawa Terminal",
+          "zh": "岩見澤巴士總站"
+        },
+        {
+          "ja": "グリーンランドスキー場",
+          "en": "Greenland Ski Area",
+          "zh": "Greenland 滑雪場"
+        }
+      ]
+    }
+  },
+  "1031": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a89a7707-f346-45e7-8f98-0da0f3332531/download/dohoku_bus.zip",
+    "routes": {
+      "kurodake": [
+        {
+          "ja": "旭川駅前",
+          "en": "Asahikawa Station",
+          "zh": "旭川站"
+        },
+        {
+          "ja": "層雲峡",
+          "en": "Sounkyo",
+          "zh": "層雲峽"
+        }
+      ],
+      "wassamu_higashiyama": [
+        {
+          "ja": "旭川駅前",
+          "en": "Asahikawa Station",
+          "zh": "旭川站"
+        },
+        {
+          "ja": "和寒中学校前",
+          "en": "Wassamu Junior High School",
+          "zh": "和寒中學前"
+        }
+      ]
+    }
+  },
+  "1033": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/04e3efd7-29fd-4295-ab8d-d27933f94bbc/download/soya_bus.zip",
+    "routes": {
+      "wakkanai_komadori": [
+        {
+          "ja": "南駅前",
+          "en": "Minami Station",
+          "zh": "南站前"
+        },
+        {
+          "ja": "こまどり５丁目",
+          "en": "Komadori 5-chome",
+          "zh": "駒鳥五丁目"
+        }
+      ]
+    }
+  },
+  "1058": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/cc6d76a4-3576-480e-a073-ef1bfa62eafa/download/engarucho_com.zip",
+    "routes": {
+      "engaru_rock_valley": [
+        {
+          "ja": "遠軽",
+          "en": "Engaru",
+          "zh": "遠輕"
+        },
+        {
+          "ja": "遠軽森のオホーツク",
+          "en": "Engaru Mori no Okhotsk",
+          "zh": "遠輕森林鄂霍次克"
+        }
+      ]
+    }
+  },
+  "1068": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a5702fbb-eac7-401c-8dff-e7675091fd26/download/shibetsu_kido.zip",
+    "routes": {
+      "shibetsu_hinata": [
+        {
+          "ja": "士別駅前",
+          "en": "Shibetsu Station",
+          "zh": "士別站"
+        },
+        {
+          "ja": "日向温泉",
+          "en": "Hinata Onsen",
+          "zh": "日向溫泉"
+        }
+      ]
+    }
+  },
+  "71": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/yamakobus/feeds/YAMAKOBUS/files/feed.zip",
+    "routes": {
+      "tengendai": [
+        {
+          "ja": "米沢駅前",
+          "en": "Yonezawa Station",
+          "zh": "米澤站"
+        },
+        {
+          "ja": "湯元駅前",
+          "en": "Yumoto Ropeway Station",
+          "zh": "湯元纜車站"
+        }
+      ],
+      "onogawa_onsen": [
+        {
+          "ja": "米沢駅前",
+          "en": "Yonezawa Station",
+          "zh": "米澤站"
+        },
+        {
+          "ja": "小野川温泉",
+          "en": "Onogawa Onsen",
+          "zh": "小野川溫泉"
+        }
+      ]
+    }
+  },
+  "284": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/nouhibus/feeds/nouhibus/files/feed.zip",
+    "routes": {
+      "honokidaira": [
+        {
+          "ja": "高山濃飛バスセンター",
+          "en": "Takayama Nohi Bus Center",
+          "zh": "高山濃飛巴士中心"
+        },
+        {
+          "ja": "ほおのき平",
+          "en": "Honokidaira",
+          "zh": "朴之木平"
+        }
+      ],
+      "hirayu_onsen": [
+        {
+          "ja": "高山濃飛バスセンター",
+          "en": "Takayama Nohi Bus Center",
+          "zh": "高山濃飛巴士中心"
+        },
+        {
+          "ja": "平湯温泉",
+          "en": "Hirayu Onsen",
+          "zh": "平湯溫泉"
+        }
+      ],
+      "hida_nagareha": [
+        {
+          "ja": "高山濃飛バスセンター",
+          "en": "Takayama Nohi Bus Center",
+          "zh": "高山濃飛巴士中心"
+        },
+        {
+          "ja": "流葉温泉・スキー場",
+          "en": "Nagareha Onsen Ski Area",
+          "zh": "流葉溫泉滑雪場"
+        }
+      ]
+    }
+  },
+  "391": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/takashimacity/feeds/takasimasicommunitybus/files/feed.zip",
+    "routes": {
+      "hakodateyama": [
+        {
+          "ja": "近江今津駅",
+          "en": "Omi-Imazu Station",
+          "zh": "近江今津站"
+        },
+        {
+          "ja": "箱館山",
+          "en": "Hakodateyama",
+          "zh": "箱館山"
+        }
+      ],
+      "ohana_resort": [
+        {
+          "ja": "近江中庄駅",
+          "en": "Omi-Nakasho Station",
+          "zh": "近江中庄站"
+        },
+        {
+          "ja": "国境",
+          "en": "Kunizakai",
+          "zh": "國境"
+        }
+      ]
+    }
+  },
+  "53": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/obanazawacity/feeds/ObanazawaCity/files/feed.zip",
+    "routes": {
+      "hanagasa_kogen": [
+        {
+          "ja": "尾花沢市役所",
+          "en": "Obanazawa City Hall",
+          "zh": "尾花澤市政府"
+        },
+        {
+          "ja": "花笠高原スキー場",
+          "en": "Hanagasa Kogen Ski Area",
+          "zh": "花笠高原滑雪場"
+        }
+      ]
+    }
+  },
+  "67": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/yamagata-kaneyamatown/feeds/KaneyamaTown/files/feed.zip",
+    "routes": {
+      "kamuro": [
+        {
+          "ja": "役場前",
+          "en": "Kaneyama Town Hall",
+          "zh": "金山町役場"
+        },
+        {
+          "ja": "ホットハウス神室",
+          "en": "Hot House Kamuro",
+          "zh": "Hot House 神室"
+        }
+      ]
+    }
+  },
+  "229": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-seibu-1/files/feed.zip",
+    "routes": {
+      "jibuzaka": [
+        {
+          "ja": "阿智村役場入口",
+          "en": "Achi Village Office Entrance",
+          "zh": "阿智村役場入口"
+        },
+        {
+          "ja": "治部坂高原",
+          "en": "Jibuzaka Kogen",
+          "zh": "治部坂高原"
+        }
+      ],
+      "hiraya": [
+        {
+          "ja": "阿智村役場入口",
+          "en": "Achi Village Office Entrance",
+          "zh": "阿智村公所入口"
+        },
+        {
+          "ja": "赤坂",
+          "en": "Akasaka",
+          "zh": "赤坂"
+        }
+      ]
+    }
+  },
+  "195": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/hakusancity/feeds/hakusan_bus_meguru/files/feed.zip",
+    "routes": {
+      "hakusan_seymour": [
+        {
+          "ja": "口直海",
+          "en": "Kuchinaomi",
+          "zh": "口直海"
+        },
+        {
+          "ja": "千丈温泉",
+          "en": "Senjo Onsen",
+          "zh": "千丈溫泉"
+        }
+      ]
+    }
+  },
+  "362": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/mie-kotsu/feeds/sancoyokkaichi/files/feed.zip",
+    "routes": {
+      "gozaisho": [
+        {
+          "ja": "近鉄湯の山温泉駅",
+          "zh": "近鐵湯之山溫泉站",
+          "en": "Kintetsu Yunoyama Onsen Station"
+        },
+        {
+          "ja": "湯の山温泉・御在所ロープウエイ前",
+          "zh": "湯之山溫泉・御在所纜車站前",
+          "en": "Yunoyama Onsen Gozaisho Ropeway"
+        }
+      ]
+    }
+  },
+  "68": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/yamagata-ogunitown/feeds/OguniTown/files/feed.zip",
+    "routes": {
+      "yokone_ski": [
+        {
+          "ja": "小国駅",
+          "en": "Oguni Station",
+          "zh": "小國站"
+        },
+        {
+          "ja": "片岩（道の駅）",
+          "en": "Kataiwa (roadside station)",
+          "zh": "片岩（道之驛）"
+        }
+      ]
+    }
+  },
+  "52": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/nishikawatown/feeds/NishikawaTown/files/feed.zip",
+    "routes": {
+      "nishikawa_ski": [
+        {
+          "ja": "道の駅にしかわ",
+          "en": "Nishikawa Roadside Station",
+          "zh": "道之驛西川"
+        },
+        {
+          "ja": "町民スキー場口",
+          "en": "Municipal Ski Area Entrance",
+          "zh": "町民滑雪場入口"
+        }
+      ]
+    }
+  }
+}

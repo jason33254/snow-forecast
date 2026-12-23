@@ -231,6 +231,11 @@ const tripTransport = (() => {
     "zao_sarukura": "https://www.zao-sarukura.co.jp/access/index.html"
   };
   const additions = typeof module === "undefined" ? winterImports : require("./transport-imports.js");
+  const feeds = typeof module === "undefined" ? winterGtfs : require("./winter-gtfs.js");
+  for (const [id, feed] of Object.entries(feeds)) {
+    if (feed.pin) departurePins[id] = feed.pin;
+    access[id] ??= feed.home;
+  }
   const imported = new Map(additions.map(row => [row.id,row]));
   for (const row of additions) access[row.id] = row.url;
 
@@ -671,6 +676,14 @@ const tripTransport = (() => {
         ];
       const builtIn = winterRoute(id, name, d);
       if (builtIn) return builtIn;
+      const feed = feeds[id];
+      if (feed) {
+        const runs = feed.variants[feed.calendar[d]];
+        if (!runs) return;
+        const local = stop => w(stop.zh,stop.en,stop.ja);
+        const note = w("只列直達班次，請確認下車站至雪場的路線。", "Direct buses only. Check access from the stop to the slopes.", "直通便のみ。下車後の移動手段をご確認ください。");
+        return [d,d,local(feed.origin),local(feed.destination),runs,access[id],note,"",false];
+      }
       const row = imported.get(id);
       // Meishi Bus 2026/27 holiday notice: only the third round trip is cancelled on Dec 31.
       // https://www.meishibus.com/library/5e7ac2ed2558f9f26b1dc42e/6b10f6acee310470f3dd9fbe.pdf
@@ -729,6 +742,7 @@ const tripTransport = (() => {
       // https://royalhill.co.jp/access/ and https://www.shirakabaresort.jp/access/train.html
       if (weekendOrHoliday || d === "2027-01-04") {
         const extra = {
+          kurumayama: [[["10:35","11:33"],["15:25","16:23"]],[["11:55","12:55"],["16:35","17:35"]]],
           pilatus_tateshina: [[["10:40","11:31"],["14:30","15:21"]],[["12:00","12:52"],["15:45","16:37"]]],
           shirakabako_royal_hill: [[["10:35","11:12"],["15:25","16:02"]],[["12:11","12:55"],["16:51","17:35"]]],
           shirakaba_ikenotaira: [[["10:35","11:17"],["15:25","16:07"]],[["12:08","12:55"],["16:48","17:35"]]],
@@ -741,6 +755,12 @@ const tripTransport = (() => {
           runs[0].concat([["09:35","09:58"],["12:40","13:03"],["17:12","17:35"],["19:40","20:00"]]).sort(),
           runs[1].concat([["07:02","07:25"],["11:17","11:40"],["14:22","14:45"]]).sort(),
         ];
+      }
+      // Hodaigi yellow dates start on Dec 26. Feb 11 has the blue schedule.
+      if (id === "hodaigi" && d >= "2026-12-26" && (weekday === 0 || weekday === 6 ||
+          (d >= "2026-12-26" && d <= "2027-01-03") ||
+          ["2027-01-11","2027-02-23","2027-03-22"].includes(d))) {
+        runs = [runs[0].concat([["10:55","12:20"]]), [["13:35","15:00"]].concat(runs[1])];
       }
       // Numata shuttle: special timetable on weekends, holidays and Dec 28–31.
       if (id === "tambara" && !weekendOrHoliday && d !== "2026-12-28") {
@@ -1140,13 +1160,13 @@ const tripTransport = (() => {
         (l ? " · " + l : "")
       );
     }
-  function walkHint(pin, stop, back, niseko) {
+  function walkHint(pin, stop, back, niseko, feed) {
     const m = metres(pin, stop);
     const dist = typeof state !== "undefined" && state.unit === "imperial"
       ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
       : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
     const walk = lodging.directions((back ? stop : pin).join(","), (back ? pin : stop).join(","), "walking");
-    const credit = niseko
+    const credit = feed ? "GTFS" : niseko
       ? '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Niseko Bus / HODA</a>'
       : '<a href="https://gtfs-data.jp/" target="_blank" rel="noreferrer">GTFS-data.jp</a>';
     return "<small>" + w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist +
@@ -1188,13 +1208,14 @@ const tripTransport = (() => {
     );
     if (!info && Object.hasOwn(access, r.id)) {
       const tokachi = ["churui_hakugindai","makubetsu_akenogaoka"].includes(r.id);
-      const holiday = tokachi && date >= "2026-12-31" && date <= "2027-01-03";
-      const noService = (date === "2027-01-01" && ["nayoro_piyashiri","kamifurano_hinode"].includes(r.id)) ||
+      const holiday = (tokachi || r.id === "nukabira") && date >= "2026-12-31" && date <= "2027-01-03";
+      const noService = (r.id === "chateraise_koumi" && ["2027-01-01","2027-01-02"].includes(date)) ||
+        (date === "2027-01-01" && ["nayoro_piyashiri","kamifurano_hinode"].includes(r.id)) ||
         ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id) ||
         (r.id === "geto" && date >= "2027-03-29" && date <= "2027-04-11") ||
         (r.id === "inawashiro_minowa" && date >= "2026-12-12" && date <= "2027-03-22");
       const earlyReturn = r.id === "fus_snow" && ["2026-12-31","2027-01-01"].includes(date);
-      if (tokachi) {
+      if (tokachi || holiday) {
         const url = holiday ? "https://www.tokachibus.jp/2026/12/09/64386/" : "https://www.tokachibus.jp/route/";
         const note = holiday ? w("年末年初特別班表，請核對停站。","New Year schedule. Check stops.","年末年始特別ダイヤ。停留所をご確認ください。")
           : w("本站只收錄今冬週末及假日班表。","Only winter weekend and holiday schedules are on file.","冬季の土日祝ダイヤのみ収録しています。");
@@ -1263,7 +1284,7 @@ const tripTransport = (() => {
       if (fixed && stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, fixed) <= 10000) {
         hint = "<p><b>" + w("此班車上車站", "Board at", "乗車停留所") + " · " + from + "</b></p>" +
-          walkHint(stay.pin, fixed, false, false);
+          walkHint(stay.pin, fixed, false, false, feeds[r.id]);
       } else if (p.near) {
         const name = from;
         hint = "<p><b>" + (i === hotel
@@ -1287,6 +1308,14 @@ const tripTransport = (() => {
     }
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
+    const feed = feeds[r.id];
+    if (feed?.bay && outbound)
+      hint += "<small>" + from + w(" · " + feed.bay + " 號乘車處", " · Bay " + feed.bay, " · " + feed.bay + "番のりば") + "</small>";
+    const sourceLabel = feed ? w("交通資訊","Access","アクセス") : w("官方班表","Timetable","公式時刻表");
+    const attribution = feed
+      ? '<small><a href="' + feed.source + '" target="_blank" rel="noreferrer">' + feed.operator +
+        ' · GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>'
+      : "";
     const head =
       heading +
       hint +
@@ -1296,8 +1325,7 @@ const tripTransport = (() => {
       ' · <a href="' +
       src +
       '" target="_blank" rel="noreferrer">' +
-      w("官方班表", "Timetable", "公式時刻表") +
-      " ↗</a></p>";
+      sourceLabel + " ↗</a></p>" + attribution;
     if (date < min || date > max)
       return (
         head +

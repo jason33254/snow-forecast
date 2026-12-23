@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 63 + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  assert.equal(count, 63 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -663,4 +663,32 @@ test("Kanetsu Kamata service follows the Numata column and Oze extension dates",
   assert.deepEqual(out.at(-1),["18:21","19:29"]);
   assert.deepEqual(back[0],["06:58","08:12"]);
   assert.deepEqual(back.at(-1),["18:18","19:35"]);
+});
+
+test("winter services respect resort-specific calendars and special days", () => {
+  const runs = (id,d) => lookup(id,"",d)?.[4];
+  assert.deepEqual(runs("kitashiga_komaruyama","2027-01-10")[1].at(-1),["15:20","16:00"]);
+  assert.equal(runs("kitashiga_komaruyama","2027-01-18"),undefined);
+  assert.equal(runs("hodaigi","2027-02-11")[0].length,1);
+  assert.equal(runs("hodaigi","2027-02-23")[0].length,2);
+  assert.equal(runs("chateraise_koumi","2027-01-01"),undefined);
+  assert.equal(runs("nukabira","2027-01-03"),undefined);
+  assert.deepEqual(runs("nukabira","2027-01-04")[0][0],["07:05","08:53"]);
+  assert.deepEqual(runs("nikko_yumoto",date)[1].at(-1),["19:30","20:38"]);
+});
+
+test("GTFS stops use distinct boarding bays and don't repeat expired timetables", () => {
+  const feeds = require("../data/winter-gtfs.js");
+  assert.equal(feeds.otaru_tenguyama.bay,"4");
+  assert.equal(feeds.asarigawa.bay,"2");
+  assert.notDeepEqual(feeds.otaru_tenguyama.pin,feeds.asarigawa.pin);
+  assert.equal(lookup("gozaisho","","2027-03-26"),undefined);
+  for (const [id, feed] of Object.entries(feeds)) {
+    assert.ok(resorts.some(r=>r.id===id),id);
+    for (const [day, variant] of Object.entries(feed.calendar)) {
+      const [out, back] = lookup(id,"",day)[4];
+      assert.deepEqual([out,back],feed.variants[variant]);
+      assert.ok(out.some(([,arrival])=>arrival<=back.at(-1)[0]));
+    }
+  }
 });
