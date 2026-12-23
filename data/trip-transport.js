@@ -659,8 +659,16 @@ const tripTransport = (() => {
       // Meishi Bus 2026/27 holiday notice: only the third round trip is cancelled on Dec 31.
       // https://www.meishibus.com/library/5e7ac2ed2558f9f26b1dc42e/6b10f6acee310470f3dd9fbe.pdf
       const shortened = id === "nayoro_piyashiri" && d === "2026-12-31";
-      if (!row || (!shortened && !row.days.includes(d))) return;
+      if (!row) return;
       const local = value => typeof value==="string" ? value : w(value.zh,value.en,value.ja);
+      // Shonai Kotsu publishes a separate schedule for the first three days of January.
+      if (id === "hagurosan" && ["2027-01-01","2027-01-02","2027-01-03"].includes(d)) {
+        return ["2027-01-01","2027-01-03",local(row.origin),local(row.destination),[
+          [["09:43","10:29"],["10:43","11:29"],["11:43","12:29"],["12:58","13:44"],["14:43","15:29"]],
+          [["11:35","12:24"],["12:05","12:54"],["13:05","13:54"],["14:40","15:29"],["16:05","16:54"]]
+        ],"https://www.shonaikotsu.jp/file/local_bus/t008_haguro_shogatsu.pdf",local(row.note),"",false];
+      }
+      if (!shortened && !row.days.includes(d)) return;
       // Funaoka Line runs only the first and last ski-area trips on the Sunday schedule.
       const kyowaReduced = id === "kyowa_ski" && (
         [0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay()) ||

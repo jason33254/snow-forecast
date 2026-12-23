@@ -485,3 +485,34 @@ test("Kyowa skips two round trips on holidays without changing weekday results",
   assert.deepEqual(lookup("kyowa_ski", "", "2027-01-18")[4].map(r => r.length), [4,4]);
   assert.equal(lookup("kyowa_ski", "", "2027-03-01"), undefined);
 });
+
+test("Yonezawa Bansei Line excludes Sundays, national holidays and New Year", () => {
+  for (const day of [date, "2026-12-29", "2027-01-02", "2027-01-11", "2027-03-22"])
+    assert.equal(lookup("yonezawa_ski", "", day), undefined);
+  const [out,back] = lookup("yonezawa_ski", "", "2027-01-16")[4];
+  assert.deepEqual(out[0], ["09:01","09:43"]);
+  assert.deepEqual(back.at(-1), ["16:35","17:09"]);
+});
+
+test("Haguro New Year buses replace the winter schedule for three days", () => {
+  for (const day of ["2027-01-01","2027-01-02","2027-01-03"]) {
+    const service = lookup("hagurosan", "", day);
+    assert.deepEqual(service[4].map(r=>r.length), [5,5]);
+    assert.deepEqual(service[4][0][0], ["09:43","10:29"]);
+    assert.deepEqual(service[4][1][0], ["11:35","12:24"]);
+    assert.match(service[5], /shogatsu/);
+  }
+  for (const day of ["2026-12-31","2027-01-04"])
+    assert.deepEqual(lookup("hagurosan", "", day)[4].map(r=>r.length), [3,3]);
+});
+
+test("Miyagi Zao reservation buses use distinct departure stations and season ends", () => {
+  for (const [id, end, after, out, back] of [
+    ["miyagi_zao_eboshi","2027-03-14","2027-03-15",["08:50","09:30"],["16:00","16:40"]],
+    ["miyagi_zao_sumikawa","2027-03-22","2027-03-23",["09:10","10:40"],["16:10","17:40"]]
+  ]) {
+    assert.deepEqual(lookup(id,"",end)[4], [[out],[back]]);
+    assert.match(lookup(id,"",date)[6], /reserv|予約|預約/i);
+    assert.equal(lookup(id,"",after), undefined);
+  }
+});
