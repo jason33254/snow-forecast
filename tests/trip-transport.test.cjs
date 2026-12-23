@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 61 + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  assert.equal(count, 63 + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -514,5 +514,46 @@ test("Miyagi Zao reservation buses use distinct departure stations and season en
     assert.deepEqual(lookup(id,"",end)[4], [[out],[back]]);
     assert.match(lookup(id,"",date)[6], /reserv|予約|預約/i);
     assert.equal(lookup(id,"",after), undefined);
+  }
+});
+
+test("EX28 uses the Nagano East Exit and four distinct Myoko stops", () => {
+  for (const [id,arrival,last] of [
+    ["myoko_suginohara","10:15","16:12"],["ikenotaira","10:22","16:06"],
+    ["akakura","10:25","16:02"],["akakura_onsen","10:27","16:00"]
+  ]) {
+    const s=lookup(id,"",date);
+    assert.match(s[2], /Nagano|長野/);
+    assert.deepEqual(s[4][0][0],["08:50",arrival]);
+    assert.deepEqual(s[4][1].at(-1),[last,"17:37"]);
+    assert.equal(lookup(id,"","2027-04-01"),undefined);
+  }
+});
+
+test("Yuzawa 07:40 terminates at Mitsumata on weekdays but reaches Naeba on holidays",()=>{
+  for(const d of [date,"2027-01-11","2026-12-29","2027-03-22"]){
+    const s=lookup("naeba","",d);
+    assert.deepEqual(s[4][0][0],["07:40","08:25"]);
+    assert.match(s[5],/holiday/);
+    assert.deepEqual(s[4].map(a=>a.length),[18,21]);
+  }
+  for (const d of ["2026-12-28","2027-01-18"]) {
+    const [out,back]=lookup("naeba","",d)[4];
+    assert.deepEqual(out[0],["08:20","08:58"]);
+    assert.deepEqual(back.slice(7,9),[["16:10","16:55"],["16:35","17:20"]]);
+    const [ski,ret]=lookup("kagura","",d)[4];
+    assert.deepEqual(ski[1],["07:40","08:00"]);
+    assert.deepEqual(ret.slice(9,11),[["16:34","16:55"],["16:59","17:20"]]);
+  }
+});
+
+test("Yuzawa local services continue after the express season",()=>{
+  for(const id of ["naeba","kagura"]){
+    for(const day of ["2027-03-23","2027-03-27","2027-03-31"]){
+      const [out,back]=lookup(id,"",day)[4];
+      assert.ok(!out.some(([t])=>["07:40","15:33","15:58","16:43"].includes(t)));
+      assert.equal(back.at(-1)[1],"20:20");
+    }
+    assert.equal(lookup(id,"","2027-04-01"),undefined);
   }
 });
