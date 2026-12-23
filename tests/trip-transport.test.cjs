@@ -557,3 +557,50 @@ test("Yuzawa local services continue after the express season",()=>{
     assert.equal(lookup(id,"","2027-04-01"),undefined);
   }
 });
+
+test("Batch 6 winter endpoints, reservations and date limits", () => {
+  const bus = (id, d = date) => lookup(id, "", d);
+  assert.equal(bus("okutadami"), undefined);
+  assert.match(bus("okutadami", "2027-01-03")[6], /15:00/);
+  assert.equal(bus("romance_no_kamisama"), undefined);
+  assert.deepEqual(bus("nozawa")[4].map(r => r.length), [10,10]);
+  assert.deepEqual(bus("togari_onsen")[4][1].at(-1), ["17:00","17:30"]);
+  assert.deepEqual(bus("takamine")[4][1].at(-1), ["16:18","17:20"]);
+  assert.equal(bus("kijima_snow_park", "2027-01-18"), undefined);
+  assert.deepEqual(bus("kijima_snow_park")[4][1].at(-1), ["17:18","17:48"]);
+});
+
+test("Togakushi and Sugadaira distinguish Saturdays, Sundays and holiday exceptions", () => {
+  for (const [day,arrival,count] of [
+    ["2026-12-30","11:18",11], ["2026-12-31","11:18",9],
+    ["2027-01-11","11:18",9], ["2027-01-16","11:18",10],
+    [date,"11:18",9], ["2027-01-18","11:23",11]
+  ]) {
+    assert.deepEqual(lookup("togakushi","",day)[4][1][1],["10:00",arrival]);
+    assert.equal(lookup("sugadaira","",day)[4][1].length,count);
+  }
+});
+
+test("walking links use direction-specific GTFS stops and confirmed lodging only", t => {
+  const transport=require("../data/trip-transport.js");
+  const stay={name:"Hotel",start:"2027-01-16",end:"2027-01-19",confirmed:true,pin:[42.85056,140.70376]};
+  global.personal={stays:[stay],transport:{}};
+  global.lodging={...require("../data/lodging.js"),routes:()=>""};
+  global.getResortTitle=r=>r.id;
+  global.busReminders={panel:()=>""};
+  t.after(()=>{for(const key of ["personal","lodging","getResortTitle","busReminders"]) delete global[key]});
+  const card=id=>{
+    personal.transport[date+"/"+id]={mode:"transit"};
+    return decodeURIComponent(transport.card(date,{id},["",""]));
+  };
+  const text=card("niseko_annupuri");
+  assert.match(text,/destination=42.85058701,140.7037613/);
+  assert.match(text,/origin=42.85017039,140.7037267/);
+  stay.pin=[42.8467177,140.6761153];
+  assert.match(card("niseko_hanazono"),/destination=42.84585579,140.6760559/);
+  stay.pin=[36.643,138.19];
+  assert.match(card("akakura"),/destination=36.642884,138.189706/);
+  assert.match(card("akakura"),/24 號/);
+  stay.confirmed=false;
+  assert.doesNotMatch(card("akakura"),/travelmode=walking/);
+});

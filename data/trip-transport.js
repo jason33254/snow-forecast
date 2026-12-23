@@ -9,25 +9,39 @@ const tripTransport = (() => {
     "niseko_village",
     "niseko_annupuri",
   ];
-  // Stable selector IDs. Approximate resort bases, Northern hotel and MLIT
-  // National Land Numerical Information P11-22 Hokkaido bus stops (edited).
-  // Last two fields are minutes from the first departure of United A / B.
+  // Niseko Bus GTFS (HODA, CC BY 4.0), routes 1074 and 1073.
+  // [latitude, longitude, A minutes, B minutes, opposite platform if different].
+  // Keep saved station indexes stable. Index 10 is the private hotel shuttle.
   const points = [
-    [42.885, 140.701, 0, 69],
-    [42.862594, 140.698137, 20, 46],
-    [42.84722, 140.685033, 50, 21],
-    [42.8535, 140.6485, 67, 0],
-    [42.85056, 140.644456, 70, -3],
-    [42.864165, 140.719386, 11, 53],
-    [42.863741, 140.723446, 10, 54],
-    [42.850224, 140.703764, 32, 33],
-    [42.846151, 140.675562, 45, 16],
-    [42.863808, 140.712908, 12, 52],
-    null, // ID 10 is reserved for the Kanronomori guest shuttle.
-    // United 2026/27 A +73, B -4. Approximate terminus at the hotel's
-    // published location https://goo.gl/maps/ud1ho (confirm boarding point).
-    [42.850048, 140.641664, 73, -4],
+    [42.893041, 140.70026, 0, 69],
+    [42.86254558, 140.6987636, 20, 46],
+    [42.84716668, 140.6848744, 50, 21],
+    [42.84904075, 140.6454149, 67, 0],
+    [42.85018229, 140.6442389, 70, -3],
+    [42.86407545, 140.7194188, 11, 53, [42.8642664, 140.7193146]],
+    [42.8635982, 140.7231685, 10, 54, [42.86378048, 140.7235157]],
+    [42.85058701, 140.7037613, 32, 33, [42.85017039, 140.7037267]],
+    [42.84585579, 140.6760559, 45, 16],
+    [42.86405789, 140.7130305, 12, 52],
+    null,
+    [42.849712, 140.64122, 73, -4],
   ];
+  function platform(i, n, back) {
+    const point = points[i];
+    const towardAnnupuri = point[2] < points[n][2];
+    return point[4] && towardAnnupuri === back ? point[4] : point.slice(0,2);
+  }
+  // GTFS-data.jp (CC BY 4.0). Use only known departure platforms.
+  const naganoEast = [36.642884, 138.189706]; // Nagaden EX28 uses 9_24, not co-located 9_1
+  const departurePins = {
+    myoko_suginohara: naganoEast, ikenotaira: naganoEast,
+    akakura: naganoEast, akakura_onsen: naganoEast,
+    togakushi: [36.6434954868274, 138.186988908339], // Nagano 358_07
+    sugadaira: [36.3969938761751, 138.249486421661], // Ueda UBC100_03
+    nyuto: [39.6998374116981, 140.722073973736], // Ugo Kotsu 001_01
+    hagurosan: [38.739615, 139.836266], // Shonai Kotsu 4_1
+    yonezawa_ski: [37.909013, 140.128138], // Yonezawa 26_01
+  };
   const hotel = 10;
   const hotelPin = [42.846507, 140.622952];
   const hotelSchedule =
@@ -40,7 +54,7 @@ const tripTransport = (() => {
   // Both United directions call at Green Leaf before Hilton. Only offer
   // stop pairs that work in both directions, including the return journey.
   const compatible = (i, n) => n >= 0 && i !== n && !(i === 8 && n === 2);
-  function nearby(day, id, stay) {
+  function nearby(day, id, stay, back) {
     const n = nids.indexOf(id);
     if (
       n < 0 ||
@@ -56,7 +70,7 @@ const tripTransport = (() => {
       metres(stay.pin, hotelPin) <= 100 &&
       /甘露の森|kanro\s*no\s*mori/i.test(stay.name || "");
     const choices = points
-      .map((pt, i) => pt && ({ i, m: metres(stay.pin, pt) }))
+      .map((pt, i) => pt && ({ i, m: metres(stay.pin, platform(i,n,back)) }))
       .filter((x) => x && compatible(x.i, n))
       .sort((a, b) => a.m - b.m);
     if (guest) choices.unshift({ i: hotel, m: metres(stay.pin, hotelPin) });
@@ -182,7 +196,7 @@ const tripTransport = (() => {
     "otaru_tenguyama": "https://tenguyama.ckk.chuo-bus.co.jp/access/",
     "moya_hills": "https://moyahills.jp/acces/pg155.html",
     "pippu": "https://pippu.ski/access/",
-    "romance_no_kamisama": "https://kijimadaira-ski.com/access",
+    "romance_no_kamisama": "https://resortkijimadaira.jp/access/",
     "rusutsu": "https://rusutsu.com/access-shuttle-bus-new-chitose-airport/",
     "ryuoo": "https://ryuoo.com/access/",
     "sahoro": "https://sahoro-resort.com/access/sougei_bus",
@@ -676,8 +690,19 @@ const tripTransport = (() => {
         [0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay()) ||
         holidays.includes(d) || (d >= "2026-12-29" && d <= "2027-01-03")
       );
-      const runs = shortened ? row.runs.map(list=>list.slice(0,2))
+      let runs = shortened ? row.runs.map(list=>list.slice(0,2))
         : kyowaReduced ? row.runs.map(list=>[list[0], list.at(-1)]) : row.runs;
+      const weekday = new Date(d + "T00:00:00Z").getUTCDay();
+      const holiday = holidays.includes(d) || (d >= "2026-12-29" && d <= "2027-01-03");
+      if (id === "togakushi" && (holiday || weekday === 0 || weekday === 6)) {
+        runs = [runs[0], runs[1].map(t => t[0] === "10:00" ? ["10:00","11:18"] : t)];
+      }
+      // Ueda Bus: unmarked 06:35 excludes Sundays/holidays, ▲07:00 also excludes Saturdays.
+      if (id === "sugadaira" && !holidays.includes(d) && !(d >= "2026-12-31" && d <= "2027-01-03") && weekday !== 0) {
+        const early = [["06:35","07:45"]];
+        if (weekday !== 6) early.push(["07:00","08:10"]);
+        runs = [runs[0], early.concat(runs[1])];
+      }
       return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),runs,row.url,local(row.note),"",row.approx];
     }
     // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
@@ -1011,7 +1036,7 @@ const tripTransport = (() => {
   }
   function leg(day, id, raw, stay, direction) {
     const selected = direction === "back" ? raw.returnStation : raw.station;
-    const near = nearby(day, id, stay);
+    const near = nearby(day, id, stay, direction === "back");
     const manual =
       Number.isInteger(selected) &&
       points[selected] &&
@@ -1072,6 +1097,21 @@ const tripTransport = (() => {
         (l ? " · " + l : "")
       );
     }
+  function walkHint(pin, stop, back, niseko) {
+    const m = metres(pin, stop);
+    const dist = typeof state !== "undefined" && state.unit === "imperial"
+      ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
+      : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
+    const walk = lodging.directions((back ? stop : pin).join(","), (back ? pin : stop).join(","), "walking");
+    const credit = niseko
+      ? '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Niseko Bus / HODA</a>'
+      : '<a href="https://gtfs-data.jp/" target="_blank" rel="noreferrer">GTFS-data.jp</a>';
+    return "<small>" + w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist +
+      ' · <a href="' + walk + '" target="_blank" rel="noreferrer">' +
+      (back ? w("步行回住宿", "Walk back to lodging", "宿まで歩く") : w("步行到車站", "Walk to stop", "乗り場まで歩く")) +
+      ' ↗</a> · ' + credit + ' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>' +
+      (m > 1000 ? "<small>" + w("距離較遠，請確認前往車站的交通。","Check transport to this stop before leaving.","停留所までの交通手段をご確認ください。") + "</small>" : "");
+  }
   function timetable(date, r, p, miss = p.miss) {
     if (p.returnPlan && p.start >= p.end)
       return w(
@@ -1171,52 +1211,30 @@ const tripTransport = (() => {
           : "")
       );
     let hint = "";
-    if (p.near && date >= min && date <= max) {
-      const { i, m } = p.near;
-      const name = lookup(r.id, getResortTitle(r), date, i, false)[2];
-      const dist = typeof state !== "undefined" && state.unit === "imperial"
-        ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
-        : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
-      hint =
-        "<p><b>" +
-        (i === hotel
+    const fixed = outbound && departurePins[r.id];
+    if ((p.near || fixed) && date >= min && date <= max) {
+      const legs = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date);
+      const stay = outbound ? legs.from : legs.to;
+      const i = p.manual >= 0 ? p.manual : p.near?.i;
+      const n = nids.indexOf(r.id);
+      if (fixed && stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
+          stay.pin.every(Number.isFinite) && metres(stay.pin, fixed) <= 10000) {
+        hint = "<p><b>" + w("此班車上車站", "Board at", "乗車停留所") + " · " + from + "</b></p>" +
+          walkHint(stay.pin, fixed, false, false);
+      } else if (p.near) {
+        const name = from;
+        hint = "<p><b>" + (i === hotel
           ? w("酒店接駁站", "Hotel shuttle", "ホテル送迎")
-          : w(
-              "離住宿最近的已收錄站",
-              "Nearest listed stop to lodging",
-              "宿に最も近い収録停留所",
-            )) +
-        " · " +
-        name +
-        "</b></p>";
-      if (i !== hotel) {
-        const legs = lodging.legs(personal.stays, date);
-        const pin = (outbound ? legs.from : legs.to).pin.join(",");
-        const stop = points[i].slice(0,2).join(",");
-        const walk = outbound
-          ? lodging.directions(pin, stop, "walking")
-          : lodging.directions(stop, pin, "walking");
-        hint +=
-          "<small>" +
-          w("約直線距離", "Approx. straight-line distance", "直線距離 約") +
-          " " +
-          dist +
-          ' · <a href="' +
-          walk +
-          '" target="_blank" rel="noreferrer">' +
-          w("查看步行路線", "Check walking route", "徒歩経路") +
-          " ↗</a></small>";
-        if (m > 1000)
-          hint +=
-            "<small>" +
-            w(
-              "距離較遠，請確認前往車站的交通。",
-              "Check transport to this stop before leaving.",
-              "停留所までの交通手段をご確認ください。",
-            ) +
-            "</small>";
+          : p.manual >= 0 ? w("已選車站", "Selected stop", "選択した停留所")
+          : w("離住宿最近的已收錄站", "Nearest listed stop to lodging", "宿に最も近い収録停留所")) +
+          " · " + name + "</b></p>";
+        if (i !== hotel && !p.free) {
+          hint += walkHint(stay.pin, platform(i,n,!outbound), !outbound, true);
+          if (returning && outbound && points[i][4])
+            hint += walkHint(stay.pin, platform(i,n,true), true, true);
+        }
       }
-      if (p.manual >= 0 && i !== p.manual)
+      if (p.near && p.manual >= 0 && p.near.i !== p.manual)
         hint +=
           '<button type="button" data-bus="' +
           (outbound ? "auto" : "autoBack") +
@@ -1224,6 +1242,8 @@ const tripTransport = (() => {
           w("使用建議站", "Use suggested stop", "おすすめの停留所を使う") +
           "</button>";
     }
+    if (fixed === naganoEast && date >= min && date <= max)
+      hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
     const head =
       heading +
       hint +
