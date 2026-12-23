@@ -634,3 +634,33 @@ test("Kiso weekday columns, Tambara special dates and Norikura stop limits", () 
   assert.ok(!lookup("norikura_mt","","2026-12-11"));
   assert.deepEqual(runs("norikura_mt","2026-12-12")[1].at(-1),["14:01","15:03"]);
 });
+test("Teine Olympia calendars, Dec 31 cutoff and unmodified repeat lookups", () => {
+  const runs = day => lookup("teine","",day)?.[4];
+  assert.ok(!runs("2026-12-04"));
+  assert.ok(!runs("2027-03-29"));
+  for (const [day,count] of [["2026-12-11",5],["2026-12-12",13],["2026-12-14",9],
+    ["2026-12-21",13],["2027-01-16",13],["2027-03-14",9],["2027-03-15",5]]) {
+    assert.deepEqual(runs(day).map(leg => leg.length),[count,count],day);
+  }
+  assert.equal(runs("2026-12-31")[1].at(-1)[0],"18:25");
+  assert.equal(runs("2027-01-01")[1].at(-1)[0],"20:10");
+});
+test("Batch 8 shuttle operating days and Manza weekday returns", () => {
+  assert.ok(!lookup("tomamu","","2027-03-18"));
+  assert.match(lookup("tomamu","","2027-03-22")[6],/預約/);
+  assert.ok(!lookup("takatsue","","2027-01-11"));
+  assert.deepEqual(lookup("takatsue","",date)[4][1],[["16:45","17:15"]]);
+  assert.equal(lookup("zao_liza","","2027-03-28")[4][1].at(-1)[0],"16:00");
+  for (const [day,last] of [["2026-12-28","14:30"],["2026-12-29","16:40"],["2027-01-04","14:30"]]) {
+    assert.equal(lookup("manza_onsen","",day)[4][1].at(-1)[0],last);
+  }
+});
+test("Kanetsu Kamata service follows the Numata column and Oze extension dates", () => {
+  assert.ok(!lookup("oze_tokura","","2026-12-20"));
+  assert.deepEqual(lookup("oze_tokura","","2026-12-21")[4][1].at(-1),["14:05","15:32"]);
+  const [out,back] = lookup("katashina_kogen","",date)[4];
+  assert.deepEqual(out[0],["07:20","08:32"]);
+  assert.deepEqual(out.at(-1),["18:21","19:29"]);
+  assert.deepEqual(back[0],["06:58","08:12"]);
+  assert.deepEqual(back.at(-1),["18:18","19:35"]);
+});

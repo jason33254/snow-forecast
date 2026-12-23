@@ -705,6 +705,26 @@ const tripTransport = (() => {
       }
       const weekendOrHoliday = weekday === 0 || weekday === 6 || holiday ||
         ["2026-11-03", "2026-11-23", "2027-04-29"].includes(d);
+      // Seibu winter calendar. Return timetable: https://www.seibubus.co.jp/docs/rosen/karuizawa/onsen.pdf
+      if (id === "manza_onsen" && !weekendOrHoliday) {
+        runs = [runs[0].slice(0,1), runs[1].slice(0,2)];
+      }
+      // JR Hokkaido Bus No. 4, p. 2. All listed trips serve Olympia, only some continue to Highland.
+      if (id === "teine") {
+        const [out, back] = runs;
+        if (d <= "2026-12-11" || d >= "2027-03-15") {
+          // Calendar C
+          runs = [out.filter(([t]) => ["08:15","09:35","10:20","12:30","15:20"].includes(t)),
+                  back.filter(([t]) => ["13:15","15:45","16:40","17:20","20:10"].includes(t))];
+        } else if (d >= "2027-03-01" ||
+                   (!weekendOrHoliday && (d < "2026-12-21" || d > "2027-01-11"))) {
+          // Calendar B
+          runs = [out.filter(([t]) => !["08:55","09:55","10:50","11:50"].includes(t)),
+                  back.filter(([t]) => !["14:50","16:25","17:45","19:15"].includes(t))];
+        } else if (d === "2026-12-31") {
+          runs = [out, back.filter(([t]) => t <= "18:25")];
+        }
+      }
       // Alpico ● services include Jan 4. Resort access pages identify different lake stops:
       // https://royalhill.co.jp/access/ and https://www.shirakabaresort.jp/access/train.html
       if (weekendOrHoliday || d === "2027-01-04") {
