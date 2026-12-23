@@ -1,9 +1,8 @@
 {
-  "as_of": "2026-12-23T10:21:21+09:00",
+  "as_of": "2026-12-23T18:05:18+09:00",
   "resort_ids": [
     "akita_hachimantai",
     "appi",
-    "asahidake",
     "asarigawa",
     "chateraise_koumi",
     "dynaland",
@@ -28,6 +27,7 @@
     "kotobiki",
     "kuju_forest",
     "kurodake",
+    "kurumayama",
     "kusatsu",
     "manza_onsen",
     "marunuma",
@@ -54,6 +54,7 @@
     "ryuoo",
     "sahoro",
     "sanlaiva",
+    "santa_present_park",
     "sapporo_bankei",
     "sapporo_kokusai",
     "sapporo_moiwa",
@@ -87,7 +88,6 @@
     "sapporo_kokusai": "open",
     "kiroro": "open",
     "rusutsu": "open",
-    "niseko": "open",
     "tengendai": "open",
     "teine": "open",
     "niseko_annupuri": "open",
@@ -126,9 +126,11 @@
     "dynaland": "partial",
     "naeba": "partial",
     "furano": "partial",
+    "niseko": "partial",
     "megahira": "partial",
     "ontake": "partial",
     "miyagi_zao_eboshi": "partial",
+    "kurumayama": "partial",
     "palcall_tsumagoi": "partial",
     "okutadami": "partial",
     "wing_hills": "partial",
@@ -161,6 +163,7 @@
     "hakodate_nanae": "partial",
     "nayoro_piyashiri": "partial",
     "jiigatake": "partial",
+    "santa_present_park": "partial",
     "northern_arc": "partial",
     "osorakan": "suspended",
     "nozawa": "suspended",
@@ -198,7 +201,6 @@
     "biwako": "closed",
     "charmant_hiuchi": "closed",
     "muica": "closed",
-    "kurumayama": "closed",
     "ikenotaira": "closed",
     "togari_onsen": "closed",
     "daikura": "closed",
@@ -319,7 +321,6 @@
     "ina_ski": "closed",
     "tayama": "closed",
     "katsurazawa": "closed",
-    "santa_present_park": "closed",
     "hanawa_ski": "closed",
     "kijima_snow_park": "closed",
     "hakkaisanroku": "closed",
@@ -362,7 +363,6 @@
     "yamaboku": "closed",
     "hakuba_norikura": "suspended",
     "niseko_village": "partial",
-    "asahidake": "partial",
     "sanlaiva": "partial",
     "orofure": "closed",
     "miyagi_zao_shichikashuku": "closed"
@@ -376,9 +376,6 @@
     ],
     "rusutsu": [
       "/season/ski/1/2/11727/index.html"
-    ],
-    "niseko": [
-      "/season/ski/1/2/11708/index.html"
     ],
     "tengendai": [
       "/season/ski/2/9/12542/index.html"
@@ -494,6 +491,9 @@
     "furano": [
       "/season/ski/1/1/11701/index.html"
     ],
+    "niseko": [
+      "/season/ski/1/2/11708/index.html"
+    ],
     "megahira": [
       "/season/ski/7/37/18033/index.html"
     ],
@@ -502,6 +502,9 @@
     ],
     "miyagi_zao_eboshi": [
       "/season/ski/2/7/12522/index.html"
+    ],
+    "kurumayama": [
+      "/season/ski/3/23/15147/index.html"
     ],
     "palcall_tsumagoi": [
       "/season/ski/3/13/14137/index.html"
@@ -598,6 +601,9 @@
     ],
     "jiigatake": [
       "/season/ski/3/23/15141/index.html"
+    ],
+    "santa_present_park": [
+      "/season/ski/1/1/10144/index.html"
     ],
     "northern_arc": [
       "/season/ski/1/3/10002/index.html"
@@ -711,9 +717,6 @@
     ],
     "muica": [
       "/season/ski/4/18/13127/index.html"
-    ],
-    "kurumayama": [
-      "/season/ski/3/23/15147/index.html"
     ],
     "ikenotaira": [
       "/season/ski/4/18/13141/index.html"
@@ -1077,9 +1080,6 @@
     "katsurazawa": [
       "/season/ski/1/2/11807/index.html"
     ],
-    "santa_present_park": [
-      "/season/ski/1/1/10144/index.html"
-    ],
     "hanawa_ski": [
       "/season/ski/2/8/12118/index.html"
     ],
@@ -1205,9 +1205,6 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
-    ],
-    "asahidake": [
-      "https://asahidake.hokkaido.jp/ja/"
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
