@@ -656,9 +656,13 @@ const tripTransport = (() => {
       const builtIn = winterRoute(id, name, d);
       if (builtIn) return builtIn;
       const row = imported.get(id);
-      if (!row || !row.days.includes(d)) return;
+      // Meishi Bus 2026/27 holiday notice: only the third round trip is cancelled on Dec 31.
+      // https://www.meishibus.com/library/5e7ac2ed2558f9f26b1dc42e/6b10f6acee310470f3dd9fbe.pdf
+      const shortened = id === "nayoro_piyashiri" && d === "2026-12-31";
+      if (!row || (!shortened && !row.days.includes(d))) return;
       const local = value => typeof value==="string" ? value : w(value.zh,value.en,value.ja);
-      return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),row.runs,row.url,local(row.note),"",row.approx];
+      const runs = shortened ? row.runs.map(list=>list.slice(0,2)) : row.runs;
+      return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),runs,row.url,local(row.note),"",row.approx];
     }
     // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
     // on the same run, JST. Bounds are the supported 2026–27 winter window.
@@ -1046,10 +1050,20 @@ const tripTransport = (() => {
       p.near?.i,
     );
     if (!info && Object.hasOwn(access, r.id)) {
-      const noService = ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id) ||
+      const tokachi = ["churui_hakugindai","makubetsu_akenogaoka"].includes(r.id);
+      const holiday = tokachi && date >= "2026-12-31" && date <= "2027-01-03";
+      const noService = (date === "2027-01-01" && ["nayoro_piyashiri","kamifurano_hinode"].includes(r.id)) ||
+        ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id) ||
         (r.id === "geto" && date >= "2027-03-29" && date <= "2027-04-11") ||
         (r.id === "inawashiro_minowa" && date >= "2026-12-12" && date <= "2027-03-22");
       const earlyReturn = r.id === "fus_snow" && ["2026-12-31","2027-01-01"].includes(date);
+      if (tokachi) {
+        const url = holiday ? "https://www.tokachibus.jp/2026/12/09/64386/" : "https://www.tokachibus.jp/route/";
+        const note = holiday ? w("年末年初特別班表，請核對停站。","New Year schedule. Check stops.","年末年始特別ダイヤ。停留所をご確認ください。")
+          : w("本站只收錄今冬週末及假日班表。","Only winter weekend and holiday schedules are on file.","冬季の土日祝ダイヤのみ収録しています。");
+        return '<small>' + note + ' <a target="_blank" rel="noreferrer" href="' + url + '">' +
+          w("官方班表","Timetable","公式時刻表") + ' ↗</a></small>';
+      }
       const message = earlyReturn
         ? w("特別班表：尾班車提前至 15:15，未公布到站時間。",
             "Special schedule. Last return at 15:15. Arrival time not published.",

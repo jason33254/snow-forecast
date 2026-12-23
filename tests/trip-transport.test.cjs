@@ -430,3 +430,33 @@ test("Fu’s special dates and unverified Sapporo shuttle arrivals never generat
   }
   for(const d of ["2026-12-26","2027-01-02","2027-03-22"]) assert.ok(lookup("fus_snow","",d));
 });
+
+test("Hokkaido winter schedules distinguish New Year trips and cancellations",()=>{
+  const eve="2026-12-31", holiday="2027-01-01";
+  const runs=(id,d)=>lookup(id,"",d)?.[4];
+  assert.deepEqual(match(runs("asahidake",holiday),"09:03","16:55"),{
+    go:["07:15","09:03"],ret:["16:55","18:33"],last:"16:55"
+  });
+  assert.deepEqual(runs("nayoro_piyashiri",eve).map(v=>v.length),[2,2]);
+  assert.equal(runs("nayoro_piyashiri",holiday),undefined);
+  assert.equal(runs("kamifurano_hinode",holiday),undefined);
+  assert.equal(runs("kamifurano_hinode",date)[0][0][0],"07:05");
+  const alerts=require("../data/bus-reminders.js"), transport=require("../data/trip-transport.js");
+  const plan={direction:"both",start:"10:00",end:"16:00"};
+  const early=alerts.departures(eve,"nayoro_piyashiri",plan,transport);
+  assert.equal(early.last,"13:50");
+  assert.equal(early.back,undefined);
+  assert.equal(alerts.departures("2027-01-02","nayoro_piyashiri",plan,transport).last,"17:00");
+});
+
+test("Tokachi uses correct terminal stops and only verified weekend timetable dates",()=>{
+  for(const id of ["churui_hakugindai","makubetsu_akenogaoka"]){
+    for(const day of ["2026-12-29","2026-12-30","2027-01-11",date])assert.ok(lookup(id,"",day));
+    for(const day of ["2026-12-31","2027-01-02","2027-01-18"])assert.equal(lookup(id,"",day),undefined);
+  }
+  const south=lookup("churui_hakugindai","",date);
+  assert.match(south[6],/11 號/);
+  assert.deepEqual(south[4][0][4],["15:30","17:00"]);
+  const east=lookup("makubetsu_akenogaoka","",date);
+  assert.deepEqual(east[4][1].map(pair=>pair[1]),["08:21","09:41","11:16","12:56","14:56","16:56","21:01"]);
+});
