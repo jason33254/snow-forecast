@@ -604,3 +604,33 @@ test("walking links use direction-specific GTFS stops and confirmed lodging only
   stay.confirmed=false;
   assert.doesNotMatch(card("akakura"),/travelmode=walking/);
 });
+test("Chino buses use resort-specific stops and Alpico's Jan 4 timetable", () => {
+  for (const [id,stop,arrival,last] of [
+    ["shirakabako_royal_hill","南白樺湖","10:12","16:51"],
+    ["shirakaba_ikenotaira","東白樺湖","10:17","16:48"],
+    ["pilatus_tateshina","北八岳","10:39","15:45"],
+  ]) {
+    for (const day of ["2027-01-04","2027-04-29",date]) {
+      const row = lookup(id,"",day);
+      assert.ok(row[3].includes(stop));
+      assert.equal(row[4][0][0][1],arrival);
+      assert.equal(row[4][1].at(-1)[0],last);
+      assert.equal(row[4][0].length,4);
+    }
+    assert.equal(lookup(id,"","2027-01-05")[4][0].length,2);
+  }
+});
+test("Kiso weekday columns, Tambara special dates and Norikura stop limits", () => {
+  const runs = (id,day) => lookup(id,"",day)[4];
+  for (const day of ["2026-12-29","2027-01-11",date]) {
+    const [out,back] = runs("kiso_fukushima",day);
+    assert.equal(out.length,7);
+    assert.deepEqual(back[0],["07:32","07:55"]);
+    assert.equal(back.length,6);
+  }
+  assert.deepEqual(runs("kiso_fukushima","2027-01-04")[0].at(-1),["19:40","20:00"]);
+  assert.equal(runs("tambara","2026-12-28")[1].at(-1)[0],"16:30");
+  assert.deepEqual(runs("tambara","2027-01-04"),[[["09:30","10:20"]],[["15:00","16:00"]]]);
+  assert.ok(!lookup("norikura_mt","","2026-12-11"));
+  assert.deepEqual(runs("norikura_mt","2026-12-12")[1].at(-1),["14:01","15:03"]);
+});

@@ -703,6 +703,29 @@ const tripTransport = (() => {
         if (weekday !== 6) early.push(["07:00","08:10"]);
         runs = [runs[0], early.concat(runs[1])];
       }
+      const weekendOrHoliday = weekday === 0 || weekday === 6 || holiday ||
+        ["2026-11-03", "2026-11-23", "2027-04-29"].includes(d);
+      // Alpico ● services include Jan 4. Resort access pages identify different lake stops:
+      // https://royalhill.co.jp/access/ and https://www.shirakabaresort.jp/access/train.html
+      if (weekendOrHoliday || d === "2027-01-04") {
+        const extra = {
+          pilatus_tateshina: [[["10:40","11:31"],["14:30","15:21"]],[["12:00","12:52"],["15:45","16:37"]]],
+          shirakabako_royal_hill: [[["10:35","11:12"],["15:25","16:02"]],[["12:11","12:55"],["16:51","17:35"]]],
+          shirakaba_ikenotaira: [[["10:35","11:17"],["15:25","16:07"]],[["12:08","12:55"],["16:48","17:35"]]],
+        }[id];
+        if (extra) runs = runs.map((list, leg) => list.concat(extra[leg]).sort());
+      }
+      // Kaida line red columns run on weekdays except Dec 29 – Jan 3.
+      if (id === "kiso_fukushima" && !weekendOrHoliday) {
+        runs = [
+          runs[0].concat([["09:35","09:58"],["12:40","13:03"],["17:12","17:35"],["19:40","20:00"]]).sort(),
+          runs[1].concat([["07:02","07:25"],["11:17","11:40"],["14:22","14:45"]]).sort(),
+        ];
+      }
+      // Numata shuttle: special timetable on weekends, holidays and Dec 28–31.
+      if (id === "tambara" && !weekendOrHoliday && d !== "2026-12-28") {
+        runs = [[["09:30","10:20"]],[["15:00","16:00"]]];
+      }
       return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),runs,row.url,local(row.note),"",row.approx];
     }
     // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
