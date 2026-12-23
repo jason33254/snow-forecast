@@ -460,3 +460,28 @@ test("Tokachi uses correct terminal stops and only verified weekend timetable da
   const east=lookup("makubetsu_akenogaoka","",date);
   assert.deepEqual(east[4][1].map(pair=>pair[1]),["08:21","09:41","11:16","12:56","14:56","16:56","21:01"]);
 });
+
+test("Iwate Kogen limits service to reviewed dates and shows the booking number", () => {
+  assert.equal(lookup("iwate_kogen", "", "2026-12-19"), undefined);
+  const service = lookup("iwate_kogen", "", date);
+  assert.match(service[6], /019-693-4000/);
+  assert.deepEqual(service[4][0][0], ["08:30", "09:15"]);
+  assert.deepEqual(service[4][1].at(-1), ["16:30", "17:15"]);
+});
+
+test("Tazawako uses the ski stop on the Nyuto line", () => {
+  const [out, back] = lookup("nyuto", "", date)[4];
+  assert.deepEqual([out.length, back.length], [11, 12]);
+  assert.deepEqual(out[0], ["06:55", "07:22"]);
+  assert.deepEqual(back.at(-1), ["18:36", "19:01"]);
+});
+
+test("Kyowa skips two round trips on holidays without changing weekday results", () => {
+  for (const day of ["2027-01-01", "2027-01-02", "2027-01-11", date, "2027-02-23"]) {
+    const [out, back] = lookup("kyowa_ski", "", day)[4];
+    assert.deepEqual(out, [["08:10","08:34"], ["15:26","15:50"]]);
+    assert.deepEqual(back, [["08:40","09:04"], ["15:55","16:19"]]);
+  }
+  assert.deepEqual(lookup("kyowa_ski", "", "2027-01-18")[4].map(r => r.length), [4,4]);
+  assert.equal(lookup("kyowa_ski", "", "2027-03-01"), undefined);
+});

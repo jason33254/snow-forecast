@@ -661,7 +661,13 @@ const tripTransport = (() => {
       const shortened = id === "nayoro_piyashiri" && d === "2026-12-31";
       if (!row || (!shortened && !row.days.includes(d))) return;
       const local = value => typeof value==="string" ? value : w(value.zh,value.en,value.ja);
-      const runs = shortened ? row.runs.map(list=>list.slice(0,2)) : row.runs;
+      // Funaoka Line runs only the first and last ski-area trips on the Sunday schedule.
+      const kyowaReduced = id === "kyowa_ski" && (
+        [0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay()) ||
+        holidays.includes(d) || (d >= "2026-12-29" && d <= "2027-01-03")
+      );
+      const runs = shortened ? row.runs.map(list=>list.slice(0,2))
+        : kyowaReduced ? row.runs.map(list=>[list[0], list.at(-1)]) : row.runs;
       return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),runs,row.url,local(row.note),"",row.approx];
     }
     // Selected direct stop pairs only. Each HHMMHHMM is departure and arrival
