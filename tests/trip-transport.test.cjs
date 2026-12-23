@@ -402,3 +402,31 @@ test("Aizu-Wakamatsu public service serves Nekoma South and respects winter boun
   for(const [id,d] of [["nekoma","2027-04-05"],["sapporo_bankei","2026-12-19"]])
     assert.equal(alerts.departures(d,id,{direction:"both"},require("../data/trip-transport.js")).manual,true);
 });
+
+test("Hokkaido reference services use exact terminal pairs and last departures",()=>{
+  const cases=[
+    ["fus_snow",2,"08:45","09:30","16:15","17:00"],
+    ["niseko_moiwa",6,"07:34","07:54","20:40","20:53"],
+    ["mount_racey",10,"07:41","08:20","18:20","19:02"],
+    ["furano",7,"09:55","11:55","15:55","17:55"]
+  ];
+  for(const [id,count,dep,arr,last,end] of cases){
+    const row=lookup(id,"",date);
+    assert.deepEqual(row[4].map(r=>r.length),[count,count]);
+    assert.deepEqual(match(row[4],arr,last),{go:[dep,arr],ret:[last,end],last});
+    assert.equal(match(row[4],arr,"22:00").ret,undefined);
+    assert.equal(lookup(id,"","2027-04-01"),undefined);
+  }
+  assert.deepEqual(lookup("furano","",date)[4][1].map(r=>r[1]),
+    ["08:30","10:00","11:05","12:30","14:20","15:20","17:55"]);
+});
+test("Fu’s special dates and unverified Sapporo shuttle arrivals never generate automatic reminders",()=>{
+  const alerts=require("../data/bus-reminders.js"), transport=require("../data/trip-transport.js");
+  for(const [id,d] of [["sapporo_moiwa",date], ...["2026-12-31","2027-01-01","2027-01-15"].map(d=>["fus_snow",d])]){
+    assert.equal(lookup(id,"",d),undefined);
+    const values=alerts.departures(d,id,{direction:"both",start:"10:00",end:"16:00"},transport);
+    assert.equal(values.manual,true);
+    assert.equal(values.last,undefined);
+  }
+  for(const d of ["2026-12-26","2027-01-02","2027-03-22"]) assert.ok(lookup("fus_snow","",d));
+});

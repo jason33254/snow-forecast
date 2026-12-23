@@ -121,7 +121,6 @@ const tripTransport = (() => {
     "dynaland": "https://www.dynaland.co.jp/access/",
     "fujimi_panorama": "https://www.fujimipanorama.com/snow/access/",
     "fujiten": "https://www.fujiten.net/access/",
-    "fus_snow": "https://www.fujino-yagai-sports.jp//winter/access",
     "gala_yuzawa": "https://gala.co.jp/winter/access/",
     "gassan": "https://mt-gassan.com/snow/access/",
     "geto": "https://www.getokogen.com/winter/05access/index.html",
@@ -1050,7 +1049,16 @@ const tripTransport = (() => {
       const noService = ["minakami_kogen","spring_valley_izumi","ichirino"].includes(r.id) ||
         (r.id === "geto" && date >= "2027-03-29" && date <= "2027-04-11") ||
         (r.id === "inawashiro_minowa" && date >= "2026-12-12" && date <= "2027-03-22");
-      const message = noService
+      const earlyReturn = r.id === "fus_snow" && ["2026-12-31","2027-01-01"].includes(date);
+      const message = earlyReturn
+        ? w("特別班表：尾班車提前至 15:15，未公布到站時間。",
+            "Special schedule. Last return at 15:15. Arrival time not published.",
+            "特別ダイヤ。最終便は15:15発、到着時刻は未公表です。")
+        : r.id === "sapporo_moiwa"
+        ? w("真駒內站接駁車車程約 15 分鐘。平日及週末假日班次不同，請查看官方班表。",
+            "Makomanai shuttle takes about 15 min. Check weekday or weekend/holiday departures.",
+            "真駒内駅シャトルは約15分。平日と土日祝の時刻表をご確認ください。")
+        : noService
         ? w("此班車當日停駛。","This service does not run on this date.","当日は運休です。")
         : r.id === "jungle_jungle"
           ? w("只收錄週末及日本假期班次。","Only weekends and Japanese holidays are covered.","土日祝のみ収録しています。")
