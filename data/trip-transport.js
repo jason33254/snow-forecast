@@ -42,6 +42,23 @@ const tripTransport = (() => {
     hagurosan: [38.739615, 139.836266], // Shonai Kotsu 4_1
     yonezawa_ski: [37.909013, 140.128138], // Yonezawa 26_01
   };
+  // STOP GEO 04. Only matched boarding points, never a resort centroid.
+  // MLIT National Land Numerical Information P11-22 stop locations.
+  const chinoWest = [35.99419805, 138.15177062];
+  const mlitPins = {
+    pilatus_tateshina: chinoWest, shirakabako_royal_hill: chinoWest,
+    shirakaba_ikenotaira: chinoWest, kurumayama: chinoWest,
+    teine: [43.11990004, 141.24367543],
+    iwanai: [42.98334551, 140.51628131],
+    joetsu_kokusai: [37.02750897, 138.83003995],
+    skijam: [36.0614029, 136.22461865],
+    tateyama: [36.58302024, 137.44534464],
+  };
+  Object.assign(departurePins, mlitPins, {
+    takamine: [36.277963821763, 138.465305682672], // Chikuma Bus S222_01
+    nakayama_toge: [43.064733, 141.350809], // Donan Bus GTFS 20261221, 2060_10
+  });
+  const sapporoReturn = [43.06415261, 141.352722]; // 2061_32, alighting only
   const hotel = 10;
   const hotelPin = [42.846507, 140.622952];
   const hotelSchedule =
@@ -182,6 +199,7 @@ const tripTransport = (() => {
     "miyagi_zao_shiroishi": "https://nposki.com/access/",
     "muica": "https://www.muikamachi.com/access.php",
     "naeba": "https://www.princehotels.co.jp/naeba/access/",
+    "meiho": "https://www.meihoski.co.jp/winter/access/",
     "nakayama_toge": "https://nakayama-ski.com/access",
     "nakazato_snow_wood": "https://www.angel-g.co.jp/snowinformation/bus/index.html",
     "nekoma": "https://www.aizubus.com/sightseeing/bus/nekoma-line",
@@ -1160,19 +1178,22 @@ const tripTransport = (() => {
         (l ? " · " + l : "")
       );
     }
-  function walkHint(pin, stop, back, niseko, feed) {
+  function walkHint(pin, stop, back, niseko, id) {
     const m = metres(pin, stop);
     const dist = typeof state !== "undefined" && state.unit === "imperial"
       ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
       : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
     const walk = lodging.directions((back ? stop : pin).join(","), (back ? pin : stop).join(","), "walking");
-    const credit = feed ? "GTFS" : niseko
+    let credit = feeds[id] ? "GTFS" : niseko
       ? '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Niseko Bus / HODA</a>'
       : '<a href="https://gtfs-data.jp/" target="_blank" rel="noreferrer">GTFS-data.jp</a>';
+    if (mlitPins[id]) credit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-v3_0.html" target="_blank" rel="noreferrer">国土数値情報（バス停留所）国土交通省・加工</a>';
+    else if (id === "nakayama_toge") credit = '<a href="https://developer.odpt.org/terms/data_basic_license.html" target="_blank" rel="noreferrer">道南バス · ODPT</a>';
+    else credit += ' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
     return "<small>" + w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist +
       ' · <a href="' + walk + '" target="_blank" rel="noreferrer">' +
       (back ? w("步行回住宿", "Walk back to lodging", "宿まで歩く") : w("步行到車站", "Walk to stop", "乗り場まで歩く")) +
-      ' ↗</a> · ' + credit + ' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>' +
+      ' ↗</a> · ' + credit + '</small>' +
       (m > 1000 ? "<small>" + w("距離較遠，請確認前往車站的交通。","Check transport to this stop before leaving.","停留所までの交通手段をご確認ください。") + "</small>" : "");
   }
   function timetable(date, r, p, miss = p.miss) {
@@ -1221,6 +1242,14 @@ const tripTransport = (() => {
           : w("本站只收錄今冬週末及假日班表。","Only winter weekend and holiday schedules are on file.","冬季の土日祝ダイヤのみ収録しています。");
         return '<small>' + note + ' <a target="_blank" rel="noreferrer" href="' + url + '">' +
           w("官方班表","Timetable","公式時刻表") + ' ↗</a></small>';
+      }
+      if (r.id === "meiho" && date >= "2026-12-19" && date <= "2027-03-31") {
+        return "<small>" + w(
+          "12 月下旬至 3 月下旬參考班次：郡上八幡 08:35 → 明寶 09:30，回程 16:45 → 17:40。須提前兩日預約，請確認當日有車。",
+          "Late Dec–late Mar reference only. Gujo Hachiman 08:35 → Meiho 09:30, return 16:45 → 17:40. Book two days ahead and confirm your date.",
+          "12月下旬〜3月下旬の参考時刻。郡上八幡 08:35 → めいほう 09:30、復路 16:45 → 17:40。前々日までに要予約。運行日をご確認ください。"
+        ) + ' <a target="_blank" rel="noreferrer" href="https://rental.meihoski.co.jp/bus/">' +
+          w("預約","Reserve","予約") + ' ↗</a></small>';
       }
       const message = earlyReturn
         ? w("特別班表：尾班車提前至 15:15，未公布到站時間。",
@@ -1276,6 +1305,8 @@ const tripTransport = (() => {
       );
     let hint = "";
     const fixed = outbound && departurePins[r.id];
+    const donan = r.id === "nakayama_toge";
+    const returnStop = donan ? w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）") : from;
     if ((p.near || fixed) && date >= min && date <= max) {
       const legs = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date);
       const stay = outbound ? legs.from : legs.to;
@@ -1284,7 +1315,7 @@ const tripTransport = (() => {
       if (fixed && stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, fixed) <= 10000) {
         hint = "<p><b>" + w("此班車上車站", "Board at", "乗車停留所") + " · " + from + "</b></p>" +
-          walkHint(stay.pin, fixed, false, false, feeds[r.id]);
+          walkHint(stay.pin, fixed, false, false, r.id);
       } else if (p.near) {
         const name = from;
         hint = "<p><b>" + (i === hotel
@@ -1308,6 +1339,12 @@ const tripTransport = (() => {
     }
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
+    if (donan && returning) {
+      const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
+      if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
+          stay.pin.every(Number.isFinite) && metres(stay.pin, sapporoReturn) <= 10000)
+        hint += "<p>" + returnStop + "</p>" + walkHint(stay.pin, sapporoReturn, true, false, r.id);
+    }
     const feed = feeds[r.id];
     if (feed?.bay && outbound)
       hint += "<small>" + from + w(" · " + feed.bay + " 號乘車處", " · Bay " + feed.bay, " · " + feed.bay + "番のりば") + "</small>";
@@ -1346,7 +1383,7 @@ const tripTransport = (() => {
     const est = approx ? "≈ " : "";
     const button = (act, label) =>
       '<button type="button" data-bus="' + act + '">' + label + "</button>";
-    const line = (ride,j) => rideLine(ride,j,from,to,approx);
+    const line = (ride,j) => rideLine(ride,j,j ? returnStop : from,to,approx);
     const allTrips = () => (
       "<details><summary>" +
       w("查看本線班次", "All scheduled trips", "時刻表") +

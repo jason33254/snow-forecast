@@ -692,3 +692,27 @@ test("GTFS stops use distinct boarding bays and don't repeat expired timetables"
     }
   }
 });
+
+test("Batch 9 respects operating exceptions and does not infer service from ski dates", () => {
+  const runs = (id,d) => lookup(id,"",d)?.[4];
+  assert.equal(runs("iwanai","2027-01-03"),undefined);
+  assert.equal(runs("iwanai","2027-01-05"),undefined);
+  assert.deepEqual(runs("iwanai","2027-01-04")[1].at(-1),["14:03","14:25"]);
+  assert.equal(runs("skijam","2027-01-18"),undefined);
+  for (const day of ["2026-12-28","2027-01-11","2027-02-01","2027-03-14"])
+    assert.deepEqual(runs("skijam",day)[1],[["16:30","17:24"]]);
+  assert.equal(runs("tateyama","2027-03-15"),undefined);
+  assert.deepEqual(runs("tateyama",date)[1].at(-1),["17:00","17:10"]);
+  for (const id of ["nakazato_snow_wood","meiho","iwappara"])
+    assert.equal(runs(id,date),undefined);
+});
+
+test("Joetsu bus columns exclude JR train times and include last trips", () => {
+  const [, , , , runs, , note] = lookup("joetsu_kokusai","",date);
+  assert.match(note,/17:00/);
+  assert.deepEqual(runs[0][0],["07:15","07:25"]);
+  assert.deepEqual(runs[0].at(-1),["22:05","22:15"]);
+  assert.deepEqual(runs[1].at(-1),["21:30","21:40"]);
+  assert.equal(match(runs,"09:00","21:30").last,"21:30");
+  assert.equal(lookup("joetsu_kokusai","","2027-04-05"),undefined);
+});
