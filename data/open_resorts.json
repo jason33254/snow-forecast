@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-24T18:05:18+09:00",
+  "as_of": "2026-12-25T01:05:19+09:00",
   "resort_ids": [
     "adatara",
     "akita_hachimantai",
@@ -45,7 +45,6 @@
     "niseko",
     "niseko_annupuri",
     "niseko_hanazono",
-    "niseko_village",
     "norikura_mt",
     "northern_arc",
     "okuibuki",
@@ -59,7 +58,6 @@
     "rusutsu",
     "ryuoo",
     "sahoro",
-    "sanlaiva",
     "santa_present_park",
     "sapporo_bankei",
     "sapporo_kokusai",
@@ -368,10 +366,7 @@
     "inawashiro_minowa": "closed",
     "memuro": "closed",
     "yamaboku": "closed",
-    "hakuba_norikura": "suspended",
-    "niseko_village": "partial",
-    "sanlaiva": "partial",
-    "miyagi_zao_shichikashuku": "closed"
+    "hakuba_norikura": "suspended"
   },
   "sources": {
     "sapporo_kokusai": [
@@ -1208,15 +1203,6 @@
     ],
     "hakuba_norikura": [
       "https://www.hakunori.com/"
-    ],
-    "niseko_village": [
-      "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
-    ],
-    "sanlaiva": [
-      "https://sanlaiva.com/"
-    ],
-    "miyagi_zao_shichikashuku": [
-      "https://zao-7kashuku.jp/ski/"
     ]
   }
 }
