@@ -59,6 +59,39 @@ const tripTransport = (() => {
     nakayama_toge: [43.064733, 141.350809], // Donan Bus GTFS 20261221, 2060_10
   });
   const sapporoReturn = [43.06415261, 141.352722]; // 2061_32, alighting only
+  // Furano Bus GTFS 202611251804. Nishitappu uses 1010_03 both ways.
+  // Lavender boards at 1010_01 and returns to 1010_04.
+  const furanoStops = {
+    minamifurano: { out: [43.346643,142.390721], back: [43.346643,142.390721] },
+    nakafurano_hokusei: { out: [43.346985,142.390897], back: [43.346599,142.390721] },
+  };
+  // STOP GEO 05, MLIT P11-22. Reference locations only, never inputs to ride selection.
+  const kanazawa = [36.57894202,136.64623321,"金澤站西口 3 號","Kanazawa West Bay 3","金沢駅西口3番"];
+  const referenceStops = {
+    nakafurano_hokusei: [[43.7640778,142.35992364,"旭川站前","Asahikawa Station","旭川駅前"]],
+    hakusan_seymour: [kanazawa],
+    ichirino: [kanazawa,[36.28743392,136.65159248,"瀨女","Sena","瀬女"]],
+    up_kannabe: [
+      [35.46940103,134.77648874,"江原站","Ebara Station","江原駅"],
+      [35.49968696,134.68917999,"太田神鍋","Ota Kannabe","太田神鍋"],
+      [35.49973875,134.67359869,"神鍋溫泉 Yutorogi 前","Kannabe Onsen Yutorogi-mae","神鍋温泉ゆとろぎ前"],
+    ],
+    hyonosen_kokusai: [
+      [35.41463045,134.78054773,"八鹿站","Yoka Station","八鹿駅"],
+      [35.37439911,134.53074991,"鉢伏","Hachibuse","鉢伏"],
+      [35.37095556,134.53566948,"冰之山鉢伏口","Hyonosen Hachibuseguchi","氷ノ山鉢伏口"],
+    ],
+  };
+  function stopMap(id) {
+    const stops = referenceStops[id];
+    if (!stops) return "";
+    const links = stops.map(([lat,lon,...names]) =>
+      '<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=' +
+      lat + ',' + lon + '">' + w(...names) + ' ↗</a>');
+    return "<details><summary>" + w("其他站位參考","Other stop locations","その他の停留所") +
+      "</summary><small>" + w("只供定位，請另查停站及班次。","Locations only. Check service separately.","位置のみ。停車便は別途ご確認ください。") +
+      "<br>" + links.join("<br>") + "<br>国土数値情報（バス停留所）国土交通省・加工</small></details>";
+  }
   const hotel = 10;
   const hotelPin = [42.846507, 140.622952];
   const hotelSchedule =
@@ -1187,7 +1220,8 @@ const tripTransport = (() => {
     let credit = feeds[id] ? "GTFS" : niseko
       ? '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Niseko Bus / HODA</a>'
       : '<a href="https://gtfs-data.jp/" target="_blank" rel="noreferrer">GTFS-data.jp</a>';
-    if (mlitPins[id]) credit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-v3_0.html" target="_blank" rel="noreferrer">国土数値情報（バス停留所）国土交通省・加工</a>';
+    if (furanoStops[id]) credit = '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Furano Bus / HODA</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
+    else if (mlitPins[id]) credit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-v3_0.html" target="_blank" rel="noreferrer">国土数値情報（バス停留所）国土交通省・加工</a>';
     else if (id === "nakayama_toge") credit = '<a href="https://developer.odpt.org/terms/data_basic_license.html" target="_blank" rel="noreferrer">道南バス · ODPT</a>';
     else credit += ' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
     return "<small>" + w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist +
@@ -1304,7 +1338,8 @@ const tripTransport = (() => {
           : "")
       );
     let hint = "";
-    const fixed = outbound && departurePins[r.id];
+    const furano = date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
+    const fixed = outbound && (furano?.out || departurePins[r.id]);
     const donan = r.id === "nakayama_toge";
     const returnStop = donan ? w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）") : from;
     if ((p.near || fixed) && date >= min && date <= max) {
@@ -1339,11 +1374,12 @@ const tripTransport = (() => {
     }
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
-    if (donan && returning) {
+    const arrivalPin = donan ? sapporoReturn : furano?.back;
+    if (arrivalPin && returning) {
       const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
       if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
-          stay.pin.every(Number.isFinite) && metres(stay.pin, sapporoReturn) <= 10000)
-        hint += "<p>" + returnStop + "</p>" + walkHint(stay.pin, sapporoReturn, true, false, r.id);
+          stay.pin.every(Number.isFinite) && metres(stay.pin, arrivalPin) <= 10000)
+        hint += "<p>" + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id);
     }
     const feed = feeds[r.id];
     if (feed?.bay && outbound)
@@ -1499,9 +1535,9 @@ const tripTransport = (() => {
     return `<div class="trip-transport" data-id="${r.id}" data-day-trip="${day}">
  <strong>${getResortTitle(r)}</strong>
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
- ${bus ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
+ ${bus ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", furanoStops[r.id] ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
- ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
+ ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + stopMap(r.id) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
   }
   function bind(box, day, visits) {
     box.querySelectorAll(".trip-transport").forEach((node) => {

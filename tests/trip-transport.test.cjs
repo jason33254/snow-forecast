@@ -716,3 +716,46 @@ test("Joetsu bus columns exclude JR train times and include last trips", () => {
   assert.equal(match(runs,"09:00","21:30").last,"21:30");
   assert.equal(lookup("joetsu_kokusai","","2027-04-05"),undefined);
 });
+
+test("Batch 10 Furano schedules use exact stop times within their own calendars", () => {
+  const south = lookup("minamifurano","",date)[4];
+  const north = lookup("nakafurano_hokusei","",date)[4];
+  assert.deepEqual(south.map(r=>r.length),[6,6]);
+  assert.deepEqual(north.map(r=>r.length),[7,7]);
+  assert.deepEqual(match(south,"08:20","19:00").go,["07:16","08:20"]);
+  assert.deepEqual(match(south,"08:20","19:00").ret,["19:00","20:05"]);
+  assert.deepEqual(match(north,"08:32","20:46").go,["08:20","08:32"]);
+  assert.deepEqual(match(north,"08:32","20:46").ret,["20:46","21:03"]);
+  assert.equal(lookup("nakafurano_hokusei","","2027-04-01"),undefined);
+  assert.ok(lookup("minamifurano","","2027-04-01"));
+  assert.equal(lookup("minamifurano","","2027-05-06"),undefined);
+});
+
+test("STOP GEO 05 keeps boarding, alighting and reference stops separate", t => {
+  const transport = require("../data/trip-transport.js");
+  global.personal = { transport: {}, stays: [
+    {start:"2027-01-16",end:date,confirmed:true,pin:[43.346,142.39]},
+    {start:date,end:"2027-01-18",confirmed:true,pin:[43.347,142.391]},
+  ] };
+  global.getResortTitle = r => r.id;
+  global.lodging = {directions, routes:()=>""};
+  global.busReminders = {panel:()=>""};
+  t.after(()=> {
+    delete global.personal;
+    delete global.getResortTitle;
+    delete global.lodging;
+    delete global.busReminders;
+  });
+  function card(id) {
+    global.personal.transport[date+"/"+id]={mode:"transit"};
+    return decodeURIComponent(transport.card(date,{id}));
+  }
+  const north=card("nakafurano_hokusei");
+  assert.ok(north.includes("destination=43.346985,142.390897"));
+  assert.ok(north.includes("origin=43.346599,142.390721"));
+  assert.ok(north.includes("destination=43.347,142.391"));
+  assert.ok(!north.includes("destination=43.7640778"));
+  assert.ok(card("minamifurano").includes("destination=43.346643,142.390721"));
+  assert.ok(card("up_kannabe").includes("query=35.46940103,134.77648874"));
+  assert.equal(transport.lookup("up_kannabe","",date),undefined);
+});
