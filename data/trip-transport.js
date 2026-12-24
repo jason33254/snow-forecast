@@ -62,8 +62,12 @@ const tripTransport = (() => {
   // Furano Bus GTFS 202611251804. Nishitappu uses 1010_03 both ways.
   // Lavender boards at 1010_01 and returns to 1010_04.
   const furanoStops = {
-    minamifurano: { out: [43.346643,142.390721], back: [43.346643,142.390721] },
-    nakafurano_hokusei: { out: [43.346985,142.390897], back: [43.346599,142.390721] },
+    minamifurano: { out: [43.346643,142.390721], back: [43.346643,142.390721],
+      dropPin: [43.162076,142.569353], pickupPin: [43.162076,142.569353] // 3071_01
+     },
+    nakafurano_hokusei: { out: [43.346985,142.390897], back: [43.346599,142.390721],
+      dropPin: [43.405501,142.422531], pickupPin: [43.405439,142.422673] // 9012_01 / 9012_02
+     },
   };
   // STOP GEO 05, MLIT P11-22. Reference locations only, never inputs to ride selection.
   const kanazawa = [36.57894202,136.64623321,"金澤站西口 3 號","Kanazawa West Bay 3","金沢駅西口3番"];
@@ -732,7 +736,11 @@ const tripTransport = (() => {
         const runs = feed.variants[feed.calendar[d]];
         if (!runs) return;
         const local = stop => w(stop.zh,stop.en,stop.ja);
-        const note = w("只列直達班次，請確認下車站至雪場的路線。", "Direct buses only. Check access from the stop to the slopes.", "直通便のみ。下車後の移動手段をご確認ください。");
+        const note = id === "sapporo_moiwa"
+          ? w("南98 路線巴士，只到南坡附近，請確認步行路線。","South 98 local bus. Check the walk to the south slope.","南98路線バス。南斜面への徒歩経路をご確認ください。")
+          : feed.poles
+          ? w("只到附近站牌，請確認冬季步行路線。","Nearby stop only. Check winter walking access.","最寄りの停留所まで。冬季の徒歩経路をご確認ください。")
+          : w("只列直達班次，請確認下車站至雪場的路線。", "Direct buses only. Check access from the stop to the slopes.", "直通便のみ。下車後の移動手段をご確認ください。");
         return [d,d,local(feed.origin),local(feed.destination),runs,access[id],note,"",false];
       }
       const row = imported.get(id);
@@ -769,6 +777,23 @@ const tripTransport = (() => {
       }
       const weekendOrHoliday = weekday === 0 || weekday === 6 || holiday ||
         ["2026-11-03", "2026-11-23", "2027-04-29"].includes(d);
+      // Iwateken Kotsu Yuguchi Line, including the operator's Dec 30–Jan 3 schedule.
+      if (id === "namari_onsen" && weekendOrHoliday && d !== "2026-12-29") {
+        runs = [
+          [["08:05","08:35"],["10:30","11:00"],["13:00","13:30"],["15:00","15:30"],["17:30","18:00"]],
+          [["07:21","07:53"],["09:01","09:34"],["11:31","12:04"],["14:01","14:34"],["16:31","17:04"]],
+        ];
+      }
+      // Rokko R01–R06. Skip × trips, which bypass the park. New Year's Day is separate.
+      if (id === "rokko" && d !== "2027-01-01" && d !== "2026-12-31" &&
+          (weekendOrHoliday || ["2026-12-25","2026-12-28","2027-01-04","2027-01-05","2027-01-06"].includes(d))) {
+        runs = [
+          runs[0].concat([["16:45","16:54"],["17:15","17:24"],["17:45","17:54"],["18:15","18:24"],
+            ["18:45","18:54"],["19:15","19:24"],["19:45","19:54"],["20:35","20:44"]]),
+          runs[1].slice(0,-1).concat([["17:51","18:01"],["18:18","18:26"],["18:38","18:46"],
+            ["19:18","19:26"],["19:38","19:46"],["20:18","20:26"],["20:48","20:56"]]),
+        ];
+      }
       // Seibu winter calendar. Return timetable: https://www.seibubus.co.jp/docs/rosen/karuizawa/onsen.pdf
       if (id === "manza_onsen" && !weekendOrHoliday) {
         runs = [runs[0].slice(0,1), runs[1].slice(0,2)];
@@ -1230,7 +1255,67 @@ const tripTransport = (() => {
       ' ↗</a> · ' + credit + '</small>' +
       (m > 1000 ? "<small>" + w("距離較遠，請確認前往車站的交通。","Check transport to this stop before leaving.","停留所までの交通手段をご確認ください。") + "</small>" : "");
   }
+  // Display only. These departures must never enter arrival matching or reminders.
+  function departureTable(id, day) {
+    if (day < "2026-12-01" || day > "2027-03-31") return;
+    const weekday = new Date(day + "T00:00:00Z").getUTCDay();
+    if (id === "yuzawa_park") return {
+      title: w("越後湯澤站東口 ↔ 湯澤 Park 酒店","Echigo-Yuzawa East ↔ Yuzawa Park Hotel","越後湯沢駅東口 ↔ 湯沢パークホテル"),
+      note: w("冬季參考班表，請確認當日運行。免費，毋須預約。","Winter reference. Confirm service for your date. Free, no booking.","冬季参考時刻。運行日をご確認ください。無料・予約不要。"),
+      out: "08:20 09:15 09:50 10:30 11:00 11:40 13:05 14:05 15:05 16:05 17:00 17:30 18:05",
+      back: "08:00 09:00 09:30 10:10 10:45 11:25 12:45 13:45 14:45 15:45 16:45 17:15 17:45",
+      url: access[id],
+    };
+    if (id === "nakazato_snow_wood" && day >= "2026-12-19") {
+      const md = day.slice(5);
+      const late = weekday === 5 || weekday === 6 || md >= "12-20" || md <= "01-05" ||
+        ["01-10","02-11","02-21","03-21"].includes(md);
+      const peak = md >= "12-25" || md <= "01-05" || (md >= "01-08" && md <= "01-11") ||
+        (md >= "01-15" && md <= "02-28") || (md >= "03-05" && md <= "03-07") ||
+        (md >= "03-12" && md <= "03-14") || (md >= "03-20" && md <= "03-22");
+      const times = (normal,extra,last) =>
+        [normal, peak && extra, late && last].filter(Boolean).join(" ").split(" ").sort().join(" ");
+      return {
+        title: w("越後湯澤站西口案內所 ↔ Angel Grandia 酒店","Echigo-Yuzawa West information office ↔ Angel Grandia Hotel","越後湯沢駅西口案内所 ↔ エンゼルグランディア"),
+        note: w("酒店接駁車，先到先得。非住客請先確認乘車資格。","Hotel shuttle, first come first served. Non-guests should confirm eligibility.","ホテル送迎・先着順。ご宿泊以外の方は利用条件をご確認ください。"),
+        out: times("08:30 09:00 09:30 10:00 10:30 11:00 11:30 12:00 13:30 14:00 14:30 15:00 15:30 16:00 16:30 17:00 18:00 18:30 19:30 20:30","10:15 11:15 12:15 13:15 16:15 17:15","21:30"),
+        back: times("08:30 09:30 10:00 10:30 11:00 11:30 13:00 13:30 14:00 14:30 15:00 15:30 16:00 16:30 17:30 18:00 19:00 20:00","09:45 10:45 11:45 12:45 13:45 15:45 16:45 17:45","21:00"),
+        url: "https://www.angel-g.co.jp/access/",
+      };
+    }
+    if (id === "okuibuki") return {
+      title: w("米原站東口 ↔ 奧伊吹","Maibara East ↔ Okuibuki","米原駅東口 ↔ 奥伊吹"),
+      note: w("需網上預約。冬季參考，請確認乘車日期。","Online booking required. Winter reference, confirm dates.","ウェブ予約必須。冬季参考時刻、運行日をご確認ください。"),
+      out: "08:15 11:05", back: "14:30 17:20", url: access[id],
+    };
+    const seymour = id === "hakusan_seymour";
+    if ((seymour || id === "ichirino") && day >= "2026-12-26" && day <= "2027-03-14" &&
+        (day < "2026-12-30" || day > "2027-01-03") &&
+        (weekday === 0 || weekday === 6 || ["2027-01-11","2027-02-11","2027-02-23"].includes(day))) {
+      return {
+        title: w("北陸鐵道 · 金澤站西口 3 號 ↔ ","Hokutetsu · Kanazawa West Bay 3 ↔ ","北陸鉄道・金沢駅西口③ ↔ ") +
+          (seymour ? w("白山 Seymour","Seymour","セイモア") : w("一里野","Ichirino","一里野")),
+        note: w("請確認雪場營業及巴士運行狀況。","Check resort opening and service status.","営業・運行状況をご確認ください。"),
+        out: seymour ? "07:55" : "07:30", back: "16:30",
+        url: "https://www.sam-hakusan.com/common/pdf/bus-tour2026-2027.pdf",
+      };
+    }
+  }
+  function departuresOnly(row, outbound, returning) {
+    const label = w("只有開車時間","Departures only","発車時刻のみ");
+    const last = row.back.split(" ").at(-1);
+    return '<section class="departures-only"><strong>' + label + '</strong><p>' + row.title +
+      '</p><small>' + row.note + ' <a target="_blank" rel="noreferrer" href="' + row.url + '">' +
+      w("官方班表","Timetable","公式時刻表") + ' ↗</a></small>' +
+      (outbound ? '<p>' + w("去程","Outbound","往路") + ' · ' + row.out + '</p>' : '') +
+      (returning ? '<p>' + w("回程","Return","復路") + ' · ' + row.back + '</p><b>' +
+        w("本線尾班回程","Last return on this service","この路線の復路最終便") + ' · ' + last + '</b>' : '') +
+      '</section>';
+  }
   function timetable(date, r, p, miss = p.miss) {
+    const partial = departureTable(r.id, date);
+    if (partial && !lookup(r.id,r.id,date))
+      return departuresOnly(partial,p.direction !== "back",p.direction !== "out" || !!p.returnPlan);
     if (p.returnPlan && p.start >= p.end)
       return w(
         "請核對來回時間",
@@ -1279,9 +1364,9 @@ const tripTransport = (() => {
       }
       if (r.id === "meiho" && date >= "2026-12-19" && date <= "2027-03-31") {
         return "<small>" + w(
-          "12 月下旬至 3 月下旬參考班次：郡上八幡 08:35 → 明寶 09:30，回程 16:45 → 17:40。須提前兩日預約，請確認當日有車。",
-          "Late Dec–late Mar reference only. Gujo Hachiman 08:35 → Meiho 09:30, return 16:45 → 17:40. Book two days ahead and confirm your date.",
-          "12月下旬〜3月下旬の参考時刻。郡上八幡 08:35 → めいほう 09:30、復路 16:45 → 17:40。前々日までに要予約。運行日をご確認ください。"
+          "12 月下旬至 3 月下旬參考班次：郡上八幡 08:35 → 明寶 09:30，回程 16:45 → 17:40。須提前兩日 15:00 前預約，請確認當日有車。",
+          "Late Dec–late Mar reference only. Gujo Hachiman 08:35 → Meiho 09:30, return 16:45 → 17:40. Book by 15:00 two days ahead and confirm your date.",
+          "12月下旬〜3月下旬の参考時刻。郡上八幡 08:35 → めいほう 09:30、復路 16:45 → 17:40。前々日15:00までに要予約。運行日をご確認ください。"
         ) + ' <a target="_blank" rel="noreferrer" href="https://rental.meihoski.co.jp/bus/">' +
           w("預約","Reserve","予約") + ' ↗</a></small>';
       }
@@ -1289,10 +1374,6 @@ const tripTransport = (() => {
         ? w("特別班表：尾班車提前至 15:15，未公布到站時間。",
             "Special schedule. Last return at 15:15. Arrival time not published.",
             "特別ダイヤ。最終便は15:15発、到着時刻は未公表です。")
-        : r.id === "sapporo_moiwa"
-        ? w("真駒內站接駁車車程約 15 分鐘。平日及週末假日班次不同，請查看官方班表。",
-            "Makomanai shuttle takes about 15 min. Check weekday or weekend/holiday departures.",
-            "真駒内駅シャトルは約15分。平日と土日祝の時刻表をご確認ください。")
         : noService
         ? w("此班車當日停駛。","This service does not run on this date.","当日は運休です。")
         : r.id === "jungle_jungle"
@@ -1339,9 +1420,11 @@ const tripTransport = (() => {
       );
     let hint = "";
     const furano = date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
+    const feed = feeds[r.id];
     const fixed = outbound && (furano?.out || departurePins[r.id]);
     const donan = r.id === "nakayama_toge";
-    const returnStop = donan ? w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）") : from;
+    const returnStop = r.id === "abashiri_lake_view" ? w("網走巴士總站","Abashiri Bus Terminal","網走バスターミナル") :
+      donan ? w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）") : from;
     if ((p.near || fixed) && date >= min && date <= max) {
       const legs = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date);
       const stay = outbound ? legs.from : legs.to;
@@ -1374,14 +1457,20 @@ const tripTransport = (() => {
     }
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
-    const arrivalPin = donan ? sapporoReturn : furano?.back;
+    const arrivalPin = donan ? sapporoReturn : (furano?.back || feed?.returnPin);
     if (arrivalPin && returning) {
       const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
       if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, arrivalPin) <= 10000)
         hint += "<p>" + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id);
     }
-    const feed = feeds[r.id];
+    const resortPoles = furano || feed;
+    if (resortPoles?.dropPin) {
+      const map = (pin, label) => '<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=' +
+        pin.join(",") + '">' + label + ' ↗</a>';
+      hint += "<small>" + [outbound && map(resortPoles.dropPin,w("去程落車站","Outbound drop-off","往路降車")),
+        returning && map(resortPoles.pickupPin,w("回程上車站","Return boarding","復路乗車"))].filter(Boolean).join(" · ") + "</small>";
+    }
     if (feed?.bay && outbound)
       hint += "<small>" + from + w(" · " + feed.bay + " 號乘車處", " · Bay " + feed.bay, " · " + feed.bay + "番のりば") + "</small>";
     const sourceLabel = feed ? w("交通資訊","Access","アクセス") : w("官方班表","Timetable","公式時刻表");
@@ -1419,7 +1508,11 @@ const tripTransport = (() => {
     const est = approx ? "≈ " : "";
     const button = (act, label) =>
       '<button type="button" data-bus="' + act + '">' + label + "</button>";
-    const line = (ride,j) => rideLine(ride,j,j ? returnStop : from,to,approx);
+    const line = (ride,j) => {
+      const change = r.id === "yeti" && ride[0] === (j ? "18:08" : "15:00");
+      return rideLine(ride,j,j ? returnStop : from,to,approx) +
+        (change ? w(" · 十里木轉車"," · Change at Jurigi"," · 十里木乗換") : "");
+    };
     const allTrips = () => (
       "<details><summary>" +
       w("查看本線班次", "All scheduled trips", "時刻表") +
@@ -1521,9 +1614,16 @@ const tripTransport = (() => {
       html += button("reset", w("還原班次", "Reset times", "時刻を戻す"));
     return html + allTrips();
   }
+  function alternativeBus(day,id,p) {
+    if (id !== "ichirino" && id !== "hakusan_seymour") return "";
+    const row = departureTable(id,day);
+    if (!row || !lookup(id,id,day)) return "";
+    return "<hr>" + departuresOnly(row,p.direction !== "back",p.direction !== "out" || !!p.returnPlan);
+  }
   function card(day, r, miss) {
     const p = preferences(day, r.id),
       bus = p.mode === "transit";
+    const only = bus && departureTable(r.id,day) && !lookup(r.id,r.id,day);
     const field = (name, label) =>
       "<label>" +
       label +
@@ -1535,9 +1635,9 @@ const tripTransport = (() => {
     return `<div class="trip-transport" data-id="${r.id}" data-day-trip="${day}">
  <strong>${getResortTitle(r)}</strong>
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
- ${bus ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", furanoStops[r.id] ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
+ ${bus && !only ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", (furanoStops[r.id] || feeds[r.id]?.poles || ["akan_utara","akan_royal_valley"].includes(r.id)) ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
- ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + stopMap(r.id) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
+ ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
   }
   function bind(box, day, visits) {
     box.querySelectorAll(".trip-transport").forEach((node) => {

@@ -19,10 +19,10 @@ def read(z, name):
             yield from csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8-sig"))
 
 
-def service_dates(z):
+def service_dates(z, through=date(2027, 3, 31)):
     info = next(read(z, "feed_info"))
     start = max(date(2026, 12, 1), date.fromisoformat(info["feed_start_date"]))
-    end = min(date(2027, 3, 31), date.fromisoformat(info["feed_end_date"]))
+    end = min(through, date.fromisoformat(info["feed_end_date"]))
     dates = defaultdict(set)
     for row in read(z, "calendar"):
         day = max(start, date.fromisoformat(row["start_date"]))
@@ -41,22 +41,25 @@ def service_dates(z):
     return dates
 
 
-def compile_feed(z, pairs):
-    dates = service_dates(z)
+def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027, 3, 31)):
+    dates = service_dates(z, through)
     stops = {r["stop_id"]: r for r in read(z, "stops")}
-    trips = {r["trip_id"]: r["service_id"] for r in read(z, "trips")}
+    routes = {r["route_id"] for r in read(z,"routes") if r.get("agency_id") == agency_id}
+    trips = {r["trip_id"]: r["service_id"] for r in read(z, "trips")
+             if not agency_id or r["route_id"] in routes}
     targets = {s["ja"] for pair in pairs.values() for s in pair}
     selected = defaultdict(list)
     if any(read(z, "frequencies")):
         raise ValueError("Frequency-based departures need separate review")
     for row in read(z, "stop_times"):
-        if stops[row["stop_id"]]["stop_name"] in targets:
+        if row["trip_id"] in trips and stops[row["stop_id"]]["stop_name"] in targets:
             selected[row["trip_id"]].append(row)
     for sequence in selected.values():
         sequence.sort(key=lambda r: int(r["stop_sequence"]))
     for rid, (origin, dest) in pairs.items():
         days = defaultdict(lambda: [set(), set()])
         boarding = set()
+        poles = [set(), set()]
         names = [origin["ja"], dest["ja"]]
         for tid, sequence in selected.items():
             calls = [r for r in sequence if stops[r["stop_id"]]["stop_name"] in names]
@@ -71,6 +74,7 @@ def compile_feed(z, pairs):
                     raise ValueError((rid, tid, dep, arr))
                 for day in dates[trips[tid]]:
                     days[day][leg].add((dep[:5], arr[:5]))
+                    poles[leg].add((a["stop_id"], b["stop_id"]))
                     if not leg:
                         boarding.add(a["stop_id"])
         variants = []
@@ -91,6 +95,16 @@ def compile_feed(z, pairs):
             if bay.isdecimal() and stop.get("location_type", "") in ("", "0"):
                 row.update(bay=bay, stopId=stop["stop_id"],
                            pin=[float(stop["stop_lat"]), float(stop["stop_lon"])])
+        if directional:
+            # Do not route users to a guessed pole when trips use different bays.
+            (out,), (back,) = poles
+            def point(key):
+                stop = stops[key]
+                if stop.get("location_type", "") not in ("", "0"):
+                    raise ValueError(key)
+                return [float(stop["stop_lat"]), float(stop["stop_lon"])]
+            row.update(poles=out + back, pin=point(out[0]), returnPin=point(back[1]),
+                       dropPin=point(out[1]), pickupPin=point(back[0]))
         yield rid, row
 
 
@@ -99,12 +113,14 @@ def build(folder):
     rows = {}
     for key, source in sources.items():
         with zipfile.ZipFile(folder / (key + ".zip")) as z:
-            agency, = read(z, "agency")
+            agency_id = source.get("agency_id")
+            agency, = [a for a in read(z, "agency") if not agency_id or a["agency_id"] == agency_id]
             operator = agency["agency_name"]
             home = agency["agency_url"].replace("http://", "https://", 1)
             if not home.startswith("https://") or any(c in home + operator for c in '<>"'):
                 raise ValueError(key)
-            for rid, row in compile_feed(z, source["routes"]):
+            through = date.fromisoformat(source.get("through", "2027-03-31"))
+            for rid, row in compile_feed(z, source["routes"], agency_id, source.get("directional"), through):
                 if rid in rows:
                     raise ValueError(rid)
                 rows[rid] = dict(row, operator=operator, home=home, source=source["source"])

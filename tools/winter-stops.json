@@ -361,5 +361,62 @@
         }
       ]
     }
+  },
+  "1011": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/fef98fef-6fe2-472f-bde3-9d4f0a509a4a/download/joutetsu.zip",
+    "routes": {
+      "sapporo_moiwa": [
+        {
+          "ja": "真駒内駅",
+          "en": "Makomanai Station",
+          "zh": "真駒內站"
+        },
+        {
+          "ja": "道路管理事務所",
+          "en": "Doro Kanri Jimusho",
+          "zh": "道路管理事務所"
+        }
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
+  },
+  "1056": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/bd408ce3-8910-48bc-bf4c-1135cac7070a/download/kutchancho_com.zip",
+    "routes": {
+      "kutchan_asahigaoka": [
+        {
+          "ja": "ＪＲ倶知安駅",
+          "en": "JR Kutchan Station",
+          "zh": "JR 俱知安站"
+        },
+        {
+          "ja": "雪ん子館",
+          "en": "Yukinkokan",
+          "zh": "雪之子館"
+        }
+      ]
+    },
+    "agency_id": "4000020014001",
+    "directional": true,
+    "through": "2027-04-11"
+  },
+  "1000": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/c84abf64-f7ba-4d22-8cc1-acac7adbdc6f/download/abashiri_bus.zip",
+    "routes": {
+      "abashiri_lake_view": [
+        {
+          "ja": "網走バスターミナル",
+          "en": "Abashiri Bus Terminal",
+          "zh": "網走巴士總站"
+        },
+        {
+          "ja": "網走観光ホテル前",
+          "en": "Abashiri Kanko Hotel",
+          "zh": "網走觀光酒店前"
+        }
+      ]
+    },
+    "directional": true
   }
 }

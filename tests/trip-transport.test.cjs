@@ -420,9 +420,9 @@ test("Hokkaido reference services use exact terminal pairs and last departures",
   assert.deepEqual(lookup("furano","",date)[4][1].map(r=>r[1]),
     ["08:30","10:00","11:05","12:30","14:20","15:20","17:55"]);
 });
-test("Fu’s special dates and unverified Sapporo shuttle arrivals never generate automatic reminders",()=>{
+test("Fu’s special dates and out-of-calendar Sapporo trips never generate automatic reminders",()=>{
   const alerts=require("../data/bus-reminders.js"), transport=require("../data/trip-transport.js");
-  for(const [id,d] of [["sapporo_moiwa",date], ...["2026-12-31","2027-01-01","2027-01-15"].map(d=>["fus_snow",d])]){
+  for(const [id,d] of [["sapporo_moiwa","2026-11-30"], ...["2026-12-31","2027-01-01","2027-01-15"].map(d=>["fus_snow",d])]){
     assert.equal(lookup(id,"",d),undefined);
     const values=alerts.departures(d,id,{direction:"both",start:"10:00",end:"16:00"},transport);
     assert.equal(values.manual,true);
@@ -758,4 +758,60 @@ test("STOP GEO 05 keeps boarding, alighting and reference stops separate", t => 
   assert.ok(card("minamifurano").includes("destination=43.346643,142.390721"));
   assert.ok(card("up_kannabe").includes("query=35.46940103,134.77648874"));
   assert.equal(transport.lookup("up_kannabe","",date),undefined);
+});
+
+test("Batch 11 calendar exceptions, loop departures and seasonal cutoffs", () => {
+  const runs = (id,d=date)=>lookup(id,"",d)?.[4];
+  assert.deepEqual(runs("kutchan_asahigaoka")[0][0],["10:12","10:18"]);
+  assert.deepEqual(runs("abashiri_lake_view","2027-01-04")[1].at(-1),["19:54","20:10"]);
+  assert.equal(runs("abashiri_lake_view","2027-01-05"),undefined);
+  assert.equal(runs("ontake"),undefined);
+  assert.equal(runs("sapporo_moiwa")[1].at(-1)[0],"20:50");
+  assert.equal(runs("sapporo_moiwa","2027-01-18")[1].at(-1)[0],"21:03");
+  assert.deepEqual(runs("akan_utara")[0].map(x=>x[0]),["10:10","14:50","17:15"]);
+  assert.deepEqual(runs("akan_royal_valley")[1].at(-1),["17:05","18:15"]);
+  assert.equal(runs("yeti","2027-04-01"),undefined);
+  for(const day of ["2026-12-30","2027-01-01","2027-01-11",date])
+    assert.deepEqual(runs("namari_onsen",day)[1].at(-1),["16:31","17:04"]);
+  assert.deepEqual(runs("namari_onsen","2026-12-29")[1].at(-1),["18:46","19:18"]);
+  for(const day of ["2026-12-25","2027-01-04",date])
+    assert.deepEqual(runs("rokko",day)[1].at(-1),["20:48","20:56"]);
+  for(const day of ["2026-12-31","2027-01-01","2027-01-18"]) {
+    assert.deepEqual(runs("rokko",day)[1].at(-1),["17:38","17:48"]);
+    assert.equal(runs("rokko",day)[1][0][0],"09:58");
+  }
+});
+
+test("departures-only cards never assume arrivals, issue automatic reminders or replace full services", t=>{
+  const transport=require("../data/trip-transport.js"), reminders=require("../data/bus-reminders.js");
+  global.personal={transport:{},stays:[]};
+  global.getResortTitle=r=>r.id;
+  global.lodging={routes:()=>"",directions};
+  global.busReminders={panel:()=>""};
+  t.after(()=>{
+    delete global.personal;
+    delete global.getResortTitle;
+    delete global.lodging;
+    delete global.busReminders;
+  });
+  function render(id,d=date){
+    global.personal.transport[d+"/"+id]={mode:"transit"};
+    return transport.card(d,{id});
+  }
+  for (const [id, time] of [["okuibuki","17:20"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
+    const html=render(id);
+    assert.match(html,/只有開車時間/);
+    assert.ok(html.includes(time));
+    assert.doesNotMatch(html,/data-field="start"|data-bus="go"/);
+    const plan=reminders.departures(date,id,{direction:"both",start:"09:00",end:"16:00"},transport);
+    assert.equal(plan.manual,true);
+    assert.equal(plan.last,undefined);
+  }
+  assert.match(render("nakazato_snow_wood","2027-01-16"),/21:00/);
+  assert.doesNotMatch(render("nakazato_snow_wood","2027-01-12"),/17:45/);
+  assert.match(render("hakusan_seymour"),/07:55/);
+  assert.match(render("ichirino"),/16:30/);
+  assert.match(render("ichirino"),/09:35/);
+  assert.doesNotMatch(render("ichirino","2027-01-02"),/只有開車時間/);
+  assert.doesNotMatch(render("yuzawa_park","2027-06-01"),/只有開車時間/);
 });
