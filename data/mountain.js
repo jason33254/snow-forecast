@@ -257,6 +257,13 @@
         stroke(highlight,"#ffce54",3);
       }
     }
+    if(view.lifts)goryuLifts.paint(view,ctx,(u,v,z)=>{
+      const q=(u-.5)*s+(v-.5)*c;
+      const x=Math.round(ox+((u-.5)*c-(v-.5)*s)*unit);
+      const y=Math.round(oy+(q*st-(z-mid)*scale*ct)*unit);
+      if(x<0||x>=W||y<0||y>=H||depth[y*W+x]>q+3/unit)return null;
+      return [x/dpr,y/dpr];
+    },dpr);
     const rect=canvas.getBoundingClientRect();
     view.labels.forEach((label,k)=>{
       const target=anchors[k];
@@ -391,6 +398,7 @@
   }
   class Mountain extends HTMLElement {
     disconnectedCallback(){
+      this.detachLifts?.();
       this.flatLayer?.show(false);
       clearInterval(this.timer);
       cancelAnimationFrame(this.pending);
@@ -459,6 +467,10 @@
           <div class="mt-scale">${[2,1,0].map(k=>`<div class="mt-level" style="--band:${["#75ead6","#89d5ff","#e5efff"][k]}">
             <b>${e.levels[k]}<i></i></b> <small>${fmtElev(levels[k])}</small><strong></strong><span></span><span></span><em></em>
           </div>`).join("")}</div>
+          ${id==="hakuba_goryu"?`<div class="mt-lift-tools">
+            <button class="mt-cables" type="button"></button>
+            <a href="${goryuLifts.source}" target="_blank" rel="noopener noreferrer" aria-label="${wording("官方公告","Official reports","公式情報")}">↗</a>
+          </div><button class="mt-cable-info" type="button" hidden></button>`:""}
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
         <div class="mt-wind-note"></div>
@@ -723,8 +735,18 @@
       };
       canvas.onpointerup=canvas.onpointercancel=ev=>{
         pointers.delete(ev.pointerId);
-        if(moved<6&&ev.type==="pointerup"&&view.showLines) {
+        if(moved<6&&ev.type==="pointerup"&&(view.showLines||view.lifts?.enabled)) {
           const box=canvas.getBoundingClientRect();
+          let closest=null, distance=10;
+          for(const [x,y,line] of view.liftHits||[]){
+            const d=Math.hypot(ev.clientX-box.left-x,ev.clientY-box.top-y);
+            if(d<distance){closest=line;distance=d;}
+          }
+          for(const [x,y,line] of view.liftMarkers||[]){
+            if(Math.hypot(ev.clientX-box.left-x,ev.clientY-box.top-y)<=10){closest=line;break;}
+          }
+          view.lifts?.select(closest);
+          if(closest||!view.showLines){draw();return;}
           let best=13,hit=-1;
           for(const [x,y,id] of view.hits){
             const d=Math.hypot(ev.clientX-box.left-x,ev.clientY-box.top-y);
@@ -777,6 +799,11 @@
             forecastAt,snowScale,trailColor:d=>trailColors[trailClass(d)]});
         }
         view.flat=flat;
+        if(view.lifts){
+          $(".mt-lift-tools").hidden=flat;
+          view.lifts.select(null);
+          if(!flat)view.lifts.refresh();
+        }
         if(flat && !this.flatLayer){view.projection=null;view.wind.schedule();}
         this.classList.toggle("mt-no-projection",flat && !this.flatLayer);
         this.flatLayer?.show(flat);
@@ -815,6 +842,7 @@
         $(".mt-play").textContent=t(this.timer?"animPause":"animPlay");
         $(".mt-expand").textContent=this.classList.contains("mt-full")?wording("退出","Exit","戻る"):wording("全螢幕","Full","全画面");
         populateTrails();
+        view.lifts?.update();
         refreshHint();
         legend();
         following=true;
@@ -824,6 +852,21 @@
       if(this.hasAttribute("data-matrix-link")){
         viewport.after($(".mt-description"));
         $(".mt-description").setAttribute("aria-live","polite");
+      }
+      if(id==="hakuba_goryu"){
+        const cables=goryuLifts.routes.map(route=>{
+          const xyz=[],coords=route[2];
+          for(let i=2;i<coords.length;i+=2){
+            const x=coords[i-2],y=coords[i-1],dx=coords[i]-x,dy=coords[i+1]-y;
+            const steps=Math.ceil(Math.hypot(dx,dy)/20);
+            for(let j=0;j<=steps;j++){
+              const u=(x+dx*j/steps)/10000,v=(y+dy*j/steps)/10000;
+              xyz.push([u,v,sample(mesh.heights,u,v)]);
+            }
+          }
+          return {route,xyz};
+        });
+        this.detachLifts=goryuLifts.attach(this,view,cables,draw);
       }
       this.observer=new ResizeObserver(()=>draw());
       this.observer.observe(viewport);

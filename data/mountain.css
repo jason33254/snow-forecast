@@ -322,3 +322,8 @@ snow-mountain.mt-full {
 .mt-line .forecast-days button {flex:1 0 37px}
 .mt-line .forecast-days button[aria-pressed=true] {color:var(--ice);background:color-mix(in srgb,var(--ice) 12%,transparent)}
 .mt-line .forecast-days i {background:var(--ice)}
+.mt-lift-tools {position:absolute;right:8px;top:50px;display:flex;gap:4px;align-items:center}
+.mt-lift-tools a,.mt-view .mt-lift-tools button,.mt-view .mt-cable-info {background:#081d31ed;color:#fff;border:1px solid #7c9db6;border-radius:10px;font-size:12px}
+.mt-lift-tools a {padding:7px 10px;text-decoration:none}
+.mt-view .mt-lift-tools button[aria-pressed=true] {border-color:#54d8fc;color:#94edff}
+.mt-view .mt-cable-info {position:absolute;bottom:8px;right:40px;max-width:62%;padding:7px 10px}

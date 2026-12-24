@@ -2,7 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const vm=require("node:vm");
 const code=require("node:fs").readFileSync("data/goryu-lifts.js","utf8");
-const {fresh,status}=vm.runInNewContext(code+"\ngoryuLifts",{
+const {fresh,status,routes,reading}=vm.runInNewContext(code+"\ngoryuLifts",{
   HTMLElement:class {},customElements:{define(){}},wording:(zh,en)=>en,
   japanDate:(_,n)=>new Date(n+9*3600000).toISOString().slice(0,10)
 });
@@ -19,4 +19,29 @@ test("preparing does not imply a closure and unfamiliar official labels survive"
   assert.equal(status("運行中"),"Running");
   assert.equal(status("運休中"),"Suspended");
   assert.equal(status("下山のみ"),"下山のみ");
+});
+test("12 distinct OSM ways are inside the Goryu terrain",()=>{
+  assert.equal(new Set(routes.map(r=>r[1])).size,12);
+  for(const [,,coords] of routes){
+    assert.ok(coords.length>=4 && coords.length%2===0);
+    assert.ok(coords.every(v=>v>=0 && v<=10000));
+  }
+});
+test("lift colours respect JST service variants, combined Alps reports and staleness",()=>{
+  const snapshot=hour=>{
+    const checked="2026-12-24T"+hour+":10:00+09:00";
+    return {checked,areas:[{updated:checked,rows:[
+      ["とおみスカイフォーリフト","運行中",""],
+      ["とおみスカイフォーリフト（ナイター営業時）","運休中",""],
+      ["アルプス第2・第4ペアリフト","運行中","アルプス第2営業"],
+      ["五竜テレキャビン","準備中","強風のため一時運休"]
+    ]}]};
+  };
+  const day=snapshot(12),night=snapshot(19),now=Date.parse(day.checked);
+  assert.equal(reading(day,routes[4],now).kind,"running");
+  assert.equal(reading(night,routes[4],Date.parse(night.checked)).kind,"stopped");
+  assert.equal(reading(day,routes[6],now).kind,"running");
+  assert.equal(reading(day,routes[7],now).kind,"unknown");
+  assert.equal(reading(day,routes[1],now).kind,"restricted");
+  assert.equal(reading(day,routes[4],now+45*60000).kind,"unknown");
 });

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="data/mountain.css?v=8" />
+  <link rel="stylesheet" href="data/mountain.css?v=9" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
@@ -3068,14 +3068,6 @@
     .lift-bands > div { display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:2px 0; }
     .lift-bands b { margin-left:auto; white-space:nowrap; }
     .lift-bands small { display:block; margin-top:4px; }
-    goryu-lifts { display:block; grid-column:1/-1; padding:12px; margin:8px 0; border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
-    goryu-lifts div { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:5px 0; }
-    goryu-lifts small { display:block; grid-column:1/-1; color:var(--text-muted); }
-    goryu-lifts a, goryu-lifts summary { cursor:pointer; color:var(--accent); padding:6px 0; display:inline-block; }
-    goryu-lifts summary { display:list-item; }
-    goryu-lifts section { border-top:1px solid var(--border); padding:8px 0; }
-    goryu-lifts [data-service=stopped] { color:var(--danger); }
-    goryu-lifts [data-service=running] { color:var(--success); }
     .wind-outlook { border:1px solid var(--border); border-radius:12px; padding:0 12px; }
     .wind-outlook summary, .trip-wind summary, .compare-wind summary { cursor:pointer; font-size:13px; font-weight:650; padding:9px 0; }
     .wind-outlook > div { display:flex; justify-content:space-between; align-items:center; gap:5px; padding:6px 0; border-top:1px solid var(--border); font-size:13px; }
@@ -3794,14 +3786,14 @@
   <dialog id="stay-editor" aria-labelledby="stay-title"></dialog>
   <script src="data/weather.js"></script>
   <script src="data/pressure-wind.js?v=2"></script>
-  <script src="data/goryu-lifts.js"></script>
+  <script src="data/goryu-lifts.js?v=2"></script>
   <script src="data/lift-wind-snapshot.js"></script>
   <script src="data/ski-forecast.js?v=7"></script>
   <script src="data/elevation.js?v=7"></script>
   <script src="data/trail-forecast.js?v=2"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/timeline.js?v=1"></script>
-  <script src="data/mountain.js?v=11"></script>
+  <script src="data/mountain.js?v=12"></script>
   <script src="data/dashboard-mountain.js?v=10"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
@@ -10277,7 +10269,7 @@
             </div>
           </div>
 
-          ${r.id==="hakuba_goryu"? "<goryu-lifts></goryu-lifts>" : ""}
+          ${r.id==="hakuba_goryu"? "<button class='icon-btn' data-visit='hakuba_goryu' data-lift-map>🚡 3D</button>" : ""}
           ${liftOutlook(r, modelDates)}
           <details class="model-compare-card">
             <summary>
@@ -12531,7 +12523,14 @@
             })) renderPlans();
           };
           line.append(controls,tripForecast(r,date));
-          if(r.id==="hakuba_goryu" && date===japanDate()) line.append(document.createElement("goryu-lifts"));
+          if(r.id==="hakuba_goryu" && date===japanDate()){
+            const lifts=document.createElement("button");
+            lifts.dataset.visit=r.id;
+            lifts.dataset.liftMap="";
+            lifts.className="icon-btn";
+            lifts.textContent="🚡 3D";
+            line.append(lifts);
+          }
           if (state.allDates.indexOf(date) >= state.pastDays) {
             line.append(tripWindAdvice(r,date));
           }
@@ -13195,6 +13194,10 @@
           followMountainTime(stamp && mapHours?.times.includes(stamp) ? stamp : day);
         }
         selectResort(visit, !button.hasAttribute("data-show-prefecture"));
+        if(button.hasAttribute("data-lift-map")){
+          document.querySelector('[data-resort-map="3d"]').click();
+          document.querySelector('#mountain-view .mt-cables[aria-pressed="false"]')?.click();
+        }
         if (button.hasAttribute("data-show-prefecture")) {
           document.getElementById("weather-map-section").scrollIntoView({block:"start",behavior:"smooth"});
         }
