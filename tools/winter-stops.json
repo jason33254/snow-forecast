@@ -459,5 +459,38 @@
       ]
     },
     "directional": true
+  },
+  "1006": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/0dd30c37-4d45-4a23-8f86-12b74f6e65e1/download/engan_bus.zip",
+    "routes": {
+      "toyotomi_onsen": [
+        "豊富駅",
+        "豊富温泉スキー場前"
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
+  },
+  "1021": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/d93cb12c-390f-4215-891d-c250db8f26d0/download/syari_bus.zip",
+    "routes": {
+      "shari_unabetsu": [
+        "斜里バスターミナル",
+        "峰浜東"
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
+  },
+  "1032": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/226fe0ae-79af-4971-b15f-332770cdc9c1/download/hokumon_bus.zip",
+    "routes": {
+      "mombetsu_oyama": [
+        "紋別バスターミナル",
+        "曽我クリニック前"
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
   }
 }

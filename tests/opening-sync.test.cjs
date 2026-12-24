@@ -7,19 +7,20 @@ test("visible tab refreshes, retains valid reports on failure and expires on res
   let now=Date.UTC(2027,0,1), calls=0, interval, fail=false;
   const state={openOnly:true,allResorts:[{id:"a"},{id:"b"}]};
   const document={hidden:false};
-  const ctx={state,document,Date:class extends Date{static now(){return now}},
+  let updates=0;
+  const ctx={state,document,planner:{open:false},busReminders:{refresh(){updates++}},Date:class extends Date{static now(){return now}},
     setInterval(fn,ms){assert.equal(ms,900000);interval=fn},clearInterval(){},
     setTimeout(){},clearTimeout(){},AbortController,console:{warn(){}},
     renderAll(){},renderOpeningFilter(){},setOpeningFilter(x){assert.equal(x,true)},
-    fetch:async()=>{calls++;return {ok:!fail,json:async()=>({as_of:new Date(now).toISOString(),resort_ids:[calls===1?"a":"b"]})}}};
+    fetch:async()=>{calls++;return {ok:!fail,json:async()=>({as_of:new Date(now).toISOString(),resort_ids:calls===1?["a"]:["b","iwappara"]})}}};
   vm.runInNewContext(html.slice(html.indexOf("    const openingPollMs"),html.indexOf("    function renderControls()",html.indexOf("    const openingPollMs"))),ctx);
   const tick=async()=>{interval();await new Promise(setImmediate)};
   await ctx.loadOpeningStatus();
   assert.equal(state.openResorts[0].id,"a");
   now+=900000;document.hidden=true;await tick();assert.equal(calls,1);
   document.hidden=false;await tick();assert.equal(state.openResorts[0].id,"b");
-  await tick();assert.equal(calls,2);
+  await tick();assert.equal(calls,2);assert.equal(updates,1);
   fail=true;now+=900000;await tick();assert.equal(state.openResorts.length,1);
-  now+=86400000;await tick();assert.equal(state.openResorts.length,0);assert.ok(state.openingExpired);
-  fail=false;await tick();assert.equal(state.openingExpired,false);
+  now+=86400000;await tick();assert.equal(state.openResorts.length,0);assert.ok(state.openingExpired);assert.equal(updates,2);
+  fail=false;await tick();assert.equal(state.openingExpired,false);assert.equal(updates,3);
 });

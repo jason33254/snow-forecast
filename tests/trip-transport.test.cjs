@@ -800,7 +800,7 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
     global.personal.transport[d+"/"+id]={mode:"transit"};
     return transport.card(d,{id});
   }
-  for (const [id, time] of [["biwako","17:35"],["kusatsu","16:45"],["kawaba","17:00"],["okuibuki","17:20"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
+  for (const [id, time] of [["biwako","17:35"],["kusatsu","16:45"],["kawaba","17:00"],["fujiten","16:45"],["saku_parada","17:00"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
     const html=render(id);
     assert.match(html,/只有開車時間/);
     assert.ok(html.includes(time));
@@ -809,6 +809,12 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
     assert.equal(plan.manual,true);
     assert.equal(plan.last,undefined);
   }
+  assert.match(render("hakuba_sanosaka"),/36.630045,137.844596.*36.63009,137.844388/);
+  assert.match(render("hakuba_tsugaike"),/36.7490731,137.8715938.*36.748725,137.871806/);
+  assert.match(render("listel"),/17:15[\s\S]*16:30/);
+  assert.doesNotMatch(render("listel","2027-01-18"),/17:15/);
+  assert.match(render("iwappara"),/開放日/);
+  assert.doesNotMatch(render("saku_parada","2027-01-18"),/10:10/);
   assert.match(render("kawaba"),/田園廣場 P4/);
   assert.doesNotMatch(render("kawaba","2027-01-18"),/16:30/);
   assert.match(render("biwako","2026-12-29"),/07:39/);
@@ -817,7 +823,7 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
   assert.doesNotMatch(render("kusatsu","2027-04-05"),/只有開車時間/);
   assert.match(render("oirase_onsen"),/08:55.*14:53/);
   assert.doesNotMatch(render("oirase_onsen","2027-01-01"),/08:55/);
-  for (const id of ["seki_onsen","kyukamura_myoko","orofure"]) {
+  for (const id of ["orofure"]) {
     assert.match(render(id),/未確認接駁/);
     assert.equal(lookup(id,"",date),undefined);
   }
@@ -847,13 +853,13 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 preserves distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 and 08 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,59);
+  assert.equal(stops.length,119);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
-    assert.match(labels[ja].en,/^[a-z0-9 -]+$/i);
+    assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
     if(pin) assert.ok(pin[0]>30 && pin[0]<46 && pin[1]>130 && pin[1]<146);
   }
   const nagano=feeds["Nagaden Bus"].stops;
@@ -861,4 +867,38 @@ test("STOP GEO 07 preserves distinct platform IDs and localized stop labels",()=
   const g=require("../data/winter-gtfs.js");
   assert.deepEqual(g.oirase_onsen.poles,["6013_01","6196_01","6196_02","6013_01"]);
   assert.equal(g.sapporo_moiwa.bay,"6");
+});
+
+test("Batch 13 calendars, corrected poles and direct routes",()=>{
+  const run=(id,d=date)=>lookup(id,"",d)?.[4];
+  assert.deepEqual(run("toyotomi_onsen")[1].at(-1),["17:13","17:29"]);
+  assert.deepEqual(run("shari_unabetsu")[0][0],["09:30","09:48"]);
+  assert.deepEqual(run("shari_unabetsu")[1].at(-1),["17:50","18:10"]);
+  assert.equal(run("kitami_wakamatsu","2027-01-01"),undefined);
+  assert.equal(run("ani","2027-03-29"),undefined);
+  assert.equal(run("listel","2027-02-11"),undefined);
+  assert.deepEqual(run("listel")[1][0],["17:15","18:20"]);
+  assert.deepEqual(run("okuibuki")[1].at(-1),["17:20","18:15"]);
+  assert.equal(run("okunakayama")[1].at(-1)[0],"15:38");
+  assert.equal(run("okunakayama","2027-01-18")[1].at(-1)[0],"14:13");
+  assert.equal(run("daisen","2027-01-18")[1][0][0],"07:10");
+  assert.equal(run("daisen")[1][0][0],"08:40");
+  for (const id of ["seki_onsen","kyukamura_myoko"]) {
+    assert.equal(run(id,"2026-12-30")[0][0][0],"06:15");
+    for (const d of ["2026-12-31","2027-01-11",date]) assert.equal(run(id,d)[0][0][0],"07:46");
+  }
+});
+
+test("Iwappara only offers service after opening, with special dates",t=>{
+  t.mock.method(Date,"now",()=>Date.parse("2027-01-01T09:00:00+09:00"));
+  global.state={openingTime:Date.now(),openIds:new Set()};
+  t.after(()=>{delete global.state});
+  const run=d=>lookup("iwappara","",d)?.[4];
+  assert.equal(run(date),undefined);
+  state.openIds.add("iwappara");
+  assert.equal(run("2026-12-31"),undefined);
+  assert.deepEqual(run("2027-01-18")[0][0],["07:45","07:51"]);
+  for (const d of [date,"2027-02-12","2027-02-22"]) assert.deepEqual(run(d)[1].at(-1),["18:24","18:35"]);
+  state.openingTime-=86400000;
+  assert.equal(run(date),undefined);
 });

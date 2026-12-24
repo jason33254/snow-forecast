@@ -3792,9 +3792,9 @@
   <script src="data/place-scan.js"></script>
   <script src="data/stay-location.js?v=6"></script>
   <script src="data/bus-reminders.js?v=2"></script>
-  <script src="data/transport-imports.js?v=12"></script>
-  <script src="data/winter-gtfs.js?v=7"></script>
-  <script src="data/trip-transport.js?v=9"></script>
+  <script src="data/transport-imports.js?v=13"></script>
+  <script src="data/winter-gtfs.js?v=8"></script>
+  <script src="data/trip-transport.js?v=10"></script>
   <script src="data/lodging.js?v=4"></script>
   <script src="data/daily-picks.js"></script>
   <script src="data/journey-planner.js?v=3"></script>
@@ -10494,9 +10494,15 @@
       state.openingTime = null;
       state.openingSources = {};
       state.statuses = {};
+      const hadShuttle = state.openIds.has("iwappara");
       state.openIds.clear();
       state.openResorts = [];
       setOpeningFilter(state.openOnly);
+      if (hadShuttle) syncIwappara();
+    }
+    function syncIwappara(){
+      busReminders.refresh();
+      if (planner.open && planner.querySelector('[data-id="iwappara"].trip-transport')) renderPlans();
     }
     function pollOpeningStatus(){
       expireOpeningStatus();
@@ -10528,6 +10534,7 @@
       clearInterval(openingPoll);
       openingPoll = setInterval(pollOpeningStatus, openingPollMs);
       const previous = state.openingTime;
+      const hadShuttle = state.openIds?.has("iwappara") ?? false;
       if (!previous) {
         if (state.openOnly) renderAll(false);
         else renderOpeningFilter();
@@ -10538,6 +10545,7 @@
         const response = await fetch("data/open_resorts.json", { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error(response.statusText);
         applyOpeningSnapshot(await response.json());
+        if (hadShuttle !== state.openIds.has("iwappara")) syncIwappara();
       } catch (error) {
         console.warn("Resort status unavailable", error);
       } finally {
