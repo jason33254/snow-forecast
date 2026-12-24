@@ -1,9 +1,9 @@
 {
-  "as_of": "2026-12-24T10:05:18+09:00",
+  "as_of": "2026-12-24T18:05:18+09:00",
   "resort_ids": [
+    "adatara",
     "akita_hachimantai",
     "appi",
-    "asahidake",
     "asarigawa",
     "chateraise_koumi",
     "dynaland",
@@ -16,6 +16,7 @@
     "hakuba47",
     "hakuba_goryu",
     "hakuba_happo",
+    "hakuba_sanosaka",
     "hakuba_tsugaike",
     "hunter_mt",
     "jiigatake",
@@ -29,6 +30,7 @@
     "kotobiki",
     "kuju_forest",
     "kurodake",
+    "kurohime",
     "kurumayama",
     "kusatsu",
     "manza_onsen",
@@ -44,6 +46,7 @@
     "niseko_annupuri",
     "niseko_hanazono",
     "niseko_village",
+    "norikura_mt",
     "northern_arc",
     "okuibuki",
     "okutadami",
@@ -71,6 +74,7 @@
     "shiratori_kogen",
     "skijam",
     "snow_cruise_onze",
+    "spring_valley_izumi",
     "sugadaira",
     "sun_meadows",
     "tambara",
@@ -129,6 +133,7 @@
     "dynaland": "partial",
     "naeba": "partial",
     "furano": "partial",
+    "spring_valley_izumi": "partial",
     "niseko": "partial",
     "megahira": "partial",
     "ontake": "partial",
@@ -139,7 +144,9 @@
     "wing_hills": "partial",
     "yachiho": "partial",
     "kuju_forest": "partial",
+    "kurohime": "partial",
     "dynasty": "partial",
+    "norikura_mt": "partial",
     "kusatsu": "partial",
     "pilatus_tateshina": "partial",
     "shirakaba_2in1": "partial",
@@ -166,7 +173,9 @@
     "shiga_central": "partial",
     "rokko": "partial",
     "hakodate_nanae": "partial",
+    "hakuba_sanosaka": "partial",
     "nayoro_piyashiri": "partial",
+    "adatara": "partial",
     "jiigatake": "partial",
     "santa_present_park": "partial",
     "northern_arc": "partial",
@@ -203,7 +212,6 @@
     "akakura": "closed",
     "tateyama": "closed",
     "hodaigi": "closed",
-    "spring_valley_izumi": "closed",
     "ogna_hotaka": "closed",
     "biwako": "closed",
     "charmant_hiuchi": "closed",
@@ -217,12 +225,10 @@
     "hakuba_cortina": "closed",
     "heavens_sonohara": "closed",
     "fujimi_panorama": "closed",
-    "kurohime": "closed",
-    "norikura_mt": "closed",
     "sky_valley": "closed",
     "yogo_yap": "closed",
     "hyonosen_kokusai": "closed",
-    "minakami_kogen": "suspended",
+    "minakami_kogen": "closed",
     "nikko_yumoto": "closed",
     "iox_arosa": "closed",
     "takahata": "closed",
@@ -293,7 +299,6 @@
     "iwate_kogen": "closed",
     "imajo365": "closed",
     "namari_onsen": "closed",
-    "hakuba_sanosaka": "closed",
     "kutsuki": "closed",
     "ookuradake": "closed",
     "unazuki": "closed",
@@ -307,7 +312,6 @@
     "minenohara": "closed",
     "abira_anpeizan": "closed",
     "imakane_pirika": "closed",
-    "adatara": "closed",
     "oirase_onsen": "closed",
     "hida_takayama": "closed",
     "bibai": "closed",
@@ -366,7 +370,6 @@
     "yamaboku": "closed",
     "hakuba_norikura": "suspended",
     "niseko_village": "partial",
-    "asahidake": "partial",
     "sanlaiva": "partial",
     "miyagi_zao_shichikashuku": "closed"
   },
@@ -494,6 +497,9 @@
     "furano": [
       "/season/ski/1/1/11701/index.html"
     ],
+    "spring_valley_izumi": [
+      "/season/ski/2/7/10134/index.html"
+    ],
     "niseko": [
       "/season/ski/1/2/11708/index.html"
     ],
@@ -524,8 +530,14 @@
     "kuju_forest": [
       "/season/ski/9/47/19302/index.html"
     ],
+    "kurohime": [
+      "/season/ski/3/23/15101/index.html"
+    ],
     "dynasty": [
       "/season/ski/1/2/10162/index.html"
+    ],
+    "norikura_mt": [
+      "/season/ski/3/23/15142/index.html"
     ],
     "kusatsu": [
       "/season/ski/3/13/14102/index.html"
@@ -605,8 +617,14 @@
     "hakodate_nanae": [
       "/season/ski/1/4/11804/index.html"
     ],
+    "hakuba_sanosaka": [
+      "/season/ski/3/23/15136/index.html"
+    ],
     "nayoro_piyashiri": [
       "/season/ski/1/1/11407/index.html"
+    ],
+    "adatara": [
+      "/season/ski/2/10/12501/index.html"
     ],
     "jiigatake": [
       "/season/ski/3/23/15141/index.html"
@@ -718,9 +736,6 @@
     "hodaigi": [
       "/season/ski/3/13/14130/index.html"
     ],
-    "spring_valley_izumi": [
-      "/season/ski/2/7/10134/index.html"
-    ],
     "ogna_hotaka": [
       "/season/ski/3/13/14110/index.html"
     ],
@@ -759,12 +774,6 @@
     ],
     "fujimi_panorama": [
       "/season/ski/3/23/15180/index.html"
-    ],
-    "kurohime": [
-      "/season/ski/3/23/15101/index.html"
-    ],
-    "norikura_mt": [
-      "/season/ski/3/23/15142/index.html"
     ],
     "sky_valley": [
       "/season/ski/6/31/16508/index.html"
@@ -989,9 +998,6 @@
     "namari_onsen": [
       "/season/ski/2/6/12101/index.html"
     ],
-    "hakuba_sanosaka": [
-      "/season/ski/3/23/15136/index.html"
-    ],
     "kutsuki": [
       "/season/ski/6/28/10229/index.html"
     ],
@@ -1031,9 +1037,6 @@
     ],
     "imakane_pirika": [
       "/season/ski/1/4/10177/index.html"
-    ],
-    "adatara": [
-      "/season/ski/2/10/12501/index.html"
     ],
     "oirase_onsen": [
       "/season/ski/2/5/10183/index.html"
@@ -1208,9 +1211,6 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
-    ],
-    "asahidake": [
-      "https://asahidake.hokkaido.jp/ja/"
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
