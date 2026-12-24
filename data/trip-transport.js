@@ -805,6 +805,10 @@ const tripTransport = (() => {
         ],"https://www.shonaikotsu.jp/file/local_bus/t008_haguro_shogatsu.pdf",local(row.note),"",false];
       }
       if (!shortened && !row.days.includes(d)) return;
+      // Batch 18 variants use explicit operator service dates, including holiday exceptions.
+      const variant = row.variants?.find(v => v.days.includes(d));
+      if (variant) return [row.days[0],row.days.at(-1),local(row.origin),local(row.destination),
+        variant.runs,row.url,local(row.note),"",row.approx];
       // Funaoka Line runs only the first and last ski-area trips on the Sunday schedule.
       const kyowaReduced = id === "kyowa_ski" && (
         [0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay()) ||
@@ -1408,7 +1412,10 @@ const tripTransport = (() => {
   }
   // Display only. These departures must never enter arrival matching or reminders.
   // References to transfer hubs must not enter lookup(), daily picks or automatic alerts.
-  function referenceAccess(id, day) {
+  // Kuma lists departure times only. The route via Yokodori remains a separate option.
+  const kumaDay = new Set(["12-29","12-30","01-02","01-03","01-09","01-10","01-11","01-16",
+    "01-17","01-23","01-24","01-30","01-31","02-06","02-13","02-14","02-20","02-21","02-27","02-28"]);
+  function referenceAccess(id, day, viaHub = false) {
     if (id==="sayama") return {
       title:w("由西武球場前站步行到雪場","Walk from Seibu-Kyujomae Station","西武球場前駅から徒歩"),
       url:"https://www.seibu-leisure.co.jp/ski_web/access/index.html"
@@ -1425,6 +1432,24 @@ const tripTransport = (() => {
           note:w("開業延期，請先確認運行日。提前兩星期開始電話預約。","Opening delayed. Confirm operation. Phone bookings open two weeks ahead.","オープン延期。運行日要確認。2週間前から電話予約。")+" 0224-24-8111",
           out:scheduled?"08:50 → 09:40":"",back:scheduled?"15:30 → 16:30":"",url:access[id]
         };
+      }
+      if (id==="romance_no_kamisama" || id==="takahata" || id==="ushidake") {
+        const sunday=new Date(day+"T00:00:00Z").getUTCDay()===0 || holidays.includes(day);
+        const delayed=w("開業日期有變，請先向雪場確認。以下為參考班次。","Opening dates changed. Confirm service with the resort. Provisional times only.","営業開始日変更。運行状況はスキー場にご確認ください。参考時刻です。");
+        if(id==="romance_no_kamisama")return {
+          title:w("飯山站千曲川口 4 號站","Iiyama Station Chikumagawa Exit Bay 4","飯山駅千曲川口4番"),note:delayed,
+          out:"08:40 → 09:00 · 10:05 → 10:25 · 11:00 → 11:20 · 15:30 → 15:50",
+          back:"07:50 → 08:10 · 08:50 → 09:10 · 09:45 → 10:05 · 14:20 → 14:40 · 16:20 → 16:40 · 17:20 → 17:40",
+          url:"https://kijimadaira-ski.com/access/"
+        };
+        if(id==="takahata")return {
+          title:w("會津田島站前 ↔ 高畑","Aizu-Tajima Station ↔ Takahata","会津田島駅前 ↔ 高畑"),note:delayed,
+          out:"10:00 → 11:15 · 14:20 → 15:35",back:"07:37 → 09:00 · 12:47 → 14:10",url:"https://aizu.busget.fukushima-koutu.co.jp/fromto/result/387/536/"
+        };
+        const show=sunday && day>="2027-01-04" && day<="2027-03-07";
+        return {title:w("越中八尾站 ↔ 牛岳（星期日及假日）","Etchu-Yatsuo ↔ Ushidake (Sundays and holidays)","八尾駅 ↔ 牛岳（日祝）"),
+          note:show?delayed:w("請查當日臨時班表及雪場營業狀況。","Check the special timetable and opening status.","臨時便と営業状況をご確認ください。"),
+          out:show?"08:35 → 09:07 · 14:27 → 14:59":"",back:show?"09:07 → 09:41 · 14:59 → 15:33":"",url:"https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/014/152/r8usidake.pdf"};
       }
       if (id==="yogo_yap") {
         // Planned only. Dec 24 notice defers bookings until opening is confirmed.
@@ -1467,6 +1492,14 @@ const tripTransport = (() => {
       out:"07:35 → 11:15", back:"16:00 → 19:45", url:"https://kan-etsu.net/publics/index/82/"
     };
     if (id==="kuma_ski") {
+      const md=day.slice(5);
+      if(!viaHub && kumaDay.has(md)){
+        const night=["01-09","01-23","02-13","02-27"].includes(md);
+        return {title:w("松山市站 ↔ 久萬（只有開車時間）","Matsuyama City Station ↔ Kuma (departures only)","松山市駅 ↔ 久万（発車時刻のみ）"),
+          note:w("來回須分別網上預約，單程 ¥500。","Book each leg separately online. ¥500 one way.","往復別々にウェブ予約。片道500円。"),
+          out:night?"07:00 · 10:00 · 17:00":"07:00 · 10:00",back:night?"15:00 · 18:00 · 21:30":"15:00 · 18:00",
+          url:"https://kumax.co.jp/page/topics/topics-2.html",alternative:true};
+      }
       const weekday=![0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) && !holidays.includes(day)
         && !(day>="2026-12-29" && day<="2027-01-03");
       return {
@@ -1626,7 +1659,8 @@ const tripTransport = (() => {
   }
   function timetable(date, r, p, miss = p.miss) {
     const reference=referenceAccess(r.id,date);
-    if(reference)return accessCard(reference,p);
+    if(reference)return accessCard(reference,p) +
+      (reference.alternative ? accessCard(referenceAccess(r.id,date,true),p) : "");
     const partial = departureTable(r.id, date);
     if (partial && !lookup(r.id,r.id,date))
       return departuresOnly(partial,p.direction !== "back",p.direction !== "out" || !!p.returnPlan);

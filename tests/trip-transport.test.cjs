@@ -853,10 +853,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 11 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 12 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,273);
+  assert.equal(stops.length,448);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1020,6 +1020,11 @@ test("Winter reference cards respect holidays and do not produce automatic trips
   assert.match(card("yogo_yap","2027-01-01"),/08:45 → 09:25.*15:00 → 15:40/);
   assert.match(card("yogo_yap","2027-01-18"),/09:15 → 09:55.*15:25 → 16:05/);
   assert.match(card("snow_cruise_onze"),/15–20.*09:00.*20:30.*22:00/);
+  assert.match(card("kuma_ski","2027-01-09"),/07:00.*10:00.*17:00.*21:30/);
+  assert.doesNotMatch(card("kuma_ski","2027-01-10"),/21:30/);
+  assert.match(card("takahata"),/10:00 → 11:15/);
+  assert.match(card("romance_no_kamisama"),/17:40/);
+  assert.doesNotMatch(card("ushidake","2027-01-03"),/08:35/);
   assert.match(card("iwaki"),/預約/);
   assert.match(card("miyagi_zao_shiroishi","2027-03-02"),/延期.*08:50.*16:30/);
   assert.doesNotMatch(card("miyagi_zao_shiroishi","2027-02-02"),/08:50/);
@@ -1061,4 +1066,41 @@ test("STOP GEO 11 keeps separate subway, rail and neighborhood stops",()=>{
   const {labels}=require("../tools/winter-stop-labels.json");
   for(const [a,b] of [["南平岸駅","平岸駅"],["地下鉄白石駅","ＪＲ白石駅"],["新琴似駅前","新琴似駅通"]])
     for(const lang of ["zh","en"])assert.notEqual(labels[a][lang],labels[b][lang]);
+});
+
+test("Batch 18 operator calendars exclude closures and select holiday trips for reminders",()=>{
+  const trips=(id,d)=>lookup(id,"",d)?.[4];
+  for(const [id,d] of [
+    ["hanawa_ski","2026-12-30"],["northern_arc","2027-01-01"],["odai_ski","2026-12-29"],
+    ["kuju_forest","2026-12-22"],["yamaboku","2027-01-19"],["suishozan","2027-01-11"],
+    ["yuda_ski","2027-01-02"],["akiyama_ski","2027-01-03"]
+  ]) assert.equal(trips(id,d),undefined,id);
+  const out=(id,d)=>trips(id,d)[0].map(pair=>pair[0]);
+  assert.equal(out("kuju_forest","2026-12-23")[0],"09:50");
+  assert.equal(out("yamaboku","2027-01-18")[0],"08:20");
+  assert.equal(out("akiyama_ski","2027-01-04").at(-1),"20:00");
+  assert.equal(out("hanawa_ski","2027-01-18").length,5);
+  assert.equal(out("hanawa_ski","2027-01-11").length,4);
+  assert.equal(out("onikobe","2027-01-11")[0],"08:25");
+  assert.equal(out("takkonomori","2027-01-11").length,8);
+  assert.equal(out("yakushiyama","2027-01-11").length,2);
+  assert.ok(!out("haginoyama",date).includes("19:10"));
+  assert.ok(out("haginoyama","2027-01-18").includes("19:10"));
+  assert.ok(!out("yuda_ski","2027-02-11").includes("07:00"));
+  assert.ok(out("yuda_ski","2027-02-12").includes("07:00"));
+  assert.deepEqual(require("../data/bus-reminders.js").departures(date,"hanawa_ski",
+    {start:"09:30",end:"14:00"},require("../data/trip-transport.js")),
+    {out:"09:10",back:"14:15",last:"15:45"});
+});
+
+test("operator variants are disjoint subsets and override both directions together",()=>{
+  for(const row of require("../data/transport-imports.js")){
+    const seen=new Set();
+    for(const variant of row.variants||[]) for(const d of variant.days){
+      assert.ok(row.days.includes(d) && !seen.has(d),row.id+" "+d);
+      seen.add(d);
+      assert.deepEqual(lookup(row.id,"",d)[4],variant.runs);
+      assert.ok(variant.runs[0][0][1]<variant.runs[1].at(-1)[0]);
+    }
+  }
 });

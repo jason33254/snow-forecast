@@ -1,0 +1,47 @@
+resort_id,name_en,review,days_loaded,reason,source_url
+haginoyama,Iwamizawa Haginoyama Ski Area,PAIRED,105,East Hills from Dec 11. Remove starred 19:10 on weekends and public holidays. New Year held.,https://www.city.iwamizawa.hokkaido.jp/material/files/group/7/2026-12-11.pdf
+horotachi,Horotachi Ski Area,HELD,0,"Horokanai terminal. School services, Dec 26–Jan 3 schedule and final connection unresolved.",https://www.jrhokkaidobus.com/pdf/timetable/2026_11/fukagawa.pdf
+northern_arc,Northern Arc Resort Ski Area,PAIRED,120,Kitami GTFS stops 2238_01 and 8304_01. Exclude Jan 1. Entrance stop only.,https://www.h-kitamibus.co.jp/wp-content/themes/h-kitamibus/img/download/suburbroute1-timetable-202612.pdf
+imakane_pirika,Imakane Pirika Ski Area,HELD,0,Route 721 return times and New Year pattern not substantiated.,https://www.town.setana.lg.jp/%E7%80%AC%E6%A3%9A%E7%B7%9A%E3%83%BB%E4%B9%85%E9%81%A0%E7%B7%9A%E3%83%BB731%E7%B3%BB%E7%B5%B1%E6%99%82%E5%88%BB%E8%A1%A8.pdf
+shiriuchi,Shiriuchi Municipal Ski Area,HELD,0,Linked holiday bulletin is for 2024–25.,https://www.town.shiriuchi.hokkaido.jp/about/gaiyo/kotsuaccess.html
+iwaki_hyakuzawa,Mt. Iwaki Hyakuzawa Ski Area,HELD,0,Konan source inaccessible. Return terminal differs from departure.,https://www.konanbus.com/1540.html
+kamafuseyama,Mutsu Kamafuseyama Ski Area,HELD,0,Weekday school omissions mixed with weekend trips.,https://www.jrbustohoku.co.jp/route/10/202/
+yogoshiyama,Yogoshiyama Ski Area,HELD,0,Only three loop trips confirmed. Other routes need separate proof.,https://www.town.hiranai.aomori.jp/kurashi/doro_chominbus_kotsuanzen/2/1244.html
+tayama,Tayama Ski Area,HELD,0,Expressway PA pedestrian access unconfirmed. Retain JR walking option.,https://shuhokubus-gr.co.jp/express/michinoku.html
+yuda_ski,Yuda Municipal Ski Area,PAIRED,114,Nishiwaga calendar through Mar 27. Exclude Dec 31–Jan 2 and remove Feb 11/23 early departure.,https://www.town.nishiwaga.lg.jp/benrinaservice/bus_jrjikokuhyo/3382.html
+shigarai,Shigarai Ski Area,PAIRED,114,Same Nishiwaga restrictions. Stop at Shinmachi-kyoku-mae.,https://www.town.nishiwaga.lg.jp/benrinaservice/bus_jrjikokuhyo/3382.html
+taiheizan_opas,Taiheizan Ski Resort Opas,HELD,0,Akita Chuo landing page does not establish eight dated pairs.,https://www.akita-chuoukotsu.co.jp/
+odai_ski,Odai Ski Area,PAIRED,115,Daisen GTFS from Dec 4. Dec 29–31 has no usable same-day return.,https://www.akita-bus.or.jp/~akita-gtfs/bus-daisencity-03.zip
+inakawa_ski,Inakawa Ski Area,HELD,0,Ugo index does not establish weekday and Saturday variants.,https://ugokotsu.co.jp/rosen/timetable
+hanawa_ski,Hanawa Ski Area,PAIRED,116,Five weekday and four holiday trips. Closed Dec 30–Jan 3.,https://www.city.kazuno.lg.jp/material/files/group/8/R7-13higashiyamakanjosen.pdf
+suishozan,Suishozan Family Ski Area,PAIRED,79,Weekdays only outside holidays and Dec 29–Jan 3.,https://shuhokubus-gr.co.jp/local/202610/kazuno_3osarizawa.html
+takkonomori,Takkonomori Ski Area,PAIRED,120,Split marked trips by calendar. Holiday pattern over New Year except Jan 1 closure.,https://www.shuhokubus-gr.co.jp/local/202610/odate_6hinai.html
+yakushiyama,Yakushiyama Ski Area,PAIRED,120,Split marked trips by calendar. Jan 1 closure.,https://shuhokubus-gr.co.jp/local/202610/taka_4yakushizan.html
+yunodai,Yunodai Ski Area,HELD,0,Missing weekend and year-end patterns. Onward access uncertain.,https://www.vill.ohkura.yamagata.jp/soshikikarasagasu/kikakuka/24/1/1/557.html
+akiyama_ski,Akiyama Ski Area,PAIRED,71,Jan 4 revision. Exclude Sundays and holidays. Correct evening to 20:00.,https://www.town.mamurogawa.yamagata.jp/material/files/group/3/914jikokuhyou.pdf
+miyagi_zao_shiroishi,Miyagi Zao Shiroishi Ski Resort,HELD,0,Opening delay. Retain conditional board.,https://nposki.com/access/
+izumigatake,Izumigatake Ski Area,HELD,0,Winter stop relocation and Jan 1 special timetable unresolved.,https://www.navi.kotsu.city.sendai.jp/dia/bustime/bus/result_length.cgi?Code=1085&Noriba=02&Seq=12
+onikobe,Onikobe Ski Resort,PAIRED,121,Municipal loop. Sunday and holiday timetable including New Year. Check direction.,https://www.city.osaki.miyagi.jp/shisei/soshikikarasagasu/narukosogoushisho/chiikishinkoka/10/1/3086.html
+takahata,Kita-Nikko Takahata,REFERENCE,0,Delayed opening. Published times for reference pending start confirmation.,https://aizu.busget.fukushima-koutu.co.jp/fromto/result/387/536/
+tadami,Tadami Ski Resort,HELD,0,Older January circular and station-only access. Opening date unresolved.,https://www.tadami-net.com/wp/wp-content/uploads/2026/01/38b1924e3df9c29fc378acbcd0d20506.pdf
+oze_hinoemata,Oze Hinoemata Onsen,PAIRED,121,Aizu Bus 387 and 646. Roadside station only.,https://aizu.busget.fukushima-koutu.co.jp/fromto/result/387/646/
+nihonmatsu_shiozawa,Nihonmatsu Shiozawa,HELD,0,Different return terminal and unresolved holiday exceptions.,https://www.fukushima-koutu.co.jp/route/data/paper-timetable/12.pdf?t=7
+romance_no_kamisama,Snow Resort Romance no Kamisama,REFERENCE,0,Provisional opening. Retain reference only.,https://kijimadaira-ski.com/access/
+yamaboku,Yamaboku Wild Snow Park,PAIRED,33,Monday and Friday reservations except Jan 1.,https://www.vill.takayama.nagano.jp/docs/7624278.html
+iwappara,Iwappara Ski Resort,HELD,0,Existing conditional board. Holiday dates and opening not confirmed.,https://iwa-ppara.com/wp-content/uploads/2026/11/2026-2027_busdia_20261105.pdf
+takanbo,Takanbo Ski Resort,PAIRED,121,Use only Takaoka bay 7 pairs. Exclude suspended trips. Walk from Sasara-kan.,https://www.kaetsunou.co.jp/regular/sekaiisan
+taira_toyama,Taira Ski Area,PAIRED,121,Use only Takaoka bay 7 pairs. Exclude suspended trips. Walk from Nashitani.,https://www.kaetsunou.co.jp/regular/sekaiisan
+ushidake,Ushidake Onsen Ski Area,REFERENCE,0,Delayed opening. Sunday and holiday reference only outside New Year.,https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/014/152/r8usidake.pdf
+kuzuryu,Kuzuryu Ski Resort,PAIRED,115,Exclude New Year and reduce Monday and Thursday service conservatively.,https://www.city.ono.fukui.jp/kurashi/douro-kotsu/bus/mitinoekisen.files/0017_20260413.pdf
+meiho,Meiho Ski Resort,HELD,0,Approximate season only. Retain reservation information.,https://www.meihoski.co.jp/winter/access/
+kamui_misaka,Kamui Misaka Ski Area,HELD,0,Buskita returned 403. No verifiable static calendar.,https://yamanashi.buskita.com/
+biwako,Biwako Valley,HELD,0,Departure board only. Missing arrivals and conditional operation.,https://www.kojak.co.jp/uploads/valley-w20261218.pdf
+hachikita,Hachi / Hachikita Kogen,HELD,0,Hachi Kogen destination does not establish Hachikita access.,https://www.city.yabu.hyogo.jp/material/files/group/2/sekinomiyacomibusr8.pdf
+hyper_tohachi,Hyper Bowl Tohachi,HELD,0,School closure exceptions undated.,https://www.city.yabu.hyogo.jp/material/files/group/2/sekinomiyacomibusr8.pdf
+hyonosen_kokusai,Hyonosen Kokusai Ski Resort,PAIRED,115,"Yoka to Fukusada. Separate weekday, Saturday and holiday patterns. New Year held.",https://www.city.yabu.hyogo.jp/material/files/group/28/yabunavi2026.pdf
+wakasugi_oya,Wakasugi Kogen Ohya,HELD,0,School and winter flags mixed. Cannot substantiate all 14 pairs.,https://www.city.yabu.hyogo.jp/material/files/group/28/yabunavi2026.pdf
+kotobiki,Kotobiki Forest Park,HELD,0,Supplemental weekday transfer does not establish daily connections.,https://www.iinan.jp/uploaded/attachment/7633.pdf
+yawata191,Yawata Highland 191 Resort,HELD,0,Dec 25 revision. Access from Yahatahara not confirmed.,https://iwamigroup.jp/files/lib/2/278/202612161636076223.pdf
+dogoyama,Dogoyama Kogen Ski Resort,HELD,0,Municipal proposal from 2024 lacks current confirmation.,https://www.city.shobara.hiroshima.jp/main/2025/01/16fec3ea7d028f0b2e55e0fa006272b9.pdf
+kuma_ski,Kuma Ski Land,REFERENCE,0,Only departure times published. Show 20 dated services including four night dates without reminders.,https://kumax.co.jp/page/topics/topics-2.html
+kuju_forest,Kuju Forest Park Ski Resort,PAIRED,99,From Dec 23. Online booking by 15:00 prior day. Check season end.,https://www.kujyuski.co.jp/facility/access
