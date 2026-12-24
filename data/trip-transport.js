@@ -324,6 +324,14 @@ const tripTransport = (() => {
     "02-07","02-11","02-12","02-13","02-14","02-15","02-20","02-21","02-22",
     "02-23","02-27","02-28","03-04","03-05","03-06","03-07","03-10"
   ]);
+  const snowLiners = {
+    megahira: {page:"megahira",start:"1219",end:"0314",regular:["08451030","16301810"],peak:["08000945","16151750"]},
+    utopia_saioto: {page:"saioto",start:"1219",end:"0314",regular:["08451100","16401845"],peak:["07451000","16301835"]},
+    mizuho_highland: {page:"mizuho",start:"1224",end:"0314",regular:["08451050","17001850"],peak:["07450950","16301815"]},
+    osa_ski: {page:"oosa",start:"1226",end:"0228",peakOnly:true,peak:["08001010","16151810"]},
+    osorakan: {page:"osorakan",start:"0109",end:"0314",peakOnly:true,peak:["08001030","16201840"]},
+  };
+  const saiotoClosed = new Set(["2027-01-05","2027-01-06","2027-01-22","2027-01-29","2027-02-03","2027-02-18","2027-03-05"]);
   const holidays = [
     "2027-01-01",
     "2027-01-11",
@@ -957,6 +965,23 @@ const tripTransport = (() => {
       const pair = (start,end,from,to,out,back,source,note) => [
         date(start), date(end), from, to, [parse(out),parse(back)], access[source], note,
       ];
+      // Hiroko Snow Liner, 2026/27 brochure p.2. Both directions use the
+      // Shinkansen exit, not the later Hiroshima Bus Center time.
+      const liner = snowLiners[id];
+      if (liner && d>=date(liner.start) && d<=date(liner.end)) {
+        if (liner.peakOnly && !peak) return;
+        if (id==="megahira" && !peak && new Date(d+"T00:00:00Z").getUTCDay()===2) return;
+        if (id==="utopia_saioto" && saiotoClosed.has(d)) return;
+        const [out,back]=peak ? liner.peak : liner.regular;
+        const fare=id==="osorakan" ? "8,000" : "7,500";
+        const terms=w("來回車費，不含纜車票。25 人成團，須確認成行。信用卡最遲兩日前 24:00，便利店付款三日前 12:00。",
+          "Round trip without lift pass. Minimum 25, confirm operation. Book by 24:00 two days before by card or noon three days before for convenience store payment.",
+          "往復バスのみ。最少催行25名、催行要確認。カードは2日前24時、コンビニは3日前12時まで。");
+        return [date(liner.start),date(liner.end),
+          w("廣島站新幹線口","Hiroshima Station Shinkansen Exit","広島駅新幹線口"),
+          name,[parse(out),parse(back)],"https://www.hiroko-group.co.jp/kanko/ski-bus/"+liner.page+"/index.html",
+          reserve+" · ¥"+fare+" · "+terms];
+      }
       // Lake Resort has a consistent stop in both directions. Kogen Station does not.
       if (id==="urabandai" && d>="2026-12-18" && d<="2027-03-22") {
         const regular=[5,6,0,1].includes(new Date(d+"T00:00:00Z").getUTCDay());
@@ -1389,6 +1414,18 @@ const tripTransport = (() => {
       url:"https://www.seibu-leisure.co.jp/ski_web/access/index.html"
     };
     if (day>="2026-12-01" && day<="2027-03-31") {
+      if (id==="miyagi_zao_shiroishi") {
+        // Opening postponed on Dec 16. No automatic trips until dates are confirmed.
+        const weekday=new Date(day+"T00:00:00Z").getUTCDay();
+        const scheduled=[0,6].includes(weekday) || holidays.includes(day) ||
+          (day>="2026-12-28" && day<="2027-01-05") ||
+          (day.startsWith("2027-03") && [2,3,5].includes(weekday));
+        return {
+          title:w("JR 白石藏王站免費接駁（參考）","JR Shiroishi-Zao free shuttle (provisional)","JR白石蔵王駅無料送迎（参考）"),
+          note:w("開業延期，請先確認運行日。提前兩星期開始電話預約。","Opening delayed. Confirm operation. Phone bookings open two weeks ahead.","オープン延期。運行日要確認。2週間前から電話予約。")+" 0224-24-8111",
+          out:scheduled?"08:50 → 09:40":"",back:scheduled?"15:30 → 16:30":"",url:access[id]
+        };
+      }
       if (id==="yogo_yap") {
         // Planned only. Dec 24 notice defers bookings until opening is confirmed.
         const holiday=[0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) || holidays.includes(day);

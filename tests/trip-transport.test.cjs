@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 64 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  assert.equal(count, 69 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -853,10 +853,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 10 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 11 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,232);
+  assert.equal(stops.length,273);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1021,9 +1021,44 @@ test("Winter reference cards respect holidays and do not produce automatic trips
   assert.match(card("yogo_yap","2027-01-18"),/09:15 → 09:55.*15:25 → 16:05/);
   assert.match(card("snow_cruise_onze"),/15–20.*09:00.*20:30.*22:00/);
   assert.match(card("iwaki"),/預約/);
+  assert.match(card("miyagi_zao_shiroishi","2027-03-02"),/延期.*08:50.*16:30/);
+  assert.doesNotMatch(card("miyagi_zao_shiroishi","2027-02-02"),/08:50/);
   assert.match(card("sayama"),/西武球場前/);
   assert.match(card("karuizawa","2026-11-03"),/08:15.*17:00/);
   assert.match(card("karuizawa","2026-12-18"),/07:40.*17:20/);
   assert.match(card("karuizawa","2026-12-19"),/14:00 14:30 14:40.*17:40/);
   assert.ok(transport.guestsOnly("greenpia_onuma"));
+});
+
+test("Snow Liner round trips use Hiroshima Station on both legs and follow the 2026/27 calendars",()=>{
+  const service=(id,day)=>lookup(id,id,day);
+  const counts={megahira:76,utopia_saioto:79,mizuho_highland:81,osa_ski:27,osorakan:23};
+  for(const [id,expected] of Object.entries(counts)){
+    let n=0;
+    for(let ms=Date.parse("2026-12-01");ms<Date.parse("2027-04-01");ms+=86400000){
+      const day=new Date(ms).toISOString().slice(0,10),r=service(id,day);
+      if(!r)continue;
+      n++;
+      assert.match(r[2],/廣島站新幹線口/);
+      assert.match(r[6],/預約.*25.*24:00.*12:00/);
+      assert.ok(day>=r[0]&&day<=r[1]);
+    }
+    assert.equal(n,expected,id);
+  }
+  assert.deepEqual(service("megahira","2026-12-29")[4],[[["08:00","09:45"]],[["16:15","17:50"]]]);
+  assert.equal(service("megahira","2027-02-16"),undefined);
+  assert.equal(service("megahira","2027-02-23")[4][0][0][0],"08:00");
+  assert.equal(service("utopia_saioto","2027-01-22"),undefined);
+  assert.deepEqual(service("utopia_saioto","2027-01-21")[4][1][0],["16:40","18:45"]);
+  assert.deepEqual(service("mizuho_highland","2027-01-01")[4][1][0],["16:30","18:15"]);
+  assert.equal(service("osa_ski","2027-01-04"),undefined);
+  assert.equal(service("osa_ski","2027-01-03")[4][1][0][1],"18:10");
+  assert.equal(service("osorakan","2027-01-03"),undefined);
+  assert.deepEqual(service("osorakan","2027-01-09")[4][1][0],["16:20","18:40"]);
+});
+
+test("STOP GEO 11 keeps separate subway, rail and neighborhood stops",()=>{
+  const {labels}=require("../tools/winter-stop-labels.json");
+  for(const [a,b] of [["南平岸駅","平岸駅"],["地下鉄白石駅","ＪＲ白石駅"],["新琴似駅前","新琴似駅通"]])
+    for(const lang of ["zh","en"])assert.notEqual(labels[a][lang],labels[b][lang]);
 });
