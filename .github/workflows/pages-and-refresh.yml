@@ -45,6 +45,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Refresh seven-day GFS lift wind profiles
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *' || github.event.schedule == '0 9 * * *'
+        continue-on-error: true
+        run: python3 tools/fetch_lift_wind.py
+
       - name: Test dashboard and push before publishing
         run: |
           npm ci --prefix tools --ignore-scripts --no-audit --no-fund
@@ -57,8 +62,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet snow_data.json index.html data/open_resorts.json data/windy_hourly.json; then
-            git add snow_data.json index.html data/open_resorts.json data/windy_hourly.json
+          if ! git diff --quiet snow_data.json index.html data/open_resorts.json data/windy_hourly.json data/lift-wind-snapshot.js; then
+            git add snow_data.json index.html data/open_resorts.json data/windy_hourly.json data/lift-wind-snapshot.js
             git commit -m "chore: refresh resort data ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'))"
             git push
           else

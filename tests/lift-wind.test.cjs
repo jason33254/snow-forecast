@@ -1,0 +1,69 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const src = ["weather","pressure-wind","elevation","lift-wind-snapshot"].map(n =>
+  fs.readFileSync("data/"+n+".js","utf8")).join("\n");
+const html = fs.readFileSync("index.html","utf8");
+const api = vm.runInNewContext(src+"\n"+html.slice(html.indexOf("const WIND_WATCH ="),html.indexOf("function riskBadge"))+
+  "\n({liftWind,liftRisk,liftDetails,parseElevationForecast,liftWindSnapshot})",
+  {skiForecast:{enrich:days=>days},state:{pastDays:1,allDates:["past","today","next"]}});
+const {liftWind:w,liftWindSnapshot:s} = api;
+
+test("Wind and shared gust bands, including calm base and exposed summit",()=>{
+  assert.equal(w.grade(29.9,44.9),0);
+  assert.equal(w.grade(30,0),1);
+  assert.equal(w.grade(50,0),2);
+  assert.equal(w.grade(0,45),1);
+  assert.equal(w.grade(0,65),2);
+  assert.equal(w.grade(null,0),-1);
+  assert.equal(w.grade(20,null),-1);
+  const a=w.assess([21.5,32,52],28);
+  assert.deepEqual([...a.levels],[0,1,2]);
+  assert.equal(a.risk,2);
+  assert.equal(w.assess([20,20,20],15,2).risk,-1);
+  assert.equal(w.assess([20,20,null],68,4).risk,2);
+});
+
+test("GFS snapshot has aligned rows for all mapped elevations",()=>{
+  assert.equal(s.dates.length,7);
+  for (const r of require("../snow_data.json").resorts) {
+    if(!Number.isFinite(r.base_m)||!Number.isFinite(r.summit_m))continue;
+    assert.equal(s.rows[r.id]?.length,7,r.id);
+    for (const row of s.rows[r.id]) {
+      assert.equal(row.length,5);
+      assert.ok(row.every(v=>v===null || Number.isFinite(v)&&v>=0));
+    }
+  }
+});
+
+test("Live refresh matches the JST date, ignores stale profiles and retains strong site warnings",()=>{
+  const r={id:"demo",all_wind_kmh:[70,21.5,20]};
+  s.generated=new Date().toISOString();
+  s.dates=["next","today"];
+  s.rows.demo=[[5,6,7,10,0],[21.5,30,52,40,0]];
+  assert.equal(api.liftRisk(r,0),-1);
+  assert.equal(api.liftRisk(r,1),2);
+  assert.equal(api.liftRisk(r,2),0);
+  s.generated="2020-01-01";
+  assert.equal(api.liftRisk(r,1),-1);
+  r.all_wind_kmh[1]=55;
+  assert.equal(api.liftRisk(r,1),2);
+});
+
+test("Hourly gusts use exact JST stamps and daily gust peak is independent of wind peak",()=>{
+  const d="2026-12-24", hours=Array.from({length:24},(_,i)=>d+"T"+String(i).padStart(2,"0")+":00");
+  const heights=[750,1213,1676];
+  const rows=heights.map(elevation=>({elevation,utc_offset_seconds:32400,
+    daily:{time:[d],snowfall_sum:[0]},hourly:{time:hours,wind_speed_10m:hours.map((_,i)=>i===9?21.5:10),wind_direction_10m:hours.map(()=>90)}}));
+  const data={utc_offset_seconds:32400,hourly_units:{wind_gusts_10m:"km/h"},
+    hourly:{time:[hours[12],hours[11]],wind_gusts_10m:[70,32]}};
+  const [day]=api.parseElevationForecast(rows,heights,[d],data);
+  assert.equal(day.values[0].maximum.time,"09:00");
+  assert.equal(day.values[0].gust,70);
+  assert.equal(day.hours[12].values[2].gust,70);
+  assert.equal(day.hours[10].values[0].gust,null);
+  assert.equal(day.values[2].partial,true);
+  data.hourly_units.wind_gusts_10m="m/s";
+  assert.equal(w.gusts(data).size,0);
+});

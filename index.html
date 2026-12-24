@@ -3061,6 +3061,13 @@
     .wind-grade[data-risk="0"]::before { background:var(--success); }
     .wind-grade[data-risk="1"]::before { background:var(--peak); }
     .wind-grade[data-risk="2"]::before { background:var(--danger); }
+    .mt-lift-risk { padding:8px 12px 0; }
+    .mt-lift-risk .wind-grade { background:var(--panel); }
+    .mt-full .mt-lift-risk { display:none; }
+    .lift-bands { padding:5px 0 10px; font-size:13px; line-height:1.5; }
+    .lift-bands > div { display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:2px 0; }
+    .lift-bands b { margin-left:auto; white-space:nowrap; }
+    .lift-bands small { display:block; margin-top:4px; }
     .wind-outlook { border:1px solid var(--border); border-radius:12px; padding:0 12px; }
     .wind-outlook summary, .trip-wind summary, .compare-wind summary { cursor:pointer; font-size:13px; font-weight:650; padding:9px 0; }
     .wind-outlook > div { display:flex; justify-content:space-between; align-items:center; gap:5px; padding:6px 0; border-top:1px solid var(--border); font-size:13px; }
@@ -3778,13 +3785,14 @@
 
   <dialog id="stay-editor" aria-labelledby="stay-title"></dialog>
   <script src="data/weather.js"></script>
-  <script src="data/pressure-wind.js"></script>
-  <script src="data/ski-forecast.js?v=6"></script>
-  <script src="data/elevation.js?v=6"></script>
+  <script src="data/pressure-wind.js?v=2"></script>
+  <script src="data/lift-wind-snapshot.js"></script>
+  <script src="data/ski-forecast.js?v=7"></script>
+  <script src="data/elevation.js?v=7"></script>
   <script src="data/trail-forecast.js?v=2"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/timeline.js?v=1"></script>
-  <script src="data/mountain.js?v=10"></script>
+  <script src="data/mountain.js?v=11"></script>
   <script src="data/dashboard-mountain.js?v=10"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
@@ -3800,7 +3808,7 @@
   <script src="data/journey-planner.js?v=3"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=8"></script>
+  <script src="data/personal-dashboard.js?v=9"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -5115,7 +5123,7 @@
         windWatch: "Moderate",
         windHigh: "High",
         windUnknown: "Unknown",
-        windHelp: "Based on forecast daily maximum wind at 10 m. Moderate from {a}, high from {b}. These are estimates. Check official lift reports for actual operations.",
+        windHelp: "Daily peaks · base 10 m wind, GFS winds aloft at mid and summit, shared regional 10 m gusts (7 days). Moderate/high from {a}/{b} for wind or {c}/{d} for gusts. Estimates only. Check official lift reports.",
         windWarning: "Wind may disrupt lifts. Check the resort’s lift report before travelling.",
         windBackup: "Lower wind nearby",
         directDistance: "Straight line",
@@ -5389,7 +5397,7 @@
         windWatch: "中",
         windHigh: "高",
         windUnknown: "不明",
-        windHelp: "地上10mの日最大風速予報に基づく目安です。{a}以上で中、{b}以上で高。運行状況は公式情報をご確認ください。",
+        windHelp: "日最大値。山麓は地上10m、中腹・山頂はGFS上空風、突風は全地点共通の地上10m予報（7日間）。風速{a}／{b}、突風{c}／{d}以上で中／高。運行は公式情報をご確認ください。",
         windWarning: "強風でリフトが運休する可能性があります。出発前に公式情報をご確認ください。",
         windBackup: "風が弱い近隣候補",
         directDistance: "直線距離",
@@ -5663,7 +5671,7 @@
         windWatch: "中",
         windHigh: "高",
         windUnknown: "未能評估",
-        windHelp: "根據離地 10 m 的每日最大預報風速估算。風速達 {a} 為中等風險，達 {b} 為高風險。分級僅供參考，纜車是否運行以雪場公告為準。",
+        windHelp: "每日最高值。山腳採用離地 10 米風速，山腰及山頂採用 GFS 高空風估算，三處共用區內離地 10 米陣風預報（7 天）。風速達 {a}／{b} 或陣風達 {c}／{d} 為中／高風險。實際運行以雪場公告為準。",
         windWarning: "強風可能影響纜車運行，出發前請查看雪場公告。",
         windBackup: "附近風速較低的雪場",
         directDistance: "直線距離",
@@ -6147,12 +6155,37 @@
       return `${Math.round(kmh)} km/h`;
     }
 
-    // Screening bands for forecast daily maximum 10 m wind, not operator limits.
-    const WIND_WATCH = 30, WIND_HIGH = 50;
-    function liftRisk(r, index) {
-      const speed = r.all_wind_kmh[index];
-      if (index < state.pastDays || !Number.isFinite(speed) || speed < 0) return -1;
-      return speed >= WIND_HIGH ? 2 : speed >= WIND_WATCH ? 1 : 0;
+    const WIND_WATCH = liftWind.watch, WIND_HIGH = liftWind.high;
+    function liftDetails(r,i) {
+      const day = state.allDates[i];
+      const valid = i >= state.pastDays && !!day;
+      const age = Date.now() - Date.parse(liftWindSnapshot.generated);
+      const k = valid && age >= -3600000 && age <= 36*3600000 ? liftWindSnapshot.dates.indexOf(day) : -1;
+      const [base,mid,top,gust,mask] = liftWindSnapshot.rows[r.id]?.[k] || [null,null,null,null,7];
+      const info = liftWind.assess([base,mid,top],gust,mask);
+      // Outside profile coverage, keep positive site-wide warnings without attributing them to the base.
+      const site = valid ? r.all_wind_kmh?.[i] : null;
+      if (liftWind.grade(site,null)>info.risk) {
+        info.site = site;
+        info.risk = liftWind.grade(site,null);
+      }
+      return info;
+    }
+    function liftRisk(r,i) { return liftDetails(r,i).risk; }
+    function gustLabel() { return wording("區內陣風","Regional gust","周辺の突風"); }
+    function liftSignal(r,i) {
+      const {speeds,peakLevel:k,gust,risk,site} = liftDetails(r,i);
+      if (site!=null) return t("planWind")+" "+fmtWind(site);
+      if (risk>0 && liftWind.grade(null,gust)===risk) return gustLabel()+" "+fmtWind(gust);
+      return t("elevation").levels[k]+" "+fmtWind(speeds[k]);
+    }
+    function liftBreakdown(info,heights) {
+      const {speeds,levels,gust,incomplete,site} = info;
+      return `<section class="lift-bands">
+        ${[2,1,0].map(k=>`<div><span>${t("elevation").levels[k]} ${fmtElev(heights?.[k])}</span>
+          <b>${fmtWind(speeds[k])}${incomplete & (1<<k) ? "*" : ""}</b>${riskBadge(levels[k])}</div>`).join("")}
+        <small>${site!=null?t("planWind")+" "+fmtWind(site)+" · ":""}${gustLabel()} · ${fmtWind(gust)}${incomplete ? " · * "+wording("部分資料缺失或採用近地風","Partial data or surface estimate","一部欠測または地上風推定") : ""}</small>
+      </section>`;
     }
 
     function riskBadge(level) {
@@ -6161,7 +6194,8 @@
     }
 
     function windGuide() {
-      return t("windHelp").replace("{a}", fmtWind(WIND_WATCH)).replace("{b}", fmtWind(WIND_HIGH));
+      return t("windHelp").replace("{a}", fmtWind(WIND_WATCH)).replace("{b}", fmtWind(WIND_HIGH))
+        .replace("{c}",fmtWind(liftWind.gustWatch)).replace("{d}",fmtWind(liftWind.gustHigh));
     }
 
     function liftOutlook(r, dates) {
@@ -6169,14 +6203,14 @@
       const days = dates.filter(d => d >= today).map(d => state.allDates.indexOf(d));
       if (!days.length) return "";
       const known = days.filter(i => liftRisk(r,i) >= 0);
-      const peak = known.sort((a,b) => r.all_wind_kmh[b] - r.all_wind_kmh[a])[0];
+      const peak = known.sort((a,b) => liftRisk(r,b)-liftRisk(r,a) || r.all_wind_kmh[b]-r.all_wind_kmh[a])[0];
       const coverage = known.length < days.length ? ` (${known.length}/${days.length})` : "";
       const value = peak == null ? riskBadge(-1)
-        : state.allDates[peak].slice(5).replace("-", "/") + " · " + fmtWind(r.all_wind_kmh[peak]) + " " + riskBadge(liftRisk(r,peak));
+        : state.allDates[peak].slice(5).replace("-", "/") + " · " + liftSignal(r,peak) + " " + riskBadge(liftRisk(r,peak));
       return `<details class="wind-outlook"><summary>${t("liftRisk")} · ${value}${coverage}</summary>
         <p class="trip-muted">${windGuide()}</p>
         ${days.map(i => `<div><span>${state.allDates[i].slice(5).replace("-", "/")}</span>
-          <span>${fmtWind(r.all_wind_kmh[i])}</span>${riskBadge(liftRisk(r,i))}</div>`).join("")}
+          ${riskBadge(liftRisk(r,i))}</div>${liftBreakdown(liftDetails(r,i),resortHeights(r))}`).join("")}
       </details>`;
     }
 
@@ -6186,7 +6220,7 @@
       const advice = document.createElement("div");
       advice.className = "trip-wind";
       advice.innerHTML = `<details><summary>${t("liftRisk")} ${riskBadge(level)}</summary>
-        <p class="trip-muted">${windGuide()}</p></details>`;
+        ${liftBreakdown(liftDetails(r,i),resortHeights(r))}<p class="trip-muted">${windGuide()}</p></details>`;
       if (level < 1) return advice;
       const calmer = (other,j) => liftRisk(other,j) >= 0 && liftRisk(other,j) < level &&
         other.all_wind_kmh[j] <= r.all_wind_kmh[i] - 5;
@@ -6195,7 +6229,7 @@
       const alternate = [i-1,i+1].find(j => state.allDates[j] >= today && calmer(r,j) &&
         !personal.trips.some(trip => trip.resort === r.id && trip.date === state.allDates[j]));
       if (!needsCheck(r.id) && !locked(date) && alternate !== undefined) {
-        advice.insertAdjacentHTML("beforeend", `<p>${t("calmerDay")} · ${state.allDates[alternate]} · ${fmtWind(r.all_wind_kmh[alternate])}</p>`);
+        advice.insertAdjacentHTML("beforeend", `<p>${t("calmerDay")} · ${state.allDates[alternate]} · ${liftSignal(r,alternate)}</p>`);
       }
       return advice;
     }
@@ -11136,7 +11170,7 @@
         ' ('+(unit===1?'cm':'in')+')<div class="poster-meter">'+[0,1,2,3,4].map(i=>`<span>${i*step}</span>`).join("")+'</div>';
       el("tbody").innerHTML=rows.map(({r,amount,value,peak,wind,region,stats},i)=>{
         const peakLabel=parseDateInfo(peak).short;
-        const warning=wind>=0 ? riskBadge(2)+" "+parseDateInfo(state.allDates[wind]).short+" · "+fmtWind(r.all_wind_kmh[wind]) : "";
+        const warning=wind>=0 ? riskBadge(2)+" "+parseDateInfo(state.allDates[wind]).short+" · "+liftSignal(r,wind) : "";
         return `<tr data-poster-resort="${r.id}">
           <td><span class="rank-badge rank-${i<3?i+1:"other"}">${i+1}</span></td>
           <td class="num">${peakLabel}</td>
@@ -12365,6 +12399,11 @@
         row(t("planTemp"), r => fmtTemp(r.all_tmax_c[day]) + " / " + fmtTemp(r.all_tmin_c[day])) +
         row(t("planWind"), r => fmtWind(r.all_wind_kmh[day])) +
         row(t("liftRisk"), r => riskBadge(liftRisk(r,day))) +
+        [2,1,0].map(k=>row(t("elevation").levels[k],r=>{
+          const info=liftDetails(r,day);
+          return fmtWind(info.speeds[k])+"<br>"+riskBadge(info.levels[k]);
+        })).join("") +
+        row(gustLabel(),r=>fmtWind(liftDetails(r,day).gust)) +
         `<details class="compare-wind"><summary>${t("windMethod")}</summary><p>${windGuide()}</p></details>` +
         row(t("compareDepth"), r => Number.isFinite(r.all_daily_depth_cm[day]) ? fmtDepth(r.all_daily_depth_cm[day]) : "—") +
         `<div class="compare-actions">${resorts.map(r => `<button class="icon-btn primary-outline" data-plan="${r.id}"
@@ -12614,7 +12653,8 @@
       const totalWeight = weights.reduce((a,b)=>a+b,0);
       if (!totalWeight) return null;
       const score = values.reduce((sum,v,i)=>sum+(v ?? 0)*weights[i],0)/totalWeight;
-      return Math.min(wind >= WIND_HIGH ? 39 : wind >= WIND_WATCH ? 69 : 100, Math.round(score*100));
+      const risk = liftRisk(r,i);
+      return Math.min(risk === 2 ? 39 : risk === 1 ? 69 : 100, Math.round(score*100));
     }
     const tone = score => score == null ? "unknown" : score >= 75 ? "good" : score >= 50 ? "fair" : "poor";
     const scoreTag = score => `<span class="score-tag" data-tone="${tone(score)}">${score == null ? "—" : score + "/100"}</span>`;
@@ -12628,7 +12668,7 @@
       const pool=state.allResorts.filter(other=>other.id!==r.id && journeys.allowed(date,other) &&
         !alreadyPlanned(other.id,date) && nearbyResorts.distance(r,other,prefs().radius)!==null);
       return dailyPicks.compare(pool,date,travel,r).filter(v=>!v.service?.check &&
-        (liftRisk(r,i)<1 || (v.risk<liftRisk(r,i) && v.r.all_wind_kmh[i]<=r.all_wind_kmh[i]-5)))
+        (liftRisk(r,i)<1 || (v.risk>=0 && v.risk<liftRisk(r,i) && v.r.all_wind_kmh[i]<=r.all_wind_kmh[i]-5)))
         .slice(0,3).map(v=>({other:v.r,wind:v.r.all_wind_kmh[i],km:nearbyResorts.distance(r,v.r,prefs().radius)}));
     }
 

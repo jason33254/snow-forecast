@@ -462,6 +462,7 @@
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
         <div class="mt-wind-note"></div>
+        <div class="mt-lift-risk"></div>
         <div class="mt-map-tip">${copy.hint}</div>
         <div class="mt-legend"><span></span><div></div></div>
         <div class="mt-info"><span></span><b>${e.split}</b></div>
@@ -600,6 +601,10 @@
           phase.textContent=(risk&&view.field!=="speed"?'⚠︎ ':'')+third;
           phase.setAttribute("aria-label",phase.textContent);
         });
+        const lift=liftWind.assess(f.values.map(v=>hourly?v.speed:v.maximum?.speed),f.values[0].gust,
+          f.values.reduce((mask,v,k)=>mask | ((hourly?v.surfaceFallback:v.partial)?1<<k:0),0));
+        $(".mt-lift-risk").innerHTML=`<strong>${t("liftRisk")} · ${hourly?stamp:wording("每日最高","Daily peaks","日最大")}</strong>
+          ${liftBreakdown(lift,levels)}`;
         const available=f.values.map(v=>Number.isFinite(v.speed));
         view.windBlocked=!available[1] || (!available[0] && !available[2]);
         $(".mt-wind").disabled=view.windBlocked;

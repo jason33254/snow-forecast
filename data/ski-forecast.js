@@ -45,13 +45,14 @@ const skiForecast = (() => {
       const min=Math.min(...temps), max=Math.max(...temps);
       const vis=mid.filter(v=>finite(v.visibility)).map(v=>v.visibility);
       const visibility=vis.length===mid.length?Math.min(...vis):null;
-      if(peak>=50 || vis.some(v=>v<500) || samples.some(v=>v.high<=-25 ||
+      const gust=Math.max(0,...samples.map(v=>finite(v.gust)?v.gust:0));
+      if(peak>=50 || gust>=65 || vis.some(v=>v<500) || samples.some(v=>v.high<=-25 ||
           [56,57,66,67,95,96,99].includes(v.code)) ||
           precipitation.some(v=>v.snow>=3||v.rain))continue;
       const snow=mid.slice(1).reduce((sum,v)=>sum+v.snow,0);
-      const penalty=peak + Math.max(0,-12-min)*2 + Math.max(0,max)*3 +
+      const penalty=peak + (gust>=45?15:0) + Math.max(0,-12-min)*2 + Math.max(0,max)*3 +
         snow*2 + (visibility===null?10:Math.max(0,3000-visibility)/150);
-      if(!choice||penalty<choice.penalty)choice={start,peak,min,max,visibility,snow,penalty};
+      if(!choice||penalty<choice.penalty)choice={start,peak,gust,min,max,visibility,snow,penalty};
     }
     return choice || {reason:!future?"passed":incomplete?"missing":"weather"};
   }
@@ -132,7 +133,7 @@ function skiDaySummary(day,resort,now,hours){
   return `<div class="ski-slot">
     <div><span>${wording("建議滑雪時段","Suggested ski window","おすすめ時間帯")}</span>
       ${link?`<button type="button" data-ski-time="${start}">${label} ›</button>`:`<strong>${label}</strong>`}</div>
-    ${reason?"":`<small>${choice.peak>=30?"⚠ "+windAlertText('watch')+" · ":""}${wording("最大風速","Peak wind","最大風速")} ${wind(choice.peak)}
+    ${reason?"":`<small>${choice.peak>=30||choice.gust>=45?"⚠ "+windAlertText('watch')+" · ":""}${wording("最大風速","Peak wind","最大風速")} ${wind(choice.peak)}${choice.gust>=45?" · "+gustLabel()+" "+wind(choice.gust):""}
       · ${wording("山腰","Mid","中腹")} ${fmtTemp(choice.min)} – ${fmtTemp(choice.max)} · ${visibility}</small>`}
     <small>${note?note+" · ":""}${wording("僅按天氣估算，請確認纜車及雪道公告。","Weather estimate only. Check lift and trail reports.","気象予測のみ。リフト・コースの公式情報をご確認ください。")}</small>
   </div>`;

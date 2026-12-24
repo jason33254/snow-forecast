@@ -2,7 +2,7 @@
 // components at their hourly geopotential heights, not a fixed hPa/altitude map.
 const pressureWind = (() => {
   const pressures = [1000,975,950,925,900,875,850,825,800,750,700];
-  const variables = ['surface_pressure','wind_speed_10m','wind_direction_10m',
+  const variables = ['wind_gusts_10m','surface_pressure','wind_speed_10m','wind_direction_10m',
     ...pressures.flatMap(p=>['wind_speed','wind_direction','geopotential_height'].map(name=>name+'_'+p+'hPa'))];
 
   async function fetchProfile(resort, signal) {
@@ -64,7 +64,7 @@ const pressureWind = (() => {
     if(speed<0.05)return windVector(0,0);
     return {speed,bearing:(Math.atan2(-east,south)*180/Math.PI+360)%360,east,south};
   }
-  return {fetchProfile,columns,atHeight};
+  return {variables,fetchProfile,columns,atHeight};
 })();
 
 // The site uses 30 and 50 km/h as planning thresholds, not lift limits.
@@ -77,3 +77,36 @@ function windAlertText(level) {
   return level==='high'?wording('強風','High wind','強風'):
     level==='watch'?wording('注意','Watch','注意'):'';
 }
+
+// GFS gust is a grid-cell 10 m maximum, shared across the mountain.
+// A positive signal survives partial data, but a low rating needs full coverage.
+const liftWind = (() => {
+  const watch = 30, high = 50, gustWatch = 45, gustHigh = 65;
+  const valid = n => Number.isFinite(n) && n >= 0;
+  function grade(speed, gust, complete = true) {
+    if (speed >= high || gust >= gustHigh) return 2;
+    if (speed >= watch || gust >= gustWatch) return 1;
+    return complete && valid(speed) && valid(gust) ? 0 : -1;
+  }
+  function gusts(data) {
+    const result = new Map();
+    if (data?.utc_offset_seconds !== 32400 || data.hourly_units?.wind_gusts_10m !== "km/h") return result;
+    data.hourly?.time?.forEach((t,i) => {
+      const n = data.hourly.wind_gusts_10m?.[i];
+      if (valid(n)) result.set(t,n);
+    });
+    return result;
+  }
+  function peak(values) {
+    const known = values.filter(valid);
+    return known.length ? Math.max(...known) : null;
+  }
+  function assess(speeds, gust, incomplete = 0) {
+    const levels = speeds.map((s,k)=>grade(s,gust,!(incomplete & (1<<k))));
+    const peakLevel = levels.reduce((best,v,k) =>
+      v > levels[best] || (v === levels[best] && speeds[k] > speeds[best]) ? k : best, 0);
+    const risk = levels[peakLevel] === 0 && levels.includes(-1) ? -1 : levels[peakLevel];
+    return {speeds, gust, levels, peakLevel, risk, incomplete};
+  }
+  return {grade, gusts, peak, assess, watch, high, gustWatch, gustHigh};
+})();

@@ -51,3 +51,9 @@ test("low visibility, heavy snow, storms, ice, rain and high wind can rule out a
   assert.equal(best(forecast({speed:undefined}),at('07')).reason,'missing');
   assert.equal(best(forecast({visibility:null}),at('07')).visibility,null);
 });
+test("gusts exclude high-risk windows and prefer a calmer slot",()=>{
+  assert.equal(best(forecast({gust:65}),at("07")).reason,"weather");
+  const day=forecast();
+  day.hours[9].values[2].gust=45;
+  assert.equal(best(day,at("07")).start,10);
+});

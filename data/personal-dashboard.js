@@ -41,13 +41,14 @@ const personalDashboard = (() => {
 
   function weather(r,i) {
     if (i<state.pastDays) return `<p class="brief-unavailable">${t("planOutside")}</p>`;
+    const risk=liftRisk(r,i);
     const snow=r.raw_all_17d_cm[i], high=r.all_tmax_c[i], low=r.all_tmin_c[i], wind=r.all_wind_kmh[i];
     if (![snow,high,low,wind].some(Number.isFinite)) return `<p class="brief-unavailable">${t("noForecast")}</p>`;
     const temp = v => Number.isFinite(v) ? fmtTemp(v) : "—";
     return `<div class="brief-weather">
       <div>${t("planSnow")}<b>${Number.isFinite(snow)?fmtSnow(snow):"—"}</b></div>
       <div>${t("planTemp")}<b>${temp(high)} / ${temp(low)}</b></div>
-      <div>${t("planWind")}<b data-risk="${liftRisk(r,i)}">${liftRisk(r,i)<0?"—":fmtWind(wind)}</b></div>
+      <div>${t("planWind")}<b data-risk="${risk}">${risk>=1?liftSignal(r,i):fmtWind(wind)}</b></div>
     </div>`;
   }
 
@@ -57,7 +58,7 @@ const personalDashboard = (() => {
     const risk = liftRisk(r,i);
     const warnings = [];
     if (needsCheck(r.id)) warnings.push(t("notice_"+status));
-    if (risk>=1) warnings.push(windAlertText(risk===2?"high":"watch")+" · "+fmtWind(r.all_wind_kmh[i]));
+    if (risk>=1) warnings.push(windAlertText(risk===2?"high":"watch")+" · "+liftSignal(r,i));
     if (warnings.length) {
       const alternative = i>=state.pastDays && (risk>=1 || status==="closed" || status==="suspended")
         ? backups(r,date)[0] : null;
@@ -156,7 +157,7 @@ const personalDashboard = (() => {
           <small>${skiBadge(r)} ${rating===null?"":scoreTag(rating)}</small>
         </button>
         <span>${Number.isFinite(snow)?fmtSnow(snow):"—"}
-          <small data-risk="${risk}">${risk>=1?"⚠ ":""}${risk>=0?fmtWind(r.all_wind_kmh[i]):"—"}</small>
+          <small data-risk="${risk}">${risk>=1?"⚠ ":""}${risk>=1?liftSignal(r,i):fmtWind(r.all_wind_kmh[i])}</small>
         </span>
         <button data-plan="${r.id}" data-ski-date="${date}" aria-label="${t("addTrip")} · ${getResortTitle(r)} · ${date}">＋</button>
       </div>`;
@@ -198,7 +199,7 @@ const personalDashboard = (() => {
         const risk=liftRisk(r,i);
         content=`<span class="overview-values">
           <span>${t("planSnow")}<b>${amount(r.raw_all_17d_cm[i])}</b></span>
-          <span>${t("planWind")}<b data-risk="${risk}">${risk>=1?"⚠ ":""}${risk<0?"—":fmtWind(r.all_wind_kmh[i])}</b></span>
+          <span>${t("planWind")}<b data-risk="${risk}">${risk>=1?"⚠ ":""}${risk>=1?liftSignal(r,i):fmtWind(r.all_wind_kmh[i])}</b></span>
         </span>`;
       } else {
         const picks=journeys.picks(j,date);

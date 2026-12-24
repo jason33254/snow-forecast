@@ -5,7 +5,7 @@ function resortHeights(r) {
 }
 
 function parseElevationForecast(rows, heights, dates, windData) {
-  const profiles=pressureWind.columns(windData);
+  const profiles=pressureWind.columns(windData), gusts=liftWind.gusts(windData);
   if (!Array.isArray(rows) || rows.length !== heights.length) throw new Error("Incomplete elevation response");
   const levels = heights.map(height => {
     const row = rows.find(item => item?.elevation === height);
@@ -35,6 +35,8 @@ function parseElevationForecast(rows, heights, dates, windData) {
       const zero = hours[1]?.freezing_level_height?.[i];
       if (Number.isFinite(zero)) freezing.push(zero);
       const frame = {date:stamp, freezing:Number.isFinite(zero)?[zero]:null, split:false};
+      const gust=liftWind.peak([gusts.get(stamp),
+        levels[0].hourly_units?.wind_gusts_10m==="km/h" ? hours[0]?.wind_gusts_10m?.[i] : null]);
       frame.values = hours.map((hour, level) => {
         const rain = hour?.rain?.[i], showers = hour?.showers?.[i];
         if (!Number.isFinite(rain) || !Number.isFinite(showers)) values[level].rainComplete = false;
@@ -45,7 +47,7 @@ function parseElevationForecast(rows, heights, dates, windData) {
         }
         const wind=level===0 ? windVector(hour?.wind_speed_10m?.[i],hour?.wind_direction_10m?.[i])
           : pressureWind.atHeight(profiles.get(stamp),heights[level]);
-        return {...wind,visibility:hour?.visibility?.[i],
+        return {...wind,gust,visibility:hour?.visibility?.[i],
           code:hour?.weather_code?.[i], isDay:hour?.is_day?.[i], snow:hour?.snowfall?.[i], high:hour?.temperature_2m?.[i],
           rain:rain>0 || showers>0, rainComplete:Number.isFinite(rain) && Number.isFinite(showers)};
       });
@@ -60,6 +62,11 @@ function parseElevationForecast(rows, heights, dates, windData) {
     const peakLevel=[1,2,0].find(k=>peaks[k]);
     const peak=peaks[peakLevel];
     values.forEach((v,k)=>{
+      v.gust=liftWind.peak(frames.map(f=>f.values[k].gust));
+      v.partial=frames.some(({values})=>{
+        const w=values[k];
+        return w.surfaceFallback || !Number.isFinite(w.speed) || !Number.isFinite(w.gust);
+      });
       const wind=peak?.values[k];
       if(wind)Object.assign(v,windVector(wind.speed,wind.bearing),{surfaceFallback:wind.surfaceFallback});
       if(peaks[k])v.maximum={...peaks[k].values[k],time:peaks[k].date.slice(11)};
@@ -80,7 +87,7 @@ async function loadElevationForecast(r, heights, dates, entry) {
       longitude: heights.map(() => r.lon).join(","),
       elevation: heights.join(","), cell_selection: "nearest", timezone: "Asia/Tokyo",
       forecast_days: "7", past_days:"1", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
-      hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day,visibility"
+      hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_gusts_10m,wind_speed_10m,wind_direction_10m,is_day,visibility"
     });
     // Weather remains usable if the extra profile endpoint is unavailable.
     const [rows,windData]=await Promise.all([
@@ -153,10 +160,10 @@ function elevationPanel(r, part="both") {
       return `<td><div class="elev-values"><strong data-grade="${snowGrade(v.snow, "day") ?? ""}">${skiAmount(v.snow)}</strong>
         <small>${temp(v.high)} / ${temp(v.low)}</small>
         <span class="elev-phase">${weatherIcon(v,true)}</span>
-        <span class="elev-max" data-wind="${alert}">${peakText}</span></div></td>`;
+        <span class="elev-max" data-wind="${alert}">${peakText}</span>${riskBadge(liftWind.grade(peak?.speed,v.gust,!v.partial))}</div></td>`;
     }).join("");
     return `<tbody data-date="${date}"><tr><th scope="rowgroup">${info.short}<small>${getDowLabel(info)}</small></th>${cells}</tr>
-      <tr><td colspan="4"><div class="elev-note"><span>${copy.freezing} ${range}</span>
+      <tr><td colspan="4"><div class="elev-note"><span>${copy.freezing} ${range}</span><span>${gustLabel()} ${fmtWind(values[0].gust)}</span>
         ${split ? `<b>${copy.split}</b>` : ""}</div></td></tr></tbody>`;
   }).join("");
   return `${part==="both"?mountain:windWarning}
