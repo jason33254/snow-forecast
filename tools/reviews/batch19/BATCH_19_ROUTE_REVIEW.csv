@@ -1,0 +1,15 @@
+resort_id,review,days_loaded,reason,source_url
+horotachi,PAIRED,73,JR winter PDF pp.1–2. Weekend arrows apply to adjacent through services. Retain 08:20 and 11:10. Hold Dec 26–Jan 3 special period. Onward travel from Horokanai.,https://www.jrhokkaidobus.com/pdf/timetable/2026_11/fukagawa.pdf
+imakane_pirika,PAIRED,90,721 timetable effective Oct 1. Six each way at Pirika Dam-mae including 18:35 return. Exclude New Year. Do not substitute Kur Plaza.,https://www.town.setana.lg.jp/%E7%80%AC%E6%A3%9A%E7%B7%9A%E3%83%BB%E4%B9%85%E9%81%A0%E7%B7%9A%E3%83%BB731%E7%B3%BB%E7%B5%B1%E6%99%82%E5%88%BB%E8%A1%A8.pdf
+shiriuchi,HELD,0,Matsumae summary does not show times at Koronaibashi-mae. Need individual stop timetable.,https://www.town.matsumae.hokkaido.jp/hotnews/files/00000100/00000129/20260526110428.pdf
+usujiri,PAIRED,80,"Shikabe municipal table for Minamikayabe. Omit school services. Weekend 10:55, weekday 19:36 return. Hold New Year.",https://www.town.shikabe.lg.jp/kurashi_tetsuzuki/doro_kotsu/kotsu/1223.html
+yogoshiyama,PAIRED,44,Compare all Hiranai route PDFs. Omit marked 07:13 and 19:33 on Sundays and holidays. Service window restricted to submitted dates.,https://www.town.hiranai.aomori.jp/kurashi/doro_chominbus_kotsuanzen/2/1244.html
+taiheizan_opas,PAIRED,86,Operator stop search both directions weekday and holiday. All three weekend pairs carry square marks suspended Dec 29–Jan 3.,https://www.akita-chuoukotsu.co.jp/busstop-search.html
+inakawa_ski,PAIRED,67,Ugo PDF marked weekday and Saturday trips. Remove 13:30 holiday return. Keep unmarked 13:50 station departure.,https://ugokotsu.co.jp/wp-content/jikoku/latest/yuzawa-oyasu2026.pdf
+yunodai,PAIRED,18,Municipality linked PDF pair. Use holiday columns Jan 16–Mar 7 weekends and holidays only. Check reopening after snowmelt.,https://www.vill.ohkura.yamagata.jp/kurashi_tetsuzuki/doro_kotsu/kokyokotsu/1/bus.html
+izumigatake,HELD,0,Sendai page gives origin departures only. Need winter stop arrival and return evidence.,https://www.navi.kotsu.city.sendai.jp/dia/bustime/bus/result_length.cgi?Code=1085&Noriba=02&Seq=12
+nihonmatsu_shiozawa,PAIRED,61,Route 16 weekday columns. Outbound Nihonmatsu-eki Iriguchi and return Nihonmatsu Station. Exclude Dec 30–Jan 3.,https://www.fukushima-koutu.co.jp/route/data/paper-timetable/12.pdf?t=7
+kamui_misaka,HELD,0,Fujikyu summary omits Misaka Ski-jo-mae. No interpolated times.,https://www.fujikyubus.co.jp/pdf/KofuAreaTimetable_2.pdf
+biwako,PAIRED,104,Kojak direct route 68. Holiday schedule Dec 29–Jan 3. Facility operating days only. Check ski operation for 07:39.,https://www.kojak.co.jp/uploads/valley-w20261218.pdf
+kotobiki,PAIRED,88,Iinan PDF p.4 line A. Four direct pairs to Sami. Exclude unconfirmed New Year period. Walk required.,https://www.iinan.jp/uploaded/attachment/7633.pdf
+yawata191,PAIRED,87,Resort and Iwami Bus timetable effective Dec 25. Three daily pairs to Yawatabara. Check winter access beyond stop.,https://yawata191.com/access2/

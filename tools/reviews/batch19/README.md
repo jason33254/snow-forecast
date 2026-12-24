@@ -1,0 +1,7 @@
+# Winter 2026–27 · Batch 19 and STOP GEO 13
+
+Starting from b84ff32, 11 of 14 proposed pairs add 798 service dates across resorts. Run `node tools/transport-coverage.cjs` to reproduce 220 of 343 resorts with at least one same-day pair, including 214 with exact times. The 123 gaps include three held candidates and 120 research leads. Departure-only, frequency, transfer, guest, reservation and opening-pending leads do not qualify on their own. The gaps file preserves research classifications for follow-up, not a verified timetable.
+
+The route CSV identifies the timetable source for each decision. For Akita search 秋田駅西口 and スキー場前 in both directions for 平日 and 土日祝. For Yawata compare the [Iwami Bus operator revision](https://iwamigroup.jp/files/lib/2/278/202612161636076223.pdf) from Dec 25. Some rows cover only a subset of published services. Dates are conservative planning windows for bus stops. Snow conditions, ski area openings, onward walking and live service are not guaranteed.
+
+The catalogue in tools/winter-stop-labels.json grew from 448 to 648. Matched 200 operator and stop IDs across 57 feed identifiers to Japanese names (allowing width variants), coordinates, stop times, trips, routes and service calendars. Shinonsen supplies calendars with CSV extensions. Platform codes come from the feed where available. Distinct feed URLs stay separate even for the same agency. These records do not assign boarding points or prove winter operation. Bokujo-mae for Yunodai and Sami for Kotobiki still lack verified coordinates.

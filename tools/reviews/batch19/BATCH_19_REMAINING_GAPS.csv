@@ -1,0 +1,124 @@
+resort_id,name_en,name_ja,region,classification,source_url
+shiriuchi,Shiriuchi Municipal Ski Area,知内町営スキー場,Hokkaido,HELD,https://www.town.matsumae.hokkaido.jp/hotnews/files/00000100/00000129/20260526110428.pdf
+snow_cruise_onze,Snow Cruise Onze,スノークルーズオーンズ,Hokkaido,FREQUENCY_BASED,https://onze.jp/bus/
+sanlaiva,Karurusu Onsen Sanlaiva Ski Area,カルルス温泉サンライバスキー場,Hokkaido,RESERVATION_REQUIRED,https://www.city.noboribetsu.lg.jp/article/2026120100039/
+hidaka_kokusai,Hidaka Kokusai Ski Resort,日高国際スキー場,Hokkaido,RESERVATION_REQUIRED,https://hidaka-sukobasu.com/pdf/timetable_hidaka.pdf
+greenpia_onuma,Greenpia Onuma Ski Area,グリーンピア大沼スキー場,Hokkaido,GUEST_ONLY,https://www.gp-onuma.com/access/
+ishikari_heigen,Ishikari Heigen Ski Area,石狩平原スキー場,Hokkaido,GUEST_ONLY,https://www.ishikari-heigen-ski.net/bus
+eniwa,Eniwa Municipal Ski Area,恵庭市民スキー場,Hokkaido,GUEST_ONLY,https://www.city.eniwa.hokkaido.jp/kurashi/kosodate_kyoiku/sports/sportsshisetsu/7967.html
+canmore,Canmore Ski Village,キャンモアスキービレッジ,Hokkaido,UNVERIFIED,https://www.canmore-ski.jp/access/
+katsurazawa,Katsurazawa Kokusetsu Ski Area,桂沢国設スキー場,Hokkaido,OPENING_PENDING,https://www.city.mikasa.hokkaido.jp/sightseeing/detail/00018124.html
+shintokuyama,Shintokuyama Ski Area,新得山スキー場,Hokkaido,OPENING_PENDING,https://www.shintoku-town.jp/bunka-sports/sports/sports_shisetsu/shintokuyama/
+otoifuji,Otoifuji Ski Area,音威富士スキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://www.vill.otoineppu.hokkaido.jp/kakuka/sangyoushinkou/syoukougyou/skizyou.html
+dynasty,Dynasty Ski Resort,ダイナスティスキーリゾート,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://www.dynasty-resort.jp/access/
+bibai,Bibai Kokusetsu Ski Resort,美唄国設スキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://bibaiski.jp/access/
+kita_naganuma,Kita-Naganuma Ski Area,北長沼スキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://ski-kitanaganuma.com/access/
+orofure,Orofure Ski Area,オロフレスキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://orofure.web.fc2.com/access.html
+danpara,Muroran Danpara Ski Area,室蘭市だんパラスキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,http://www.muroran-resort.sakura.ne.jp/mysite1/access.html
+memuro,Memuro Ski Resort,メムロスキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://www.memuro.net/
+yakumo,Yakumo Municipal Ski Area,八雲町営スキー場,Hokkaido,NO_PUBLIC_TRANSPORT_FOUND,https://www.town.yakumo.lg.jp/soshiki/taiiku/yakumo-ski.html
+iwaki_hyakuzawa,Mt. Iwaki Hyakuzawa Ski Area,岩木山百沢スキー場,Tohoku,OPENING_PENDING,https://www.hyakuzawa-ski.com/
+kamafuseyama,Mutsu Kamafuseyama Ski Area,むつ市釜臥山スキー場,Tohoku,OPENING_PENDING,https://kamafuse-ski.mutsu-taikyo.jp/
+tayama,Tayama Ski Area,田山スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.hachimantai.lg.jp/soshiki/shisho-a/2021.html
+iwaki,Aomori Spring Ski Resort,青森スプリング・スキーリゾート,Tohoku,RESERVATION_REQUIRED,https://aomorispring.com/ja/access
+shichinohe,Shichinohe Municipal Ski Area,七戸町営スキー場,Tohoku,DEPARTURE_ONLY,https://www.town.shichinohe.lg.jp/gyosei/syoukai/access/community-bus.html
+soma_romantopia,Soma Romantopia Ski Area,そうまロマントピアスキー場,Tohoku,OPENING_PENDING,https://www.hyakuzawa-ski.com/soma.html
+soyumura_229,Soyumura 229 Ski Land,創遊村229スキーランド,Tohoku,TRANSFER_REQUIRED,https://www.town.takko.lg.jp/index.cfm/9
+kunimidaira,Kunimidaira Ski Area,国見平スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.kunimidaira.com/05access/index.html
+akabane,Akabane Ski Area,赤羽根スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.town.sumita.iwate.jp/docs/2015022500122/files/2025tonosumitasen.pdf
+matsurube,Matsurube Snow Land,祭畤スノーランド,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.iwatekenkotsu.co.jp/
+akita_hachimantai,Akita Hachimantai Ski Resort,秋田八幡平スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.akihachi.jp/ac.html
+jeunesse_kurikoma,Jeunesse Kurikoma Ski Resort,ジュネス栗駒スキー場,Tohoku,DEPARTURE_ONLY,https://www.jeunesse-ski.com/05_annai/kotuannai.html
+chokai_yashima,Chokai Kogen Yashima Ski Area,鳥海高原矢島スキー場,Tohoku,OPENING_PENDING,https://yurihonjo-kanko.jp/news/%e3%80%90%e9%b3%a5%e6%b5%b7%e9%ab%98%e5%8e%9f%e7%9f%a2%e5%b3%b6%e3%82%b9%e3%82%ad%e3%83%bc%e5%a0%b4-%e5%96%b6%e6%a5%ad%e9%96%8b%e5%a7%8b%e5%bb%b6%e6%9c%9f%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/
+tengamori,Tengamori Ski Area,天下森スキー場,Tohoku,RESERVATION_REQUIRED,https://tengamori.com/ski/
+gosannen,Gosannen Ski Area,後三年スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.town.misato.akita.jp/archive/contents-3607
+gorinzaka,Gorinzaka Ski Area,五輪坂スキー場,Tohoku,OPENING_PENDING,https://www.town.ugo.lg.jp/sightseeing/detail.html?id=2921&category_id=211
+izumigatake,Izumigatake Ski Area,泉ヶ岳スキー場,Tohoku,HELD,https://www.navi.kotsu.city.sendai.jp/dia/bustime/bus/result_length.cgi?Code=1085&Noriba=02&Seq=12
+miyagi_zao_shiroishi,Miyagi Zao Shiroishi Ski Resort,みやぎ蔵王白石スキー場,Tohoku,OPENING_PENDING,https://nposki.com/
+takahata,Kita-Nikko Takahata,北日光・高畑スキー場,Tohoku,OPENING_PENDING,https://www.takahata-ski.net/information/98/
+tadami,Tadami Ski Resort,町営只見スキー場,Tohoku,OPENING_PENDING,https://tadamikousya.sakura.ne.jp/ski/
+urabandai,Urabandai Ski Resort,裏磐梯スキー場,Tohoku,OPENING_PENDING,https://www.urabandai-ski.jp/
+gassan,Gassan Ski Resort (Spring/Summer),月山スキー場,Tohoku,UNVERIFIED,https://www.town.nishikawa.yamagata.jp/uploaded/attachment/3602.pdf
+tendo_kogen,Tendo Kogen Ski Area,天童高原スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.tendokogen.or.jp/
+asahi_shizenkan,Asahi Shizenkan Snow Park,Asahi自然観スノーパーク,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.shizenkan.jp/access/
+yamagata_akakura,Yamagata Akakura Onsen Ski Resort,やまがた赤倉温泉スキー場,Tohoku,OPENING_PENDING,https://akakuraonsen-ski.site/
+shinjo_ski,Shinjo Municipal Ski Area,新庄市民スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.shinjo.yamagata.jp/
+tenoko_ski,Tenoko Ski Area,手ノ子スキー場,Tohoku,OPENING_PENDING,https://www.town.iide.yamagata.jp/007/tenokoski2026.html
+doshojidaira,Doshojidaira Ski Area,道照寺平スキー場,Tohoku,LAST_MILE_UNCONFIRMED,https://www.city.nagai.yamagata.jp/soshiki/chiikidukuri/101/209/1/1433.html
+kawanishi_komatsu,Kawanishi Komatsu Municipal Ski Area,川西町営小松スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.town.kawanishi.yamagata.jp/
+yudonosan,Yudonosan Ski Resort,湯殿山スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://yudonosan.com/access/
+taranokidai,Taranokidai Ski Area,たらのきだいスキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.tsuruokakanko.com/
+matsuyama_ski,Matsuyama Ski Area,松山スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.sakata.lg.jp/
+uenono,Uenono Ski Area,上野々スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://uenono.com/
+numajiri,Numajiri Ski Resort,沼尻スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.numajiri-ski.jp/access.html
+nango,Aizu Kogen Nango,会津高原南郷スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.nango-ski.com/access/
+sannokura,Sannokura Ski Resort,喜多方市三ノ倉スキー場,Tohoku,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.kitakata.fukushima.jp/
+kaneyama,Fairy Land Kaneyama,フェアリーランドかねやまスキー場,Tohoku,OPENING_PENDING,http://www.aizukaneyama.co.jp/ski/skitop.html
+romance_no_kamisama,Snow Resort Romance no Kamisama,スノーリゾート ロマンスの神様,Nagano / Hakuba,OPENING_PENDING,https://kijimadaira-ski.com/access/
+karuizawa,Karuizawa Prince Hotel Ski Resort,軽井沢プリンスホテルスキー場,Nagano / Hakuba,DEPARTURE_ONLY,https://www.princehotels.co.jp/ski/karuizawa/files/shuttlebus.pdf
+saku_parada,Saku Ski Garden Parada,佐久スキーガーデン「パラダ」,Nagano / Hakuba,DEPARTURE_ONLY,https://www.saku-parada.jp/ski/shuttlebus.html
+ontake,Ontake Ski Resort,御嶽スキー場,Nagano / Hakuba,RESERVATION_REQUIRED,https://ontakeskijo.com/
+asahi_prime,Asahi Prime Ski Area,あさひプライムスキー場,Nagano / Hakuba,RESERVATION_REQUIRED,https://www.vill.asahi.nagano.jp/material/files/group/11/koukyoukoutuuguide2026.pdf
+fujimi_kogen,Fujimi Kogen Ski Resort,富士見高原スキー場,Nagano / Hakuba,RESERVATION_REQUIRED,https://fujimikogen-ski.jp/access.html
+chausuyama,Chausuyama Kogen Ski Resort (Aichi–Nagano),茶臼山高原スキー場,Nagano / Hakuba,GUEST_ONLY,https://www.qkamura.or.jp/chausu/access/
+sakae_club,Sakae Club Ski Resort,さかえ倶楽部スキー場,Nagano / Hakuba,UNVERIFIED,https://sakaeclub.jp/
+kurohime,Kurohime Kogen Snow Park,黒姫高原スノーパーク,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://www.nagadenbus.co.jp/local/diagram/diagram.php?route=SNM03
+iizuna_resort,Iizuna Resort Ski Area,いいづなリゾートスキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://www.nagadenbus.co.jp/local/diagram/diagram.php?route=IZN01
+minenohara,Minenohara Kogen Ski Resort,峰の原高原スキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://minenoharakogen.com/access/
+yunomaru,Yunomaru Ski Resort,湯の丸スキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://yunomaru.co.jp/access/
+yachiho,Yachiho Kogen Ski Resort,八千穂高原スキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://yachiho-kogen.com/ski/access.html
+chateraise_nobeyama,Chateraise Ski Valley Nobeyama,シャトレーゼスキーバレー野辺山,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://nobeyama.chateraiseski.jp/access/
+takeshi_banshogahara,Takeshi Banshogahara Ski Area,武石番所ヶ原スキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://www.ueda-rpc.or.jp/facility/banshogaharaski.html
+kirigamine,Kirigamine Ski Area,霧ヶ峰スキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://kirigamine.jp/
+nomugi_toge,Nomugi Toge Ski Resort,野麦峠スキー場,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.matsumoto.nagano.jp/uploaded/attachment/123483.pdf
+ina_ski,Ina Ski Resort,伊那スキーリゾート,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://inaski.com/access
+heavens_sonohara,Heavens Sonohara,ヘブンスそのはら,Nagano / Hakuba,NO_PUBLIC_TRANSPORT_FOUND,https://www.vill.achi.lg.jp/uploaded/attachment/2708.pdf
+iwappara,Iwappara Ski Resort,岩原スキー場,Niigata / Myoko,OPENING_PENDING,https://iwa-ppara.com/wp-content/uploads/2026/11/2026-2027_busdia_20261105.pdf
+ushidake,Ushidake Onsen Ski Area,牛岳温泉スキー場,Kanto / Chubu,OPENING_PENDING,https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/014/152/r8usidake.pdf
+lotte_arai,Arai Mountain Resort,アライマウンテンリゾート,Niigata / Myoko,GUEST_ONLY,https://www.lottehotel.com/arai-resort/en/facilities/shuttle-bus.html
+kandatsu,Kandatsu Snow Resort,神立スノーリゾート,Niigata / Myoko,DEPARTURE_ONLY,https://www.kandatsu.com/access/
+nakazato_snow_wood,Nakazato Snow Wood,中里スノーウッドスキー場,Niigata / Myoko,DEPARTURE_ONLY,https://www.angel-g.co.jp/access/
+yuzawa_park,Yuzawa Park Ski Resort,湯沢パークスキー場,Niigata / Myoko,DEPARTURE_ONLY,https://www.park-resort.com/access/
+ipponsugi,Ipponsugi Snow Park,一本杉スノーパーク,Niigata / Myoko,NO_PUBLIC_TRANSPORT_FOUND,https://www.e-yuzawa.gr.jp/ski_p/ipponsugi_ski_resort/
+maiko,Maiko Snow Resort,舞子スノーリゾート,Niigata / Myoko,DEPARTURE_ONLY,https://www.maiko-resort.com/pdf/bus_b_2026.pdf
+muica,Muica Snow Resort,ムイカスノーリゾート,Niigata / Myoko,DEPARTURE_ONLY,https://www.muikamachi.com/access.php
+chateau_shiozawa,Château Shiozawa Ski Resort,シャトー塩沢スキー場,Niigata / Myoko,GUEST_ONLY,https://chateau-shiozawa.jp/access/
+hakkaisan,Muikamachi Hakkaisan,六日町八海山スキー場,Niigata / Myoko,RESERVATION_REQUIRED,https://www.princehotels.co.jp/ski/hakkaisan/winter/access/localbus_green/
+hakkaisanroku,Hakkaisanroku Ski Resort,八海山麓スキー場,Niigata / Myoko,OPENING_PENDING,https://www.city.minamiuonuma.niigata.jp/fs/2/9/7/6/6/1/_/07%E5%B8%82%E6%B0%91%E3%83%90%E3%82%B9%20%E5%90%9B%E5%B8%B0%E3%83%BB%E8%8C%97%E8%8D%B7%E6%B2%A2%E3%82%B3%E3%83%BC%E3%82%B9.pdf
+iox_arosa,IOX-AROSA,イオックス・アローザ,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://iox-arosa.jp/access/
+unazuki,Unazuki Snow Park,宇奈月スノーパーク,Kanto / Chubu,OPENING_PENDING,https://www.unazuki-snowpark.com/
+ookuradake,Ookuradake Kogen Ski Area,大倉岳高原スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://www.hokutetsu.co.jp/_wp/wp-content/uploads/2026/03/timetable_komatsu_20260315.pdf
+imajo365,Imajo 365 Ski Resort,今庄365スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://imajyo365.jp/
+fukui_izumi,Fukui Izumi Ski Resort,福井和泉スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.ono.fukui.jp/kurashi/douro-kotsu/bus/mitinoekisen.files/0017_20260413.pdf
+kawaba,Kawaba Ski Resort,川場スキー場,Kanto / Chubu,DEPARTURE_ONLY,https://www.kawaba.co.jp/access/
+kusatsu,Kusatsu Onsen,草津温泉スキー場,Kanto / Chubu,DEPARTURE_ONLY,https://www.932-onsen.com/bea75ada8489132bbceb99f00999859ebc3c4cd2.pdf
+fujiten,Fujiten Snow Resort,ふじてんスノーリゾート,Kanto / Chubu,DEPARTURE_ONLY,https://www.fujikanko-travel.jp/fujiten_bus/
+sayama,Sayama Indoor Ski Resort,狭山スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://sayamaski.jp/access/
+kazawa,Kazawa Snow Area,鹿沢スノーエリア,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,http://www.kazawa.com/snow/access.html
+wing_hills,Wing Hills Shirotori Resort,ウイングヒルズ白鳥リゾート,Kanto / Chubu,DEPARTURE_ONLY,https://winghills.net/access/
+shiratori_kogen,Snow Wave Park Shiratori Kogen,スノーウェーブパーク白鳥高原,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://siratori-k.jp/swp/access/
+meiho,Meiho Ski Resort,めいほうスキー場,Kanto / Chubu,RESERVATION_REQUIRED,https://www.meihoski.co.jp/winter/access/
+mont_deus,Mont Deus Hida Kuraiyama,モンデウス飛騨位山スノーパーク,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.takayama.lg.jp/shisetsu/1004139/1000043/1018844.html
+hida_takayama,Hida Takayama Ski Area,飛騨高山スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.takayama.lg.jp/shisetsu/1004139/1023361/1023816.html
+sun_meadows,Sun Meadows Kiyosato,サンメドウズ清里スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://www.sunmeadows.co.jp/access/
+kamui_misaka,Kamui Misaka Ski Area,カムイみさかスキー場,Kanto / Chubu,HELD,https://www.fujikyubus.co.jp/pdf/KofuAreaTimetable_2.pdf
+riverwell_ikawa,Riverwell Ikawa Ski Area,リバウェル井川スキー場,Kanto / Chubu,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.shizuoka.lg.jp/okushizuoka/spot/s000004.html
+oze_iwakura,White World Oze Iwakura,ホワイトワールド尾瀬岩鞍,Kanto / Chubu,TRANSFER_REQUIRED,https://kan-etsu.net/pages/82/
+palcall_tsumagoi,Palcall Tsumagoi Resort,パルコール嬬恋リゾート,Kanto / Chubu,GUEST_ONLY,https://palcallresort.com/access/
+ogna_hotaka,Oguna Hotaka Ski Resort,オグナほたかスキー場,Kanto / Chubu,TRANSFER_REQUIRED,https://k-hotaka.jp/ogna/access/
+hachikita,Hachi / Hachikita Kogen,ハチ・ハチ北高原,Kansai / West,DEPARTURE_ONLY,https://www.limonbus.com/booking_proc_snk_sh/limon/main/detail?XCD=757883&CODE1=HS&CODE2=2026&CODE3=B00100
+dorogawa,Snow Park Dorogawa,スノーパーク洞川,Kansai / West,NO_PUBLIC_TRANSPORT_FOUND,https://www.vill.tenkawa.nara.jp/tourism/wp-content/uploads/2024/06/240613_nara_kotsu_timetable.pdf
+yogo_yap,Yogo Kogen Resort YAP,ヨゴコーゲンリゾート・ヤップ,Kansai / West,OPENING_PENDING,http://yogo45.co.jp/access/
+kutsuki,Kutsuki Snow Park,朽木スキー場,Kansai / West,NO_PUBLIC_TRANSPORT_FOUND,https://kutsuki-snowpark.com/access
+sky_valley,Sky Valley Ski Resort,スカイバレイスキー場,Kansai / West,DEPARTURE_ONLY,https://www.limonbus.com/booking_proc_snk_sh/limon/main/detail?XCD=757883&CODE1=HS&CODE2=2026&CODE3=B00000
+hyper_tohachi,Hyper Bowl Tohachi,ハイパーボウル東鉢,Kansai / West,OPENING_PENDING,https://www.city.yabu.hyogo.jp/material/files/group/2/sekinomiyacomibusr8.pdf
+ojiro,Ojiro Ski Resort,おじろスキー場,Kansai / West,UNVERIFIED,https://www.city.yabu.hyogo.jp/material/files/group/28/yabunavi2026.pdf
+chikusa,Chikusa Kogen Ski Resort,ちくさ高原スキー場,Kansai / West,DEPARTURE_ONLY,https://www.limonbus.com/booking_proc_snk_sh/limon/main/detail?XCD=757883&CODE1=HS&CODE2=2026&CODE3=B00500
+wakasugi_oya,Wakasugi Kogen Ohya,若杉高原おおやスキー場,Kansai / West,TRANSFER_REQUIRED,https://www.city.yabu.hyogo.jp/material/files/group/28/yabunavi2026.pdf
+okudaisen,Oku-Daisen Ski Resort,奥大山スキー場,Kansai / West,GUEST_ONLY,https://www.qkamura.or.jp/daisen/access/
+onbara,Onbara Kogen Ski Area,恩原高原スキー場,Kansai / West,RESERVATION_REQUIRED,https://www.town.kagamino.lg.jp/soshiki/22/2132.html
+hiruzen_bear,Hiruzen Bear Valley,ひるぜんベアバレースキー場,Kansai / West,NO_PUBLIC_TRANSPORT_FOUND,https://www.city.maniwa.lg.jp/soshiki/12/1764.html
+dogoyama,Dogoyama Kogen Ski Resort,道後山高原スキー場,Kansai / West,OPENING_PENDING,https://www.city.shobara.hiroshima.jp/main/2025/03/%E2%98%85%E3%80%90%E6%9C%80%E6%96%B0%E3%80%91%E8%A5%BF%E5%9F%8E%E4%BA%A4%E9%80%9A%E3%83%90%E3%82%B9%E6%99%82%E5%88%BB%E8%A1%A8_R07.4.1%EF%BD%9E%20%28%E3%83%95%E3%83%AA%E3%83%BC%E4%B9%97%E9%99%8D%E8%A8%98%E8%BC%89%E3%81%82%E3%82%8A%EF%BC%89.pdf
+kuma_ski,Kuma Ski Land,久万スキーランド,Kansai / West,DEPARTURE_ONLY,https://kumax.co.jp/page/topics/topics-2.html
+solfa_oda,SOL-FA Oda Ski Gelande,SOL-FAオダスキーゲレンデ,Kansai / West,NO_PUBLIC_TRANSPORT_FOUND,https://www.town.uchiko.ehime.jp/site/bus-timetable/rosennbasu.html
+ikawa_kaina,Ikawa Ski Resort Kaina,井川スキー場腕山,Kansai / West,NO_PUBLIC_TRANSPORT_FOUND,https://nishi-awa.jp/contents/2021/

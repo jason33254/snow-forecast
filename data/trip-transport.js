@@ -1657,6 +1657,13 @@ const tripTransport = (() => {
         w("本線尾班回程","Last return on this service","この路線の復路最終便") + ' · ' + last + '</b>' : '') +
       '</section>';
   }
+  function returnStopName(id, from) {
+    const stop = imported.get(id)?.returnStop;
+    if (stop) return w(stop.zh, stop.en, stop.ja);
+    if (id === "abashiri_lake_view") return w("網走巴士總站","Abashiri Bus Terminal","網走バスターミナル");
+    if (id === "nakayama_toge") return w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）");
+    return from;
+  }
   function timetable(date, r, p, miss = p.miss) {
     const reference=referenceAccess(r.id,date);
     if(reference)return accessCard(reference,p) +
@@ -1797,9 +1804,7 @@ const tripTransport = (() => {
       ? {dropPin:myokoPin,pickupPin:myokoPin,returnPin:[36.642997,138.189855]} : null;
     const hv = from === "Echoland SPICY" && hakubaPoles[r.id];
     const fixed = outbound && (hv ? spicy : furano?.out || departurePins[r.id]);
-    const donan = r.id === "nakayama_toge";
-    const returnStop = r.id === "abashiri_lake_view" ? w("網走巴士總站","Abashiri Bus Terminal","網走バスターミナル") :
-      donan ? w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）") : from;
+    const returnStop = returnStopName(r.id, from);
     if ((p.near || fixed) && date >= min && date <= max) {
       const legs = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date);
       const stay = outbound ? legs.from : legs.to;
@@ -1832,7 +1837,7 @@ const tripTransport = (() => {
     }
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
-    const arrivalPin = hv ? spicy : donan ? sapporoReturn : (furano?.back || myoko?.returnPin || feed?.returnPin);
+    const arrivalPin = hv ? spicy : r.id === "nakayama_toge" ? sapporoReturn : (furano?.back || myoko?.returnPin || feed?.returnPin);
     if (arrivalPin && returning) {
       const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
       if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
@@ -2121,6 +2126,6 @@ const tripTransport = (() => {
   }
   // A lodging pin cannot establish guest eligibility or a confirmed booking.
   const guestsOnly = id => id==="greenpia_onuma" || id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
-  return { guestsOnly, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
+  return { guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

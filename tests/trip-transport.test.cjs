@@ -800,7 +800,7 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
     global.personal.transport[d+"/"+id]={mode:"transit"};
     return transport.card(d,{id});
   }
-  for (const [id, time] of [["greenpia_onuma","16:30"],["maiko","18:10"],["biwako","17:35"],["kusatsu","16:45"],["kawaba","17:00"],["fujiten","16:45"],["saku_parada","17:00"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
+  for (const [id, time] of [["greenpia_onuma","16:30"],["maiko","18:10"],["kusatsu","16:45"],["kawaba","17:00"],["fujiten","16:45"],["saku_parada","17:00"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
     const html=render(id);
     assert.match(html,/只有開車時間/);
     assert.ok(html.includes(time));
@@ -818,7 +818,7 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
   assert.match(render("kawaba"),/田園廣場 P4/);
   assert.doesNotMatch(render("kawaba","2027-01-18"),/16:30/);
   assert.match(render("biwako","2026-12-29"),/07:39/);
-  assert.match(render("biwako","2027-01-18"),/16:47 17:35/);
+  assert.match(render("biwako","2027-01-18"),/16:47[\s\S]*17:35/);
   assert.match(render("kusatsu","2027-04-04"),/16:45/);
   assert.doesNotMatch(render("kusatsu","2027-04-05"),/只有開車時間/);
   assert.match(render("oirase_onsen"),/08:55.*14:53/);
@@ -853,10 +853,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 12 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 13 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,448);
+  assert.equal(stops.length,648);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1102,5 +1102,39 @@ test("operator variants are disjoint subsets and override both directions togeth
       assert.deepEqual(lookup(row.id,"",d)[4],variant.runs);
       assert.ok(variant.runs[0][0][1]<variant.runs[1].at(-1)[0]);
     }
+  }
+});
+
+test("Batch 19 uses the operator calendar for both the trip and the last bus alert",()=>{
+  const transport=require("../data/trip-transport.js");
+  const alerts=require("../data/bus-reminders.js");
+  const departures=(id,d)=>alerts.departures(d,id,{start:"10:00",end:"14:00"},transport);
+  const run=(id,d)=>lookup(id,"",d)?.[4];
+  const sunday="2027-01-17", monday="2027-01-18", saturday="2027-01-16", holiday="2027-02-11";
+  for(const d of [sunday,saturday,holiday]){
+    assert.deepEqual(departures("taiheizan_opas",d),{out:"09:15",back:"15:18",last:"15:18"});
+    assert.deepEqual(run("usujiri",d)[0][1],["10:55","11:26"]);
+    assert.equal(run("horotachi",d)[0][0][0],"08:20");
+    assert.equal(run("yunodai",d)[1].at(-1)[0],"16:08");
+  }
+  assert.equal(departures("taiheizan_opas",monday).last,"17:12");
+  assert.equal(departures("usujiri",monday).last,"19:36");
+  assert.equal(run("horotachi",monday)[0][0][0],"08:20");
+  assert.equal(departures("imakane_pirika",monday).last,"18:35");
+  assert.equal(departures("yogoshiyama",saturday).last,"19:33");
+  assert.equal(departures("yogoshiyama",sunday).last,"17:41");
+  assert.equal(run("inakawa_ski",saturday)[0].at(-1)[0],"16:45");
+  assert.equal(run("inakawa_ski",sunday)[0].at(-1)[0],"15:45");
+  assert.equal(run("inakawa_ski",monday)[0].at(-1)[0],"17:45");
+  assert.deepEqual(run("kotobiki",monday)[1].at(-1),["18:45","19:09"]);
+  assert.deepEqual(run("yawata191","2026-12-25")[0][0],["10:50","12:43"]);
+  assert.equal(run("biwako","2026-12-29")[1].length,21);
+  assert.equal(run("biwako",monday)[1].length,10);
+  assert.equal(transport.returnStopName("nihonmatsu_shiozawa",lookup("nihonmatsu_shiozawa","",monday)[2]),"二本松站前");
+  for(const [id,d] of [["taiheizan_opas","2026-12-29"],["horotachi","2026-12-26"],
+    ["imakane_pirika","2027-01-01"],["yunodai",monday],["nihonmatsu_shiozawa",holiday],
+    ["yawata191","2026-12-24"],["shiriuchi",sunday],["izumigatake",sunday],["kamui_misaka",sunday]]){
+    assert.equal(run(id,d),undefined,id);
+    assert.equal(departures(id,d).manual,true,id);
   }
 });

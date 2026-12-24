@@ -73,7 +73,8 @@ const busReminders = (() => {
       let stop = "";
       if (!tripTransport.guestsOnly?.(r.id) && info && day >= info[0] && day <= info[1]) {
         const ride = info[4][e.kind === "out" ? 0 : 1].find(x => x[0] === clock(e.at));
-        stop = e.kind === "out" && ride?.[4] ? ride[2] : info[2];
+        stop = e.kind === "out" ? (ride?.[4] ? ride[2] : info[2])
+          : tripTransport.returnStopName?.(r.id, info[2]) || info[2];
       }
       e.label = !stop ? name : e.kind === "out" ? stop+" → "+name : name+" → "+stop;
     }
