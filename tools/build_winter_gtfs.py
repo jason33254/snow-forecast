@@ -96,7 +96,7 @@ def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027,
             if bay.isdecimal() and stop.get("location_type", "") in ("", "0"):
                 row.update(bay=bay, stopId=stop["stop_id"],
                            pin=[float(stop["stop_lat"]), float(stop["stop_lon"])])
-        if directional:
+        if directional is True or (isinstance(directional, list) and rid in directional):
             # Do not route users to a guessed pole when trips use different bays.
             (out,), (back,) = poles
             def point(key):
@@ -124,7 +124,7 @@ def build(folder):
             if not home.startswith("https://") or any(c in home + operator for c in '<>"'):
                 raise ValueError(key)
             through = date.fromisoformat(source.get("through", "2027-03-31"))
-            for rid, row in compile_feed(z, pairs, agency_id, source.get("directional"), through, source.get("phone_booking")):
+            for rid, row in compile_feed(z, pairs, agency_id, source.get("directional", source.get("directional_routes")), through, source.get("phone_booking")):
                 if rid in rows:
                     raise ValueError(rid)
                 rows[rid] = dict(row, operator=operator, home=home, source=source["source"])

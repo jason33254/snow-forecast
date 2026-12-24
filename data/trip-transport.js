@@ -181,6 +181,12 @@ const tripTransport = (() => {
     jiigatake: [[36.55815,137.803763]], kashimayari: [[36.59364,137.83744]],
   };
   const access = {
+    kamoidake: "https://www.chuo-bus.co.jp/",
+    ipponsugi: "https://www.ipponsugi.net/",
+    tayama: "https://www.city.hachimantai.lg.jp/soshiki/shisho-a/2021.html",
+    kuma_ski: "https://kumax.co.jp/page/access.html",
+    oze_iwakura: "https://kan-etsu.net/publics/index/82/",
+    palcall_tsumagoi: "https://palcallresort.com/about-shuttle-bus/",
     yuda_ski: "https://www.town.nishiwaga.lg.jp/material/files/group/24/R8jikoku.pdf",
     saku_parada: "https://www.saku-parada.jp/ski/shuttlebus.html",
     owani_onsen: "https://www.town.owani.lg.jp/kurashi/sumai/kotsu/",
@@ -731,7 +737,7 @@ const tripTransport = (() => {
         ];
       }
       const r = id === "ryuoo";
-      if (r || id === "shiga_kogen")
+      if (r || id === "shiga_kogen" || (id === "shiga_shibutoge" && d >= "2026-12-19" && d <= "2027-05-09"))
         return [
           "2026-12-19",
           r ? "2027-03-28" : "2027-05-09",
@@ -762,7 +768,7 @@ const tripTransport = (() => {
         const local = stop => w(stop.zh,stop.en,stop.ja);
         const note = id === "shari_unabetsu"
           ? w("峰濱東距雪場直線約 1.1 公里，請先確認冬季通行路線。","Minehama Higashi is 1.1 km from the resort in a straight line. Check winter access.","峰浜東から直線約1.1km。冬季の移動経路をご確認ください。")
-          : id === "abira_anpeizan" || id === "bifuka"
+          : id === "abira_anpeizan" || id === "bifuka" || id === "kamoidake"
           ? w("站牌距雪場超過 1 公里，請確認冬季通行路線。","Stop over 1 km from resort. Check winter access.","停留所から1km以上。冬季の移動経路をご確認ください。")
           : feed.phoneBooking
           ? w("須電話預約。站牌距雪場約 250 米（直線）。","Phone reservation required. Stop about 250 m from resort in a straight line.","電話予約必須。停留所からスキー場まで直線約250m。")
@@ -951,6 +957,17 @@ const tripTransport = (() => {
       const pair = (start,end,from,to,out,back,source,note) => [
         date(start), date(end), from, to, [parse(out),parse(back)], access[source], note,
       ];
+      // Lake Resort has a consistent stop in both directions. Kogen Station does not.
+      if (id==="urabandai" && d>="2026-12-18" && d<="2027-03-22") {
+        const regular=[5,6,0,1].includes(new Date(d+"T00:00:00Z").getUTCDay());
+        if (!regular && !(d>="2026-12-25" && d<="2027-01-11") && !holidays.includes(d)) return;
+        // The official opening was delayed. Do not assume service from the calendar alone.
+        if (typeof state==="undefined" || !state.openIds?.has(id) || !state.openingTime) return;
+        const age=Date.now()-state.openingTime;
+        if (!(age>=0 && age<86400000) || d<new Date(state.openingTime+32400000).toISOString().slice(0,10)) return;
+        return pair("1218","0322",w("裏磐梯湖畔度假村","Urabandai Lake Resort","裏磐梯レイクリゾート"),name,
+          "08300845 09250940 10251040 11251140 13451400","13151335 14151435 15151535 16151630",id,free+" · "+operating);
+      }
       // The opening was postponed. Gate lookups (including automatic alerts) on a fresh report.
       if (id === "iwappara" && d >= "2026-12-25" && d <= "2027-03-28") {
         if (typeof state === "undefined" || !state.openIds?.has(id) || !state.openingTime) return;
@@ -1365,7 +1382,57 @@ const tripTransport = (() => {
       (m > 1000 ? "<small>" + w("距離較遠，請確認前往車站的交通。","Check transport to this stop before leaving.","停留所までの交通手段をご確認ください。") + "</small>" : "");
   }
   // Display only. These departures must never enter arrival matching or reminders.
+  // References to transfer hubs must not enter lookup(), daily picks or automatic alerts.
+  function batch15Access(id, day) {
+    if (id==="yunomaru") return {
+      title:w("佐久平站定期巴士已取消，雪場建議乘搭的士。","The scheduled bus from Sakudaira Station has ended. The resort recommends a taxi.","佐久平駅からの定期バスは廃止。タクシーをご利用ください。"),
+      url:access[id]
+    };
+    if (id==="ipponsugi" || id==="tayama") return {
+      title: id==="ipponsugi"
+        ? w("越後湯澤站步行約 3 分鐘","About 3 min on foot from Echigo-Yuzawa Station","越後湯沢駅から徒歩約3分")
+        : w("JR 田山站步行約 15 分鐘","About 15 min on foot from JR Tayama Station","JR田山駅から徒歩約15分"),
+      url: access[id]
+    };
+    if (day<"2026-12-01" || day>"2027-03-31") return;
+    if (["oze_iwakura","ogna_hotaka"].includes(id) && day>="2026-12-19" && day<="2027-03-28") return {
+      title: w("巴士總站新宿 ↔ 道之驛尾瀨片品","Busta Shinjuku ↔ Oze Katashina roadside station","バスタ新宿 ↔ 道の駅尾瀬かたしな"),
+      note: w("只到轉車站。前一天 15:00 前購票，購票時須分別預約來回免費接駁。雪場休業日沒有接駁。",
+        "Transfer required. Buy by 15:00 the previous day and book each free shuttle leg at purchase. No shuttle on closed days.",
+        "乗換が必要です。前日15時までの購入時に往復の送迎を別々に予約。休業日は送迎なし。"),
+      out:"07:35 → 11:15", back:"16:00 → 19:45", url:"https://kan-etsu.net/publics/index/82/"
+    };
+    if (id==="kuma_ski") {
+      const weekday=![0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) && !holidays.includes(day)
+        && !(day>="2026-12-29" && day<="2027-01-03");
+      return {
+        title:w("JR 松山站 ↔ 橫通","JR Matsuyama ↔ Yokodori (横通)","JR松山駅 ↔ 横通"),
+        note:w("僅列巴士路段。到橫通致電 0892-21-0100 安排免費接駁，回程請另約。",
+          "Bus leg only. Call 0892-21-0100 at Yokodori for free pickup. Arrange the return shuttle separately.",
+          "路線バス区間のみ。横通で0892-21-0100へ電話して無料送迎を依頼。復路も要確認。"),
+        out:"06:30 → 07:36 · 08:10 → 09:16 · 10:00 → 11:06 · 12:00 → 13:06 · 14:00 → 15:06 · 15:20 → 16:26 · 18:00 → 19:06"+(weekday?" · 19:00 → 20:06":""),
+        back:"06:39 → 07:50 · 08:29 → 09:40 · 09:59 → 11:10 · 11:49 → 13:00 · 13:49 → 15:00 · 15:59 → 17:10 · 17:09 → 18:20"+(weekday?" · 19:49 → 21:00":""),
+        pickup:true,url:"https://www.jr-shikokubus.co.jp/businfo/rosen/timetable_kumakogen.pdf"
+      };
+    }
+  }
+  function accessCard(row,p) {
+    const link=(url,label)=>' <a target="_blank" rel="noreferrer" href="'+url+'">'+label+' ↗</a>';
+    return '<section class="departures-only"><strong>'+row.title+'</strong>'+
+      (row.note?'<p>'+row.note+'</p>':'')+
+      (row.out && p.direction!=="back"?'<p>'+w("去程","Outbound","往路")+' · '+row.out+'</p>':'')+
+      (row.back && (p.direction!=="out"||p.returnPlan)?'<p>'+w("回程","Return","復路")+' · '+row.back+'</p>':'')+
+      link(row.url,w("官方資料","Official details","公式情報"))+
+      (row.pickup?link(access.kuma_ski,w("接駁","Pickup","送迎")):"")+'</section>';
+  }
   function departureTable(id, day) {
+    if (id==="palcall_tsumagoi" && day>="2026-12-23" && day<="2027-03-31") return {
+      title:w("輕井澤站 ↔ Palcall 酒店","Karuizawa Station ↔ Palcall Hotel","軽井沢駅 ↔ パルコールホテル"),
+      note:w("只限住客，至少提前 48 小時預約，以確認電郵為準。請核對當日班次。",
+        "Hotel guests only. Book at least 48 hours ahead. Check date and confirmation email.",
+        "宿泊者限定。48時間前までに予約し、運行日と確認メールをご確認ください。"),
+      out:"09:10 10:30 12:00 13:00 14:30 15:00 16:30 18:10", back:"07:30",url:access[id]
+    };
     if (id === "kusatsu" && day >= "2026-12-18" && day <= "2027-04-04") return {
       title: w("草津溫泉巴士總站 9 號旁 ↔ 雪場 P4","Kusatsu Onsen Terminal beside bay 9 ↔ Ski area P4","草津温泉バスターミナル9番線横 ↔ スキー場第4駐車場"),
       note: w("免費，惡劣天氣可能停駛。","Free. May be suspended in bad weather.","無料・悪天候時は運休の場合あり。"),
@@ -1480,6 +1547,8 @@ const tripTransport = (() => {
       '</section>';
   }
   function timetable(date, r, p, miss = p.miss) {
+    const reference=batch15Access(r.id,date);
+    if(reference)return accessCard(reference,p);
     const partial = departureTable(r.id, date);
     if (partial && !lookup(r.id,r.id,date))
       return departuresOnly(partial,p.direction !== "back",p.direction !== "out" || !!p.returnPlan);
@@ -1821,7 +1890,7 @@ const tripTransport = (() => {
   function card(day, r, miss) {
     const p = preferences(day, r.id),
       bus = p.mode === "transit";
-    const only = bus && departureTable(r.id,day) && !lookup(r.id,r.id,day);
+    const only = bus && (batch15Access(r.id,day) || (departureTable(r.id,day) && !lookup(r.id,r.id,day)));
     const field = (name, label) =>
       "<label>" +
       label +
@@ -1835,7 +1904,7 @@ const tripTransport = (() => {
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
  ${bus && !only ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", (furanoStops[r.id] || feeds[r.id]?.poles || ["akan_utara","akan_royal_valley"].includes(r.id)) ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
- ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + busReminders.panel(day, r.id, p) : ""}</div>`;
+ ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + (["ipponsugi","tayama"].includes(r.id)?"":busReminders.panel(day, r.id, p)) : ""}</div>`;
   }
   function bind(box, day, visits) {
     box.querySelectorAll(".trip-transport").forEach((node) => {
@@ -1939,7 +2008,7 @@ const tripTransport = (() => {
     });
   }
   // A lodging pin cannot establish guest eligibility or a confirmed booking.
-  const guestsOnly = id => id==="shizukuishi" || id==="sahoro";
+  const guestsOnly = id => id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
   return { guestsOnly, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

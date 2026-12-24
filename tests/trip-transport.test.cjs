@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 63 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  assert.equal(count, 64 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -856,7 +856,7 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
 test("STOP GEO 07 to 09 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,157);
+  assert.equal(stops.length,191);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -932,4 +932,70 @@ test("Batch 14 uses station departures, calendar exceptions and service variants
     assert.equal(back.length,out.length===8?9:5);
   }
   assert.equal(extra,35);
+});
+
+test("Batch 15 uses directional GTFS poles and the Kamoidake holiday calendar",()=>{
+  const feed=require("../data/winter-gtfs.js").kamoidake;
+  assert.deepEqual(feed.poles,["S010200124400200","S010200142300200","S010200142300100","S010200124400200"]);
+  assert.notDeepEqual(feed.dropPin,feed.pickupPin);
+  assert.equal(lookup("kamoidake","","2026-12-10"),undefined);
+  assert.equal(lookup("kamoidake","","2027-04-01"),undefined);
+  assert.equal(lookup("kamoidake","","2027-01-18")[4][0][0][0],"06:20");
+  assert.equal(lookup("kamoidake","",date)[4][0][0][0],"06:30");
+  const {feeds}=require("../tools/winter-stop-labels.json");
+  const ids=Object.values(feeds).flatMap(f=>Object.keys(f.stops));
+  for(const pole of [...feed.poles,"S010800006700300","S010800006701100"])
+    assert.equal(ids.filter(id=>id===pole).length,1);
+});
+
+test("Urabandai uses the same hotel both ways, respecting delayed opening and special dates",t=>{
+  t.mock.method(Date,"now",()=>Date.parse("2026-12-24T09:00:00+09:00"));
+  global.state={openingTime:Date.now(),openIds:new Set()};
+  t.after(()=>{delete global.state});
+  const run=day=>lookup("urabandai","ski",day);
+  assert.equal(run(date),undefined);
+  state.openIds.add("urabandai");
+  assert.equal(run("2027-01-13"),undefined);
+  assert.equal(run("2027-03-23"),undefined);
+  assert.equal(run("2026-12-29")[4][0][1][0],"09:25");
+  assert.deepEqual(run("2027-02-11")[4][1].at(-1),["16:15","16:30"]);
+  state.openingTime-=86400000;
+  assert.equal(run(date),undefined);
+});
+
+test("Transfer, guest and walking guidance stays outside automatic bus schedules",t=>{
+  const transport=require("../data/trip-transport.js");
+  global.personal={transport:{},stays:[]};
+  global.getResortTitle=r=>r.id;
+  global.lodging={directions,routes:()=>""};
+  global.busReminders={panel:()=>"reminder-panel"};
+  t.after(()=>{delete global.personal;delete global.getResortTitle;delete global.lodging;delete global.busReminders});
+  const card=(id,d=date)=>{
+    personal.transport[d+"/"+id]={mode:"transit"};
+    assert.equal(lookup(id,"",d),undefined);
+    return transport.card(d,{id});
+  };
+  for(const id of ["oze_iwakura","ogna_hotaka"]){
+    assert.match(card(id),/07:35 → 11:15.*16:00 → 19:45/);
+    assert.doesNotMatch(card(id,"2027-03-29"),/11:15/);
+  }
+  for(const d of [date,"2026-12-29","2027-02-23"])assert.doesNotMatch(card("kuma_ski",d),/19:49/);
+  assert.match(card("kuma_ski","2027-01-18"),/19:49 → 21:00/);
+  assert.match(card("palcall_tsumagoi"),/48.*18:10.*07:30/);
+  assert.ok(transport.guestsOnly("palcall_tsumagoi"));
+  assert.match(card("yunomaru"),/佐久平/);
+  assert.match(card("ipponsugi"),/步行約 3/);
+  assert.match(card("tayama"),/步行約 15/);
+  assert.doesNotMatch(card("tayama"),/reminder-panel/);
+});
+
+test("Shibutoge shares the Akari stop and approximate arrival times only in season",()=>{
+  const ride=d=>lookup("shiga_shibutoge","",d);
+  assert.equal(ride("2026-12-18"),undefined);
+  assert.equal(ride("2027-05-10"),undefined);
+  for(const day of ["2026-12-19","2027-05-09"]){
+    assert.deepEqual(ride(day),lookup("shiga_kogen","",day));
+    assert.equal(ride(day)[8],true);
+    assert.deepEqual(ride(day)[4],[[["09:00","09:40"]],[["16:00","16:40"]]]);
+  }
 });
