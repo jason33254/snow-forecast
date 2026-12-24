@@ -171,6 +171,13 @@ const tripTransport = (() => {
     return [connect(out, united(3, n)), connect(united(n, 3), back)];
   }
   const access = {
+    owani_onsen: "https://www.town.owani.lg.jp/kurashi/sumai/kotsu/",
+    hida_kawai: "https://www.city.hida.gifu.jp/site/koukyoukoutsuu/",
+    oirase_onsen: "https://www.toutetsu.co.jp/jikoku.htm",
+    seki_onsen: "https://www.nagadenbus.co.jp/",
+    kyukamura_myoko: "https://www.nagadenbus.co.jp/",
+    orofure: "https://www.donanbus.co.jp/",
+    lotte_arai: "https://www.lottehotel.com/arai-resort/en/facilities/shuttle-bus.html",
     urabandai: "https://www.urabandai-ski.jp/access/",
     iwappara: "https://iwa-ppara.com/topics/circulation-bus/",
     "spring_valley_izumi": "https://www.springvalley.co.jp/news_w/4731",
@@ -294,6 +301,14 @@ const tripTransport = (() => {
   const imported = new Map(additions.map(row => [row.id,row]));
   for (const row of additions) access[row.id] = row.url;
 
+  const holidays = [
+    "2027-01-01",
+    "2027-01-11",
+    "2027-02-11",
+    "2027-02-23",
+    "2027-03-21",
+    "2027-03-22",
+  ];
   function schedules() {
     const fmt = (m) =>
       [Math.floor(m / 60), m % 60]
@@ -384,14 +399,6 @@ const tripTransport = (() => {
           ),
         );
     }
-    const holidays = [
-      "2027-01-01",
-      "2027-01-11",
-      "2027-02-11",
-      "2027-02-23",
-      "2027-03-21",
-      "2027-03-22",
-    ];
     function yuda(d, ryu) {
       if (!ryu) return [[["09:00", "09:40"]], [["16:00", "16:40"]]];
       const go = [
@@ -736,12 +743,18 @@ const tripTransport = (() => {
         const runs = feed.variants[feed.calendar[d]];
         if (!runs) return;
         const local = stop => w(stop.zh,stop.en,stop.ja);
-        const note = id === "sapporo_moiwa"
+        const note = feed.phoneBooking
+          ? w("須電話預約。站牌距雪場約 250 米（直線）。","Phone reservation required. Stop about 250 m from resort in a straight line.","電話予約必須。停留所からスキー場まで直線約250m。")
+          : id === "oirase_onsen"
+          ? w("只到燒山，距雪場直線約 1 公里。請先確認雪地步行路線。","Bus ends at Yakeyama for this trip, about 1 km from the resort as the crow flies. Check winter access.","焼山からスキー場まで直線約1km。冬季の移動経路をご確認ください。")
+          : id === "hida_kawai"
+          ? w("宮之脇距雪場直線約 1.75 公里，請另安排接駁。","Miyanowaki is 1.75 km from the slopes in a straight line. Arrange onward transport.","宮ノ脇から直線約1.75km。別途移動手段が必要です。")
+          : id === "sapporo_moiwa"
           ? w("南98 路線巴士，只到南坡附近，請確認步行路線。","South 98 local bus. Check the walk to the south slope.","南98路線バス。南斜面への徒歩経路をご確認ください。")
           : feed.poles
           ? w("只到附近站牌，請確認冬季步行路線。","Nearby stop only. Check winter walking access.","最寄りの停留所まで。冬季の徒歩経路をご確認ください。")
           : w("只列直達班次，請確認下車站至雪場的路線。", "Direct buses only. Check access from the stop to the slopes.", "直通便のみ。下車後の移動手段をご確認ください。");
-        return [d,d,local(feed.origin),local(feed.destination),runs,access[id],note,"",false];
+        return [d,d,local(feed.origin),local(feed.destination),runs,feed.extension && d >= feed.extension.start ? feed.extension.pdf : access[id],note,"",false];
       }
       const row = imported.get(id);
       // Meishi Bus 2026/27 holiday notice: only the third round trip is cancelled on Dec 31.
@@ -1257,8 +1270,33 @@ const tripTransport = (() => {
   }
   // Display only. These departures must never enter arrival matching or reminders.
   function departureTable(id, day) {
+    if (id === "kusatsu" && day >= "2026-12-18" && day <= "2027-04-04") return {
+      title: w("草津溫泉巴士總站 9 號旁 ↔ 雪場 P4","Kusatsu Onsen Terminal beside bay 9 ↔ Ski area P4","草津温泉バスターミナル9番線横 ↔ スキー場第4駐車場"),
+      note: w("免費，惡劣天氣可能停駛。","Free. May be suspended in bad weather.","無料・悪天候時は運休の場合あり。"),
+      out: "09:00 09:30 10:00 10:30 11:00 11:30 12:00 13:00 13:30 14:00 14:30 15:00 15:30 16:00 16:30",
+      back: "09:15 09:45 10:15 10:45 11:15 11:45 12:45 13:15 13:45 14:15 14:45 15:15 15:45 16:15 16:45",
+      url: "https://www.932-onsen.com/bea75ada8489132bbceb99f00999859ebc3c4cd2.pdf",
+    };
     if (day < "2026-12-01" || day > "2027-03-31") return;
     const weekday = new Date(day + "T00:00:00Z").getUTCDay();
+    const weekend = weekday === 6 || weekday === 0 || holidays.includes(day);
+    if (id === "kawaba" && day >= "2026-12-19" && day <= "2027-03-22") return {
+      title: w("川場田園廣場 P4 ↔ 川場滑雪場","Kawaba Denen Plaza P4 ↔ Kawaba Ski Resort","川場田園プラザ第4駐車場 ↔ 川場スキー場"),
+      note: w("免費停車場接駁車，車站接送另有安排。","Free parking shuttle. Train station transfers are separate.","無料駐車場シャトル。駅発のバスとは別便です。"),
+      out: weekend ? "08:00 09:00 10:00 11:00 12:00 13:00" : "08:00 09:00 10:00 11:00 13:00",
+      back: weekend ? "13:00 14:00 15:00 15:30 16:00 16:30 17:00" : "14:00 15:30 17:00",
+      url: access[id],
+    };
+    if (id === "biwako" && day >= "2026-12-07") {
+      const peak = weekend || (day >= "2026-12-29" && day <= "2027-01-03");
+      return {
+        title: w("JR 志賀站 ↔ 琵琶湖 Valley","JR Shiga Station ↔ Biwako Valley","志賀駅 ↔ びわ湖バレイ"),
+        note: w("只限營業日，07:39 只限滑雪場開放日。","Operating days only. 07:39 runs only when skiing is open.","営業日のみ。7:39はスキー場営業日のみ。"),
+        out: peak ? "07:39 08:11 08:28 08:57 09:21 09:43 09:58 10:26 10:50 11:10 11:43 12:13 12:46 13:23 14:13 14:46 15:13" : "08:10 09:00 09:44 10:26 11:10 11:46 12:46 13:46 14:46 15:29",
+        back: peak ? "09:17 09:41 10:03 10:18 10:46 11:10 11:28 12:01 12:31 13:04 13:43 14:31 14:46 15:06 15:33 16:02 16:15 16:34 16:49 17:17 17:35" : "10:04 10:46 11:28 12:06 13:06 14:06 15:06 16:05 16:47 17:35",
+        url: "https://www.biwako-valley.com/wordpress/wp-content/uploads/2026/12/2026～2027W_江若バス時刻表.pdf",
+      };
+    }
     if (id === "yuzawa_park") return {
       title: w("越後湯澤站東口 ↔ 湯澤 Park 酒店","Echigo-Yuzawa East ↔ Yuzawa Park Hotel","越後湯沢駅東口 ↔ 湯沢パークホテル"),
       note: w("冬季參考班表，請確認當日運行。免費，毋須預約。","Winter reference. Confirm service for your date. Free, no booking.","冬季参考時刻。運行日をご確認ください。無料・予約不要。"),
@@ -1347,6 +1385,20 @@ const tripTransport = (() => {
       p.near?.i,
     );
     if (!info && Object.hasOwn(access, r.id)) {
+      if (r.id === "oirase_onsen" && ["2026-12-31","2027-01-01"].includes(date))
+        return "<small>" + w("燒山線當日停駛。","No Yakeyama service on this date.","この日は焼山便運休。") + "</small>";
+      if (r.id === "oirase_onsen" && date >= "2026-12-01" && date <= "2027-03-31")
+        return "<small>" + w("此日燒山回程 08:55，早於去程 14:53，無法即日來回。","Yakeyama return at 08:55 precedes the 14:53 outbound. No same-day round trip.","焼山発8:55は往路14:53より早く、日帰り不可。") + "</small>";
+      if (r.id === "lotte_arai")
+        return '<small>' + w("請向酒店核對接駁車預約資格及時間。","Confirm shuttle eligibility and departure times with the hotel.","送迎バスの利用条件と時刻をホテルにご確認ください。") +
+          ' <a target="_blank" rel="noreferrer" href="' + access[r.id] + '">Lotte Arai ↗</a></small>';
+      const gap = {seki_onsen:"2.4",kyukamura_myoko:"2.23",orofure:"2.58"}[r.id];
+      if (gap) {
+        const stop = r.id === "orofure" ? w("上久保內","Kami-Kubonai","上久保内") : w("赤倉溫泉滑雪場","Akakura Onsen Ski Resort","赤倉温泉スキー場");
+        return "<small>" + stop + w("距目的地直線約 "," is about ","から目的地まで直線約") + gap +
+          w(" 公里，未確認接駁，請另安排交通。"," km away in a straight line. Onward service unconfirmed. Arrange a transfer.","km。接続便未確認。別途移動手段が必要です。") +
+          ' <a href="' + access[r.id] + '" target="_blank" rel="noreferrer">' + w("營運商","Operator","運行会社") + ' ↗</a></small>';
+      }
       const tokachi = ["churui_hakugindai","makubetsu_akenogaoka"].includes(r.id);
       const holiday = (tokachi || r.id === "nukabira") && date >= "2026-12-31" && date <= "2027-01-03";
       const noService = (r.id === "chateraise_koumi" && ["2027-01-01","2027-01-02"].includes(date)) ||
@@ -1421,6 +1473,12 @@ const tripTransport = (() => {
     let hint = "";
     const furano = date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
     const feed = feeds[r.id];
+    const myokoPin = {
+      myoko_suginohara: [36.8501259,138.1644416], ikenotaira: [36.87177,138.17945],
+      akakura: [36.8866022,138.1783759], akakura_onsen: [36.8907257,138.1771969],
+    }[r.id];
+    const myoko = myokoPin && date >= "2026-12-05" && date <= "2027-04-05"
+      ? {dropPin:myokoPin,pickupPin:myokoPin,returnPin:[36.642997,138.189855]} : null;
     const fixed = outbound && (furano?.out || departurePins[r.id]);
     const donan = r.id === "nakayama_toge";
     const returnStop = r.id === "abashiri_lake_view" ? w("網走巴士總站","Abashiri Bus Terminal","網走バスターミナル") :
@@ -1457,14 +1515,14 @@ const tripTransport = (() => {
     }
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
-    const arrivalPin = donan ? sapporoReturn : (furano?.back || feed?.returnPin);
+    const arrivalPin = donan ? sapporoReturn : (furano?.back || myoko?.returnPin || feed?.returnPin);
     if (arrivalPin && returning) {
       const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
       if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, arrivalPin) <= 10000)
         hint += "<p>" + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id);
     }
-    const resortPoles = furano || feed;
+    const resortPoles = furano || myoko || feed;
     if (resortPoles?.dropPin) {
       const map = (pin, label) => '<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=' +
         pin.join(",") + '">' + label + ' ↗</a>';
@@ -1474,8 +1532,10 @@ const tripTransport = (() => {
     if (feed?.bay && outbound)
       hint += "<small>" + from + w(" · " + feed.bay + " 號乘車處", " · Bay " + feed.bay, " · " + feed.bay + "番のりば") + "</small>";
     const sourceLabel = feed ? w("交通資訊","Access","アクセス") : w("官方班表","Timetable","公式時刻表");
-    const attribution = feed
-      ? '<small><a href="' + feed.source + '" target="_blank" rel="noreferrer">' + feed.operator +
+    const attribution = myoko
+      ? '<small><a href="https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-exp/files/feed.zip" target="_blank" rel="noreferrer">Nagaden Bus GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>'
+      : feed
+      ? '<small><a href="' + (feed.extension && date >= feed.extension.start ? feed.extension.source : feed.source) + '" target="_blank" rel="noreferrer">' + feed.operator +
         ' · GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>'
       : "";
     const head =

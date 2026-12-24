@@ -764,7 +764,9 @@ test("Batch 11 calendar exceptions, loop departures and seasonal cutoffs", () =>
   const runs = (id,d=date)=>lookup(id,"",d)?.[4];
   assert.deepEqual(runs("kutchan_asahigaoka")[0][0],["10:12","10:18"]);
   assert.deepEqual(runs("abashiri_lake_view","2027-01-04")[1].at(-1),["19:54","20:10"]);
-  assert.equal(runs("abashiri_lake_view","2027-01-05"),undefined);
+  for (const day of ["2027-01-05","2027-01-19","2027-01-20","2027-01-31"])
+    assert.deepEqual(runs("abashiri_lake_view",day),runs("abashiri_lake_view","2027-01-04"));
+  assert.equal(runs("abashiri_lake_view","2027-02-01"),undefined);
   assert.equal(runs("ontake"),undefined);
   assert.equal(runs("sapporo_moiwa")[1].at(-1)[0],"20:50");
   assert.equal(runs("sapporo_moiwa","2027-01-18")[1].at(-1)[0],"21:03");
@@ -798,7 +800,7 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
     global.personal.transport[d+"/"+id]={mode:"transit"};
     return transport.card(d,{id});
   }
-  for (const [id, time] of [["okuibuki","17:20"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
+  for (const [id, time] of [["biwako","17:35"],["kusatsu","16:45"],["kawaba","17:00"],["okuibuki","17:20"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
     const html=render(id);
     assert.match(html,/只有開車時間/);
     assert.ok(html.includes(time));
@@ -807,6 +809,18 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
     assert.equal(plan.manual,true);
     assert.equal(plan.last,undefined);
   }
+  assert.match(render("kawaba"),/田園廣場 P4/);
+  assert.doesNotMatch(render("kawaba","2027-01-18"),/16:30/);
+  assert.match(render("biwako","2026-12-29"),/07:39/);
+  assert.match(render("biwako","2027-01-18"),/16:47 17:35/);
+  assert.match(render("kusatsu","2027-04-04"),/16:45/);
+  assert.doesNotMatch(render("kusatsu","2027-04-05"),/只有開車時間/);
+  assert.match(render("oirase_onsen"),/08:55.*14:53/);
+  assert.doesNotMatch(render("oirase_onsen","2027-01-01"),/08:55/);
+  for (const id of ["seki_onsen","kyukamura_myoko","orofure"]) {
+    assert.match(render(id),/未確認接駁/);
+    assert.equal(lookup(id,"",date),undefined);
+  }
   assert.match(render("nakazato_snow_wood","2027-01-16"),/21:00/);
   assert.doesNotMatch(render("nakazato_snow_wood","2027-01-12"),/17:45/);
   assert.match(render("hakusan_seymour"),/07:55/);
@@ -814,4 +828,37 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
   assert.match(render("ichirino"),/09:35/);
   assert.doesNotMatch(render("ichirino","2027-01-02"),/只有開車時間/);
   assert.doesNotMatch(render("yuzawa_park","2027-06-01"),/只有開車時間/);
+});
+
+test("Batch 12 uses actual stop pairs, booking restrictions and service calendars",()=>{
+  const weekday = "2027-01-18";
+  const owani = lookup("owani_onsen","",date);
+  assert.match(owani[6],/電話預約/);
+  assert.deepEqual(owani[4][0][0],["08:02","08:07"]);
+  assert.equal(owani[4][0].length,4);
+  assert.equal(lookup("owani_onsen","",weekday)[4][0].length,5);
+  assert.equal(lookup("oirase_onsen","",date),undefined);
+  assert.equal(lookup("oirase_onsen","","2027-01-11"),undefined);
+  const oirase=lookup("oirase_onsen","",weekday)[4];
+  assert.deepEqual(oirase[0][0],["11:33","12:28"]);
+  assert.deepEqual(oirase[1].at(-1),["18:06","18:55"]);
+  assert.deepEqual(lookup("hida_kawai","",date)[4][1].at(-1),["18:15","18:55"]);
+  assert.match(lookup("marunuma","",date)[6],/Katashina/);
+  assert.equal(lookup("marunuma","","2027-03-22"),undefined);
+});
+
+test("STOP GEO 07 preserves distinct platform IDs and localized stop labels",()=>{
+  const {feeds,labels}=require("../tools/winter-stop-labels.json");
+  const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
+  assert.equal(stops.length,59);
+  for (const {ja,pin} of stops) {
+    assert.ok(labels[ja].zh);
+    assert.match(labels[ja].en,/^[a-z0-9 -]+$/i);
+    if(pin) assert.ok(pin[0]>30 && pin[0]<46 && pin[1]>130 && pin[1]<146);
+  }
+  const nagano=feeds["Nagaden Bus"].stops;
+  assert.notEqual(nagano["9_1"].platform,nagano["9_24"].platform);
+  const g=require("../data/winter-gtfs.js");
+  assert.deepEqual(g.oirase_onsen.poles,["6013_01","6196_01","6196_02","6013_01"]);
+  assert.equal(g.sapporo_moiwa.bay,"6");
 });

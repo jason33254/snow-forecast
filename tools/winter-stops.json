@@ -417,6 +417,47 @@
         }
       ]
     },
+    "directional": true,
+    "extension": {
+      "until": "2027-01-19",
+      "source": "https://www.abashiribus.com/open_data/gtfs_abashiribus_latest.zip",
+      "pdf": "https://www.abashiribus.com/jikoku/mmbR09.1.05_2.pdf",
+      "pdf_until": "2027-01-31"
+    }
+  },
+  "Owani": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/owanitown/feeds/owanitown-sunekarabus/files/feed.zip",
+    "routes": {
+      "owani_onsen": [
+        "大鰐温泉駅前",
+        "大鰐ホーム前"
+      ]
+    },
+    "directional": true,
+    "phone_booking": true
+  },
+  "Towada": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/towadakankodentetsu/feeds/toutetsu/files/feed.zip",
+    "routes": {
+      "oirase_onsen": [
+        "十和田市中央",
+        "焼山"
+      ]
+    },
+    "directional": true
+  },
+  "Hida": {
+    "source": "https://api.gtfs-data.jp/v2/organizations/hidacity/feeds/communitybus/files/feed.zip",
+    "routes": {
+      "hida_kawai": [
+        {
+          "ja": "飛騨古川駅",
+          "en": "Hida-Furukawa Station",
+          "zh": "飛驒古川站"
+        },
+        "宮ノ脇"
+      ]
+    },
     "directional": true
   }
 }

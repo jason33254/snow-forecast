@@ -41,7 +41,8 @@ def service_dates(z, through=date(2027, 3, 31)):
     return dates
 
 
-def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027, 3, 31)):
+def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027, 3, 31), phone_booking=False):
+    allowed = ("", "0", "2") if phone_booking else ("", "0")
     dates = service_dates(z, through)
     stops = {r["stop_id"]: r for r in read(z, "stops")}
     routes = {r["route_id"] for r in read(z,"routes") if r.get("agency_id") == agency_id}
@@ -67,7 +68,7 @@ def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027,
                 leg = names.index(stops[a["stop_id"]]["stop_name"])
                 if stops[b["stop_id"]]["stop_name"] != names[1-leg]:
                     continue
-                if a.get("pickup_type", "") not in ("", "0") or b.get("drop_off_type", "") not in ("", "0"):
+                if a.get("pickup_type", "") not in allowed or b.get("drop_off_type", "") not in allowed:
                     continue
                 dep, arr = a["departure_time"].zfill(8), b["arrival_time"].zfill(8)
                 if not "00:00:00" <= dep < arr < "24:00:00" or dep[5:] != ":00" or arr[5:] != ":00":
@@ -110,8 +111,11 @@ def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027,
 
 def build(folder):
     sources = json.loads((ROOT / "tools/winter-stops.json").read_text())
+    labels = json.loads((ROOT / "tools/winter-stop-labels.json").read_text())["labels"]
     rows = {}
     for key, source in sources.items():
+        pairs = {rid: [dict(ja=name, **labels[name]) if isinstance(name, str) else name for name in pair]
+                 for rid, pair in source["routes"].items()}
         with zipfile.ZipFile(folder / (key + ".zip")) as z:
             agency_id = source.get("agency_id")
             agency, = [a for a in read(z, "agency") if not agency_id or a["agency_id"] == agency_id]
@@ -120,10 +124,26 @@ def build(folder):
             if not home.startswith("https://") or any(c in home + operator for c in '<>"'):
                 raise ValueError(key)
             through = date.fromisoformat(source.get("through", "2027-03-31"))
-            for rid, row in compile_feed(z, source["routes"], agency_id, source.get("directional"), through):
+            for rid, row in compile_feed(z, pairs, agency_id, source.get("directional"), through, source.get("phone_booking")):
                 if rid in rows:
                     raise ValueError(rid)
                 rows[rid] = dict(row, operator=operator, home=home, source=source["source"])
+                if source.get("phone_booking"):
+                    rows[rid]["phoneBooking"] = True
+                if ext := source.get("extension"):
+                    with zipfile.ZipFile(folder / (key + "-extension.zip")) as extra:
+                        more = dict(compile_feed(extra, pairs, agency_id, True, date.fromisoformat(ext["until"])))[rid]
+                    if row["poles"] != more["poles"] or row["variants"] != more["variants"]:
+                        raise ValueError(f"{rid}: review changed stops or times")
+                    rows[rid]["calendar"].update(more["calendar"])
+                    # The reviewed January PDF covers both directions beyond the GTFS window.
+                    if len(more["variants"]) != 1 or max(more["calendar"]) != ext["until"]:
+                        raise ValueError(f"{rid}: recheck PDF extension")
+                    day = date.fromisoformat(ext["until"]) + timedelta(days=1)
+                    while day <= date.fromisoformat(ext["pdf_until"]):
+                        rows[rid]["calendar"][day.isoformat()] = 0
+                        day += timedelta(days=1)
+                    rows[rid]["extension"] = dict(start=min(more["calendar"]), source=ext["source"], pdf=ext["pdf"])
     return rows
 
 
