@@ -1,0 +1,158 @@
+resort_id,name_en,name_ja,region,lat,lon,reviewed_in_batch_16
+snow_cruise_onze,Snow Cruise Onze,スノークルーズオーンズ,Hokkaido,43.1439,141.1278,1
+dynasty,Dynasty Ski Resort,ダイナスティスキーリゾート,Hokkaido,42.9286,141.451,1
+ishikari_heigen,Ishikari Heigen Ski Area,石狩平原スキー場,Hokkaido,43.2622,141.5036,0
+eniwa,Eniwa Municipal Ski Area,恵庭市民スキー場,Hokkaido,42.8455,141.4879,1
+haginoyama,Iwamizawa Haginoyama Ski Area,岩見沢市萩の山市民スキー場,Hokkaido,43.1649,141.8098,1
+bibai,Bibai Kokusetsu Ski Resort,美唄国設スキー場,Hokkaido,43.3194,141.9466,0
+katsurazawa,Katsurazawa Kokusetsu Ski Area,桂沢国設スキー場,Hokkaido,43.249,141.9794,0
+kita_naganuma,Kita-Naganuma Ski Area,北長沼スキー場,Hokkaido,43.0382,141.743,0
+sanlaiva,Karurusu Onsen Sanlaiva Ski Area,カルルス温泉サンライバスキー場,Hokkaido,42.5217,141.1046,0
+orofure,Orofure Ski Area,オロフレスキー場,Hokkaido,42.5578,140.9857,0
+danpara,Muroran Danpara Ski Area,室蘭市だんパラスキー場,Hokkaido,42.4162,141.0025,0
+hidaka_kokusai,Hidaka Kokusai Ski Resort,日高国際スキー場,Hokkaido,42.8935,142.4445,0
+canmore,Canmore Ski Village,キャンモアスキービレッジ,Hokkaido,43.7304,142.5388,0
+horotachi,Horotachi Ski Area,ほろたちスキー場,Hokkaido,44.0153,142.1356,0
+otoifuji,Otoifuji Ski Area,音威富士スキー場,Hokkaido,44.7205,142.28,0
+shintokuyama,Shintokuyama Ski Area,新得山スキー場,Hokkaido,43.0931,142.8312,0
+memuro,Memuro Ski Resort,メムロスキー場,Hokkaido,42.8308,142.9885,1
+northern_arc,Northern Arc Resort Ski Area,ノーザンアークリゾートスキー場,Hokkaido,43.868,143.9267,0
+greenpia_onuma,Greenpia Onuma Ski Area,グリーンピア大沼スキー場,Hokkaido,42.001,140.6015,1
+imakane_pirika,Imakane Pirika Ski Area,今金町ピリカスキー場,Hokkaido,42.4638,140.2031,0
+yakumo,Yakumo Municipal Ski Area,八雲町営スキー場,Hokkaido,42.2127,140.2367,0
+usujiri,Usujiri Ski Area,臼尻スキー場,Hokkaido,41.93,140.9385,0
+shiriuchi,Shiriuchi Municipal Ski Area,知内町営スキー場,Hokkaido,41.5936,140.4062,0
+iwaki,Aomori Spring Ski Resort,青森スプリング・スキーリゾート,Tohoku,40.6859,140.2829,1
+iwaki_hyakuzawa,Mt. Iwaki Hyakuzawa Ski Area,岩木山百沢スキー場,Tohoku,40.6349,140.3275,0
+soma_romantopia,Soma Romantopia Ski Area,そうまロマントピアスキー場,Tohoku,40.5739,140.3914,0
+kamafuseyama,Mutsu Kamafuseyama Ski Area,むつ市釜臥山スキー場,Tohoku,41.2667,141.1341,0
+shichinohe,Shichinohe Municipal Ski Area,七戸町営スキー場,Tohoku,40.6993,141.0977,0
+yogoshiyama,Yogoshiyama Ski Area,夜越山スキー場,Tohoku,40.9197,140.9841,0
+soyumura_229,Soyumura 229 Ski Land,創遊村229スキーランド,Tohoku,40.3648,141.0717,0
+kunimidaira,Kunimidaira Ski Area,国見平スキー場,Tohoku,39.054,140.969,0
+tayama,Tayama Ski Area,田山スキー場,Tohoku,40.1347,140.9515,0
+akabane,Akabane Ski Area,赤羽根スキー場,Tohoku,39.2468,141.5939,0
+yuda_ski,Yuda Municipal Ski Area,町営湯田スキー場,Tohoku,39.3398,140.7867,0
+shigarai,Shigarai Ski Area,志賀来スキー場,Tohoku,39.3974,140.7722,0
+matsurube,Matsurube Snow Land,祭畤スノーランド,Tohoku,39.0117,140.8633,0
+akita_hachimantai,Akita Hachimantai Ski Resort,秋田八幡平スキー場,Tohoku,39.977,140.8087,1
+jeunesse_kurikoma,Jeunesse Kurikoma Ski Resort,ジュネス栗駒スキー場,Tohoku,39.1601,140.7272,0
+chokai_yashima,Chokai Kogen Yashima Ski Area,鳥海高原矢島スキー場,Tohoku,39.1887,140.0851,0
+taiheizan_opas,Taiheizan Ski Resort Opas,太平山スキー場オーパス,Tohoku,39.7874,140.2196,0
+odai_ski,Odai Ski Area,大台スキー場,Tohoku,39.5191,140.6597,0
+inakawa_ski,Inakawa Ski Area,稲川スキー場,Tohoku,39.17,140.54,0
+tengamori,Tengamori Ski Area,天下森スキー場,Tohoku,39.159,140.6177,0
+hanawa_ski,Hanawa Ski Area,花輪スキー場,Tohoku,40.1879,140.8223,0
+suishozan,Suishozan Family Ski Area,水晶山ファミリースキー場,Tohoku,40.1787,140.7647,0
+takkonomori,Takkonomori Ski Area,達子森スキー場,Tohoku,40.2262,140.5658,0
+yakushiyama,Yakushiyama Ski Area,薬師山スキー場,Tohoku,40.2124,140.2772,0
+gosannen,Gosannen Ski Area,後三年スキー場,Tohoku,39.3608,140.5482,0
+gorinzaka,Gorinzaka Ski Area,五輪坂スキー場,Tohoku,39.2175,140.397,0
+gassan,Gassan Ski Resort (Spring/Summer),月山スキー場,Tohoku,38.5277,140.0082,1
+tendo_kogen,Tendo Kogen Ski Area,天童高原スキー場,Tohoku,38.3455,140.4844,0
+asahi_shizenkan,Asahi Shizenkan Snow Park,Asahi自然観スノーパーク,Tohoku,38.3059,140.0472,0
+yunodai,Yunodai Ski Area,湯ノ台スキー場,Tohoku,38.6102,140.184,0
+yamagata_akakura,Yamagata Akakura Onsen Ski Resort,やまがた赤倉温泉スキー場,Tohoku,38.7001,140.5454,0
+shinjo_ski,Shinjo Municipal Ski Area,新庄市民スキー場,Tohoku,38.7958,140.3603,0
+akiyama_ski,Akiyama Ski Area,秋山スキー場,Tohoku,38.866,140.242,0
+tenoko_ski,Tenoko Ski Area,手ノ子スキー場,Tohoku,38.0078,139.9723,0
+doshojidaira,Doshojidaira Ski Area,道照寺平スキー場,Tohoku,38.0914,139.978,0
+kawanishi_komatsu,Kawanishi Komatsu Municipal Ski Area,川西町営小松スキー場,Tohoku,37.9996,140.0294,0
+yudonosan,Yudonosan Ski Resort,湯殿山スキー場,Tohoku,38.5689,139.9479,0
+taranokidai,Taranokidai Ski Area,たらのきだいスキー場,Tohoku,38.6526,139.9127,0
+matsuyama_ski,Matsuyama Ski Area,松山スキー場,Tohoku,38.8591,139.9822,0
+miyagi_zao_shiroishi,Miyagi Zao Shiroishi Ski Resort,みやぎ蔵王白石スキー場,Tohoku,38.0686,140.5098,0
+izumigatake,Izumigatake Ski Area,泉ヶ岳スキー場,Tohoku,38.3941,140.72,1
+onikobe,Onikobe Ski Resort,オニコウベスキー場,Tohoku,38.7816,140.6345,0
+uenono,Uenono Ski Area,上野々スキー場,Tohoku,38.7337,140.7137,0
+numajiri,Numajiri Ski Resort,沼尻スキー場,Tohoku,37.6229,140.2303,0
+urabandai,Urabandai Ski Resort,裏磐梯スキー場,Tohoku,37.629,140.0683,0
+nango,Aizu Kogen Nango,会津高原南郷スキー場,Tohoku,37.2605,139.5549,0
+takahata,Kita-Nikko Takahata,北日光・高畑スキー場,Tohoku,37.092,139.4589,0
+tadami,Tadami Ski Resort,町営只見スキー場,Tohoku,37.3478,139.3084,0
+oze_hinoemata,Oze Hinoemata Onsen,尾瀬檜枝岐温泉スキー場,Tohoku,37.0318,139.3973,0
+sannokura,Sannokura Ski Resort,喜多方市三ノ倉スキー場,Tohoku,37.75,139.8665,0
+kaneyama,Fairy Land Kaneyama,フェアリーランドかねやまスキー場,Tohoku,37.4426,139.5417,0
+nihonmatsu_shiozawa,Nihonmatsu Shiozawa,二本松塩沢スキー場,Tohoku,37.6384,140.3288,0
+lotte_arai,Arai Mountain Resort,アライマウンテンリゾート,Niigata / Myoko,36.9875,138.1728,0
+kandatsu,Kandatsu Snow Resort,神立スノーリゾート,Niigata / Myoko,36.903,138.8095,0
+iwappara,Iwappara Ski Resort,岩原スキー場,Niigata / Myoko,36.9457,138.8422,0
+nakazato_snow_wood,Nakazato Snow Wood,中里スノーウッドスキー場,Niigata / Myoko,36.9039,138.8522,0
+yuzawa_park,Yuzawa Park Ski Resort,湯沢パークスキー場,Niigata / Myoko,36.9241,138.8585,0
+ipponsugi,Ipponsugi Snow Park,一本杉スノーパーク,Niigata / Myoko,36.9355,138.8059,0
+maiko,Maiko Snow Resort,舞子スノーリゾート,Niigata / Myoko,36.9743,138.8356,0
+muica,Muica Snow Resort,ムイカスノーリゾート,Niigata / Myoko,37.074,138.8365,0
+chateau_shiozawa,Château Shiozawa Ski Resort,シャトー塩沢スキー場,Niigata / Myoko,37.0532,138.8297,1
+hakkaisan,Muikamachi Hakkaisan,六日町八海山スキー場,Niigata / Myoko,37.1165,138.9861,1
+hakkaisanroku,Hakkaisanroku Ski Resort,八海山麓スキー場,Niigata / Myoko,37.1597,138.9763,0
+kurohime,Kurohime Kogen Snow Park,黒姫高原スノーパーク,Nagano / Hakuba,36.825,138.1545,0
+iizuna_resort,Iizuna Resort Ski Area,いいづなリゾートスキー場,Nagano / Hakuba,36.7417,138.1581,0
+romance_no_kamisama,Snow Resort Romance no Kamisama,スノーリゾート ロマンスの神様,Nagano / Hakuba,36.8235,138.4148,0
+sakae_club,Sakae Club Ski Resort,さかえ倶楽部スキー場,Nagano / Hakuba,37.0,138.5605,0
+yamaboku,Yamaboku Wild Snow Park,ヤマボクワイルドスノーパーク,Nagano / Hakuba,36.6727,138.4617,0
+minenohara,Minenohara Kogen Ski Resort,峰の原高原スキー場,Nagano / Hakuba,36.5587,138.3546,0
+yunomaru,Yunomaru Ski Resort,湯の丸スキー場,Nagano / Hakuba,36.4235,138.4252,0
+karuizawa,Karuizawa Prince Hotel Ski Resort,軽井沢プリンスホテルスキー場,Nagano / Hakuba,36.3364,138.6434,1
+saku_parada,Saku Ski Garden Parada,佐久スキーガーデン「パラダ」,Nagano / Hakuba,36.2937,138.5104,0
+yachiho,Yachiho Kogen Ski Resort,八千穂高原スキー場,Nagano / Hakuba,36.0688,138.3756,0
+chateraise_nobeyama,Chateraise Ski Valley Nobeyama,シャトレーゼスキーバレー野辺山,Nagano / Hakuba,35.9299,138.4987,0
+takeshi_banshogahara,Takeshi Banshogahara Ski Area,武石番所ヶ原スキー場,Nagano / Hakuba,36.2561,138.1087,0
+kirigamine,Kirigamine Ski Area,霧ヶ峰スキー場,Nagano / Hakuba,36.0965,138.1622,0
+fujimi_kogen,Fujimi Kogen Ski Resort,富士見高原スキー場,Nagano / Hakuba,35.9193,138.3078,0
+nomugi_toge,Nomugi Toge Ski Resort,野麦峠スキー場,Nagano / Hakuba,36.0469,137.7304,0
+asahi_prime,Asahi Prime Ski Area,あさひプライムスキー場,Nagano / Hakuba,36.1174,137.8284,0
+ontake,Ontake Ski Resort,御嶽スキー場,Nagano / Hakuba,35.8659,137.527,0
+ina_ski,Ina Ski Resort,伊那スキーリゾート,Nagano / Hakuba,35.8153,137.9128,0
+heavens_sonohara,Heavens Sonohara,ヘブンスそのはら,Nagano / Hakuba,35.4553,137.6686,0
+chausuyama,Chausuyama Kogen Ski Resort (Aichi–Nagano),茶臼山高原スキー場,Nagano / Hakuba,35.2178,137.6556,0
+kawaba,Kawaba Ski Resort,川場スキー場,Kanto / Chubu,36.7781,139.1195,1
+kusatsu,Kusatsu Onsen,草津温泉スキー場,Kanto / Chubu,36.631,138.5781,1
+fujiten,Fujiten Snow Resort,ふじてんスノーリゾート,Kanto / Chubu,35.4368,138.6879,0
+biwako,Biwako Valley,びわ湖バレイ,Kansai / West,35.2136,135.8916,1
+hachikita,Hachi / Hachikita Kogen,ハチ・ハチ北高原,Kansai / West,35.4035,134.5429,1
+osorakan,Osorakan Snow Park,恐羅漢スノーパーク,Kansai / West,34.5973,132.1429,0
+sayama,Sayama Indoor Ski Resort,狭山スキー場,Kanto / Chubu,35.76842,139.41866,1
+kazawa,Kazawa Snow Area,鹿沢スノーエリア,Kanto / Chubu,36.47142,138.42961,0
+wing_hills,Wing Hills Shirotori Resort,ウイングヒルズ白鳥リゾート,Kanto / Chubu,35.9659,136.80282,0
+shiratori_kogen,Snow Wave Park Shiratori Kogen,スノーウェーブパーク白鳥高原,Kanto / Chubu,35.9573,136.80509,0
+meiho,Meiho Ski Resort,めいほうスキー場,Kanto / Chubu,35.94899,137.0286,0
+mont_deus,Mont Deus Hida Kuraiyama,モンデウス飛騨位山スノーパーク,Kanto / Chubu,36.05784,137.21952,0
+hida_takayama,Hida Takayama Ski Area,飛騨高山スキー場,Kanto / Chubu,36.14128,137.43597,0
+iox_arosa,IOX-AROSA,イオックス・アローザ,Kanto / Chubu,36.51457,136.81216,0
+takanbo,Takanbo Ski Resort,タカンボースキー場,Kanto / Chubu,36.37743,136.86266,0
+taira_toyama,Taira Ski Area,たいらスキー場,Kanto / Chubu,36.44017,136.92527,0
+ushidake,Ushidake Onsen Ski Area,牛岳温泉スキー場,Kanto / Chubu,36.56639,137.0548,0
+unazuki,Unazuki Snow Park,宇奈月スノーパーク,Kanto / Chubu,36.81018,137.58445,0
+ookuradake,Ookuradake Kogen Ski Area,大倉岳高原スキー場,Kanto / Chubu,36.27956,136.53843,0
+imajo365,Imajo 365 Ski Resort,今庄365スキー場,Kanto / Chubu,35.72138,136.14229,0
+kuzuryu,Kuzuryu Ski Resort,九頭竜スキー場,Kanto / Chubu,35.89675,136.65659,0
+fukui_izumi,Fukui Izumi Ski Resort,福井和泉スキー場,Kanto / Chubu,35.93688,136.68639,0
+sun_meadows,Sun Meadows Kiyosato,サンメドウズ清里スキー場,Kanto / Chubu,35.95017,138.40921,0
+kamui_misaka,Kamui Misaka Ski Area,カムイみさかスキー場,Kanto / Chubu,35.57997,138.75412,0
+riverwell_ikawa,Riverwell Ikawa Ski Area,リバウェル井川スキー場,Kanto / Chubu,35.21823,138.27845,0
+oze_iwakura,White World Oze Iwakura,ホワイトワールド尾瀬岩鞍,Kanto / Chubu,36.82057,139.21087,0
+palcall_tsumagoi,Palcall Tsumagoi Resort,パルコール嬬恋リゾート,Kanto / Chubu,36.55752,138.45021,0
+ogna_hotaka,Oguna Hotaka Ski Resort,オグナほたかスキー場,Kanto / Chubu,36.78279,139.16434,0
+dorogawa,Snow Park Dorogawa,スノーパーク洞川,Kansai / West,34.28709,135.90056,0
+yogo_yap,Yogo Kogen Resort YAP,ヨゴコーゲンリゾート・ヤップ,Kansai / West,35.69702,136.15459,1
+kutsuki,Kutsuki Snow Park,朽木スキー場,Kansai / West,35.32697,135.9395,1
+sky_valley,Sky Valley Ski Resort,スカイバレイスキー場,Kansai / West,35.39489,134.56624,0
+hyper_tohachi,Hyper Bowl Tohachi,ハイパーボウル東鉢,Kansai / West,35.38895,134.56255,0
+hyonosen_kokusai,Hyonosen Kokusai Ski Resort,氷ノ山国際スキー場,Kansai / West,35.36318,134.52976,0
+ojiro,Ojiro Ski Resort,おじろスキー場,Kansai / West,35.4646,134.51302,0
+chikusa,Chikusa Kogen Ski Resort,ちくさ高原スキー場,Kansai / West,35.21778,134.38729,0
+wakasugi_oya,Wakasugi Kogen Ohya,若杉高原おおやスキー場,Kansai / West,35.28198,134.58879,0
+okudaisen,Oku-Daisen Ski Resort,奥大山スキー場,Kansai / West,35.34445,133.55917,0
+mizuho_highland,Mizuho Highland,瑞穂ハイランド,Kansai / West,34.79597,132.39086,0
+kotobiki,Kotobiki Forest Park,琴引フォレストパーク,Kansai / West,35.0516,132.77185,0
+onbara,Onbara Kogen Ski Area,恩原高原スキー場,Kansai / West,35.31482,133.98422,0
+hiruzen_bear,Hiruzen Bear Valley,ひるぜんベアバレースキー場,Kansai / West,35.2603,133.59778,0
+megahira,Megahira Onsen Ski Resort,女鹿平温泉めがひらスキー場,Kansai / West,34.49715,132.13407,0
+utopia_saioto,Utopia Saioto,ユートピアサイオト,Kansai / West,34.78239,132.323,0
+yawata191,Yawata Highland 191 Resort,やわたハイランド191リゾート,Kansai / West,34.69391,132.15529,0
+osa_ski,Geihoku Kogen Osa Ski Resort,芸北高原大佐スキー場,Kansai / West,34.74605,132.21279,0
+dogoyama,Dogoyama Kogen Ski Resort,道後山高原スキー場,Kansai / West,35.06094,133.20786,0
+kuma_ski,Kuma Ski Land,久万スキーランド,Kansai / West,33.71977,132.87704,0
+solfa_oda,SOL-FA Oda Ski Gelande,SOL-FAオダスキーゲレンデ,Kansai / West,33.54012,132.83029,0
+ikawa_kaina,Ikawa Ski Resort Kaina,井川スキー場腕山,Kansai / West,33.96236,133.88513,0
+kuju_forest,Kuju Forest Park Ski Resort,九重森林公園スキー場,Kansai / West,33.09786,131.18437,1

@@ -1383,7 +1383,34 @@ const tripTransport = (() => {
   }
   // Display only. These departures must never enter arrival matching or reminders.
   // References to transfer hubs must not enter lookup(), daily picks or automatic alerts.
-  function batch15Access(id, day) {
+  function referenceAccess(id, day) {
+    if (id==="sayama") return {
+      title:w("由西武球場前站步行到雪場","Walk from Seibu-Kyujomae Station","西武球場前駅から徒歩"),
+      url:"https://www.seibu-leisure.co.jp/ski_web/access/index.html"
+    };
+    if (day>="2026-12-01" && day<="2027-03-31") {
+      if (id==="yogo_yap") {
+        // Planned only. Dec 24 notice defers bookings until opening is confirmed.
+        const holiday=[0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) || holidays.includes(day);
+        return {
+          title:w("JR 木之本站西口 ↔ YAP（參考班次）","JR Kinomoto West Exit ↔ YAP (provisional)","JR木ノ本駅西口 ↔ YAP（予定）"),
+          note:w("開業日確定後才接受預約。請先確認當日班次及座位。","Bookings open after the opening date is confirmed. Check service and seats for your date.","オープン日確定後に予約開始。運行日と空席を要確認。"),
+          out:holiday?"08:45 → 09:25":"09:15 → 09:55", back:holiday?"15:00 → 15:40":"15:25 → 16:05",
+          url:"https://yogo-resort.ticket.smarthello.jp/bdce3a9fab2040078abcc9969824254d"
+        };
+      }
+      if (id==="snow_cruise_onze") return {
+        title:w("JR 錢函站 ↔ OnZe 免費接駁","JR Zenibako ↔ OnZe free shuttle","JR銭函駅 ↔ オーンズ無料送迎"),
+        note:w("營業日約每 15–20 分鐘一班，滿座或停業時未必有車。","About every 15–20 min on operating days, subject to capacity.","営業日のみ約15〜20分間隔。満車時は乗車不可。"),
+        out:"09:00 – 20:30", back:w("尾班車 22:00","Last departure 22:00","最終 22:00"),
+        url:"https://onze.jp/bus/"
+      };
+      if (id==="iwaki") return {
+        title:w("新青森站／青森機場 ↔ 青森 Spring","Shin-Aomori Station / Aomori Airport ↔ Aomori Spring","新青森駅・青森空港 ↔ 青森スプリング"),
+        note:w("滑雪旅遊接駁車須預約。","Ski tour shuttle requires advance booking.","スキーツアーバスは完全事前予約制です。"),
+        url:access[id]
+      };
+    }
     if (id==="yunomaru") return {
       title:w("佐久平站定期巴士已取消，雪場建議乘搭的士。","The scheduled bus from Sakudaira Station has ended. The resort recommends a taxi.","佐久平駅からの定期バスは廃止。タクシーをご利用ください。"),
       url:access[id]
@@ -1426,6 +1453,20 @@ const tripTransport = (() => {
       (row.pickup?link(access.kuma_ski,w("接駁","Pickup","送迎")):"")+'</section>';
   }
   function departureTable(id, day) {
+    if (id==="karuizawa" && day>="2026-10-31" && day<="2027-03-31") {
+      const autumn=day<="2026-11-29";
+      if (autumn && ![0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) &&
+          !["2026-11-03","2026-11-23"].includes(day)) return;
+      if (!autumn && day<"2026-12-05") return;
+      return {
+        title:w("輕井澤站南口 ↔ 輕井澤王子滑雪場","Karuizawa Station South Exit ↔ Prince Hotel Ski Resort","軽井沢駅南口 ↔ 軽井沢プリンスホテルスキー場"),
+        note:w("免費接駁車","Free shuttle","無料シャトルバス"),
+        out:(autumn?"":"07:40 ")+"08:15 08:50 09:10 10:00 10:20 10:40 11:10",
+        back:day>="2026-12-19"?"14:00 14:30 14:40 15:00 15:20 15:40 16:00 16:20 16:40 17:00 17:20 17:40":
+          "15:00 15:20 15:40 16:00 16:20 16:40 17:00"+(autumn?"":" 17:20"),
+        url:"https://www.princehotels.co.jp/ski/karuizawa/files/shuttlebus.pdf"
+      };
+    }
     if (id==="palcall_tsumagoi" && day>="2026-12-23" && day<="2027-03-31") return {
       title:w("輕井澤站 ↔ Palcall 酒店","Karuizawa Station ↔ Palcall Hotel","軽井沢駅 ↔ パルコールホテル"),
       note:w("只限住客，至少提前 48 小時預約，以確認電郵為準。請核對當日班次。",
@@ -1483,7 +1524,7 @@ const tripTransport = (() => {
     };
     if (id === "kawaba" && day >= "2026-12-19" && day <= "2027-03-22") return {
       title: w("川場田園廣場 P4 ↔ 川場滑雪場","Kawaba Denen Plaza P4 ↔ Kawaba Ski Resort","川場田園プラザ第4駐車場 ↔ 川場スキー場"),
-      note: w("免費停車場接駁車，車站接送另有安排。","Free parking shuttle. Train station transfers are separate.","無料駐車場シャトル。駅発のバスとは別便です。"),
+      note: w("免費停車場接駁車，上毛高原站接駁須另訂套票。","Free parking shuttle. Book the Jomo-Kogen Station package separately.","無料駐車場シャトル。上毛高原駅発は別途プラン予約が必要です。"),
       out: weekend ? "08:00 09:00 10:00 11:00 12:00 13:00" : "08:00 09:00 10:00 11:00 13:00",
       back: weekend ? "13:00 14:00 15:00 15:30 16:00 16:30 17:00" : "14:00 15:30 17:00",
       url: access[id],
@@ -1547,7 +1588,7 @@ const tripTransport = (() => {
       '</section>';
   }
   function timetable(date, r, p, miss = p.miss) {
-    const reference=batch15Access(r.id,date);
+    const reference=referenceAccess(r.id,date);
     if(reference)return accessCard(reference,p);
     const partial = departureTable(r.id, date);
     if (partial && !lookup(r.id,r.id,date))
@@ -1890,7 +1931,7 @@ const tripTransport = (() => {
   function card(day, r, miss) {
     const p = preferences(day, r.id),
       bus = p.mode === "transit";
-    const only = bus && (batch15Access(r.id,day) || (departureTable(r.id,day) && !lookup(r.id,r.id,day)));
+    const only = bus && (referenceAccess(r.id,day) || (departureTable(r.id,day) && !lookup(r.id,r.id,day)));
     const field = (name, label) =>
       "<label>" +
       label +
@@ -1904,7 +1945,7 @@ const tripTransport = (() => {
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
  ${bus && !only ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", (furanoStops[r.id] || feeds[r.id]?.poles || ["akan_utara","akan_royal_valley"].includes(r.id)) ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
- ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + (["ipponsugi","tayama"].includes(r.id)?"":busReminders.panel(day, r.id, p)) : ""}</div>`;
+ ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + (["ipponsugi","tayama","sayama"].includes(r.id)?"":busReminders.panel(day, r.id, p)) : ""}</div>`;
   }
   function bind(box, day, visits) {
     box.querySelectorAll(".trip-transport").forEach((node) => {
@@ -2008,7 +2049,7 @@ const tripTransport = (() => {
     });
   }
   // A lodging pin cannot establish guest eligibility or a confirmed booking.
-  const guestsOnly = id => id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
+  const guestsOnly = id => id==="greenpia_onuma" || id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
   return { guestsOnly, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

@@ -853,10 +853,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 09 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 10 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,191);
+  assert.equal(stops.length,232);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -998,4 +998,32 @@ test("Shibutoge shares the Akari stop and approximate arrival times only in seas
     assert.equal(ride(day)[8],true);
     assert.deepEqual(ride(day)[4],[[["09:00","09:40"]],[["16:00","16:40"]]]);
   }
+});
+
+test("Winter reference cards respect holidays and do not produce automatic trips",t=>{
+  const transport=require("../data/trip-transport.js");
+  global.personal={transport:{},stays:[]};
+  global.getResortTitle=r=>r.id;
+  global.lodging={directions,routes:()=>""};
+  global.busReminders={panel:()=>"reminder-panel"};
+  t.after(()=>{delete global.personal;delete global.getResortTitle;delete global.lodging;delete global.busReminders});
+  const card=(id,d=date)=>{
+    personal.transport[d+"/"+id]={mode:"transit"};
+    assert.equal(lookup(id,"",d),undefined);
+    const html=transport.card(d,{id});
+    if (id==="sayama") assert.doesNotMatch(html,/reminder-panel/);
+    const times=require("../data/bus-reminders.js").departures(d,id,{},transport);
+    assert.equal(times.manual,true);
+    assert.ok(!times.out && !times.back && !times.last);
+    return html;
+  };
+  assert.match(card("yogo_yap","2027-01-01"),/08:45 → 09:25.*15:00 → 15:40/);
+  assert.match(card("yogo_yap","2027-01-18"),/09:15 → 09:55.*15:25 → 16:05/);
+  assert.match(card("snow_cruise_onze"),/15–20.*09:00.*20:30.*22:00/);
+  assert.match(card("iwaki"),/預約/);
+  assert.match(card("sayama"),/西武球場前/);
+  assert.match(card("karuizawa","2026-11-03"),/08:15.*17:00/);
+  assert.match(card("karuizawa","2026-12-18"),/07:40.*17:20/);
+  assert.match(card("karuizawa","2026-12-19"),/14:00 14:30 14:40.*17:40/);
+  assert.ok(transport.guestsOnly("greenpia_onuma"));
 });

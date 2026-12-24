@@ -1,0 +1,22 @@
+resort_id,name_en,name_ja,status,operator,source_url
+yogo_yap,Yogo Kogen Resort YAP,ヨゴコーゲンリゾート・ヤップ,REFERENCE_PENDING_OPENING,ヨゴコーゲンリゾート☆ヤップ (Yogo Kogen Resort YAP),http://yogo45.co.jp/access/
+biwako,Biwako Valley,びわ湖バレイ,EXISTING_DEPARTURES,"江若交通 (Kojak Bus Co., Ltd.)",https://www.kojak.co.jp/uploads/shiga-w2026.pdf
+karuizawa,Karuizawa Prince Hotel Ski Resort,軽井沢プリンスホテルスキー場,DEPARTURE_ONLY,軽井沢プリンスホテルスキー場 (Karuizawa Prince Hotel Ski Resort),https://www.princehotels.co.jp/ski/karuizawa/files/shuttlebus.pdf
+kawaba,Kawaba Ski Resort,川場スキー場,EXISTING_DEPARTURES,川場スキー場 (Kawaba Ski Resort),https://www.kawaba.co.jp/access/
+snow_cruise_onze,Snow Cruise Onze,スノークルーズオーンズ,FREQUENCY_BASED,スノークルーズオーンズ (Snow Cruise Onze),https://onze.jp/bus/
+greenpia_onuma,Greenpia Onuma Ski Area,グリーンピア大沼スキー場,EXISTING_GUEST_ONLY,グリーンピア大沼,https://www.gp-onuma.com/access/
+iwaki,Aomori Spring Ski Resort,青森スプリング・スキーリゾート,RESERVATION_REQUIRED,青森スプリングライナー,https://aomorispring.com/ja/access
+sayama,Sayama Indoor Ski Resort,狭山スキー場,WALKING_ACCESS,See report,https://www.seibu-leisure.co.jp/ski_web/access/index.html
+hakkaisan,Muikamachi Hakkaisan,六日町八海山スキー場,DISCONTINUED_DEMAND_ONLY,See report,https://www.minamiechigo.co.jp/
+akita_hachimantai,Akita Hachimantai Ski Resort,秋田八幡平スキー場,WINTER_ROAD_CLOSURE_NO_BUS,See report,https://shuhokubus-gr.co.jp/local/index.html
+eniwa,Eniwa Municipal Ski Area,恵庭市民スキー場,RESTRICTED_STUDENT_SHUTTLE_ONLY,See report,https://www.city.eniwa.hokkaido.jp/
+dynasty,Dynasty Ski Resort,ダイナスティスキーリゾート,UNVERIFIED_TIMETABLE,See report,https://www.dynasty-resort.jp/access/
+izumigatake,Izumigatake Ski Area,泉ヶ岳スキー場,UNVERIFIED_TIMETABLE,See report,https://www.kotsu.city.sendai.jp/
+gassan,Gassan Ski Resort (Spring/Summer),月山スキー場,SPRING_SUMMER_SEASON_UNVERIFIED,See report,https://www.town.nishikawa.yamagata.jp/
+hachikita,Hachi / Hachikita Kogen,ハチ・ハチ北高原,UNVERIFIED_TIMETABLE,See report,https://www.zentanbus.co.jp/
+kuju_forest,Kuju Forest Park Ski Resort,九重森林公園スキー場,UNVERIFIED_TIMETABLE,See report,https://www.kujyuski.co.jp/
+kusatsu,Kusatsu Onsen,草津温泉スキー場,UNVERIFIED_2026_2027_DATES,See report,https://www.932-onsen.com/winter/access/
+memuro,Memuro Ski Resort,メムロスキー場,UNVERIFIED_TIMETABLE,See report,https://www.memuro.net/
+haginoyama,Iwamizawa Haginoyama Ski Area,岩見沢市萩の山市民スキー場,UNVERIFIED_TIMETABLE,See report,https://www.city.iwamizawa.hokkaido.jp/
+chateau_shiozawa,Château Shiozawa Ski Resort,シャトー塩沢スキー場,UNVERIFIED_TIMETABLE,See report,https://www.chateau-shiozawa.com/
+kutsuki,Kutsuki Snow Park,朽木スキー場,UNVERIFIED_TIMETABLE,See report,https://www.city.takashima.lg.jp/
