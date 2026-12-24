@@ -757,7 +757,7 @@ test("STOP GEO 05 keeps boarding, alighting and reference stops separate", t => 
   assert.ok(!north.includes("destination=43.7640778"));
   assert.ok(card("minamifurano").includes("destination=43.346643,142.390721"));
   assert.ok(card("up_kannabe").includes("query=35.46940103,134.77648874"));
-  assert.equal(transport.lookup("up_kannabe","",date),undefined);
+  assert.deepEqual(transport.lookup("up_kannabe","",date)[4][0][0],["08:32","09:02"]);
 });
 
 test("Batch 11 calendar exceptions, loop departures and seasonal cutoffs", () => {
@@ -800,7 +800,7 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
     global.personal.transport[d+"/"+id]={mode:"transit"};
     return transport.card(d,{id});
   }
-  for (const [id, time] of [["biwako","17:35"],["kusatsu","16:45"],["kawaba","17:00"],["fujiten","16:45"],["saku_parada","17:00"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
+  for (const [id, time] of [["greenpia_onuma","16:30"],["maiko","18:10"],["biwako","17:35"],["kusatsu","16:45"],["kawaba","17:00"],["fujiten","16:45"],["saku_parada","17:00"],["yuzawa_park","17:45"],["nakazato_snow_wood","20:00"]]) {
     const html=render(id);
     assert.match(html,/只有開車時間/);
     assert.ok(html.includes(time));
@@ -853,10 +853,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 and 08 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 09 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,119);
+  assert.equal(stops.length,157);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -901,4 +901,35 @@ test("Iwappara only offers service after opening, with special dates",t=>{
   for (const d of [date,"2027-02-12","2027-02-22"]) assert.deepEqual(run(d)[1].at(-1),["18:24","18:35"]);
   state.openingTime-=86400000;
   assert.equal(run(date),undefined);
+});
+
+test("Batch 14 uses station departures, calendar exceptions and service variants",()=>{
+  const runs=(id,d=date)=>lookup(id,"",d)?.[4];
+  assert.deepEqual(runs("mineyama")[0][0],["08:55","09:40"]);
+  assert.deepEqual(runs("mineyama","2026-12-29")[1].at(-1),["16:25","17:10"]);
+  assert.equal(runs("mineyama","2026-12-30")[1].length,6);
+  assert.equal(runs("mineyama","2027-03-08"),undefined);
+  assert.equal(runs("adatara"),undefined);
+  assert.deepEqual(runs("adatara","2027-01-18")[0][0],["08:13","08:58"]);
+  assert.equal(runs("charmant_hiuchi","2027-01-02"),undefined);
+  assert.deepEqual(runs("charmant_hiuchi","2027-05-05")[1][0],["15:40","16:19"]);
+  assert.deepEqual(runs("ibukinosato")[0][1],["13:08","14:04"]);
+  assert.deepEqual(runs("ibukinosato","2027-01-16")[0][1],["13:06","14:07"]);
+  assert.deepEqual(runs("komagane","2027-01-27")[1].at(-1),["16:25","16:38"]);
+  assert.deepEqual(runs("komagane","2027-02-05")[1].at(-1),["16:45","16:58"]);
+  assert.equal(runs("miyagi_zao_shichikashuku")[0].length,3);
+  assert.equal(runs("miyagi_zao_shichikashuku","2027-01-18")[0].length,4);
+  assert.deepEqual(runs("manba","2027-03-01")[1][0],["06:40","07:02"]);
+  assert.deepEqual(runs("manba")[1].at(-1),["18:50","19:18"]);
+  assert.equal(runs("abira_anpeizan"),undefined);
+  assert.deepEqual(runs("consadole_niki")[0][0],["07:40","08:24"]);
+  assert.equal(runs("bifuka")[1][0][0],"08:40");
+  assert.equal(runs("bifuka","2027-01-18")[1][0][0],"07:20");
+  let extra=0;
+  for(let i=0;i<121;i++) {
+    const [out,back]=runs("wakasa_hyonosen",new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10));
+    if(out.length===8) extra++;
+    assert.equal(back.length,out.length===8?9:5);
+  }
+  assert.equal(extra,35);
 });

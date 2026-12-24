@@ -311,6 +311,13 @@ const tripTransport = (() => {
   const imported = new Map(additions.map(row => [row.id,row]));
   for (const row of additions) access[row.id] = row.url;
 
+  // Yellow service dates on the 2026/27 Wakasa express calendar.
+  const wakasaExpress = new Set([
+    "12-30","12-31","01-02","01-03","01-04","01-05","01-09","01-10","01-11",
+    "01-16","01-17","01-23","01-24","01-25","01-30","01-31","02-02","02-06",
+    "02-07","02-11","02-12","02-13","02-14","02-15","02-20","02-21","02-22",
+    "02-23","02-27","02-28","03-04","03-05","03-06","03-07","03-10"
+  ]);
   const holidays = [
     "2027-01-01",
     "2027-01-11",
@@ -755,6 +762,8 @@ const tripTransport = (() => {
         const local = stop => w(stop.zh,stop.en,stop.ja);
         const note = id === "shari_unabetsu"
           ? w("峰濱東距雪場直線約 1.1 公里，請先確認冬季通行路線。","Minehama Higashi is 1.1 km from the resort in a straight line. Check winter access.","峰浜東から直線約1.1km。冬季の移動経路をご確認ください。")
+          : id === "abira_anpeizan" || id === "bifuka"
+          ? w("站牌距雪場超過 1 公里，請確認冬季通行路線。","Stop over 1 km from resort. Check winter access.","停留所から1km以上。冬季の移動経路をご確認ください。")
           : feed.phoneBooking
           ? w("須電話預約。站牌距雪場約 250 米（直線）。","Phone reservation required. Stop about 250 m from resort in a straight line.","電話予約必須。停留所からスキー場まで直線約250m。")
           : id === "oirase_onsen"
@@ -802,6 +811,54 @@ const tripTransport = (() => {
       }
       const weekendOrHoliday = weekday === 0 || weekday === 6 || holiday ||
         ["2026-11-03", "2026-11-23", "2027-04-29"].includes(d);
+      // Mineyama's parking lot departs five minutes before Teramae Station.
+      if (id === "mineyama" && weekendOrHoliday && d !== "2026-12-29") {
+        runs = [
+          [["08:55","09:40"],["09:30","10:15"],["11:20","12:05"],["12:25","13:10"],["15:25","16:10"]],
+          [["10:10","10:55"],["11:20","12:05"],["14:10","14:55"],["15:05","15:50"],["16:25","17:10"],["17:00","17:45"]]
+        ];
+      }
+      if (id === "wakasa_hyonosen" && wakasaExpress.has(d.slice(5))) {
+        const add = (base, extra) => base.concat(extra).sort(([a],[b])=>a.localeCompare(b));
+        runs = [
+          add(runs[0],[["08:24","08:49"],["10:48","11:13"],["14:10","14:35"]]),
+          add(runs[1],[["09:31","09:56"],["12:49","13:14"],["15:27","15:52"],["16:50","17:15"]])
+        ];
+      }
+      if (id === "miyagi_zao_shichikashuku" && !weekendOrHoliday)
+        runs = [[...runs[0],["16:29","16:53"]],[runs[1][0],["08:33","08:57"],...runs[1].slice(1)]];
+      if (id === "ibukinosato" && weekendOrHoliday) {
+        const sunday = weekday === 0;
+        runs = [
+          [[ "12:05",sunday?"13:01":"13:06"],sunday?["13:08","14:04"]:["13:06","14:07"],["16:20","17:16"],["17:28","18:24"]],
+          [["07:00","07:56"],["13:35","14:31"],["14:20","15:16"],["17:30","18:20"]]
+        ];
+      }
+      if (id === "komagane" && (d <= "2026-12-06" || (d >= "2027-01-27" && d <= "2027-02-04"))) {
+        const hourly = (h, min) => String(h).padStart(2,"0") + ":" + min;
+        runs = [[...runs[0],["16:00","16:12"]],Array.from({length:9},(_,i)=>[hourly(i+8,"25"),hourly(i+8,"38")])];
+      }
+      if (id === "up_kannabe" || id === "manba") {
+        const manba = id === "manba";
+        const out = [...runs[0]], back = [...runs[1]];
+        if (weekday === 0 || holiday) {
+          out.push(["18:00",manba?"18:27":"18:30"]);
+          back.push([manba?"18:50":"18:47","19:18"]);
+        } else {
+          if (!manba) out.unshift(["06:38","07:03"]);
+          const winter = d < "2027-03-01";
+          if (manba) back.unshift(winter?["06:35","06:57"]:["06:40","07:02"]);
+          back.push([manba?"07:20":"07:17","07:50"]);
+          if (weekday !== 6) {
+            out.push(["11:40",manba?"12:07":"12:10"],["15:55",manba?"16:24":"16:27"],["19:00",manba?"19:24":"19:27"]);
+            back.push([manba?"12:28":"12:25","12:56"],[manba?"16:45":"16:42","17:13"]);
+          }
+          const early = weekday === 6 || winter;
+          out.push([early?"17:00":"18:00",(early?"17":"18")+(manba?":27":":30")]);
+          back.push([(early?"17":"18")+(manba?":50":":47"),early?"18:18":"19:18"]);
+        }
+        runs = [out.sort(),back.sort()];
+      }
       // Only the triangle-marked first trip in each direction skips holidays.
       if ((id === "seki_onsen" || id === "kyukamura_myoko") && weekday !== 0 && weekday !== 6 &&
           !holidays.includes(d) && !(d >= "2026-12-31" && d <= "2027-01-03")) {
@@ -1319,6 +1376,23 @@ const tripTransport = (() => {
     if (day < "2026-12-01" || day > "2027-03-31") return;
     const weekday = new Date(day + "T00:00:00Z").getUTCDay();
     const weekend = weekday === 6 || weekday === 0 || holidays.includes(day);
+    if (id === "greenpia_onuma") return {
+      title:w("新函館北斗站北口 ↔ 綠色廣場大沼","Shin-Hakodate-Hokuto North Exit ↔ Greenpia Onuma","新函館北斗駅北口 ↔ グリーンピア大沼"),
+      out:"11:00 12:25 14:05 15:30", back:"10:00 13:20 16:30",
+      note:w("只限住客，接車須於前一日 18:00 前預約。","Guests only. Book pickup by 18:00 the day before.","宿泊者専用。迎えは前日18時までに要予約。"),
+      url:"https://www.gp-onuma.com/access/",
+    };
+    if (id === "maiko" && day >= "2026-12-25" && day <= "2027-03-28") {
+      const extra = weekend || (day >= "2026-12-29" && day <= "2027-01-01");
+      const spring = day >= "2027-03-23";
+      return {
+        title:w("越後湯澤站 ↔ 舞子即日滑雪中心","Echigo-Yuzawa Station ↔ Maiko Day Ski Center","越後湯沢駅 ↔ 舞子日帰りスキーセンター"),
+        out:spring?"08:10 08:40 09:10 09:40 10:10 11:00":(extra?"07:50 ":"")+"08:10 08:30 08:50 09:10 09:30 09:50 10:30 11:30",
+        back:spring?"14:00 15:00 15:30 16:00 16:30 17:00":"13:30 14:30 15:30 16:00 16:20 16:40 17:00 17:20 17:40"+(extra?" 18:10":""),
+        note:w("B 線，往吊車站。","Route B to the gondola.","B便・ゴンドラ方面。"),
+        url:"https://www.maiko-resort.com/pdf/bus_b_2026.pdf",
+      };
+    }
     if (id === "fujiten" && day >= "2026-12-25" && day <= "2027-02-28") return {
       title: w("河口湖站前富士觀光開發大樓 ↔ Fujiten","Fuji Kanko Kaihatsu building opposite Kawaguchiko Station ↔ Fujiten","河口湖駅前・富士観光開発ビル ↔ ふじてん"),
       out:"09:50 11:15", back:"15:45 16:45",

@@ -492,5 +492,38 @@
     },
     "directional": true,
     "through": "2027-05-31"
+  },
+  "1013": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/4bddd9a6-5edf-4887-82aa-b61cb93afc9e/download/meishi_bus.zip",
+    "routes": {
+      "bifuka": [
+        "名寄駅前",
+        "美深８線"
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
+  },
+  "1050": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/c46f9cd8-4c92-42eb-89a5-26e3fabb1dce/download/niseko_bus.zip",
+    "routes": {
+      "consadole_niki": [
+        "小樽駅前",
+        "仁木スキー場"
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
+  },
+  "1057": {
+    "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/7f011237-1284-4063-8c55-ba4945031793/download/abiracho_com.zip",
+    "routes": {
+      "abira_anpeizan": [
+        "追分駅前",
+        "鹿公園ドッグラン前"
+      ]
+    },
+    "directional": true,
+    "through": "2027-05-31"
   }
 }
