@@ -264,6 +264,11 @@ const shuttleGuide = (() => {
 
   // Station transfers are separate from resort trips. No generated stop pins,
   // reservations or reminders. Only display a leg on the relevant stay boundary.
+  // OSM platform local_ref, not a GTFS stop ID. Never use bay 27 as a fallback.
+  const moriokaBays={
+    26:{pin:[39.701627,141.1348723],node:14188768690},
+    28:{pin:[39.701923,141.1346577],node:14188768687}
+  };
   function transfer(day,stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return "";
     const arriving=day===stay.start, leaving=day===stay.end;
@@ -277,6 +282,9 @@ const shuttleGuide = (() => {
     const verify=w("出發前確認當日安排","Confirm service before travel","運行日は要確認");
     const hotel=/^([蔵藏]王[国國]際(飯店|酒店|ホテル)|zaokokusaihotel)$/.test(name)?w("藏王溫泉","Zao Onsen","蔵王温泉"):w("酒店","Hotel","ホテル");
     const service=(station,inbound,outbound,stop=hotel)=>'<p>'+(arriving?station+" → "+stop:stop+" → "+station)+'<br>'+(arriving?inbound:outbound)+'</p>';
+    const bayMap=n=>arriving ? '<p>'+link("https://www.google.com/maps/search/?api=1&query="+moriokaBays[n].pin.join(","),
+      w("查看 "+n+" 號站","Map · bay "+n,n+"番の地図"))+" · "+
+      link("https://www.openstreetmap.org/node/"+moriokaBays[n].node,"© OpenStreetMap")+"</p>" : "";
     const publicBus=w("公共巴士","Public bus","路線バス");
     function card(title,url,terms,body,kind=w("住宿交通","Hotel access","宿泊先への交通")){
       return '<details class="stay-shuttle"><summary>'+title+' · '+kind+'</summary>'+
@@ -292,7 +300,7 @@ const shuttleGuide = (() => {
       return card(ai?"Aishinkan":"Hotel Shion",ai?"https://www.aishinkan.co.jp/access/":"https://www.hotel-shion.com/access/",
         guests+" · "+w("單程中學生起 ¥500、小學生 ¥250、學前免費","One way ¥500, elementary ¥250, preschool free","片道 中学生以上 ¥500、小学生 ¥250、未就学児無料")+
         "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288"),
-        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15"));
+        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28));
     }
     const crown=/^(ana)?(crowneplaza(resort)?appikogen(resort)?|クラウンプラザリゾート安比高原)$/.test(name);
     const hills=/^(ana)?(holidayinn(resort)?appikogenhills|ホリデイインリゾート安比高原ヒルズ)$/.test(name);
@@ -308,7 +316,7 @@ const shuttleGuide = (() => {
       if(crown && within("2026-12-05","2027-04-04")){
         body+=service(arriving?w("盛岡西口 26 號","Morioka West bay 26","盛岡駅西口26番"):w("盛岡西口","Morioka West","盛岡駅西口"),
           "12:00 → 13:15 · 15:15 → 16:30 · 18:30 → 19:45","09:00 → 10:15 · 13:30 → 14:45 · 16:45 → 18:00")+
-          guests+" · 13+ ¥2,200 / 4–12 ¥1,100 / 0–3 ¥0<br>"+by(day,1,"23:59")+" · "+
+          bayMap(26)+guests+" · 13+ ¥2,200 / 4–12 ¥1,100 / 0–3 ¥0<br>"+by(day,1,"23:59")+" · "+
           w("提前 10 分鐘集合","Meet 10 minutes before departure","出発10分前集合")+" "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
       }
       if(!onsen && within("2026-12-05","2027-03-31")){
@@ -507,7 +515,7 @@ const shuttleGuide = (() => {
     if(/^((湯守)?ホテル大[観觀]|(盛岡繫溫泉)?大觀酒店|(yumori)?hoteltaikan(\(moriokatsunagionsen\))?)$/.test(name))
       return card("Hotel Taikan","https://www.itoenhotel.com/taikan/access/",guests+" · "+free+" · "+dep+" · "+reference,
         service(w("盛岡西口 28 號","Morioka West bay 28","盛岡駅西口28番"),"14:10 16:10","09:10 10:30")+
-        by(stay.start,3)+' <a href="tel:0570072780">0570-072-780</a><br>'+
+        bayMap(28)+by(stay.start,3)+' <a href="tel:0570072780">0570-072-780</a><br>'+
         w("入住前 3 日或之前電話預約，開車前 10 分鐘集合。","Call at least three days before check-in. Meet 10 minutes before departure.","宿泊日の3日前までに電話予約。出発10分前集合。"));
     if(/^(田[沢澤]湖ローズパークホテル|tazawakoroseparkhotel|田澤湖玫瑰公園酒店)$/.test(name)){
       const returnTime=day<="2027-03-30"?"09:10 → 10:00 · "+w("經滑雪場，官網只列至 3/30，年份未註明","Via ski area. Listed through Mar 30, year unspecified","スキー場経由、3/30まで（年の記載なし）"):verify;
@@ -623,6 +631,6 @@ const shuttleGuide = (() => {
         service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
     return "";
   }
-  return {render,transfer,amihari,minakami};
+  return {render,transfer,amihari,minakami,moriokaBays};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;

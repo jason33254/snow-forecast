@@ -1,0 +1,69 @@
+hotel_id,name,latitude,longitude,evidence,source
+aya_niseko,綾ニセコ,42.857653,140.7028337,OSM building,https://www.openstreetmap.org/way/1092609217
+ki_niseko,木ニセコ,42.8632418,140.7012474,OSM named building,https://www.openstreetmap.org/way/624244848
+sets_niseko,雪ニセコ,42.8614308,140.7069788,OSM building,https://www.openstreetmap.org/way/942466150
+skye_niseko,スカイニセコ,42.8631544,140.6982861,OSM named building,https://www.openstreetmap.org/way/422343740
+the_vale_niseko,ザ・ヴェール・ニセコ,42.8580386,140.7034619,OSM building,https://www.openstreetmap.org/way/193442797
+muwa_niseko,MUWA NISEKO,42.8633915,140.6997041,OSM building,https://www.openstreetmap.org/way/1262545519
+chatrium_niseko,チャトリウムニセコジャパン,42.8601607,140.705882,official geo,https://www.chatrium.com/chatriumniseko/facilities
+hinode_hills_niseko,ヒノデヒルズ・ニセコビレッジ,42.8445251,140.6756747,OSM building,https://www.openstreetmap.org/way/1106776580
+niseko_konbu_tsuruga,ニセコ昆布温泉 鶴雅別荘 杢の抄,42.8394239,140.6223305,official map marker,https://www.mokunosho.com/access/
+niseko_moiwa_lodge,ニセコモイワロッジ,42.8481922,140.6273611,OSM building,https://www.openstreetmap.org/way/194602151
+la_vista_furano_hills,ラビスタ富良野ヒルズ,43.3490504,142.3894479,official map marker,https://dormy-hotels.com/dormyinn/hotels/furano/access/
+fenix_furano,フェニックス富良野,43.3437531,142.3608239,OSM building and nearby POI,https://www.openstreetmap.org/way/1550180184
+nozo_hotel_furano,ノゾホテル,43.3427835,142.3618269,official map marker,https://nozohotel.com/access/
+hotel_munin_furano,ホテルムニン富良野,43.3426865,142.364441,official map marker,https://www.hotelmunin.com/access/
+hotel_edel_warme,ホテルエーデルヴェルメ,43.3428083,142.3653499,OSM building and nearby POI,https://www.openstreetmap.org/way/530026442
+jr_tower_hotel_nikko_sapporo,JRタワーホテル日航札幌,43.0682182,141.3523816,OSM named building,https://www.openstreetmap.org/way/1107957976
+keio_plaza_hotel_sapporo,京王プラザホテル札幌,43.0664894,141.3454413,official map marker,https://www.keioplaza-sapporo.co.jp/location/
+sapporo_grand_hotel,札幌グランドホテル,43.062813,141.35088,official geo,https://grand1934.com/faq/
+jozankei_view_hotel,定山渓ビューホテル,42.9693589,141.167419,official map marker,https://www.jozankeiview.com/access/
+hotel_appi_grand,ANAホリデイ・インリゾート安比高原 ヒルズ,39.9972132,140.9739869,address and named map result,https://www.appi.co.jp/access-winter/
+hachimantai_rising_sun,八幡平ライジングサンホテル,39.901937,140.9743366,address and named map result,https://www.rising-sun-hotel.com/access/
+hotel_shion_tsunagi,ホテル紫苑,39.6786397,141.0255754,official map marker,https://www.hotel-shion.com/access/
+hotel_taikan_tsunagi,湯守 ホテル大観,39.676182,141.022663,address and named map result,https://www.itoenhotel.com/taikan/access/
+hotel_metropolitan_morioka,ホテルメトロポリタン盛岡,39.7027715,141.1357542,official map marker,https://morioka.metropolitan.jp/access/
+richmond_hotel_morioka,リッチモンドホテル盛岡駅前,39.7022911,141.1371534,official map marker,https://richmondhotel.jp/morioka/access/
+dormy_inn_morioka,天然温泉 さんさの湯 ドーミーイン盛岡,39.7053217,141.1445866,official map marker,https://dormy-hotels.com/dormyinn/hotels/morioka/access/
+comfort_hotel_kitakami,コンフォートホテル北上,39.2813407,141.1231401,official map marker,https://www.choice-hotels.jp/hotel/kitakami/access/
+hotel_city_plaza_kitakami,ANAホリデイ・イン岩手北上,39.2774035,141.1228117,OSM building,https://www.openstreetmap.org/way/399449480
+tazawako_rose_park_hotel,田沢湖ローズパークホテル,39.7129166,140.6347584,official map marker,https://tazawako-hotel.jp/access/
+plaza_hotel_sanroku,亀の井ホテル 田沢湖,39.7820829,140.7656393,official map marker,https://kamenoi-hotels.com/tazawako/access/
+nyuto_onsen_tsurunoyu,乳頭温泉郷 鶴の湯温泉,39.805206,140.7798727,OSM building,https://www.openstreetmap.org/way/457381823
+nyuto_onsen_taenoyu,乳頭温泉郷 妙乃湯,39.8034553,140.7975158,official map marker,https://taenoyu.com/access/
+zao_shiki_no_hotel,蔵王四季のホテル,38.1604772,140.3923484,official map marker,https://www.zao-shikinohotel.jp/access/
+hotel_lucent_takamiya,名湯リゾート ルーセントタカミヤ,38.1649644,140.3942517,official map marker,https://www.meito-lucent.com/access/
+wakamatsuya_zao,和歌（うた）の宿 わかまつや,38.1671156,140.3965503,official map marker,https://www.wakamatuya.co.jp/access/
+meitoyu_so_takamiya,深山荘 高見屋,38.1688808,140.3977633,official map marker,https://www.miyamaso-takamiya.com/access/
+inawashiro_kanko_hotel,猪苗代観光ホテル,37.5731322,140.0901895,official map marker,https://inakan.jp/access/
+hakuba_alps_hotel,THE ALPS HOTEL HAKUBA,36.7643634,137.8767082,OSM building,https://www.openstreetmap.org/way/673847158
+hakuba_sun_valley_hotel,白馬サンバレーホテル,36.6689613,137.8392798,official map marker,https://www.hakuba-sunvalleyhotel.jp/
+hotel_oak_forest_hakuba,ホテルオークフォレスト,36.691167,137.833637,official map marker,https://www.oak-forest.jp/
+marillen_hotel_hakuba,マリレンホテル,36.7000938,137.8392069,OSM building and nearby POI,https://www.openstreetmap.org/way/771616923
+hotel_goryukan_hakuba,白馬八方温泉 ホテル五龍館,36.6986839,137.8430338,official map marker,https://goryukan.jp/access/
+shiga_palace_hotel,志賀パレスホテル,36.6854116,138.4967925,official map marker,https://shigapalace.co.jp/access/
+hotel_ichinose_shiga,ホテル一乃瀬,36.7360143,138.513204,official map marker,https://www.shigakogen.jp/ichinose/access/
+nozawa_view_hotel_shimataya,野沢ビューホテル嶋田屋,36.9247954,138.4455864,OSM building,https://www.openstreetmap.org/node/9963863260
+ryokan_sakaya_nozawa,旅館さかや,36.9230806,138.4485944,official map marker,https://www.ryokan-sakaya.co.jp/access.html
+address_nozawa,アドレス野沢,36.922615,138.447486,address and named map result,https://nozawahospitality.com/accommodations/address-nozawa
+hotel_haus_st_anton,ハウスサンアントン,36.9227816,138.4476337,official map marker,https://st-anton.jp/en/location/
+lime_resort_myoko,ライムリゾート妙高,36.8640298,138.1772816,OSM building,https://www.openstreetmap.org/way/802370357
+hotel_taiko_akakura,赤倉温泉 ホテル太閤,36.893852,138.179507,official parking map: hotel placemark,https://h-taiko.net/access.html
+akakura_wakui_hotel,赤倉わく井ホテル,36.895301,138.1759461,OSM building,https://www.openstreetmap.org/way/1113243985
+active_life_madarao,アクティブライフ斑尾,36.8532043,138.2928607,OSM named building,https://www.openstreetmap.org/way/998086950
+kurohime_rising_sun,黒姫高原ホテル,36.8268815,138.165999,OSM building and nearby POI,https://www.openstreetmap.org/way/666564160
+hotel_futaba_yuzawa,越後湯沢温泉 ホテル双葉,36.9375385,138.804162,OSM building,https://www.openstreetmap.org/way/1301335832
+echigo_yuzawa_hatago_isen,越後湯澤 HATAGO井仙,36.9355924,138.8082212,official map marker,https://hatago-isen.jp/access/
+yuzawa_grand_hotel,湯沢グランドホテル,36.9354704,138.8074408,official map marker,https://yuzawagrandhotel.jp/access/
+yuzawa_new_otani,リブマックスリゾート越後湯沢,36.9377248,138.8054199,official map marker,https://www.livemax-resort.com/niigata/echigoyuzawa/access/
+shosenkaku_kagetsu,松泉閣 花月,36.9374948,138.8070777,official map marker,https://www.shousenkaku-kagetsu.com/access/
+kagura_white_horse_inn,かぐらホワイトホースイン,36.891713,138.775628,official geo,https://www.whitehorse-inn.com/access/
+lodge_oka_naeba,ロッヂ丘,36.7861453,138.7869214,address and named map result,https://naebaoka.sakura.ne.jp/
+takaragawa_onsen_osenkaku,宝川温泉 汪泉閣,36.8479785,139.0467912,official map marker,https://www.takaragawa.com/access/
+karuizawa_marriott_hotel,軽井沢マリオットホテル,36.3397162,138.5777664,address and named map result,https://www.karuizawa-marriott.com/
+hoshinoya_karuizawa,星のや軽井沢,36.3582555,138.5909134,official map marker,https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/
+hotel_indigo_karuizawa,ホテルインディゴ軽井沢,36.3242777,138.6278451,official map marker,https://karuizawa.hotelindigo.com/access/
+aishinkan,愛真館,39.6729578,141.0219439,official map marker,https://www.aishinkan.co.jp/access/
+appi_crown,ANAクラウンプラザリゾート安比高原,40.002261,140.9681863,main building and named map result,https://www.openstreetmap.org/way/261303587
+appi_onsen,ANAホリデイ・インリゾート安比高原 温泉,40.000948,140.974503,OSM Onsen building,https://www.openstreetmap.org/node/5426230742
+metropolitan_new_wing,ホテルメトロポリタン盛岡 ニューウイング,39.704418,141.136852,named wing marker,https://morioka.metropolitan.jp/access/

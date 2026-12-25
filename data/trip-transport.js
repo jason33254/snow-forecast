@@ -38,6 +38,7 @@ const tripTransport = (() => {
   const miyota = [36.3185435642285,138.50672427639];
   const kogetsubara = [36.2940734940749,138.491850470366];
   const departurePins = {
+    appi: guide?.moriokaBays?.[26].pin,
     saku_parada: miyota,
     myoko_suginohara: naganoEast, ikenotaira: naganoEast,
     akakura: naganoEast, akakura_onsen: naganoEast,
@@ -167,10 +168,12 @@ const tripTransport = (() => {
       if (back && !f.returnPin && (!out || f.runs)) return [];
       const m = metres(stay.pin, out ? f.pin : f.returnPin);
       const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
-      if (distance > 1000) return [];
+      // Longer approaches are reference-only until the rider confirms.
+      if (distance > (extras.includes(f) ? 2500 : 1000)) return [];
       return [{ i: -1 - index, m: distance, ...stopFit(runs,p), gtfs: true }];
     });
-    return options.sort(rankStops)[0];
+    const local = options.filter(x => x.m <= 1000);
+    return (local.length ? local : options).sort(rankStops)[0];
   }
   function nearby(day, id, stay, p) {
     const n = nids.indexOf(id);
@@ -1478,7 +1481,7 @@ const tripTransport = (() => {
     }
     if (p.mode === "transit" && stay?.confirmed && Array.isArray(stay.pin) &&
         !p.unavailable && manual < 0 && !(p.near?.m <= 1000)) {
-      const fixed = furanoStops[id]?.[direction === "back" ? "back" : "out"] ||
+      const fixed = id === "appi" && direction === "back" ? null : furanoStops[id]?.[direction === "back" ? "back" : "out"] ||
         (hakubaPoles[id] ? spicy : departurePins[id]);
       if (p.near || !fixed || metres(stay.pin, fixed) > 1000) {
         const field = direction === "back" ? "confirmReturn" : "confirmStop";
@@ -1535,7 +1538,8 @@ const tripTransport = (() => {
     let credit = feeds[id] || id === "sapporo_bankei" ? "GTFS" : niseko
       ? '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Niseko Bus / HODA</a>'
       : '<a href="https://gtfs-data.jp/" target="_blank" rel="noreferrer">GTFS-data.jp</a>';
-    if (furanoStops[id]) credit = '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Furano Bus / HODA</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
+    if (id === "appi") credit = '<a href="https://www.openstreetmap.org/node/14188768690" target="_blank" rel="noreferrer">© OpenStreetMap</a>';
+    else if (furanoStops[id]) credit = '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Furano Bus / HODA</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
     else if (mlitPins[id]) credit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-v3_0.html" target="_blank" rel="noreferrer">国土数値情報（バス停留所）国土交通省・加工</a>';
     else if (id === "nakayama_toge") credit = '<a href="https://developer.odpt.org/terms/data_basic_license.html" target="_blank" rel="noreferrer">道南バス · ODPT</a>';
     else credit += ' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
@@ -1878,6 +1882,7 @@ const tripTransport = (() => {
       '</section>';
   }
   function returnStopName(id, from) {
+    if (id === "appi") return w("盛岡站西口","Morioka West","盛岡駅西口");
     const stop = imported.get(id)?.returnStop;
     if (stop) return w(stop.zh, stop.en, stop.ja);
     if (id === "nakayama_toge") return w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）");
@@ -2093,9 +2098,12 @@ const tripTransport = (() => {
       const label = back ? w("確認回程站","Confirm return stop","降車停留所を確認")
         : w("確認上車站","Confirm boarding stop","乗車停留所を確認");
       hint += (p.needsConfirmation ? '<p class="bus-alert">' +
+        (p.near?.gtfs ? w("車站距住宿超過 1 公里，確認交通後先可設定提醒。",
+          "Over 1 km from lodging. Confirm access before enabling reminders.",
+          "宿から1 km以上です。交通手段を確認してから通知を設定してください。") :
         w("住宿附近未配對到車站。以下班次只供參考，確認車站後先可設定提醒。",
           "No nearby stop matched. Confirm this stop before setting reminders.",
-          "宿泊先付近の停留所が見つかりません。通知の設定前に停留所をご確認ください。") + "</p>" : "") +
+          "宿泊先付近の停留所が見つかりません。通知の設定前に停留所をご確認ください。")) + "</p>" : "") +
         '<button type="button" data-bus="' + p.confirmation.field + '">' +
         (p.needsConfirmation ? label : w("取消確認","Undo confirmation","確認を取り消す")) +
         " · " + stop + "</button>";

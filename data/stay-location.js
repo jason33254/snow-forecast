@@ -75,8 +75,82 @@ const stayLocation=(()=>{
         "グリーンリーフ","ザ・グリーンリーフ・ニセコビレッジ","グリーンリーフニセコビレッジ",
         "二世古綠葉酒店","二世谷綠葉酒店","二世古綠葉","二世谷綠葉","綠葉酒店"]}
   ];
+  // Property candidates only. See tools/reviews/recovery02/HOTELS.csv.
+  // OSM contributors (ODbL). Keep the Japanese name used by shuttleGuide.
+  const properties=[
+    ["北海道","綾ニセコ","AYA Niseko",[42.857653,140.7028337],"https://www.openstreetmap.org/way/1092609217",[]],
+    ["北海道","木ニセコ","Ki Niseko",[42.8632418,140.7012474],"https://www.openstreetmap.org/way/624244848",[]],
+    ["北海道","雪ニセコ","Setsu Niseko",[42.8614308,140.7069788],"https://www.openstreetmap.org/way/942466150",[]],
+    ["北海道","スカイニセコ","Skye Niseko",[42.8631544,140.6982861],"https://www.openstreetmap.org/way/422343740",[]],
+    ["北海道","ザ・ヴェール・ニセコ","The Vale Niseko",[42.8580386,140.7034619],"https://www.openstreetmap.org/way/193442797",[]],
+    ["北海道","MUWA NISEKO","MUWA NISEKO",[42.8633915,140.6997041],"https://www.openstreetmap.org/way/1262545519",[]],
+    ["北海道","チャトリウムニセコジャパン","Chatrium Niseko Japan",[42.8601607,140.705882],"https://www.chatrium.com/chatriumniseko/facilities",[]],
+    ["北海道","ヒノデヒルズ・ニセコビレッジ","Hinode Hills Niseko Village, Curio Collection by Hilton",[42.8445251,140.6756747],"https://www.openstreetmap.org/way/1106776580",["Hinode Hills Niseko Village","Hinode Hills"]],
+    ["北海道","ニセコ昆布温泉 鶴雅別荘 杢の抄","Niseko Konbu Onsen Tsuruga Besso Moku no Sho",[42.8394239,140.6223305],"https://www.mokunosho.com/access/",["Mokunosho"]],
+    ["北海道","ニセコモイワロッジ","Niseko Moiwa Lodge",[42.8481922,140.6273611],"https://www.openstreetmap.org/way/194602151",[]],
+    ["北海道","ラビスタ富良野ヒルズ","La Vista Furano Hills",[43.3490504,142.3894479],"https://dormy-hotels.com/dormyinn/hotels/furano/access/",[]],
+    ["北海道","フェニックス富良野","Fenix Furano",[43.3437531,142.3608239],"https://www.openstreetmap.org/way/1550180184",[]],
+    ["北海道","ノゾホテル","Nozo Hotel",[43.3427835,142.3618269],"https://nozohotel.com/access/",[]],
+    ["北海道","ホテルムニン富良野","Hotel Munin Furano",[43.3426865,142.364441],"https://www.hotelmunin.com/access/",[]],
+    ["北海道","ホテルエーデルヴェルメ","Furano Resort Hotel Edel Warme",[43.3428083,142.3653499],"https://www.openstreetmap.org/way/530026442",[]],
+    ["北海道","JRタワーホテル日航札幌","JR Tower Hotel Nikko Sapporo",[43.0682182,141.3523816],"https://www.openstreetmap.org/way/1107957976",[]],
+    ["北海道","京王プラザホテル札幌","Keio Plaza Hotel Sapporo",[43.0664894,141.3454413],"https://www.keioplaza-sapporo.co.jp/location/",[]],
+    ["北海道","札幌グランドホテル","Sapporo Grand Hotel",[43.062813,141.35088],"https://grand1934.com/faq/",[]],
+    ["北海道","定山渓ビューホテル","Jozankei View Hotel",[42.9693589,141.167419],"https://www.jozankeiview.com/access/",[]],
+    ["岩手県","ANAホリデイ・インリゾート安比高原 ヒルズ","ANA Holiday Inn Resort Appi Kogen Hills",[39.9972132,140.9739869],"https://www.appi.co.jp/access-winter/",[]],
+    ["岩手県","八幡平ライジングサンホテル","Hachimantai Rising Sun Hotel",[39.901937,140.9743366],"https://www.rising-sun-hotel.com/access/",[]],
+    ["岩手県","ホテル紫苑","Hotel Shion",[39.6786397,141.0255754],"https://www.hotel-shion.com/access/",["Hotel Shion Tsunagi","盛岡つなぎ温泉ホテル紫苑"]],
+    ["岩手県","湯守 ホテル大観","Hotel Taikan (Morioka Tsunagi Onsen)",[39.676182,141.022663],"https://www.itoenhotel.com/taikan/access/",["Hotel Taikan","ホテル大観"]],
+    ["岩手県","ホテルメトロポリタン盛岡","Hotel Metropolitan Morioka",[39.7027715,141.1357542],"https://morioka.metropolitan.jp/access/",[]],
+    ["岩手県","リッチモンドホテル盛岡駅前","Richmond Hotel Morioka Ekimae",[39.7022911,141.1371534],"https://richmondhotel.jp/morioka/access/",[]],
+    ["岩手県","天然温泉 さんさの湯 ドーミーイン盛岡","Dormy Inn Morioka (Natural Hot Spring Sansa no Yu)",[39.7053217,141.1445866],"https://dormy-hotels.com/dormyinn/hotels/morioka/access/",["Dormy Inn Morioka"]],
+    ["岩手県","コンフォートホテル北上","Comfort Hotel Kitakami",[39.2813407,141.1231401],"https://www.choice-hotels.jp/hotel/kitakami/access/",[]],
+    ["岩手県","ANAホリデイ・イン岩手北上","ANA Holiday Inn Iwate Kitakami",[39.2774035,141.1228117],"https://www.openstreetmap.org/way/399449480",["ANAホリデイ・イン岩手北上（旧：ホテルシティプラザ北上）","ANA Holiday Inn Iwate Kitakami (formerly Hotel City Plaza Kitakami)","ホテルシティプラザ北上","Hotel City Plaza Kitakami"]],
+    ["秋田県","田沢湖ローズパークホテル","Tazawako Rose Park Hotel",[39.7129166,140.6347584],"https://tazawako-hotel.jp/access/",[]],
+    ["秋田県","亀の井ホテル 田沢湖","Kamenoi Hotel Tazawako",[39.7820829,140.7656393],"https://kamenoi-hotels.com/tazawako/access/",["亀の井ホテル 田沢湖（旧 プラザホテル山麓荘）","KAMENOI HOTEL TAZAWAKO (formerly Plaza Hotel Sanrokuso)","プラザホテル山麓荘","Plaza Hotel Sanrokuso"]],
+    ["秋田県","乳頭温泉郷 鶴の湯温泉","Nyuto Onsenkyo Tsurunoyu Onsen",[39.805206,140.7798727],"https://www.openstreetmap.org/way/457381823",["鶴の湯温泉"]],
+    ["秋田県","乳頭温泉郷 妙乃湯","Nyuto Onsenkyo Taenoyu",[39.8034553,140.7975158],"https://taenoyu.com/access/",["妙乃湯","Taenoyu"]],
+    ["山形県","蔵王四季のホテル","Zao Shiki no Hotel",[38.1604772,140.3923484],"https://www.zao-shikinohotel.jp/access/",[]],
+    ["山形県","名湯リゾート ルーセントタカミヤ","Hotel Lucent Takamiya",[38.1649644,140.3942517],"https://www.meito-lucent.com/access/",[]],
+    ["山形県","和歌（うた）の宿 わかまつや","Wakamatsuya",[38.1671156,140.3965503],"https://www.wakamatuya.co.jp/access/",[]],
+    ["山形県","深山荘 高見屋","Miyamaso Takamiya",[38.1688808,140.3977633],"https://www.miyamaso-takamiya.com/access/",[]],
+    ["福島県","猪苗代観光ホテル","Inawashiro Kanko Hotel",[37.5731322,140.0901895],"https://inakan.jp/access/",[]],
+    ["長野県","THE ALPS HOTEL HAKUBA","Hakuba Alps Hotel",[36.7643634,137.8767082],"https://www.openstreetmap.org/way/673847158",["THE ALPS HOTEL HAKUBA（旧・白馬アルプスホテル）","白馬アルプスホテル"]],
+    ["長野県","白馬サンバレーホテル","Hakuba Sun Valley Hotel",[36.6689613,137.8392798],"https://www.hakuba-sunvalleyhotel.jp/",[]],
+    ["長野県","ホテルオークフォレスト","Hotel Oak Forest Hakuba",[36.691167,137.833637],"https://www.oak-forest.jp/",[]],
+    ["長野県","マリレンホテル","Marillen Hotel Hakuba",[36.7000938,137.8392069],"https://www.openstreetmap.org/way/771616923",[]],
+    ["長野県","白馬八方温泉 ホテル五龍館","Hotel Goryukan Hakuba",[36.6986839,137.8430338],"https://goryukan.jp/access/",["ホテル五龍館","Hotel Goryukan"]],
+    ["長野県","志賀パレスホテル","Shiga Palace Hotel",[36.6854116,138.4967925],"https://shigapalace.co.jp/access/",[]],
+    ["長野県","ホテル一乃瀬","Hotel Ichinose",[36.7360143,138.513204],"https://www.shigakogen.jp/ichinose/access/",[]],
+    ["長野県","野沢ビューホテル嶋田屋","View Hotel Shimataya",[36.9247954,138.4455864],"https://www.openstreetmap.org/node/9963863260",[]],
+    ["長野県","旅館さかや","Ryokan SAKAYA",[36.9230806,138.4485944],"https://www.ryokan-sakaya.co.jp/access.html",[]],
+    ["長野県","アドレス野沢","Address Nozawa",[36.922615,138.447486],"https://nozawahospitality.com/accommodations/address-nozawa",[]],
+    ["長野県","ハウスサンアントン","Haus St.Anton Hotel & Jam Factory",[36.9227816,138.4476337],"https://st-anton.jp/en/location/",[]],
+    ["新潟県","ライムリゾート妙高","LIME RESORT MYOKO",[36.8640298,138.1772816],"https://www.openstreetmap.org/way/802370357",[]],
+    ["新潟県","赤倉温泉 ホテル太閤","Hotel Taiko",[36.893852,138.179507],"https://h-taiko.net/access.html",["Hotel Taiko Akakura","ホテル太閤"]],
+    ["新潟県","赤倉わく井ホテル","Akakura Wakui Hotel",[36.895301,138.1759461],"https://www.openstreetmap.org/way/1113243985",[]],
+    ["長野県","アクティブライフ斑尾","Active Life Madarao",[36.8532043,138.2928607],"https://www.openstreetmap.org/way/998086950",[]],
+    ["長野県","黒姫高原ホテル","Kurohime Kogen Hotel",[36.8268815,138.165999],"https://www.openstreetmap.org/way/666564160",["黒姫ライジングサンホテル"]],
+    ["新潟県","越後湯沢温泉 ホテル双葉","Hotel Futaba Yuzawa",[36.9375385,138.804162],"https://www.openstreetmap.org/way/1301335832",[]],
+    ["新潟県","越後湯澤 HATAGO井仙","Echigo Yuzawa HATAGO Isen",[36.9355924,138.8082212],"https://hatago-isen.jp/access/",[]],
+    ["新潟県","湯沢グランドホテル","Yuzawa Grand Hotel",[36.9354704,138.8074408],"https://yuzawagrandhotel.jp/access/",[]],
+    ["新潟県","リブマックスリゾート越後湯沢","LiVEMAX Resort Echigo Yuzawa",[36.9377248,138.8054199],"https://www.livemax-resort.com/niigata/echigoyuzawa/access/",["湯沢ニューオータニ","Yuzawa New Otani"]],
+    ["新潟県","松泉閣 花月","Shosenkaku Kagetsu",[36.9374948,138.8070777],"https://www.shousenkaku-kagetsu.com/access/",[]],
+    ["新潟県","かぐらホワイトホースイン","Kagura White Horse Inn",[36.891713,138.775628],"https://www.whitehorse-inn.com/access/",[]],
+    ["新潟県","ロッヂ丘","Lodge Oka Naeba",[36.7861453,138.7869214],"https://naebaoka.sakura.ne.jp/",[]],
+    ["群馬県","宝川温泉 汪泉閣","Takaragawa Onsen Osenkaku",[36.8479785,139.0467912],"https://www.takaragawa.com/access/",[]],
+    ["長野県","軽井沢マリオットホテル","Karuizawa Marriott Hotel",[36.3397162,138.5777664],"https://www.karuizawa-marriott.com/",["Karuizawa Marriott"]],
+    ["長野県","星のや軽井沢","HOSHINOYA Karuizawa",[36.3582555,138.5909134],"https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/",[]],
+    ["長野県","ホテルインディゴ軽井沢","Hotel Indigo Karuizawa",[36.3242777,138.6278451],"https://karuizawa.hotelindigo.com/access/",[]],
+    ["岩手県","愛真館","Aishinkan",[39.6729578,141.0219439],"https://www.aishinkan.co.jp/access/",[]],
+    ["岩手県","ANAクラウンプラザリゾート安比高原","ANA Crowne Plaza Resort Appi Kogen",[40.002261,140.9681863],"https://www.openstreetmap.org/way/261303587",["Hotel Appi Grand","安比グランドホテル"]],
+    ["岩手県","ANAホリデイ・インリゾート安比高原 温泉","ANA Holiday Inn Resort Appi Kogen Onsen",[40.000948,140.974503],"https://www.openstreetmap.org/node/5426230742",["安比高原温泉ホテル"]],
+    ["岩手県","ホテルメトロポリタン盛岡 ニューウイング","Hotel Metropolitan Morioka New Wing",[39.704418,141.136852],"https://morioka.metropolitan.jp/access/",[]]
+  ];
+  for(const [pref,name,en,pin,url,other] of properties)
+    hotels.push({pref,name,address:pref+" · "+en,pin,url,aliases:[en,...other],property:true});
   const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/(?<=\d)[−ー–](?=\d)/gu,"-").replace(/[\s・,·]+|(?<!\d)-|-(?!\d)/gu,"").replace("溫泉","温泉");
-  const aliases=new Map(hotels.flatMap(h=>[h.name,h.address,...h.aliases].map(n=>[normalize(n),h])));
+  const aliases=new Map(hotels.flatMap(h=>[h.name,...(h.property?[]:[h.address]),...h.aliases].map(n=>[normalize(n),h])));
   function savedMatches(q,stays){
     const key=normalize(q);
     const found=new Map();
@@ -92,9 +166,12 @@ const stayLocation=(()=>{
     const queries=byName?nameVariants(q):[q];
     if(byName){
       const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
-      if(hotel)return [{name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has(hotel.pref),hotel:true,source:"official"}];
       const saved=savedMatches(q,stays);
       if(saved.length)return saved;
+      if(hotel)return [{
+        name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has(hotel.pref),
+        hotel:true,source:hotel.property?"property":"official"
+      }];
     }
     const found=new Map(), keys=new Set(queries.map(normalize));
     const rank=item=>Number(keys.has(normalize(item.name)))*4+Number(item.local)*2+Number(item.hotel);
@@ -184,7 +261,11 @@ const stayLocation=(()=>{
       const hotel=hotels.find(h=>point && h.pin[0]===point[0] && h.pin[1]===point[1]);
       const anchor=el("stay-official");
       anchor.hidden=!hotel;
-      if(hotel)anchor.href=hotel.url;
+      if(hotel){
+        anchor.href=hotel.url;
+        anchor.textContent=(hotel.url.startsWith("https://www.openstreetmap.org/") ?
+          "© OpenStreetMap contributors" : wording("酒店官網","Hotel website","ホテル公式サイト"))+" ↗";
+      }
       else anchor.removeAttribute("href");
     }
     function cancelSearch(){
@@ -195,8 +276,8 @@ const stayLocation=(()=>{
       linkStatus.textContent="";
       el("find-results").replaceChildren();
       el("find-maps").hidden=true;
-      el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official";
-      officialLink(source==="official"?pin:null);
+      el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official"||source==="property";
+      officialLink(["official","property"].includes(source)?pin:null);
     }
     function show(){
       const title=label();
@@ -306,7 +387,7 @@ const stayLocation=(()=>{
       try{
         const items=await findPlaces(q,areas,true,controller.signal,fetch,personal.stays||[]);
         if(request!==controller)return;
-        const official=items[0]?.source==="official";
+        const official=["official","property"].includes(items[0]?.source);
         const saved=items[0]?.source==="saved";
         el("find-credit").hidden=official||saved;
         officialLink(official?items[0].pin:null);
@@ -320,7 +401,8 @@ const stayLocation=(()=>{
           btn.type="button";
           btn.textContent=item.name;
           const small=document.createElement("small");
-          small.textContent=(item.local?"★ ":"")+item.address;
+          small.textContent=(item.local?"★ ":"")+item.address+(item.source==="property"?
+            wording(" · 酒店位置，請核對入口"," · Property pin, check entrance"," · 施設位置。入口を確認"):"");
           btn.append(small);
           btn.onclick=()=>{
             link.value=item.name.slice(0,120);
@@ -408,8 +490,8 @@ const stayLocation=(()=>{
         if(!el("read-link").disabled)readLink();
       }
     };
-    el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official";
-      officialLink(source==="official"?pin:null);
+    el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official"||source==="property";
+      officialLink(["official","property"].includes(source)?pin:null);
     show();
     return {value:()=>({name:label(),address,pin,confirmed:checked,match,source}),dispose:()=>{
       clearScan();
