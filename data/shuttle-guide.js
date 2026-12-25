@@ -267,7 +267,8 @@ const shuttleGuide = (() => {
   // OSM platform local_ref, not a GTFS stop ID. Never use bay 27 as a fallback.
   const moriokaBays={
     26:{pin:[39.701627,141.1348723],node:14188768690},
-    28:{pin:[39.701923,141.1346577],node:14188768687}
+    28:{pin:[39.701923,141.1346577],node:14188768687},
+    29:{pin:[39.7020491,141.1344205],node:14188768688}
   };
   function transfer(day,stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return "";
@@ -283,6 +284,7 @@ const shuttleGuide = (() => {
     const hotel=/^([蔵藏]王[国國]際(飯店|酒店|ホテル)|zaokokusaihotel)$/.test(name)?w("藏王溫泉","Zao Onsen","蔵王温泉"):w("酒店","Hotel","ホテル");
     const service=(station,inbound,outbound,stop=hotel)=>'<p>'+(arriving?station+" → "+stop:stop+" → "+station)+'<br>'+(arriving?inbound:outbound)+'</p>';
     const bayMap=n=>arriving ? '<p>'+link("https://www.google.com/maps/search/?api=1&query="+moriokaBays[n].pin.join(","),
+      n===29 ? w("後備 29 號地圖（只限通知改站時）","Bay 29 map (only if advised)","予備の29番地図（変更案内時のみ）") :
       w("查看 "+n+" 號站","Map · bay "+n,n+"番の地図"))+" · "+
       link("https://www.openstreetmap.org/node/"+moriokaBays[n].node,"© OpenStreetMap")+"</p>" : "";
     const publicBus=w("公共巴士","Public bus","路線バス");
@@ -300,7 +302,7 @@ const shuttleGuide = (() => {
       return card(ai?"Aishinkan":"Hotel Shion",ai?"https://www.aishinkan.co.jp/access/":"https://www.hotel-shion.com/access/",
         guests+" · "+w("單程中學生起 ¥500、小學生 ¥250、學前免費","One way ¥500, elementary ¥250, preschool free","片道 中学生以上 ¥500、小学生 ¥250、未就学児無料")+
         "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288"),
-        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28));
+        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28)+bayMap(29));
     }
     const crown=/^(ana)?(crowneplaza(resort)?appikogen(resort)?|クラウンプラザリゾート安比高原)$/.test(name);
     const hills=/^(ana)?(holidayinn(resort)?appikogenhills|ホリデイインリゾート安比高原ヒルズ)$/.test(name);

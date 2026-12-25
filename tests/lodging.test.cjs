@@ -95,7 +95,7 @@ test("show adjacent independent ski days' stays, including the night before arri
   assert.equal(stayWindow(days[1],trips,d=>d===days[2]?{}:null,[]).end,days[1]);
 });
 
-test("Green Leaf aliases resolve locally to the Hilton hotel, never the namesake shuttle stop",async()=>{
+test("Green Leaf and Hilton Niseko resolve locally to separate properties, never the shuttle stops",async()=>{
   for(const name of ["greenleaf","GREENLEAF NISEKO","Green Leaf Niseko","The Green Leaf Niseko Village, Tapestry Collection by Hilton",
     "ザ・グリーンリーフ・ニセコビレッジ タペストリー・コレクション by ヒルトン","二世古綠葉酒店","二世谷綠葉酒店"]){
     const [item]=await findPlaces(name,new Set(["北海道"]),true,null,()=>assert.fail("unexpected remote search"));
@@ -106,7 +106,12 @@ test("Green Leaf aliases resolve locally to the Hilton hotel, never the namesake
     assert.match(item.address,/東山温泉/);
   }
   const empty=async()=>({ok:true,json:async()=>({features:[]})});
-  for(const other of ["Hilton Niseko Village","greenleaf tokyo","greenleaf bus stop"])
+  for(const query of ["Hilton Niseko Village","Niseko Hilton","二世古希爾頓酒店","ヒルトンニセコビレッジ"]){
+    const [item]=await findPlaces(query,new Set(["北海道"]),true,null,()=>assert.fail("unexpected remote search"));
+    assert.deepEqual(item.pin,[42.8465144,140.6847529]);
+    assert.equal(item.source,"property");
+  }
+  for(const other of ["Hilton Tokyo","greenleaf tokyo","greenleaf bus stop"])
     assert.deepEqual(await findPlaces(other,new Set(),true,null,empty),[]);
 });
 

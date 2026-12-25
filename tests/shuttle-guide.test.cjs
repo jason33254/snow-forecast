@@ -321,3 +321,11 @@ test("Pickup landmarks and alternative phone transfers only appear on arrival",(
     assert.doesNotMatch(boundary(name,"2027-01-17",true),detail);
   }
 });
+
+test("Morioka bay 29 is an arrival fallback only for Shion and Aishinkan",()=>{
+  for(const name of ["Hotel Shion","Aishinkan"]){
+    assert.match(boundary(name,"2027-01-17"),/39.701923,141.1346577.*39.7020491,141.1344205/);
+    assert.doesNotMatch(boundary(name,"2027-01-18",true),/39.7020491/);
+  }
+  assert.doesNotMatch(boundary("Hotel Taikan","2027-01-17"),/39.7020491/);
+});

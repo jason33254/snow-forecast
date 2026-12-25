@@ -27,7 +27,14 @@ const tripTransport = (() => {
     null,
     [42.849712, 140.64122, 73, -4],
   ];
+  // Walk to the mapped passenger platform, keeping the GTFS stop and
+  // timetable indexes intact. These are not verified lobby entrances.
+  const nisekoPlatforms = {
+    2: {pin:[42.8471078,140.6848419],node:10151978731},
+    8: {pin:[42.8460581,140.6755945],node:10151978733},
+  };
   function platform(i, n, back) {
+    if (nisekoPlatforms[i]) return nisekoPlatforms[i].pin;
     const point = points[i];
     const towardAnnupuri = point[2] < points[n][2];
     return point[4] && towardAnnupuri === back ? point[4] : point.slice(0,2);
@@ -1545,7 +1552,7 @@ const tripTransport = (() => {
     const [length,seconds,startGap,endGap] = estimate || [];
     // A path shorter than the separation of the pins may omit the entire
     // approach to the road. Never present that as a door-to-stop duration.
-    const routed = seconds > 0 && length >= direct;
+    const routed = seconds > 0 && length >= direct && Math.max(startGap,endGap) <= 50;
     const m = routed ? Math.round(length) : direct;
     const dist = typeof state !== "undefined" && state.unit === "imperial"
       ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
@@ -1563,10 +1570,10 @@ const tripTransport = (() => {
     const detail = routed
       ? w("步行約 "+minutes+" 分鐘", "About "+minutes+" min on foot", "徒歩約"+minutes+"分") + " · " + dist
       : w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist;
-    const gaps = estimate && (!routed || Math.max(startGap,endGap) > 50);
+    const gaps = estimate && !routed;
     const warning = gaps
       ? w("路線未接到入口或站牌，請核對實際走法。","Path may miss the entrance or stop. Check access.","入口や停留所までの経路を確認してください。")
-      : routed ? w("冬季請確認步道通行。","Check winter footpath access.","冬の歩道状況を確認してください。") : "";
+      : routed ? w("由道路估算，未確認冬季通行。","Road-based estimate. Winter access unconfirmed.","道路上の推定です。冬季通行は未確認です。") : "";
     const label = back ? w("步行回住宿", "Walk back to lodging", "宿まで歩く") : w("步行到車站", "Walk to stop", "乗り場まで歩く");
     const attribution = routed ? ' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OSRM · © OpenStreetMap</a>' : "";
     return "<small>" + detail + ' · <a href="' + walk + '" target="_blank" rel="noreferrer">' +
@@ -2077,9 +2084,13 @@ const tripTransport = (() => {
           : w("建議車站", "Suggested stop", "おすすめの停留所")) +
           " · " + name + "</b></p>";
         if (i !== hotel && !p.free) {
-          hint += walkHint(stay.pin, platform(i,n,!outbound), !outbound, true);
-          if (returning && outbound && points[i][4])
+          const pole = nisekoPlatforms[i];
+          if (outbound || !pole) hint += walkHint(stay.pin, platform(i,n,!outbound), !outbound, true);
+          if (returning && (pole || (outbound && points[i][4])))
             hint += walkHint(stay.pin, platform(i,n,true), true, true);
+          if (pole) hint += '<small><a href="https://www.openstreetmap.org/node/'+pole.node+
+            '" target="_blank" rel="noreferrer">'+w("候車位置","Boarding platform","乗り場")+
+            ' · © OpenStreetMap ↗</a> · '+w("冬季請核對入口及步道。","Check winter access from the entrance.","冬季は入口からの経路をご確認ください。")+'</small>';
         }
       }
       if (p.near && p.manual >= 0 && p.near.i !== p.manual)

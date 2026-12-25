@@ -597,7 +597,14 @@ test("walking links use direction-specific GTFS stops and confirmed lodging only
   assert.match(text,/destination=42.85058701,140.7037613/);
   assert.match(text,/origin=42.85017039,140.7037267/);
   stay.pin=[42.8467177,140.6761153];
-  assert.match(card("niseko_hanazono"),/destination=42.84585579,140.6760559/);
+  for(const [hotel,pole] of [
+    [stay.pin,"42.8460581,140.6755945"],
+    [[42.8465144,140.6847529],"42.8471078,140.6848419"],
+  ]){
+    stay.pin=hotel;
+    const route=card("niseko_hanazono");
+    assert.ok(route.includes("destination="+pole) && route.includes("origin="+pole));
+  }
   stay.pin=[36.643,138.19];
   assert.match(card("akakura"),/destination=36.642884,138.189706/);
   assert.match(card("akakura"),/24 號/);

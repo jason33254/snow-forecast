@@ -62,6 +62,7 @@ test("My Trips only shows routed estimates for matching hotel pins and active po
     return decodeURIComponent(tr.card(day,{id:resort},["",""]));
   }
   const card=render();
+  assert.match(card,/未確認冬季通行/);
   assert.equal(card.match(/步行約 13 分鐘/g).length,2);
   assert.ok(card.includes("origin="+stay.pin) && card.includes("destination="+stay.pin));
   stay.start="2026-12-10";
@@ -76,5 +77,7 @@ test("My Trips only shows routed estimates for matching hotel pins and active po
   personal.stays.push({...stay,start:date,end:"2027-01-19",pin:[42.9693589,141.167419]});
   const move=render();
   assert.ok(move.includes("origin="+stay.pin) && move.includes("destination="+personal.stays[1].pin));
+  assert.equal(move.match(/步行約/g).length,1);
+  assert.match(move,/路線未接到/);
   assert.ok(!move.includes("destination="+stay.pin));
 });

@@ -78,6 +78,7 @@ const stayLocation=(()=>{
   // Property candidates only. See tools/reviews/recovery02/HOTELS.csv.
   // OSM contributors (ODbL). Keep the Japanese name used by shuttleGuide.
   const properties=[
+    ["北海道","ヒルトンニセコビレッジ","Hilton Niseko Village",[42.8465144,140.6847529],"https://www.openstreetmap.org/way/616199591",["Hilton Niseko","Niseko Hilton","二世古希爾頓酒店","二世谷希爾頓酒店"]],
     ["北海道","綾ニセコ","AYA Niseko",[42.857653,140.7028337],"https://www.openstreetmap.org/way/1092609217",[]],
     ["北海道","木ニセコ","Ki Niseko",[42.8632418,140.7012474],"https://www.openstreetmap.org/way/624244848",[]],
     ["北海道","雪ニセコ","Setsu Niseko",[42.8614308,140.7069788],"https://www.openstreetmap.org/way/942466150",[]],
