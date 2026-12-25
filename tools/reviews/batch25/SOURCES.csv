@@ -1,0 +1,35 @@
+feed,operator,url,sha256,license
+0,千曲バス株式会社,https://api.gtfs-data.jp/v2/organizations/chikuma-bus/feeds/rosenbus/files/feed.zip,c4cab939b18a6459f7f17c7e7a7ec46038f6ec529679790295212b22f3551c76,CC BY 4.0
+1,HV Shuttle Bus,https://api.gtfs-data.jp/v2/organizations/hakubavalley/feeds/bus-hakubavalley-nagano-jp/files/feed.zip,6fba1a9849a31c13288b89ffe7164a9bfece160f3017d97c45418a37df5717bd,CC BY 4.0
+2,白山市コミュニティバス「めぐーる」,https://api.gtfs-data.jp/v2/organizations/hakusancity/feeds/hakusan_bus_meguru/files/feed.zip,989617254c4e20d1a2dc66a218b5805808198e4b8dbdaf74d58b8b9505feb8c9,CC BY 4.0
+3,飛騨市,https://api.gtfs-data.jp/v2/organizations/hidacity/feeds/communitybus/files/feed.zip,b2544a80ae63134f3b061ba26fb1eb959ea3e4aff6f3e7236a52d5fc1ba74960,CC BY 4.0
+4,神河町,https://api.gtfs-data.jp/v2/organizations/hyogo-kamikawatown/feeds/communitybus/files/feed.zip,240b2261f8b3c51dfbef9ee147a30b24e1800ed7ebad48640337dc0544167e35,CC BY 4.0
+5,長電バス,https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-exp/files/feed.zip,6fb75dd3c979acd0a616c4d65ee3b9ba73067b1bcd35374352a79c613cdc4475,CC BY 4.0
+6,西川町,https://api.gtfs-data.jp/v2/organizations/nishikawatown/feeds/NishikawaTown/files/feed.zip,fa589b10cae589b51ea8f3a37580103e90cb58e8bbb4b1473fb03f9d9a5b990c,CC BY 4.0
+7,濃飛乗合自動車（濃飛バス）,https://api.gtfs-data.jp/v2/organizations/nouhibus/feeds/nouhibus/files/feed.zip,3f9973804ce98b2447b52db49e1dfb30bc43e9c675d0d9ba68e85033f66f9679,CC BY 4.0
+8,大町市,https://api.gtfs-data.jp/v2/organizations/omachicity/feeds/omachisiminbus/files/feed.zip,e0f81bddf9491f818d358fc631810d1d4c0d08717ad4ca60400ceaca8fce4912,CC BY 4.0
+9,大鰐町,https://api.gtfs-data.jp/v2/organizations/owanitown/feeds/owanitown-sunekarabus/files/feed.zip,a808ae8ece7e12f95a00fbb34809e859d11273d32cd3b0a839d129d6bb066e93,CC BY 4.0
+10,下北交通,https://api.gtfs-data.jp/v2/organizations/shimoko/feeds/shimokitakotsu/files/feed.zip,5246e3beb9a35c0f5e74afdb12573d609e8e2f3a63fd1991605a47213d476d00,CC BY 4.0
+11,庄内交通,https://api.gtfs-data.jp/v2/organizations/shonaikotsu/feeds/SHONAIKOTSU/files/feed.zip,feffa11f152fb051ceab21b8406789fb0eb80144f6deab530ded37a48045ac8a,CC BY 4.0
+12,高島市,https://api.gtfs-data.jp/v2/organizations/takashimacity/feeds/takasimasicommunitybus/files/feed.zip,b2486e88f2458e888810f19ebfa52e708259254c19dff7cf0798fb3f2355e54b,CC BY 4.0
+13,高山市,https://api.gtfs-data.jp/v2/organizations/takayamacity/feeds/noramaicar/files/feed.zip,d0c5248baf84b5e6b077fbe06595d08d9c6ac617cbd05b2ffe023ecf4f3dae21,CC BY 4.0
+14,十和田観光電鉄,https://api.gtfs-data.jp/v2/organizations/towadakankodentetsu/feeds/toutetsu/files/feed.zip,2e7e98e7fba0dca4294e37c3f92205cf8d3d51ca4f972936bca945780472f22e,CC BY 4.0
+15,上田バス株式会社,https://api.gtfs-data.jp/v2/organizations/uedabus/feeds/noriai_bus/files/feed.zip,9c4695168970ca96f4aeec233def01d372f9229142b5ff178a9d9a027be04a05,CC BY 4.0
+16,羽後交通株式会社,https://api.gtfs-data.jp/v2/organizations/ugokotsu/feeds/ugokotsu_tazawako/files/feed.zip,3b35b570b654e1a9761ae787a6e96da41a9307465224a97f5c4349e718b24206,CC BY 4.0
+17,金山町,https://api.gtfs-data.jp/v2/organizations/yamagata-kaneyamatown/feeds/KaneyamaTown/files/feed.zip,7c4a0287c42ff60930f92553430de8ee815db7c97677b2076e401d773993de13,CC BY 4.0
+18,山形交通,https://api.gtfs-data.jp/v2/organizations/yamakobus/feeds/YAMAKOBUS/files/feed.zip,78d65e6da91ebcdcb81d658535c8181b09d803181504e31b09f1c3f90b0e7d7c,CC BY 4.0
+19,米沢市,https://api.gtfs-data.jp/v2/organizations/yonezawacity/feeds/Yonezawa/files/feed.zip,fcfdc3b597389231ac9e245b27ee5a5431fc8bf858cb9ee0c8d0d60a58dc3032,CC BY 4.0
+20,宗谷バス,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/04e3efd7-29fd-4295-ab8d-d27933f94bbc/download/soya_bus.zip,a2fa886ffe1cde1da90435a53b2898f7c3fca376f3750417d3543874b370ca51,CC BY 4.0
+21,ふらのバス　株式会社,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/3623aa5b-7d0b-4621-a3c8-b09e55863d27/download/furano_bus.zip,600be0a88dfed86b0a01299550bd7d06640dd263ab5b1d2dd0bbb837fc871009,CC BY 4.0
+22,名士バス,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/4bddd9a6-5edf-4887-82aa-b61cb93afc9e/download/meishi_bus.zip,63a3de53f4c7ee54462e95af35cc7270e773a2b2571bef6f6a90c18dd36727d7,CC BY 4.0
+23,道北バス株式会社,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a89a7707-f346-45e7-8f98-0da0f3332531/download/dohoku_bus.zip,d0591bfd0131c7fdc5502a5ac5a414a1132b2fee3fabdbd2613df928c9b91f9b,CC BY 4.0
+24,北海道中央バス,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/dbadfccc-670e-49b9-be77-c3f346ee3160/download/hokkaido_chuo.zip,dd24bfd10f7fc38fc621f1c20bf4dcc5d64368eb8132ec25d68a79926c16545a,CC BY 4.0
+25,じょうてつ,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/fef98fef-6fe2-472f-bde3-9d4f0a509a4a/download/joutetsu.zip,ad62684f1285a2d04edc822e22b3a326b280eff129d6d61dd71db9cbb36dcf42,CC BY 4.0
+26,白鳥交通,https://api.gtfs-data.jp/v2/organizations/shirotori-kotsu/feeds/shirotorikotsu/files/feed.zip,70688c650f014e6a9a3ecaf55e79bfd363f9c6a5aa7cb485e3f2be1525178dce,CC BY 4.0
+27,七戸町,https://api.gtfs-data.jp/v2/organizations/shichinohetown/feeds/shichinohe_community-bus/files/feed.zip,de1fbdda7659669ce1b4255918ed91af5502302a62ff806a6e4ed97ac1a2f2b5,CC BY 4.0
+28,阿智村,https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-achi-1/files/feed.zip,5040f76130607d8f2f44b9fd6cf1890e6bbda86fb8396b7cd7f9e7b6883ff7d3,CC BY 4.0
+29,根羽村,https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-seibu-1/files/feed.zip,b07a3c74842ee96e57ab7436e1a1ee348351fe46a9825a9c4fc0bb5960d36e75,CC BY 4.0
+30,長井市,https://api.gtfs-data.jp/v2/organizations/nagaicity/feeds/NagaiCity/files/feed.zip,be21f1fe228f591382f4074f6b141139a3bd0b0623a37037e64dc83d51673c1e,CC BY 4.0
+31,尾花沢市,https://api.gtfs-data.jp/v2/organizations/obanazawacity/feeds/ObanazawaCity/files/feed.zip,2e206bdeecd77c61ba0edc186f3f910ec581d31e2b3c3c6c71857876e72d9008,CC BY 4.0
+32,富山市,https://api.gtfs-data.jp/v2/organizations/toyamacity/feeds/yamadacommunitybus/files/feed.zip,fe623ed5fa2937d1381ddbfcc86d939908f820f6ba0478aa42cfa861a58ba546,CC0 1.0
+33,小国町,https://api.gtfs-data.jp/v2/organizations/yamagata-ogunitown/feeds/OguniTown/files/feed.zip,9e43ce6f5de17cf1ab86f613ee193a5e36409d9d0f8c1f817fdc27639a993d66,CC BY 4.0

@@ -6755,6 +6755,1810 @@
     "北新郷": {
       "zh": "北新郷",
       "en": "Kita-shingo"
+    },
+    "青木屋": {
+      "zh": "青木屋",
+      "en": "Aoki Ya"
+    },
+    "月川温泉入口": {
+      "zh": "月川温泉入口",
+      "en": "Gessen Onsen Iriguchi"
+    },
+    "戸沢": {
+      "zh": "戸沢",
+      "en": "Tozawa"
+    },
+    "割石（旧西小学校下）": {
+      "zh": "割石（旧西小学校下）",
+      "en": "Wariishi ( Kyuunishi Shougakkou Shita )"
+    },
+    "中央（旧西小学校上）": {
+      "zh": "中央（旧西小学校上）",
+      "en": "Chuuou ( Kyuunishi Shougakkou Ue )"
+    },
+    "濃間": {
+      "zh": "濃間",
+      "en": "Nou Kan"
+    },
+    "阿智村役場": {
+      "zh": "阿智村役場",
+      "en": "Achi Murayaku Ba"
+    },
+    "飯田病院阿智診療所": {
+      "zh": "飯田病院阿智診療所",
+      "en": "Iida Byouin Achi Shinryoujo"
+    },
+    "橋上医院": {
+      "zh": "橋上医院",
+      "en": "Hashigami Iin"
+    },
+    "農協阿智（ラック）": {
+      "zh": "農協阿智（ラック）",
+      "en": "Noukyou Achi ( Rakku )"
+    },
+    "役場入口": {
+      "zh": "役場入口",
+      "en": "Yakuba Iriguchi"
+    },
+    "伍和入口（旧橋上医院前）": {
+      "zh": "伍和入口（旧橋上医院前）",
+      "en": "Go Wa Iriguchi ( Kyuu Hashigami Iin Mae )"
+    },
+    "郵便局前": {
+      "zh": "郵便局前",
+      "en": "Yuubinkyokumae"
+    },
+    "曽山入口（市の沢）": {
+      "zh": "曽山入口（市の沢）",
+      "en": "So Yama Iriguchi ( Shi No Sawa )"
+    },
+    "昼神温泉東（旧ガイドセンター前）": {
+      "zh": "昼神温泉東（旧ガイドセンター前）",
+      "en": "Hirugami Onsen Higashi ( Kyuu Gaidosentaa Mae )"
+    },
+    "寿楽苑": {
+      "zh": "寿楽苑",
+      "en": "Hisashi Raku En"
+    },
+    "七曲": {
+      "zh": "七曲",
+      "en": "Shichi Kyoku"
+    },
+    "寒原": {
+      "zh": "寒原",
+      "en": "Kan Hara"
+    },
+    "恩田集会所": {
+      "zh": "恩田集会所",
+      "en": "Onda Shuukaijo"
+    },
+    "華菱前": {
+      "zh": "華菱前",
+      "en": "Hanabishi Mae"
+    },
+    "宮の原入口": {
+      "zh": "宮の原入口",
+      "en": "Miya No Hara Iriguchi"
+    },
+    "宮の原": {
+      "zh": "宮の原",
+      "en": "Miya No Hara"
+    },
+    "浪合診療所（浪合振興室）": {
+      "zh": "浪合診療所（浪合振興室）",
+      "en": "Namiai Shinryoujo ( Namiai Shinkou Shitsu )"
+    },
+    "根羽": {
+      "zh": "根羽",
+      "en": "Neba"
+    },
+    "原田": {
+      "zh": "原田",
+      "en": "Harada"
+    },
+    "小川": {
+      "zh": "小川",
+      "en": "Ogawa"
+    },
+    "中野（根羽村）": {
+      "zh": "中野（根羽村）",
+      "en": "Nakano ( Neba Mura )"
+    },
+    "谷地寺": {
+      "zh": "谷地寺",
+      "en": "Yachidera"
+    },
+    "川窪（大豆田）": {
+      "zh": "川窪（大豆田）",
+      "en": "Kawakubo ( Daizu Ta )"
+    },
+    "長井高校前（西口）": {
+      "zh": "長井高校前（西口）",
+      "en": "Nagai Koukou Mae ( Nishiguchi )"
+    },
+    "長井警察署前": {
+      "zh": "長井警察署前",
+      "en": "Nagaikeisatsushomae"
+    },
+    "八文字屋長井店前": {
+      "zh": "八文字屋長井店前",
+      "en": "Hachimonjiyanagaitemmae"
+    },
+    "裁判所前": {
+      "zh": "裁判所前",
+      "en": "Saibanshomae"
+    },
+    "白つつじ公園北": {
+      "zh": "白つつじ公園北",
+      "en": "Shirotsutsujikoenkita"
+    },
+    "ドコモショップ長井店前": {
+      "zh": "ドコモショップ長井店前",
+      "en": "Dokomoshoppunagaitemmae"
+    },
+    "長井病院前": {
+      "zh": "長井病院前",
+      "en": "Nagaibyoimmae"
+    },
+    "遊びと学びの交流施設 くるんと前": {
+      "zh": "遊びと学びの交流施設 くるんと前",
+      "en": "Asobitomanabinokoryushisetsukuruntomae"
+    },
+    "サルナート": {
+      "zh": "サルナート",
+      "en": "sarunato"
+    },
+    "新町地蔵堂": {
+      "zh": "新町地蔵堂",
+      "en": "shinmatizizoudou"
+    },
+    "取上": {
+      "zh": "取上",
+      "en": "toriage"
+    },
+    "万寿荘": {
+      "zh": "万寿荘",
+      "en": "banjusou"
+    },
+    "一本松": {
+      "zh": "一本松",
+      "en": "iponmatu"
+    },
+    "小坂": {
+      "zh": "小坂",
+      "en": "kosaka"
+    },
+    "古殿": {
+      "zh": "古殿",
+      "en": "furudon"
+    },
+    "五十沢口": {
+      "zh": "五十沢口",
+      "en": "isazawaguti"
+    },
+    "車段": {
+      "zh": "車段",
+      "en": "kurumadan"
+    },
+    "九日町": {
+      "zh": "九日町",
+      "en": "kokonokamati"
+    },
+    "坂下": {
+      "zh": "坂下",
+      "en": "sakashita"
+    },
+    "延沢寺前": {
+      "zh": "延沢寺前",
+      "en": "nobesawateramae"
+    },
+    "延沢郵便局": {
+      "zh": "延沢郵便局",
+      "en": "nobesawa post office"
+    },
+    "常盤地区公民館": {
+      "zh": "常盤地区公民館",
+      "en": "tokiwa public hall"
+    },
+    "延沢": {
+      "zh": "延沢",
+      "en": "nobesawa"
+    },
+    "六沢寺前": {
+      "zh": "六沢寺前",
+      "en": "rokusawateramae"
+    },
+    "六沢": {
+      "zh": "六沢",
+      "en": "rokusawa"
+    },
+    "大正橋": {
+      "zh": "大正橋",
+      "en": "taisyoubashi"
+    },
+    "鶴子道": {
+      "zh": "鶴子道",
+      "en": "turukomiti"
+    },
+    "中原": {
+      "zh": "中原",
+      "en": "nakahara"
+    },
+    "御所神社前": {
+      "zh": "御所神社前",
+      "en": "gosyozinjamae"
+    },
+    "堀の内": {
+      "zh": "堀の内",
+      "en": "horinouti"
+    },
+    "滝の上": {
+      "zh": "滝の上",
+      "en": "takinoue"
+    },
+    "鶴子小学校": {
+      "zh": "鶴子小学校",
+      "en": "turuko primary school"
+    },
+    "中里": {
+      "zh": "中里",
+      "en": "nakasato"
+    },
+    "久保": {
+      "zh": "久保",
+      "en": "kubo"
+    },
+    "鶴子河原": {
+      "zh": "鶴子河原",
+      "en": "turukokawahara"
+    },
+    "鶴子": {
+      "zh": "鶴子",
+      "en": "turuko"
+    },
+    "紅内口": {
+      "zh": "紅内口",
+      "en": "kurenaiguti"
+    },
+    "室内運動場": {
+      "zh": "室内運動場",
+      "en": "indoor playgrond"
+    },
+    "北村山高校": {
+      "zh": "北村山高校",
+      "en": "kitamurayama high school"
+    },
+    "上町西": {
+      "zh": "上町西",
+      "en": "kanmatinishi"
+    },
+    "臨停今泉": {
+      "zh": "臨停今泉",
+      "en": "Rintei-Imaizumi"
+    },
+    "奥内": {
+      "zh": "奥内",
+      "en": "Okunai"
+    },
+    "はまゆり学園前": {
+      "zh": "はまゆり学園前",
+      "en": "Hamayuri Gakuen Mae"
+    },
+    "北近川": {
+      "zh": "北近川",
+      "en": "Kita-Chikagawa"
+    },
+    "向近川": {
+      "zh": "向近川",
+      "en": "Mukai-Chikagawa"
+    },
+    "中野沢": {
+      "zh": "中野沢",
+      "en": "Nakanosawa"
+    },
+    "中野沢開墾": {
+      "zh": "中野沢開墾",
+      "en": "Nakanosawa-Kaikon"
+    },
+    "臨停山道園前": {
+      "zh": "臨停山道園前",
+      "en": "Rinji-Yamamichien Mae"
+    },
+    "食品工場前": {
+      "zh": "食品工場前",
+      "en": "Shokuhinkojo Mae"
+    },
+    "浜田": {
+      "zh": "浜田",
+      "en": "Hamada"
+    },
+    "有畑": {
+      "zh": "有畑",
+      "en": "Arihata"
+    },
+    "鶏沢": {
+      "zh": "鶏沢",
+      "en": "Niwatorizawa"
+    },
+    "サンシャイン前": {
+      "zh": "サンシャイン前",
+      "en": "Sunshine Mae"
+    },
+    "大豆田": {
+      "zh": "大豆田",
+      "en": "Mameda"
+    },
+    "北桧木": {
+      "zh": "北桧木",
+      "en": "Kita-Hinoki"
+    },
+    "保育園前": {
+      "zh": "保育園前",
+      "en": "Hoikuen Mae"
+    },
+    "イタヤの木": {
+      "zh": "イタヤの木",
+      "en": "Itayanoki"
+    },
+    "横浜海水浴場前": {
+      "zh": "横浜海水浴場前",
+      "en": "Yokohama Kaisuiyokujo Mae"
+    },
+    "向平": {
+      "zh": "向平",
+      "en": "Mukaitaira"
+    },
+    "南向平": {
+      "zh": "南向平",
+      "en": "Minami-Mukaitaira"
+    },
+    "豊栄平": {
+      "zh": "豊栄平",
+      "en": "Toyosakataira"
+    },
+    "はまなす公園前": {
+      "zh": "はまなす公園前",
+      "en": "Hamanasu Koen Mae"
+    },
+    "東北ファーム横浜農場前": {
+      "zh": "東北ファーム横浜農場前",
+      "en": "Tohoku Farm Yokohama Nojo Mae"
+    },
+    "第一牧場前": {
+      "zh": "第一牧場前",
+      "en": "Daiichibokujo Mae"
+    },
+    "砂沼": {
+      "zh": "砂沼",
+      "en": "Sunanuma"
+    },
+    "野辺地金沢": {
+      "zh": "野辺地金沢",
+      "en": "Noheji-Kanezawa"
+    },
+    "野辺地中央": {
+      "zh": "野辺地中央",
+      "en": "Noheji-chuo"
+    },
+    "野辺地病院前": {
+      "zh": "野辺地病院前",
+      "en": "Noheji Byoin Mae"
+    },
+    "野辺地駅前": {
+      "zh": "野辺地駅前",
+      "en": "Noheji Eki Mae (Noheji Sta )"
+    },
+    "山王町": {
+      "zh": "山王町",
+      "en": "Sannou Machi"
+    },
+    "東原町": {
+      "zh": "東原町",
+      "en": "Higashihara Machi"
+    },
+    "出羽庄内国際村": {
+      "zh": "出羽庄内国際村",
+      "en": "Dewa Shounai Kokusai Mura"
+    },
+    "赤川": {
+      "zh": "赤川",
+      "en": "Akagawa"
+    },
+    "三ツ橋": {
+      "zh": "三ツ橋",
+      "en": "Mitsuhashi"
+    },
+    "狩谷": {
+      "zh": "狩谷",
+      "en": "Kariya"
+    },
+    "中狩谷": {
+      "zh": "中狩谷",
+      "en": "Naka Kariya"
+    },
+    "西黒瀬": {
+      "zh": "西黒瀬",
+      "en": "Nishiguro Se"
+    },
+    "野荒町": {
+      "zh": "野荒町",
+      "en": "No Aramachi"
+    },
+    "十文字": {
+      "zh": "十文字",
+      "en": "Juumonji"
+    },
+    "石の館サンロード前": {
+      "zh": "石の館サンロード前",
+      "en": "Ishi No Kan Sanroodo Mae"
+    },
+    "大鳥居": {
+      "zh": "大鳥居",
+      "en": "Ootorii"
+    },
+    "松原町": {
+      "zh": "松原町",
+      "en": "Matsubara Machi"
+    },
+    "三川公民館前": {
+      "zh": "三川公民館前",
+      "en": "Sangawa Public Hall"
+    },
+    "三川": {
+      "zh": "三川",
+      "en": "Sangawa"
+    },
+    "丹生川口": {
+      "zh": "丹生川口",
+      "en": "Nyukawa Guchi"
+    },
+    "新張二俣": {
+      "zh": "新張二俣",
+      "en": "Niibari Futamata"
+    },
+    "千光寺橋": {
+      "zh": "千光寺橋",
+      "en": "Senkojibashi Bridge"
+    },
+    "新張諏訪神社前": {
+      "zh": "新張諏訪神社前",
+      "en": "Niibari Suwa Jinja Shrine"
+    },
+    "新張ポンプ庫前": {
+      "zh": "新張ポンプ庫前",
+      "en": "Niibari Ponpuko"
+    },
+    "町方下": {
+      "zh": "町方下",
+      "en": "Machikata Shimo"
+    },
+    "丹生川支所前": {
+      "zh": "丹生川支所前",
+      "en": "Takayama City Nyukawa Office"
+    },
+    "丹生川診療所前": {
+      "zh": "丹生川診療所前",
+      "en": "Nyukawa Medical Office"
+    },
+    "町方歯科診療所前": {
+      "zh": "町方歯科診療所前",
+      "en": "Machikata Dentistry Medical Office"
+    },
+    "北方足立前": {
+      "zh": "北方足立前",
+      "en": "Kitagata Adachi"
+    },
+    "北方集会所前": {
+      "zh": "北方集会所前",
+      "en": "Kitagata Public Hall"
+    },
+    "北方梨ヶ平": {
+      "zh": "北方梨ヶ平",
+      "en": "Kitagata Nashigadaira"
+    },
+    "法力寺林前": {
+      "zh": "法力寺林前",
+      "en": "Horiki Terabayashi"
+    },
+    "法力公民館前": {
+      "zh": "法力公民館前",
+      "en": "Horiki Public Hall"
+    },
+    "法力上野前": {
+      "zh": "法力上野前",
+      "en": "Horiki Kamino"
+    },
+    "瓜田野上前": {
+      "zh": "瓜田野上前",
+      "en": "Urida Nogami"
+    },
+    "瓜田": {
+      "zh": "瓜田",
+      "en": "Urida"
+    },
+    "根方": {
+      "zh": "根方",
+      "en": "Gonbo"
+    },
+    "上小野": {
+      "zh": "上小野",
+      "en": "Kamikono"
+    },
+    "芦谷": {
+      "zh": "芦谷",
+      "en": "Ashidani"
+    },
+    "駄吉": {
+      "zh": "駄吉",
+      "en": "Dayoshi"
+    },
+    "駄吉神童橋": {
+      "zh": "駄吉神童橋",
+      "en": "Dayoshijindobashi Bridge"
+    },
+    "岩井谷谷本前": {
+      "zh": "岩井谷谷本前",
+      "en": "Iwaitani Tanimoto"
+    },
+    "岩井谷": {
+      "zh": "岩井谷",
+      "en": "Iwaitani"
+    },
+    "旗鉾寺田前": {
+      "zh": "旗鉾寺田前",
+      "en": "Hatahoko Terada"
+    },
+    "双六口": {
+      "zh": "双六口",
+      "en": "Sugoroku Guchi"
+    },
+    "中山口": {
+      "zh": "中山口",
+      "en": "Nakayama Guchi"
+    },
+    "見座": {
+      "zh": "見座",
+      "en": "Miza"
+    },
+    "Ａコープほんごう前": {
+      "zh": "Ａコープほんごう前",
+      "en": "A-coop Hongou mae"
+    },
+    "かなた口": {
+      "zh": "かなた口",
+      "en": "Kanata Guchi"
+    },
+    "新田口上": {
+      "zh": "新田口上",
+      "en": "Arata Guchi Kami"
+    },
+    "新田口": {
+      "zh": "新田口",
+      "en": "Arata Guchi"
+    },
+    "岩井戸": {
+      "zh": "岩井戸",
+      "en": "Iwaido"
+    },
+    "古橋": {
+      "zh": "古橋",
+      "en": "Furuhashi"
+    },
+    "長倉": {
+      "zh": "長倉",
+      "en": "Nagakura"
+    },
+    "細越和仁前": {
+      "zh": "細越和仁前",
+      "en": "Hosogoe Wani"
+    },
+    "葛山": {
+      "zh": "葛山",
+      "en": "Kuzuyama"
+    },
+    "笹嶋": {
+      "zh": "笹嶋",
+      "en": "Sasajima"
+    },
+    "田頃家": {
+      "zh": "田頃家",
+      "en": "Tagoroke"
+    },
+    "今見": {
+      "zh": "今見",
+      "en": "Imami"
+    },
+    "柏当出荷場前": {
+      "zh": "柏当出荷場前",
+      "en": "Kashiate Shukka Jo"
+    },
+    "今見橋": {
+      "zh": "今見橋",
+      "en": "Imamibashi Bridge"
+    },
+    "奥飛騨総合文化センター前": {
+      "zh": "奥飛騨総合文化センター前",
+      "en": "Okuhida Cultural Hall"
+    },
+    "福地温泉口": {
+      "zh": "福地温泉口",
+      "en": "Fukujionsen Guchi"
+    },
+    "穂高の庭口": {
+      "zh": "穂高の庭口",
+      "en": "Hotakanoniwa"
+    },
+    "福地ゆりみ坂": {
+      "zh": "福地ゆりみ坂",
+      "en": "Fukuji-Yurimizaka"
+    },
+    "元町東": {
+      "zh": "元町東",
+      "en": "Motomachi Higashi"
+    },
+    "十丁目": {
+      "zh": "十丁目",
+      "en": "10-chome"
+    },
+    "八丁目": {
+      "zh": "八丁目",
+      "en": "8-chome"
+    },
+    "第一中学校": {
+      "zh": "第一中学校",
+      "en": "Daiichi Chugakko"
+    },
+    "二ッ家": {
+      "zh": "二ッ家",
+      "en": "Futatsuya"
+    },
+    "沢田": {
+      "zh": "沢田",
+      "en": "Sawada"
+    },
+    "舘入口": {
+      "zh": "舘入口",
+      "en": "Tate Iriguchi"
+    },
+    "和野": {
+      "zh": "和野",
+      "en": "Wano"
+    },
+    "上沢田口": {
+      "zh": "上沢田口",
+      "en": "Kamisawadaguchi"
+    },
+    "中野渡": {
+      "zh": "中野渡",
+      "en": "Nakanowatari"
+    },
+    "大堀平": {
+      "zh": "大堀平",
+      "en": "Oboritai"
+    },
+    "奥入瀬ろまんパーク入口": {
+      "zh": "奥入瀬ろまんパーク入口",
+      "en": "Oirase Roman Park Iriguchi"
+    },
+    "ＪＡ十和田湖支店前": {
+      "zh": "ＪＡ十和田湖支店前",
+      "en": "JA Towadako Shiten mae"
+    },
+    "十和田市西コミュニティセンター前": {
+      "zh": "十和田市西コミュニティセンター前",
+      "en": "Towadashi Nishi Community center mae"
+    },
+    "小沢口": {
+      "zh": "小沢口",
+      "en": "Kozawaguchi"
+    },
+    "奥瀬下川目": {
+      "zh": "奥瀬下川目",
+      "en": "Okuse Shitakawame"
+    },
+    "新川原": {
+      "zh": "新川原",
+      "en": "Shinkawara"
+    },
+    "法量": {
+      "zh": "法量",
+      "en": "Horyo"
+    },
+    "両泉寺": {
+      "zh": "両泉寺",
+      "en": "Ryosenji"
+    },
+    "中川原": {
+      "zh": "中川原",
+      "en": "Nakagawara"
+    },
+    "道交": {
+      "zh": "道交",
+      "en": "Michichigai"
+    },
+    "百目木橋南口": {
+      "zh": "百目木橋南口",
+      "en": "Domekibashi Minamiguchi"
+    },
+    "百目木": {
+      "zh": "百目木",
+      "en": "Domeki"
+    },
+    "立石": {
+      "zh": "立石",
+      "en": "Tateishi"
+    },
+    "十二里": {
+      "zh": "十二里",
+      "en": "Junisato"
+    },
+    "夏間沢": {
+      "zh": "夏間沢",
+      "en": "Natsumazawa"
+    },
+    "片貝沢本村": {
+      "zh": "片貝沢本村",
+      "en": "Katakaizawa Honson"
+    },
+    "片貝沢": {
+      "zh": "片貝沢",
+      "en": "Katakaizawa"
+    },
+    "渕沢": {
+      "zh": "渕沢",
+      "en": "Fuchisawa"
+    },
+    "桂月橋": {
+      "zh": "桂月橋",
+      "en": "Keigetsubashi"
+    },
+    "山口": {
+      "zh": "山口",
+      "en": "Yamaguchi"
+    },
+    "漆畑入口": {
+      "zh": "漆畑入口",
+      "en": "Urushihata Iriguchi"
+    },
+    "冷水入口": {
+      "zh": "冷水入口",
+      "en": "Hiyamizu Iriguchi"
+    },
+    "長小学校前（真田バイパス経由）": {
+      "zh": "長小学校前（真田バイパス経由）",
+      "en": "Osa Shogakko Mae"
+    },
+    "真田（真田バイパス経由）": {
+      "zh": "真田（真田バイパス経由）",
+      "en": "Sanada"
+    },
+    "上田駅温泉口": {
+      "zh": "上田駅温泉口",
+      "en": "Ueda Eki Onsen Kuchi"
+    },
+    "長小学校前（旧道経由）": {
+      "zh": "長小学校前（旧道経由）",
+      "en": "Osa Shogakko Mae"
+    },
+    "中真田": {
+      "zh": "中真田",
+      "en": "Naka-Sanada"
+    },
+    "真田（旧道）": {
+      "zh": "真田（旧道）",
+      "en": "Sanada"
+    },
+    "横沢": {
+      "zh": "横沢",
+      "en": "Yokosawa"
+    },
+    "湯の平": {
+      "zh": "湯の平",
+      "en": "Yunodaira"
+    },
+    "舘山一丁目": {
+      "zh": "舘山一丁目",
+      "en": "Tateyama 1 Chome"
+    },
+    "舘山局前": {
+      "zh": "舘山局前",
+      "en": "Tateyama Kyokumae"
+    },
+    "舘山四丁目": {
+      "zh": "舘山四丁目",
+      "en": "Tateyama 4 Chome"
+    },
+    "市立病院・三友堂病院前": {
+      "zh": "市立病院・三友堂病院前",
+      "en": "Shiritsu Byouin   Mitsutomo Dou Byouin Mae"
+    },
+    "相生町南": {
+      "zh": "相生町南",
+      "en": "Aioicho Minami"
+    },
+    "相生橋西": {
+      "zh": "相生橋西",
+      "en": "Aioibashi Nishi"
+    },
+    "舟山病院前": {
+      "zh": "舟山病院前",
+      "en": "Funayama Byoin mae"
+    },
+    "駅前二丁目": {
+      "zh": "駅前二丁目",
+      "en": "Ekimae 2 Chome"
+    },
+    "皇大神社前": {
+      "zh": "皇大神社前",
+      "en": "Kotai Jinja mae"
+    },
+    "中央一丁目": {
+      "zh": "中央一丁目",
+      "en": "Chuo 1 chome"
+    },
+    "金池一丁目": {
+      "zh": "金池一丁目",
+      "en": "Kanaike 1 Chome"
+    },
+    "北村公園西": {
+      "zh": "北村公園西",
+      "en": "Kitamura Koen Nishi"
+    },
+    "米沢市役所前": {
+      "zh": "米沢市役所前",
+      "en": "Yonezawa Shiyakusho mae"
+    },
+    "年金事務所西": {
+      "zh": "年金事務所西",
+      "en": "Nenkin Jimusho Nishi"
+    },
+    "イオン米沢前": {
+      "zh": "イオン米沢前",
+      "en": "Aeon Yonezawa mae"
+    },
+    "総合公園口": {
+      "zh": "総合公園口",
+      "en": "Sogo Koenguchi"
+    },
+    "徳町西": {
+      "zh": "徳町西",
+      "en": "Tokumachi Nishi"
+    },
+    "ヨークベニマル成島店前": {
+      "zh": "ヨークベニマル成島店前",
+      "en": "York Benimaru Narushimaten mae"
+    },
+    "舘山バイパス": {
+      "zh": "舘山バイパス",
+      "en": "Tateyama Bypass"
+    },
+    "舘山三丁目": {
+      "zh": "舘山三丁目",
+      "en": "Tateyama 3 Chome"
+    },
+    "木場": {
+      "zh": "木場",
+      "en": "Kiba"
+    },
+    "11線": {
+      "zh": "11線",
+      "en": "11 sen"
+    },
+    "12線": {
+      "zh": "12線",
+      "en": "12  sen"
+    },
+    "13線": {
+      "zh": "13線",
+      "en": "13  sen"
+    },
+    "14線": {
+      "zh": "14線",
+      "en": "14  sen"
+    },
+    "15線": {
+      "zh": "15線",
+      "en": "15  sen"
+    },
+    "16線": {
+      "zh": "16線",
+      "en": "16  sen"
+    },
+    "17線": {
+      "zh": "17線",
+      "en": "17  sen"
+    },
+    "鉱山前": {
+      "zh": "鉱山前",
+      "en": "Kouzanmae"
+    },
+    "山部": {
+      "zh": "山部",
+      "en": "Yamabe"
+    },
+    "山部南3丁目": {
+      "zh": "山部南3丁目",
+      "en": "Yamabeminami 3 choume"
+    },
+    "21線": {
+      "zh": "21線",
+      "en": "21  sen"
+    },
+    "22線": {
+      "zh": "22線",
+      "en": "22  sen"
+    },
+    "山部大橋": {
+      "zh": "山部大橋",
+      "en": "Yamabeoohashi"
+    },
+    "苗圃": {
+      "zh": "苗圃",
+      "en": "Byouho"
+    },
+    "下金山入口": {
+      "zh": "下金山入口",
+      "en": "Shimokanayamairiguchi"
+    },
+    "やなぎ": {
+      "zh": "やなぎ",
+      "en": "Yanagi"
+    },
+    "東山入口": {
+      "zh": "東山入口",
+      "en": "Higashiyamairiguchi"
+    },
+    "東山": {
+      "zh": "東山",
+      "en": "Higashiyama"
+    },
+    "樹海中学校": {
+      "zh": "樹海中学校",
+      "en": "Jyukai Junior High school"
+    },
+    "かえで": {
+      "zh": "かえで",
+      "en": "Kaede"
+    },
+    "かつら": {
+      "zh": "かつら",
+      "en": "Katura"
+    },
+    "大仙寺": {
+      "zh": "大仙寺",
+      "en": "Daisenji"
+    },
+    "おもと": {
+      "zh": "おもと",
+      "en": "Omoto"
+    },
+    "開拓地": {
+      "zh": "開拓地",
+      "en": "Kaitakuchi"
+    },
+    "西達布": {
+      "zh": "西達布",
+      "en": "Nishitappu"
+    },
+    "名士バス": {
+      "zh": "名士バス",
+      "en": "Meishi Bus"
+    },
+    "大通北５丁目": {
+      "zh": "大通北５丁目",
+      "en": "Odori Kita 5 Chome"
+    },
+    "北斗団地前": {
+      "zh": "北斗団地前",
+      "en": "Hokuto Danchi mae"
+    },
+    "南４号": {
+      "zh": "南４号",
+      "en": "Minami 4 Go"
+    },
+    "南３号": {
+      "zh": "南３号",
+      "en": "Minami 3 Go"
+    },
+    "南２号": {
+      "zh": "南２号",
+      "en": "Minami 2 Go"
+    },
+    "智恵文１１線": {
+      "zh": "智恵文１１線",
+      "en": "Chiebun 11 Sen"
+    },
+    "智恵文１２線": {
+      "zh": "智恵文１２線",
+      "en": "Chiebun 12 Sen"
+    },
+    "智恵文１３線": {
+      "zh": "智恵文１３線",
+      "en": "Chiebun 13 Sen"
+    },
+    "智恵文１４線": {
+      "zh": "智恵文１４線",
+      "en": "Chiebun 14 Sen"
+    },
+    "智恵文１５線": {
+      "zh": "智恵文１５線",
+      "en": "Chiebun 15 Sen"
+    },
+    "笠原宅前": {
+      "zh": "笠原宅前",
+      "en": "Kasaharataku mae"
+    },
+    "恩根内１６線": {
+      "zh": "恩根内１６線",
+      "en": "Onnenai 16 Sen"
+    },
+    "大手１５線": {
+      "zh": "大手１５線",
+      "en": "Ote 15 Sen"
+    },
+    "大手１４線": {
+      "zh": "大手１４線",
+      "en": "Ote 14 Sen"
+    },
+    "大手１３線": {
+      "zh": "大手１３線",
+      "en": "Ote 13 Sen"
+    },
+    "大手１２線": {
+      "zh": "大手１２線",
+      "en": "Ote 12 Sen"
+    },
+    "大手１１線": {
+      "zh": "大手１１線",
+      "en": "Ote 11 Sen"
+    },
+    "大手１０線": {
+      "zh": "大手１０線",
+      "en": "Ote 10 Sen"
+    },
+    "大手９線": {
+      "zh": "大手９線",
+      "en": "Ote 9 Sen"
+    },
+    "大手８線": {
+      "zh": "大手８線",
+      "en": "Ote 8 Sen"
+    },
+    "西里６線": {
+      "zh": "西里６線",
+      "en": "Nissato 6 Sen"
+    },
+    "西里５線": {
+      "zh": "西里５線",
+      "en": "Nissato 5 Sen"
+    },
+    "西里４線": {
+      "zh": "西里４線",
+      "en": "Nissato 4 Sen"
+    },
+    "西里３線": {
+      "zh": "西里３線",
+      "en": "Nissato 3 Sen"
+    },
+    "西里２線": {
+      "zh": "西里２線",
+      "en": "Nissato 2 Sen"
+    },
+    "西里１線": {
+      "zh": "西里１線",
+      "en": "Nissato 1 Sen"
+    },
+    "末広1条3丁目": {
+      "zh": "末広1条3丁目",
+      "en": "Suehiro 1-jo 3-chome"
+    },
+    "末広1条5丁目": {
+      "zh": "末広1条5丁目",
+      "en": "Suehiro 1-jo 5-chome"
+    },
+    "末広1条7丁目": {
+      "zh": "末広1条7丁目",
+      "en": "suehiro 1-jo 7-chome"
+    },
+    "末広1条10丁目": {
+      "zh": "末広1条10丁目",
+      "en": "suehiro 1-jo 10-chome"
+    },
+    "末広1条11丁目": {
+      "zh": "末広1条11丁目",
+      "en": "suehiro 1-jo 11-chome"
+    },
+    "末広1条12丁目": {
+      "zh": "末広1条12丁目",
+      "en": "suehiro 1-jo 12-chome"
+    },
+    "1線11号": {
+      "zh": "1線11号",
+      "en": "1-sen 11-go"
+    },
+    "1線12号": {
+      "zh": "1線12号",
+      "en": "1-sen 12-go"
+    },
+    "1線13号": {
+      "zh": "1線13号",
+      "en": "1-sen 13-go"
+    },
+    "1線14号": {
+      "zh": "1線14号",
+      "en": "1-sen 14-go"
+    },
+    "1線15号": {
+      "zh": "1線15号",
+      "en": "1-sen 15-go"
+    },
+    "1線16号": {
+      "zh": "1線16号",
+      "en": "1-sen 16-go"
+    },
+    "1線17号": {
+      "zh": "1線17号",
+      "en": "1-sen 17-go"
+    },
+    "1線18号": {
+      "zh": "1線18号",
+      "en": "1-sen 18-go"
+    },
+    "1線19号": {
+      "zh": "1線19号",
+      "en": "1-sen 19-go"
+    },
+    "男山公園前": {
+      "zh": "男山公園前",
+      "en": "otokoyama park"
+    },
+    "石灰山": {
+      "zh": "石灰山",
+      "en": "ishibaiyama"
+    },
+    "基線2号": {
+      "zh": "基線2号",
+      "en": "kisen 2-go"
+    },
+    "基線3号": {
+      "zh": "基線3号",
+      "en": "kisen 3-go"
+    },
+    "基線4号": {
+      "zh": "基線4号",
+      "en": "kisen 4-go"
+    },
+    "基線5号": {
+      "zh": "基線5号",
+      "en": "kisen 5-go"
+    },
+    "基線6号": {
+      "zh": "基線6号",
+      "en": "kisen 6-go"
+    },
+    "基線7号": {
+      "zh": "基線7号",
+      "en": "kisen 7-go"
+    },
+    "比布神社前": {
+      "zh": "比布神社前",
+      "en": "pippujinja shrine"
+    },
+    "比布": {
+      "zh": "比布",
+      "en": "Pippu"
+    },
+    "北2線8号": {
+      "zh": "北2線8号",
+      "en": "kita 2-sen 8-go"
+    },
+    "ヴィレッジbyヴォレアス": {
+      "zh": "ヴィレッジbyヴォレアス",
+      "en": "village by VOREAS"
+    },
+    "北2線10号": {
+      "zh": "北2線10号",
+      "en": "kita 2-sen 10-go"
+    },
+    "北7線14号": {
+      "zh": "北7線14号",
+      "en": "kita 7-sen 14-go"
+    },
+    "北7線15号": {
+      "zh": "北7線15号",
+      "en": "kita 7-sen 15-go"
+    },
+    "風連": {
+      "zh": "風連",
+      "en": "furen"
+    },
+    "風連小学校前": {
+      "zh": "風連小学校前",
+      "en": "furen elementary school"
+    },
+    "道の駅「なよろ」": {
+      "zh": "道の駅「なよろ」",
+      "en": "road station nayoro"
+    },
+    "28線": {
+      "zh": "28線",
+      "en": "28-sen"
+    },
+    "29線": {
+      "zh": "29線",
+      "en": "29-sen"
+    },
+    "30線": {
+      "zh": "30線",
+      "en": "30-sen"
+    },
+    "31線": {
+      "zh": "31線",
+      "en": "31-sen"
+    },
+    "32線": {
+      "zh": "32線",
+      "en": "32-sen"
+    },
+    "33線": {
+      "zh": "33線",
+      "en": "33-sen"
+    },
+    "34線": {
+      "zh": "34線",
+      "en": "34-sen"
+    },
+    "35線": {
+      "zh": "35線",
+      "en": "35-sen"
+    },
+    "多寄": {
+      "zh": "多寄",
+      "en": "Tayoro"
+    },
+    "37線": {
+      "zh": "37線",
+      "en": "37-sen"
+    },
+    "38線": {
+      "zh": "38線",
+      "en": "38-sen"
+    },
+    "39線": {
+      "zh": "39線",
+      "en": "39-sen"
+    },
+    "40線": {
+      "zh": "40線",
+      "en": "40-sen"
+    },
+    "41線": {
+      "zh": "41線",
+      "en": "41-sen"
+    },
+    "42線": {
+      "zh": "42線",
+      "en": "42-sen"
+    },
+    "44線": {
+      "zh": "44線",
+      "en": "44-sen"
+    },
+    "45線": {
+      "zh": "45線",
+      "en": "45-sen"
+    },
+    "道北自動車学校前": {
+      "zh": "道北自動車学校前",
+      "en": "dohoku driving school"
+    },
+    "北6丁目": {
+      "zh": "北6丁目",
+      "en": "kita 6-chome"
+    },
+    "士別大通1丁目": {
+      "zh": "士別大通1丁目",
+      "en": "Shibetsu Odori 1-chome"
+    },
+    "士別大通6丁目": {
+      "zh": "士別大通6丁目",
+      "en": "Shibetsu Odori 6-chome"
+    },
+    "士別駅前": {
+      "zh": "士別駅前",
+      "en": "Shibetsu Station"
+    },
+    "西4条11丁目": {
+      "zh": "西4条11丁目",
+      "en": "nishi 4-jo 11-chome"
+    },
+    "博物館前": {
+      "zh": "博物館前",
+      "en": "museum"
+    },
+    "運動公園前": {
+      "zh": "運動公園前",
+      "en": "Sports Park"
+    },
+    "南士別": {
+      "zh": "南士別",
+      "en": "minamishibetsu"
+    },
+    "灘波田橋": {
+      "zh": "灘波田橋",
+      "en": "nambatabashi bridge"
+    },
+    "藤本": {
+      "zh": "藤本",
+      "en": "Fujimoto"
+    },
+    "剣淵中学校前": {
+      "zh": "剣淵中学校前",
+      "en": "kenbuchi junior high school"
+    },
+    "剣淵小学校前": {
+      "zh": "剣淵小学校前",
+      "en": "kenbuchi elementary school"
+    },
+    "剣淵": {
+      "zh": "剣淵",
+      "en": "Kenbuchi"
+    },
+    "元町": {
+      "zh": "元町",
+      "en": "motomachi"
+    },
+    "道の駅けんぶち": {
+      "zh": "道の駅けんぶち",
+      "en": "Michi no eki Kembuchi"
+    },
+    "東町3線": {
+      "zh": "東町3線",
+      "en": "higashimachi 3-sen"
+    },
+    "東町4線": {
+      "zh": "東町4線",
+      "en": "higashimachi 4-sen"
+    },
+    "東6線": {
+      "zh": "東6線",
+      "en": "higashi 6-sen"
+    },
+    "東7線": {
+      "zh": "東7線",
+      "en": "higashi 7-sen"
+    },
+    "東9線": {
+      "zh": "東9線",
+      "en": "higashi 9-sen"
+    },
+    "日の出": {
+      "zh": "日の出",
+      "en": "hinode"
+    },
+    "和寒": {
+      "zh": "和寒",
+      "en": "wassamu"
+    },
+    "和寒南町": {
+      "zh": "和寒南町",
+      "en": "wassamu minamimachi"
+    },
+    "18線(和寒町)": {
+      "zh": "18線(和寒町)",
+      "en": "18 Sen ( Wassamu Machi )"
+    },
+    "19線(和寒町)": {
+      "zh": "19線(和寒町)",
+      "en": "19 Sen ( Wassamu Machi )"
+    },
+    "20線": {
+      "zh": "20線",
+      "en": "20-sen"
+    },
+    "21線(和寒町)": {
+      "zh": "21線(和寒町)",
+      "en": "21 Sen ( Wassamu Machi )"
+    },
+    "23線": {
+      "zh": "23線",
+      "en": "23-sen"
+    },
+    "ひぐらし公園前": {
+      "zh": "ひぐらし公園前",
+      "en": "higurashi park"
+    },
+    "27線": {
+      "zh": "27線",
+      "en": "27-sen"
+    },
+    "塩狩": {
+      "zh": "塩狩",
+      "en": "shiokari"
+    },
+    "永山15丁目": {
+      "zh": "永山15丁目",
+      "en": "nagayama 15-chome"
+    },
+    "永山16丁目": {
+      "zh": "永山16丁目",
+      "en": "nagayama 16-chome"
+    },
+    "当麻17丁目": {
+      "zh": "当麻17丁目",
+      "en": "toma 17-chome"
+    },
+    "当麻18丁目": {
+      "zh": "当麻18丁目",
+      "en": "toma 18-chome"
+    },
+    "当麻19丁目": {
+      "zh": "当麻19丁目",
+      "en": "toma 19-chome"
+    },
+    "当麻20丁目": {
+      "zh": "当麻20丁目",
+      "en": "toma 20-chome"
+    },
+    "当麻21丁目": {
+      "zh": "当麻21丁目",
+      "en": "toma 21-chome"
+    },
+    "当麻22丁目": {
+      "zh": "当麻22丁目",
+      "en": "toma 22-chome"
+    },
+    "当麻23丁目": {
+      "zh": "当麻23丁目",
+      "en": "toma 23-chome"
+    },
+    "当麻24丁目": {
+      "zh": "当麻24丁目",
+      "en": "toma 24-chome"
+    },
+    "当麻25丁目": {
+      "zh": "当麻25丁目",
+      "en": "toma 25-chome"
+    },
+    "当麻26丁目": {
+      "zh": "当麻26丁目",
+      "en": "toma 26-chome"
+    },
+    "当麻27丁目": {
+      "zh": "当麻27丁目",
+      "en": "toma 27-chome"
+    },
+    "伊香牛分岐点": {
+      "zh": "伊香牛分岐点",
+      "en": "ikaushibunkiten"
+    },
+    "金富": {
+      "zh": "金富",
+      "en": "kanatomi"
+    },
+    "金富3線": {
+      "zh": "金富3線",
+      "en": "kanatomi 3-sen"
+    },
+    "南町5線": {
+      "zh": "南町5線",
+      "en": "minamimachi 5-sen"
+    },
+    "愛別橋": {
+      "zh": "愛別橋",
+      "en": "aibetubashi bridge"
+    },
+    "9線": {
+      "zh": "9線",
+      "en": "9-sen"
+    },
+    "中愛別発電所前": {
+      "zh": "中愛別発電所前",
+      "en": "nakaaibeutsu electric power station"
+    },
+    "国道分岐点": {
+      "zh": "国道分岐点",
+      "en": "kokudobunkiten"
+    },
+    "21線(愛別町)": {
+      "zh": "21線(愛別町)",
+      "en": "21 Sen ( Aibetsu Machi )"
+    },
+    "愛山小学校前": {
+      "zh": "愛山小学校前",
+      "en": "aizan elementary school"
+    },
+    "24線": {
+      "zh": "24線",
+      "en": "24-sen"
+    },
+    "安足間入口": {
+      "zh": "安足間入口",
+      "en": "antaromairiguchi"
+    },
+    "愛山渓入口": {
+      "zh": "愛山渓入口",
+      "en": "aizankeiiriguchi"
+    },
+    "大雪かみかわヌクモ前": {
+      "zh": "大雪かみかわヌクモ前",
+      "en": "Taisetsu kamikawa nukumo mae"
+    },
+    "上川大橋": {
+      "zh": "上川大橋",
+      "en": "kamikawaohashi bridge"
+    },
+    "上川ポンモシリ": {
+      "zh": "上川ポンモシリ",
+      "en": "kamikawapommoshiri"
+    },
+    "福祉会館前": {
+      "zh": "福祉会館前",
+      "en": "fukushikaikan"
+    },
+    "上川高校前": {
+      "zh": "上川高校前",
+      "en": "kamikawa high school"
+    },
+    "ルベシベ橋": {
+      "zh": "ルベシベ橋",
+      "en": "Rubeshibebashi Bridge"
+    },
+    "日東": {
+      "zh": "日東",
+      "en": "nitto"
+    },
+    "古川": {
+      "zh": "古川",
+      "en": "furukawa"
+    },
+    "元白川": {
+      "zh": "元白川",
+      "en": "motoshirakawa"
+    },
+    "白川": {
+      "zh": "白川",
+      "en": "Shirakawa"
+    },
+    "真勲別": {
+      "zh": "真勲別",
+      "en": "Makumbetsu"
+    },
+    "熊の沢": {
+      "zh": "熊の沢",
+      "en": "Kumanosawa"
+    },
+    "清川": {
+      "zh": "清川",
+      "en": "kiyokawa"
+    },
+    "パークゴルフ場": {
+      "zh": "パークゴルフ場",
+      "en": "Park Golf Course"
+    },
+    "陸万": {
+      "zh": "陸万",
+      "en": "Rikuman"
+    },
+    "高山": {
+      "zh": "高山",
+      "en": "Takayama"
+    },
+    "遊湯ぴっぷ": {
+      "zh": "遊湯ぴっぷ",
+      "en": "yuyupippu"
+    },
+    "小樽運河ターミナル": {
+      "zh": "小樽運河ターミナル",
+      "en": "Otaru Unga Taaminaru"
+    },
+    "ホテルトリフィート小樽運河": {
+      "zh": "ホテルトリフィート小樽運河",
+      "en": "Hoterutorifiito Otaru Unga"
+    },
+    "宮下町": {
+      "zh": "宮下町",
+      "en": "Miyashitacho"
+    },
+    "桜木町（赤平）": {
+      "zh": "桜木町（赤平）",
+      "en": "Sakuragichou ( Akabira )"
+    },
+    "白鳥橋本町": {
+      "zh": "白鳥橋本町",
+      "en": "Shirotori Hashimotocho"
+    },
+    "向小駄良": {
+      "zh": "向小駄良",
+      "en": "Mukaikodara"
+    },
+    "赤瀬橋": {
+      "zh": "赤瀬橋",
+      "en": "Akaze-bashi"
+    },
+    "二日町下田": {
+      "zh": "二日町下田",
+      "en": "Futsukamachi Shimota"
+    },
+    "二日町太田": {
+      "zh": "二日町太田",
+      "en": "Futsukamachi Ota"
+    },
+    "二日町萩原": {
+      "zh": "二日町萩原",
+      "en": "Futsukamachi Hagiwara"
+    },
+    "二日町中切": {
+      "zh": "二日町中切",
+      "en": "Futsukaachi Nakagiri"
+    },
+    "白鳥高原駅前": {
+      "zh": "白鳥高原駅前",
+      "en": "Shirotorikogen Eki Mae"
+    },
+    "北濃小学校前": {
+      "zh": "北濃小学校前",
+      "en": "Hokuno Shogakko Mae"
+    },
+    "長滝神社前": {
+      "zh": "長滝神社前",
+      "en": "Nagataki Jinja Mae"
+    },
+    "北濃長滝": {
+      "zh": "北濃長滝",
+      "en": "Hokuno Nagataki"
+    },
+    "干田野口": {
+      "zh": "干田野口",
+      "en": "Hitano-guchi"
+    },
+    "悲願寺": {
+      "zh": "悲願寺",
+      "en": "Higanji"
+    },
+    "前谷": {
+      "zh": "前谷",
+      "en": "Maedani"
+    },
+    "東前谷": {
+      "zh": "東前谷",
+      "en": "Higashi Maedani"
+    },
+    "ひばりヶ丘": {
+      "zh": "ひばりヶ丘",
+      "en": "Hibarigaoka"
+    },
+    "上野口": {
+      "zh": "上野口",
+      "en": "Uenoguchi"
+    },
+    "上地ヶ根高原": {
+      "zh": "上地ヶ根高原",
+      "en": "Uejigane Kogen"
+    },
+    "上地ヶ根": {
+      "zh": "上地ヶ根",
+      "en": "Uejigane"
+    },
+    "一宝水": {
+      "zh": "一宝水",
+      "en": "Ipposui"
+    },
+    "中尾焼岳登山口": {
+      "zh": "中尾焼岳登山口",
+      "en": "Nakao Yakedake Tozanguchi(The Trailhead of Yakedake)"
+    },
+    "中尾白山神社": {
+      "zh": "中尾白山神社",
+      "en": "Nakao Hakusan Jinja Shrine"
+    },
+    "星の鐘前": {
+      "zh": "星の鐘前",
+      "en": "Hoshinokane"
+    },
+    "濃飛バス神岡営業所": {
+      "zh": "濃飛バス神岡営業所",
+      "en": "Nohi Bus Kamioka Office"
+    },
+    "千歳橋": {
+      "zh": "千歳橋",
+      "en": "Chitosebashi Bridge"
+    },
+    "西里": {
+      "zh": "西里",
+      "en": "Nissato"
+    },
+    "西里橋": {
+      "zh": "西里橋",
+      "en": "Nissatobashi Bridge"
+    },
+    "飛騨市民病院": {
+      "zh": "飛騨市民病院",
+      "en": "Hida City Hospital"
+    },
+    "東町": {
+      "zh": "東町",
+      "en": "Higashimachi"
+    },
+    "神岡城口": {
+      "zh": "神岡城口",
+      "en": "Kamiokajo Guchi"
+    },
+    "殿村": {
+      "zh": "殿村",
+      "en": "Tonomura"
+    },
+    "殿": {
+      "zh": "殿",
+      "en": "Tono"
+    },
+    "神岡大橋": {
+      "zh": "神岡大橋",
+      "en": "Kamiokaohashi Bridge"
+    },
+    "釜崎": {
+      "zh": "釜崎",
+      "en": "Kamasaki"
+    },
+    "釣瓶橋": {
+      "zh": "釣瓶橋",
+      "en": "Tsurubebashi Bridge"
+    },
+    "坂巻": {
+      "zh": "坂巻",
+      "en": "Sakamaki"
+    },
+    "麻生野": {
+      "zh": "麻生野",
+      "en": "Asoya"
+    },
+    "東雲口": {
+      "zh": "東雲口",
+      "en": "Azumo Guchi"
+    },
+    "神岡下数河": {
+      "zh": "神岡下数河",
+      "en": "Kamioka-Shimosugo"
+    },
+    "神岡上数河": {
+      "zh": "神岡上数河",
+      "en": "Kamioka-Kamisugo"
+    },
+    "浅井田": {
+      "zh": "浅井田",
+      "en": "Asaida"
+    },
+    "本田前": {
+      "zh": "本田前",
+      "en": "Honda"
+    },
+    "細越": {
+      "zh": "細越",
+      "en": "Hosogoe"
+    },
+    "芋生茂橋": {
+      "zh": "芋生茂橋",
+      "en": "Oimobashi Bridge"
+    },
+    "笠谷": {
+      "zh": "笠谷",
+      "en": "Kasadani"
+    },
+    "栃尾保育園前": {
+      "zh": "栃尾保育園前",
+      "en": "Tochio Nursery School"
+    },
+    "大原公民館前": {
+      "zh": "大原公民館前",
+      "en": "Ohara Kominkan-mae"
+    },
+    "中花見生活センター": {
+      "zh": "中花見生活センター",
+      "en": "Nakakemi Seikatsu Center"
+    },
+    "お宮前": {
+      "zh": "お宮前",
+      "en": "Omiya-mae"
     }
   },
   "feeds": {
@@ -7671,6 +9475,468 @@
           "pin": [
             40.588851,
             141.150694
+          ]
+        },
+        "6020_02": {
+          "ja": "元町東",
+          "pin": [
+            40.622203,
+            141.210721
+          ]
+        },
+        "6020_01": {
+          "ja": "元町東",
+          "pin": [
+            40.622185,
+            141.210426
+          ]
+        },
+        "6019_02": {
+          "ja": "十丁目",
+          "pin": [
+            40.620314,
+            141.209332
+          ]
+        },
+        "6019_01": {
+          "ja": "十丁目",
+          "pin": [
+            40.61919,
+            141.210001
+          ]
+        },
+        "6018_02": {
+          "ja": "八丁目",
+          "pin": [
+            40.618208,
+            141.210909
+          ]
+        },
+        "6018_01": {
+          "ja": "八丁目",
+          "pin": [
+            40.616977,
+            141.2117
+          ]
+        },
+        "6160_01": {
+          "ja": "第一中学校",
+          "pin": [
+            40.585171,
+            141.153659
+          ]
+        },
+        "6160_02": {
+          "ja": "第一中学校",
+          "pin": [
+            40.58503,
+            141.153556
+          ]
+        },
+        "6161_01": {
+          "ja": "二ッ家",
+          "pin": [
+            40.581911,
+            141.148328
+          ]
+        },
+        "6161_02": {
+          "ja": "二ッ家",
+          "pin": [
+            40.581967,
+            141.148262
+          ]
+        },
+        "6162_01": {
+          "ja": "沢田",
+          "pin": [
+            40.581091,
+            141.145692
+          ]
+        },
+        "6162_02": {
+          "ja": "沢田",
+          "pin": [
+            40.581169,
+            141.145634
+          ]
+        },
+        "6163_01": {
+          "ja": "舘入口",
+          "pin": [
+            40.58053,
+            141.139844
+          ]
+        },
+        "6163_02": {
+          "ja": "舘入口",
+          "pin": [
+            40.580597,
+            141.139843
+          ]
+        },
+        "6164_01": {
+          "ja": "和野",
+          "pin": [
+            40.584585,
+            141.136533
+          ]
+        },
+        "6164_02": {
+          "ja": "和野",
+          "pin": [
+            40.584613,
+            141.136626
+          ]
+        },
+        "6165_01": {
+          "ja": "上沢田口",
+          "pin": [
+            40.587355,
+            141.1341
+          ]
+        },
+        "6165_02": {
+          "ja": "上沢田口",
+          "pin": [
+            40.587404,
+            141.134179
+          ]
+        },
+        "6166_01": {
+          "ja": "中野渡",
+          "pin": [
+            40.587849,
+            141.131204
+          ]
+        },
+        "6166_02": {
+          "ja": "中野渡",
+          "pin": [
+            40.587929,
+            141.131207
+          ]
+        },
+        "6167_01": {
+          "ja": "大堀平",
+          "pin": [
+            40.586772,
+            141.12501
+          ]
+        },
+        "6167_02": {
+          "ja": "大堀平",
+          "pin": [
+            40.586877,
+            141.124997
+          ]
+        },
+        "6168_01": {
+          "ja": "奥入瀬ろまんパーク入口",
+          "pin": [
+            40.586981,
+            141.117529
+          ]
+        },
+        "6168_02": {
+          "ja": "奥入瀬ろまんパーク入口",
+          "pin": [
+            40.586979,
+            141.11863
+          ]
+        },
+        "6170_01": {
+          "ja": "ＪＡ十和田湖支店前",
+          "pin": [
+            40.586966,
+            141.114373
+          ]
+        },
+        "6170_02": {
+          "ja": "ＪＡ十和田湖支店前",
+          "pin": [
+            40.58706,
+            141.114362
+          ]
+        },
+        "6171_01": {
+          "ja": "十和田市西コミュニティセンター前",
+          "pin": [
+            40.58702,
+            141.109157
+          ]
+        },
+        "6171_02": {
+          "ja": "十和田市西コミュニティセンター前",
+          "pin": [
+            40.587176,
+            141.109566
+          ]
+        },
+        "6173_01": {
+          "ja": "小沢口",
+          "pin": [
+            40.586719,
+            141.106156
+          ]
+        },
+        "6173_02": {
+          "ja": "小沢口",
+          "pin": [
+            40.586859,
+            141.106394
+          ]
+        },
+        "6174_01": {
+          "ja": "奥瀬下川目",
+          "pin": [
+            40.587417,
+            141.100188
+          ]
+        },
+        "6174_02": {
+          "ja": "奥瀬下川目",
+          "pin": [
+            40.587492,
+            141.10021
+          ]
+        },
+        "6176_01": {
+          "ja": "新川原",
+          "pin": [
+            40.588273,
+            141.098099
+          ]
+        },
+        "6176_02": {
+          "ja": "新川原",
+          "pin": [
+            40.588341,
+            141.098136
+          ]
+        },
+        "6177_01": {
+          "ja": "法量",
+          "pin": [
+            40.590906,
+            141.095602
+          ]
+        },
+        "6177_02": {
+          "ja": "法量",
+          "pin": [
+            40.590938,
+            141.095669
+          ]
+        },
+        "6178_01": {
+          "ja": "両泉寺",
+          "pin": [
+            40.587491,
+            141.087487
+          ]
+        },
+        "6178_02": {
+          "ja": "両泉寺",
+          "pin": [
+            40.587555,
+            141.087431
+          ]
+        },
+        "6182_01": {
+          "ja": "中川原",
+          "pin": [
+            40.580028,
+            141.079219
+          ]
+        },
+        "6182_02": {
+          "ja": "中川原",
+          "pin": [
+            40.58011,
+            141.079221
+          ]
+        },
+        "6183_01": {
+          "ja": "道交",
+          "pin": [
+            40.582092,
+            141.063473
+          ]
+        },
+        "6183_02": {
+          "ja": "道交",
+          "pin": [
+            40.582158,
+            141.063529
+          ]
+        },
+        "6184_01": {
+          "ja": "百目木橋南口",
+          "pin": [
+            40.585511,
+            141.058323
+          ]
+        },
+        "6184_02": {
+          "ja": "百目木橋南口",
+          "pin": [
+            40.585574,
+            141.058423
+          ]
+        },
+        "6185_01": {
+          "ja": "百目木",
+          "pin": [
+            40.588606,
+            141.057704
+          ]
+        },
+        "6185_02": {
+          "ja": "百目木",
+          "pin": [
+            40.588637,
+            141.057817
+          ]
+        },
+        "6186_01": {
+          "ja": "立石",
+          "pin": [
+            40.59618,
+            141.050553
+          ]
+        },
+        "6186_02": {
+          "ja": "立石",
+          "pin": [
+            40.59626,
+            141.050644
+          ]
+        },
+        "6187_01": {
+          "ja": "十二里",
+          "pin": [
+            40.600469,
+            141.046317
+          ]
+        },
+        "6187_02": {
+          "ja": "十二里",
+          "pin": [
+            40.600506,
+            141.046411
+          ]
+        },
+        "6188_01": {
+          "ja": "夏間沢",
+          "pin": [
+            40.601572,
+            141.039686
+          ]
+        },
+        "6188_02": {
+          "ja": "夏間沢",
+          "pin": [
+            40.601627,
+            141.039656
+          ]
+        },
+        "6189_01": {
+          "ja": "片貝沢本村",
+          "pin": [
+            40.597584,
+            141.031846
+          ]
+        },
+        "6189_02": {
+          "ja": "片貝沢本村",
+          "pin": [
+            40.597643,
+            141.031796
+          ]
+        },
+        "6190_01": {
+          "ja": "片貝沢",
+          "pin": [
+            40.595026,
+            141.028471
+          ]
+        },
+        "6190_02": {
+          "ja": "片貝沢",
+          "pin": [
+            40.59511,
+            141.028414
+          ]
+        },
+        "6191_01": {
+          "ja": "渕沢",
+          "pin": [
+            40.590984,
+            141.022695
+          ]
+        },
+        "6191_02": {
+          "ja": "渕沢",
+          "pin": [
+            40.591019,
+            141.022632
+          ]
+        },
+        "6193_01": {
+          "ja": "桂月橋",
+          "pin": [
+            40.579745,
+            141.002545
+          ]
+        },
+        "6193_02": {
+          "ja": "桂月橋",
+          "pin": [
+            40.579894,
+            141.002827
+          ]
+        },
+        "6179_01": {
+          "ja": "山口",
+          "pin": [
+            40.584096,
+            141.075803
+          ]
+        },
+        "6179_02": {
+          "ja": "山口",
+          "pin": [
+            40.584174,
+            141.075759
+          ]
+        },
+        "6180_01": {
+          "ja": "漆畑入口",
+          "pin": [
+            40.583891,
+            141.066199
+          ]
+        },
+        "6180_02": {
+          "ja": "漆畑入口",
+          "pin": [
+            40.583954,
+            141.066205
+          ]
+        },
+        "6181_01": {
+          "ja": "冷水入口",
+          "pin": [
+            40.586241,
+            141.059066
+          ]
+        },
+        "6181_02": {
+          "ja": "冷水入口",
+          "pin": [
+            40.586088,
+            141.059508
           ]
         }
       }
@@ -9962,6 +12228,356 @@
             44.411411792987,
             142.400412743485
           ]
+        },
+        "S013100015100100": {
+          "ja": "名士バス",
+          "pin": [
+            44.3459263312015,
+            142.457112516934
+          ]
+        },
+        "S013100016300100": {
+          "ja": "大通北５丁目",
+          "pin": [
+            44.3616800948427,
+            142.463708101554
+          ]
+        },
+        "S013100016500100": {
+          "ja": "北斗団地前",
+          "pin": [
+            44.3668271067272,
+            142.464124431601
+          ]
+        },
+        "S013100016500300": {
+          "ja": "北斗団地前",
+          "pin": [
+            44.3661153953763,
+            142.464471666621
+          ]
+        },
+        "S013100001900100": {
+          "ja": "南４号",
+          "pin": [
+            44.4159859942873,
+            142.401384588925
+          ]
+        },
+        "S013100001900200": {
+          "ja": "南４号",
+          "pin": [
+            44.4157516514552,
+            142.401592916189
+          ]
+        },
+        "S013100002000100": {
+          "ja": "南３号",
+          "pin": [
+            44.4227734734142,
+            142.401106408835
+          ]
+        },
+        "S013100002000200": {
+          "ja": "南３号",
+          "pin": [
+            44.4213500318495,
+            142.401800880136
+          ]
+        },
+        "S013100002100100": {
+          "ja": "南２号",
+          "pin": [
+            44.4276948000738,
+            142.39975204437
+          ]
+        },
+        "S013100002100200": {
+          "ja": "南２号",
+          "pin": [
+            44.4275472513297,
+            142.399925649642
+          ]
+        },
+        "S013100002200200": {
+          "ja": "智恵文１１線",
+          "pin": [
+            44.4371731136913,
+            142.402598401312
+          ]
+        },
+        "S013100002200100": {
+          "ja": "智恵文１１線",
+          "pin": [
+            44.4372859497964,
+            142.402598394103
+          ]
+        },
+        "S013100002300200": {
+          "ja": "智恵文１２線",
+          "pin": [
+            44.4386224111528,
+            142.396175227417
+          ]
+        },
+        "S013100002300100": {
+          "ja": "智恵文１２線",
+          "pin": [
+            44.438457546174,
+            142.397668170838
+          ]
+        },
+        "S013100002400200": {
+          "ja": "智恵文１３線",
+          "pin": [
+            44.4400630263507,
+            142.389786748055
+          ]
+        },
+        "S013100002400100": {
+          "ja": "智恵文１３線",
+          "pin": [
+            44.4401064436421,
+            142.390342256491
+          ]
+        },
+        "S013100002500200": {
+          "ja": "智恵文１４線",
+          "pin": [
+            44.4413561111748,
+            142.384127381177
+          ]
+        },
+        "S013100002500100": {
+          "ja": "智恵文１４線",
+          "pin": [
+            44.4416338429566,
+            142.383571849017
+          ]
+        },
+        "S013100002600200": {
+          "ja": "智恵文１５線",
+          "pin": [
+            44.4431004724374,
+            142.376454223142
+          ]
+        },
+        "S013100002600100": {
+          "ja": "智恵文１５線",
+          "pin": [
+            44.4431265338594,
+            142.377113893719
+          ]
+        },
+        "S013100006000100": {
+          "ja": "笠原宅前",
+          "pin": [
+            44.5974900856052,
+            142.301936986211
+          ]
+        },
+        "S013100006000200": {
+          "ja": "笠原宅前",
+          "pin": [
+            44.5975942431307,
+            142.30197170006
+          ]
+        },
+        "S013100005900100": {
+          "ja": "恩根内１６線",
+          "pin": [
+            44.5945390699539,
+            142.303499506814
+          ]
+        },
+        "S013100005800100": {
+          "ja": "大手１５線",
+          "pin": [
+            44.5880294575842,
+            142.306069055189
+          ]
+        },
+        "S013100005800200": {
+          "ja": "大手１５線",
+          "pin": [
+            44.5883766281204,
+            142.305756565004
+          ]
+        },
+        "S013100005700100": {
+          "ja": "大手１４線",
+          "pin": [
+            44.5852780764315,
+            142.307353800595
+          ]
+        },
+        "S013100005700200": {
+          "ja": "大手１４線",
+          "pin": [
+            44.5846357897559,
+            142.307457988266
+          ]
+        },
+        "S013100005600100": {
+          "ja": "大手１３線",
+          "pin": [
+            44.5821708454403,
+            142.308812153512
+          ]
+        },
+        "S013100005600200": {
+          "ja": "大手１３線",
+          "pin": [
+            44.5814764795933,
+            142.308881624747
+          ]
+        },
+        "S013100005500100": {
+          "ja": "大手１２線",
+          "pin": [
+            44.5780481222154,
+            142.31072191367
+          ]
+        },
+        "S013100005500200": {
+          "ja": "大手１２線",
+          "pin": [
+            44.5774579105577,
+            142.31075666063
+          ]
+        },
+        "S013100005400100": {
+          "ja": "大手１１線",
+          "pin": [
+            44.5731182160394,
+            142.312944189021
+          ]
+        },
+        "S013100005400200": {
+          "ja": "大手１１線",
+          "pin": [
+            44.5723544198209,
+            142.313117822246
+          ]
+        },
+        "S013100005300100": {
+          "ja": "大手１０線",
+          "pin": [
+            44.5655671639814,
+            142.31655535864
+          ]
+        },
+        "S013100005300200": {
+          "ja": "大手１０線",
+          "pin": [
+            44.5663916881525,
+            142.315895651906
+          ]
+        },
+        "S013100005200100": {
+          "ja": "大手９線",
+          "pin": [
+            44.5627290126424,
+            142.317840107945
+          ]
+        },
+        "S013100005200200": {
+          "ja": "大手９線",
+          "pin": [
+            44.5627203216316,
+            142.31763179148
+          ]
+        },
+        "S013100005100100": {
+          "ja": "大手８線",
+          "pin": [
+            44.5597346370661,
+            142.319229026411
+          ]
+        },
+        "S013100005100200": {
+          "ja": "大手８線",
+          "pin": [
+            44.5597085848834,
+            142.318985991107
+          ]
+        },
+        "S013100004900100": {
+          "ja": "西里６線",
+          "pin": [
+            44.5516715226777,
+            142.322874971278
+          ]
+        },
+        "S013100004900200": {
+          "ja": "西里６線",
+          "pin": [
+            44.5508729996843,
+            142.322770852993
+          ]
+        },
+        "S013100004800100": {
+          "ja": "西里５線",
+          "pin": [
+            44.5466808113543,
+            142.323326581868
+          ]
+        },
+        "S013100004700100": {
+          "ja": "西里４線",
+          "pin": [
+            44.5410391487272,
+            142.32384767265
+          ]
+        },
+        "S013100004700200": {
+          "ja": "西里４線",
+          "pin": [
+            44.5421240677959,
+            142.323465697819
+          ]
+        },
+        "S013100004600100": {
+          "ja": "西里３線",
+          "pin": [
+            44.5356925916583,
+            142.32422987519
+          ]
+        },
+        "S013100004600200": {
+          "ja": "西里３線",
+          "pin": [
+            44.5370552574831,
+            142.323882605181
+          ]
+        },
+        "S013100004500100": {
+          "ja": "西里２線",
+          "pin": [
+            44.5311532379069,
+            142.324577327442
+          ]
+        },
+        "S013100004500200": {
+          "ja": "西里２線",
+          "pin": [
+            44.5320124940738,
+            142.3242995215
+          ]
+        },
+        "S013100004400100": {
+          "ja": "西里１線",
+          "pin": [
+            44.5287490408848,
+            142.325028818561
+          ]
+        },
+        "S013100004400200": {
+          "ja": "西里１線",
+          "pin": [
+            44.5282977030154,
+            142.324924684837
+          ]
         }
       }
     },
@@ -12144,6 +14760,356 @@
           "pin": [
             43.198771,
             142.475409
+          ]
+        },
+        "3042_01": {
+          "ja": "11線",
+          "pin": [
+            43.286084,
+            142.381849
+          ]
+        },
+        "3042_02": {
+          "ja": "11線",
+          "pin": [
+            43.287453,
+            142.381901
+          ]
+        },
+        "3043_01": {
+          "ja": "12線",
+          "pin": [
+            43.281657,
+            142.381136
+          ]
+        },
+        "3043_02": {
+          "ja": "12線",
+          "pin": [
+            43.281649,
+            142.380899
+          ]
+        },
+        "3044_01": {
+          "ja": "13線",
+          "pin": [
+            43.277442,
+            142.381524
+          ]
+        },
+        "3044_02": {
+          "ja": "13線",
+          "pin": [
+            43.277448,
+            142.381483
+          ]
+        },
+        "3045_01": {
+          "ja": "14線",
+          "pin": [
+            43.272157,
+            142.384632
+          ]
+        },
+        "3045_02": {
+          "ja": "14線",
+          "pin": [
+            43.27215,
+            142.384595
+          ]
+        },
+        "3046_01": {
+          "ja": "15線",
+          "pin": [
+            43.266493,
+            142.384269
+          ]
+        },
+        "3046_02": {
+          "ja": "15線",
+          "pin": [
+            43.266458,
+            142.384228
+          ]
+        },
+        "3047_01": {
+          "ja": "16線",
+          "pin": [
+            43.261524,
+            142.38379
+          ]
+        },
+        "3047_02": {
+          "ja": "16線",
+          "pin": [
+            43.262372,
+            142.383654
+          ]
+        },
+        "3048_01": {
+          "ja": "17線",
+          "pin": [
+            43.255365,
+            142.382921
+          ]
+        },
+        "3048_02": {
+          "ja": "17線",
+          "pin": [
+            43.255246,
+            142.382725
+          ]
+        },
+        "3049_01": {
+          "ja": "鉱山前",
+          "pin": [
+            43.247361,
+            142.383144
+          ]
+        },
+        "3049_02": {
+          "ja": "鉱山前",
+          "pin": [
+            43.247408,
+            142.382973
+          ]
+        },
+        "3050_01": {
+          "ja": "山部",
+          "pin": [
+            43.245221,
+            142.382575
+          ]
+        },
+        "3050_02": {
+          "ja": "山部",
+          "pin": [
+            43.245236,
+            142.382396
+          ]
+        },
+        "3051_01": {
+          "ja": "山部南3丁目",
+          "pin": [
+            43.241318,
+            142.38149
+          ]
+        },
+        "3051_02": {
+          "ja": "山部南3丁目",
+          "pin": [
+            43.241304,
+            142.381319
+          ]
+        },
+        "3052_01": {
+          "ja": "21線",
+          "pin": [
+            43.237159,
+            142.380598
+          ]
+        },
+        "3052_02": {
+          "ja": "21線",
+          "pin": [
+            43.237426,
+            142.38047
+          ]
+        },
+        "3053_01": {
+          "ja": "22線",
+          "pin": [
+            43.231625,
+            142.379897
+          ]
+        },
+        "3053_02": {
+          "ja": "22線",
+          "pin": [
+            43.232406,
+            142.379828
+          ]
+        },
+        "3054_01": {
+          "ja": "山部大橋",
+          "pin": [
+            43.226471,
+            142.379157
+          ]
+        },
+        "3054_02": {
+          "ja": "山部大橋",
+          "pin": [
+            43.226806,
+            142.379101
+          ]
+        },
+        "3055_01": {
+          "ja": "苗圃",
+          "pin": [
+            43.218537,
+            142.382418
+          ]
+        },
+        "3055_02": {
+          "ja": "苗圃",
+          "pin": [
+            43.218301,
+            142.383258
+          ]
+        },
+        "3056_01": {
+          "ja": "下金山入口",
+          "pin": [
+            43.213854,
+            142.407248
+          ]
+        },
+        "3056_02": {
+          "ja": "下金山入口",
+          "pin": [
+            43.213492,
+            142.40811
+          ]
+        },
+        "3057_01": {
+          "ja": "やなぎ",
+          "pin": [
+            43.215073,
+            142.428348
+          ]
+        },
+        "3057_02": {
+          "ja": "やなぎ",
+          "pin": [
+            43.214995,
+            142.428458
+          ]
+        },
+        "3058_01": {
+          "ja": "東山入口",
+          "pin": [
+            43.21432,
+            142.440106
+          ]
+        },
+        "3058_02": {
+          "ja": "東山入口",
+          "pin": [
+            43.214653,
+            142.440533
+          ]
+        },
+        "3059_01": {
+          "ja": "東山",
+          "pin": [
+            43.216049,
+            142.44197
+          ]
+        },
+        "3059_02": {
+          "ja": "東山",
+          "pin": [
+            43.215918,
+            142.442248
+          ]
+        },
+        "3061_01": {
+          "ja": "樹海中学校",
+          "pin": [
+            43.21087,
+            142.453359
+          ]
+        },
+        "3061_02": {
+          "ja": "樹海中学校",
+          "pin": [
+            43.210288,
+            142.453717
+          ]
+        },
+        "3062_01": {
+          "ja": "かえで",
+          "pin": [
+            43.206146,
+            142.456772
+          ]
+        },
+        "3062_02": {
+          "ja": "かえで",
+          "pin": [
+            43.206341,
+            142.456433
+          ]
+        },
+        "3063_01": {
+          "ja": "かつら",
+          "pin": [
+            43.201983,
+            142.463746
+          ]
+        },
+        "3063_02": {
+          "ja": "かつら",
+          "pin": [
+            43.201955,
+            142.463556
+          ]
+        },
+        "3064_01": {
+          "ja": "大仙寺",
+          "pin": [
+            43.200273,
+            142.470734
+          ]
+        },
+        "3064_02": {
+          "ja": "大仙寺",
+          "pin": [
+            43.200071,
+            142.470917
+          ]
+        },
+        "3067_01": {
+          "ja": "おもと",
+          "pin": [
+            43.203911,
+            142.486454
+          ]
+        },
+        "3067_02": {
+          "ja": "おもと",
+          "pin": [
+            43.203359,
+            142.485813
+          ]
+        },
+        "3068_01": {
+          "ja": "開拓地",
+          "pin": [
+            43.214581,
+            142.490975
+          ]
+        },
+        "3068_02": {
+          "ja": "開拓地",
+          "pin": [
+            43.213797,
+            142.490858
+          ]
+        },
+        "3069_01": {
+          "ja": "西達布",
+          "pin": [
+            43.218352,
+            142.496392
+          ]
+        },
+        "3069_02": {
+          "ja": "西達布",
+          "pin": [
+            43.218239,
+            142.496369
           ]
         }
       }
@@ -14761,6 +17727,62 @@
             43.4823136728422,
             141.973702897661
           ]
+        },
+        "S010200011500200": {
+          "ja": "小樽運河ターミナル",
+          "pin": [
+            43.1967506671212,
+            141.00095377254
+          ]
+        },
+        "S010200011500100": {
+          "ja": "小樽運河ターミナル",
+          "pin": [
+            43.1966378345419,
+            141.001196821573
+          ]
+        },
+        "S010200269100200": {
+          "ja": "ホテルトリフィート小樽運河",
+          "pin": [
+            43.1993024977961,
+            140.99949531744
+          ]
+        },
+        "S010200269100100": {
+          "ja": "ホテルトリフィート小樽運河",
+          "pin": [
+            43.1988077685892,
+            141.000502240396
+          ]
+        },
+        "S010200144400100": {
+          "ja": "宮下町",
+          "pin": [
+            43.5582280067373,
+            142.038377941299
+          ]
+        },
+        "S010200144400200": {
+          "ja": "宮下町",
+          "pin": [
+            43.5583234831497,
+            142.038447369965
+          ]
+        },
+        "S010200144300100": {
+          "ja": "桜木町（赤平）",
+          "pin": [
+            43.5608925574968,
+            142.032961653859
+          ]
+        },
+        "S010200144300200": {
+          "ja": "桜木町（赤平）",
+          "pin": [
+            43.5609099197637,
+            142.033100528478
+          ]
         }
       }
     },
@@ -16016,6 +19038,265 @@
             37.7784168852771,
             140.118772547739
           ]
+        },
+        "S060100080200100": {
+          "ja": "舘山一丁目",
+          "pin": [
+            37.9125416526409,
+            140.07953388405
+          ]
+        },
+        "S060100080300100": {
+          "ja": "舘山局前",
+          "pin": [
+            37.9125762934856,
+            140.076131449328
+          ]
+        },
+        "S060100080300200": {
+          "ja": "舘山局前",
+          "pin": [
+            37.912645725086,
+            140.075923132959
+          ]
+        },
+        "S060100080400100": {
+          "ja": "舘山四丁目",
+          "pin": [
+            37.9119599358364,
+            140.071340302118
+          ]
+        },
+        "S060100076900100": {
+          "ja": "市立病院・三友堂病院前",
+          "pin": [
+            37.9035765472328,
+            140.119634707889
+          ]
+        },
+        "S060100077000100": {
+          "ja": "相生町南",
+          "pin": [
+            37.9050433322928,
+            140.116752958273
+          ]
+        },
+        "S060100077000200": {
+          "ja": "相生町南",
+          "pin": [
+            37.9049131431766,
+            140.116961278995
+          ]
+        },
+        "S060100077100200": {
+          "ja": "相生橋西",
+          "pin": [
+            37.908089872324,
+            140.117447130329
+          ]
+        },
+        "S060100077100100": {
+          "ja": "相生橋西",
+          "pin": [
+            37.9079336443541,
+            140.117655452545
+          ]
+        },
+        "S060100077200100": {
+          "ja": "舟山病院前",
+          "pin": [
+            37.9091488717962,
+            140.122168794458
+          ]
+        },
+        "S060100077200200": {
+          "ja": "舟山病院前",
+          "pin": [
+            37.9091054897219,
+            140.122863171187
+          ]
+        },
+        "S060100077300100": {
+          "ja": "駅前二丁目",
+          "pin": [
+            37.9092617583923,
+            140.124494938885
+          ]
+        },
+        "S060100077300200": {
+          "ja": "駅前二丁目",
+          "pin": [
+            37.9092183747528,
+            140.12511987824
+          ]
+        },
+        "S060100078000100": {
+          "ja": "皇大神社前",
+          "pin": [
+            37.9147989933042,
+            140.109634987535
+          ]
+        },
+        "S060100078000200": {
+          "ja": "皇大神社前",
+          "pin": [
+            37.9143216213777,
+            140.109600302572
+          ]
+        },
+        "S060100082800100": {
+          "ja": "中央一丁目",
+          "pin": [
+            37.9150767596817,
+            140.110815399625
+          ]
+        },
+        "S060100082800200": {
+          "ja": "中央一丁目",
+          "pin": [
+            37.9149726072815,
+            140.110884844133
+          ]
+        },
+        "S060100082900100": {
+          "ja": "金池一丁目",
+          "pin": [
+            37.9159621256879,
+            140.113801134492
+          ]
+        },
+        "S060100082900200": {
+          "ja": "金池一丁目",
+          "pin": [
+            37.9169255562749,
+            140.114182970378
+          ]
+        },
+        "S060100083000100": {
+          "ja": "北村公園西",
+          "pin": [
+            37.9180278799587,
+            140.115606353227
+          ]
+        },
+        "S060100083000200": {
+          "ja": "北村公園西",
+          "pin": [
+            37.9179063699144,
+            140.11574523614
+          ]
+        },
+        "S060100083200200": {
+          "ja": "米沢市役所前",
+          "pin": [
+            37.9213521346514,
+            140.116161611593
+          ]
+        },
+        "S060100083200100": {
+          "ja": "米沢市役所前",
+          "pin": [
+            37.9214649780668,
+            140.116647662904
+          ]
+        },
+        "S060100083300100": {
+          "ja": "年金事務所西",
+          "pin": [
+            37.9219509449151,
+            140.112620278546
+          ]
+        },
+        "S060100083300200": {
+          "ja": "年金事務所西",
+          "pin": [
+            37.9220637796019,
+            140.112689707592
+          ]
+        },
+        "S060100083400100": {
+          "ja": "イオン米沢前",
+          "pin": [
+            37.9228101003762,
+            140.107273555028
+          ]
+        },
+        "S060100083400200": {
+          "ja": "イオン米沢前",
+          "pin": [
+            37.9228274712103,
+            140.107829053376
+          ]
+        },
+        "S060100083500100": {
+          "ja": "総合公園口",
+          "pin": [
+            37.9232873789188,
+            140.102933683411
+          ]
+        },
+        "S060100083500200": {
+          "ja": "総合公園口",
+          "pin": [
+            37.9234088871793,
+            140.102725363158
+          ]
+        },
+        "S060100083600100": {
+          "ja": "徳町西",
+          "pin": [
+            37.9233046318295,
+            140.097968906605
+          ]
+        },
+        "S060100083600200": {
+          "ja": "徳町西",
+          "pin": [
+            37.9234435146536,
+            140.098489678503
+          ]
+        },
+        "S060100083700100": {
+          "ja": "ヨークベニマル成島店前",
+          "pin": [
+            37.9232003715616,
+            140.09248333774
+          ]
+        },
+        "S060100083700200": {
+          "ja": "ヨークベニマル成島店前",
+          "pin": [
+            37.9233132054935,
+            140.09251804995
+          ]
+        },
+        "S060100083800100": {
+          "ja": "舘山バイパス",
+          "pin": [
+            37.9183222238911,
+            140.079325208741
+          ]
+        },
+        "S060100083800200": {
+          "ja": "舘山バイパス",
+          "pin": [
+            37.9184003349804,
+            140.079116892608
+          ]
+        },
+        "S060100083900200": {
+          "ja": "舘山三丁目",
+          "pin": [
+            37.9145377582547,
+            140.071305437753
+          ]
+        },
+        "S060100083900100": {
+          "ja": "舘山三丁目",
+          "pin": [
+            37.9145898326649,
+            140.071201278369
+          ]
         }
       }
     },
@@ -16300,6 +19581,188 @@
           "pin": [
             38.716996,
             139.91139
+          ]
+        },
+        "279_1": {
+          "ja": "山王町",
+          "pin": [
+            38.731377,
+            139.834535
+          ]
+        },
+        "279_2": {
+          "ja": "山王町",
+          "pin": [
+            38.731881,
+            139.835003
+          ]
+        },
+        "401_1": {
+          "ja": "東原町",
+          "pin": [
+            38.722019,
+            139.843232
+          ]
+        },
+        "401_2": {
+          "ja": "東原町",
+          "pin": [
+            38.721843,
+            139.843624
+          ]
+        },
+        "303_1": {
+          "ja": "出羽庄内国際村",
+          "pin": [
+            38.720421,
+            139.848893
+          ]
+        },
+        "303_2": {
+          "ja": "出羽庄内国際村",
+          "pin": [
+            38.720373,
+            139.848794
+          ]
+        },
+        "334_1": {
+          "ja": "赤川",
+          "pin": [
+            38.723878,
+            139.857474
+          ]
+        },
+        "334_2": {
+          "ja": "赤川",
+          "pin": [
+            38.724031,
+            139.858237
+          ]
+        },
+        "272_1": {
+          "ja": "三ツ橋",
+          "pin": [
+            38.723994,
+            139.862564
+          ]
+        },
+        "272_2": {
+          "ja": "三ツ橋",
+          "pin": [
+            38.724014,
+            139.861761
+          ]
+        },
+        "292_1": {
+          "ja": "狩谷",
+          "pin": [
+            38.723162,
+            139.872676
+          ]
+        },
+        "292_2": {
+          "ja": "狩谷",
+          "pin": [
+            38.723129,
+            139.87244
+          ]
+        },
+        "362_1": {
+          "ja": "中狩谷",
+          "pin": [
+            38.722389,
+            139.876248
+          ]
+        },
+        "362_2": {
+          "ja": "中狩谷",
+          "pin": [
+            38.722417,
+            139.875736
+          ]
+        },
+        "331_1": {
+          "ja": "西黒瀬",
+          "pin": [
+            38.719535,
+            139.882695
+          ]
+        },
+        "331_2": {
+          "ja": "西黒瀬",
+          "pin": [
+            38.71943,
+            139.88291
+          ]
+        },
+        "417_1": {
+          "ja": "野荒町",
+          "pin": [
+            38.718531,
+            139.919042
+          ]
+        },
+        "417_2": {
+          "ja": "野荒町",
+          "pin": [
+            38.718458,
+            139.918822
+          ]
+        },
+        "299_1": {
+          "ja": "十文字",
+          "pin": [
+            38.718568,
+            139.92255
+          ]
+        },
+        "299_2": {
+          "ja": "十文字",
+          "pin": [
+            38.718572,
+            139.921949
+          ]
+        },
+        "333_1": {
+          "ja": "石の館サンロード前",
+          "pin": [
+            38.718197,
+            139.927717
+          ]
+        },
+        "333_2": {
+          "ja": "石の館サンロード前",
+          "pin": [
+            38.718103,
+            139.928285
+          ]
+        },
+        "352_1": {
+          "ja": "大鳥居",
+          "pin": [
+            38.717752,
+            139.933832
+          ]
+        },
+        "352_2": {
+          "ja": "大鳥居",
+          "pin": [
+            38.7177,
+            139.933826
+          ]
+        },
+        "312_1": {
+          "ja": "松原町",
+          "pin": [
+            38.716959,
+            139.94444
+          ]
+        },
+        "312_2": {
+          "ja": "松原町",
+          "pin": [
+            38.716934,
+            139.945011
           ]
         }
       }
@@ -16821,6 +20284,48 @@
             36.531507,
             137.830673
           ]
+        },
+        "133_02": {
+          "ja": "庚申前",
+          "pin": [
+            36.520106,
+            137.83805
+          ]
+        },
+        "132_02": {
+          "ja": "大原公民館前",
+          "pin": [
+            36.522195,
+            137.834133
+          ]
+        },
+        "132_01": {
+          "ja": "大原公民館前",
+          "pin": [
+            36.522275,
+            137.834154
+          ]
+        },
+        "255_02": {
+          "ja": "中花見生活センター",
+          "pin": [
+            36.540549,
+            137.811679
+          ]
+        },
+        "255_01": {
+          "ja": "中花見生活センター",
+          "pin": [
+            36.540592,
+            137.811636
+          ]
+        },
+        "117_02": {
+          "ja": "お宮前",
+          "pin": [
+            36.54766,
+            137.800495
+          ]
         }
       }
     },
@@ -17212,6 +20717,111 @@
           "pin": [
             36.5163602098236,
             138.340560018518
+          ]
+        },
+        "UBC122_01": {
+          "ja": "長小学校前（真田バイパス経由）",
+          "pin": [
+            36.4483118270783,
+            138.322740357514
+          ]
+        },
+        "UBC122_02": {
+          "ja": "長小学校前（真田バイパス経由）",
+          "pin": [
+            36.4479569414478,
+            138.321787349739
+          ]
+        },
+        "UBC125_01": {
+          "ja": "真田（真田バイパス経由）",
+          "pin": [
+            36.4514373510004,
+            138.329703647518
+          ]
+        },
+        "UBC125_02": {
+          "ja": "真田（真田バイパス経由）",
+          "pin": [
+            36.4509374739724,
+            138.32923209251
+          ]
+        },
+        "UBC900_01": {
+          "ja": "上田駅温泉口",
+          "pin": [
+            36.3959474151059,
+            138.249358402644
+          ]
+        },
+        "UBC123_01": {
+          "ja": "長小学校前（旧道経由）",
+          "pin": [
+            36.4479717249365,
+            138.323450088501
+          ]
+        },
+        "UBC123_02": {
+          "ja": "長小学校前（旧道経由）",
+          "pin": [
+            36.4478811164631,
+            138.323391079903
+          ]
+        },
+        "UBC124_01": {
+          "ja": "中真田",
+          "pin": [
+            36.4492344114694,
+            138.328396781659
+          ]
+        },
+        "UBC124_02": {
+          "ja": "中真田",
+          "pin": [
+            36.4492835181852,
+            138.328616023064
+          ]
+        },
+        "UBC126_01": {
+          "ja": "真田（旧道）",
+          "pin": [
+            36.4514236319722,
+            138.330960273743
+          ]
+        },
+        "UBC126_02": {
+          "ja": "真田（旧道）",
+          "pin": [
+            36.4513072494719,
+            138.330949544907
+          ]
+        },
+        "UBC127_01": {
+          "ja": "横沢",
+          "pin": [
+            36.4545993864451,
+            138.335165977478
+          ]
+        },
+        "UBC127_02": {
+          "ja": "横沢",
+          "pin": [
+            36.4541982015219,
+            138.334908485413
+          ]
+        },
+        "UBC128_01": {
+          "ja": "湯の平",
+          "pin": [
+            36.4591705433859,
+            138.339148069728
+          ]
+        },
+        "UBC128_02": {
+          "ja": "湯の平",
+          "pin": [
+            36.4591192226473,
+            138.339224626318
           ]
         }
       }
@@ -18992,6 +22602,440 @@
             38.598823,
             140.404158
           ]
+        },
+        "202_01": {
+          "ja": "サルナート",
+          "pin": [
+            38.599502,
+            140.407969
+          ]
+        },
+        "203_01": {
+          "ja": "新町地蔵堂",
+          "pin": [
+            38.603939,
+            140.40998
+          ]
+        },
+        "203_02": {
+          "ja": "新町地蔵堂",
+          "pin": [
+            38.603895,
+            140.409939
+          ]
+        },
+        "704_01": {
+          "ja": "取上",
+          "pin": [
+            38.595053,
+            140.421043
+          ]
+        },
+        "705_01": {
+          "ja": "万寿荘",
+          "pin": [
+            38.593169,
+            140.425388
+          ]
+        },
+        "706_01": {
+          "ja": "一本松",
+          "pin": [
+            38.588934,
+            140.429088
+          ]
+        },
+        "706_02": {
+          "ja": "一本松",
+          "pin": [
+            38.588887,
+            140.429025
+          ]
+        },
+        "707_02": {
+          "ja": "小坂",
+          "pin": [
+            38.585527,
+            140.437172
+          ]
+        },
+        "707_01": {
+          "ja": "小坂",
+          "pin": [
+            38.585454,
+            140.43716
+          ]
+        },
+        "708_02": {
+          "ja": "古殿",
+          "pin": [
+            38.582859,
+            140.441079
+          ]
+        },
+        "708_01": {
+          "ja": "古殿",
+          "pin": [
+            38.582737,
+            140.4411
+          ]
+        },
+        "709_01": {
+          "ja": "五十沢口",
+          "pin": [
+            38.580677,
+            140.444216
+          ]
+        },
+        "709_02": {
+          "ja": "五十沢口",
+          "pin": [
+            38.580606,
+            140.444193
+          ]
+        },
+        "710_02": {
+          "ja": "車段",
+          "pin": [
+            38.57645,
+            140.454407
+          ]
+        },
+        "710_01": {
+          "ja": "車段",
+          "pin": [
+            38.57641,
+            140.454296
+          ]
+        },
+        "711_02": {
+          "ja": "九日町",
+          "pin": [
+            38.572247,
+            140.45737
+          ]
+        },
+        "711_01": {
+          "ja": "九日町",
+          "pin": [
+            38.572233,
+            140.457335
+          ]
+        },
+        "712_01": {
+          "ja": "坂下",
+          "pin": [
+            38.571316,
+            140.458125
+          ]
+        },
+        "712_02": {
+          "ja": "坂下",
+          "pin": [
+            38.571249,
+            140.457984
+          ]
+        },
+        "713_02": {
+          "ja": "延沢寺前",
+          "pin": [
+            38.569781,
+            140.459345
+          ]
+        },
+        "713_01": {
+          "ja": "延沢寺前",
+          "pin": [
+            38.569743,
+            140.459279
+          ]
+        },
+        "714_02": {
+          "ja": "延沢郵便局",
+          "pin": [
+            38.567485,
+            140.461236
+          ]
+        },
+        "714_01": {
+          "ja": "延沢郵便局",
+          "pin": [
+            38.567515,
+            140.461315
+          ]
+        },
+        "715_01": {
+          "ja": "常盤地区公民館",
+          "pin": [
+            38.566024,
+            140.462853
+          ]
+        },
+        "716_02": {
+          "ja": "延沢",
+          "pin": [
+            38.564586,
+            140.464811
+          ]
+        },
+        "716_01": {
+          "ja": "延沢",
+          "pin": [
+            38.564533,
+            140.464779
+          ]
+        },
+        "717_01": {
+          "ja": "六沢寺前",
+          "pin": [
+            38.568698,
+            140.471495
+          ]
+        },
+        "717_02": {
+          "ja": "六沢寺前",
+          "pin": [
+            38.568635,
+            140.471551
+          ]
+        },
+        "718_01": {
+          "ja": "六沢",
+          "pin": [
+            38.570657,
+            140.475023
+          ]
+        },
+        "718_02": {
+          "ja": "六沢",
+          "pin": [
+            38.570549,
+            140.474992
+          ]
+        },
+        "719_02": {
+          "ja": "大正橋",
+          "pin": [
+            38.572117,
+            140.47869
+          ]
+        },
+        "719_01": {
+          "ja": "大正橋",
+          "pin": [
+            38.572058,
+            140.478616
+          ]
+        },
+        "720_02": {
+          "ja": "鶴子道",
+          "pin": [
+            38.568644,
+            140.483277
+          ]
+        },
+        "720_01": {
+          "ja": "鶴子道",
+          "pin": [
+            38.568604,
+            140.483234
+          ]
+        },
+        "721_02": {
+          "ja": "下原",
+          "pin": [
+            38.566271,
+            140.486438
+          ]
+        },
+        "721_01": {
+          "ja": "下原",
+          "pin": [
+            38.566231,
+            140.486391
+          ]
+        },
+        "722_02": {
+          "ja": "中原",
+          "pin": [
+            38.560556,
+            140.490306
+          ]
+        },
+        "722_01": {
+          "ja": "中原",
+          "pin": [
+            38.560528,
+            140.490178
+          ]
+        },
+        "723_02": {
+          "ja": "御所神社前",
+          "pin": [
+            38.554797,
+            140.492712
+          ]
+        },
+        "723_01": {
+          "ja": "御所神社前",
+          "pin": [
+            38.554799,
+            140.492615
+          ]
+        },
+        "724_01": {
+          "ja": "堀の内",
+          "pin": [
+            38.552607,
+            140.493344
+          ]
+        },
+        "724_02": {
+          "ja": "堀の内",
+          "pin": [
+            38.55255,
+            140.493214
+          ]
+        },
+        "725_01": {
+          "ja": "滝の上",
+          "pin": [
+            38.551114,
+            140.495199
+          ]
+        },
+        "725_02": {
+          "ja": "滝の上",
+          "pin": [
+            38.551064,
+            140.495082
+          ]
+        },
+        "726_01": {
+          "ja": "鶴子小学校",
+          "pin": [
+            38.547256,
+            140.498288
+          ]
+        },
+        "726_02": {
+          "ja": "鶴子小学校",
+          "pin": [
+            38.547214,
+            140.498188
+          ]
+        },
+        "727_02": {
+          "ja": "中里",
+          "pin": [
+            38.545425,
+            140.500113
+          ]
+        },
+        "727_01": {
+          "ja": "中里",
+          "pin": [
+            38.545379,
+            140.500028
+          ]
+        },
+        "728_02": {
+          "ja": "久保",
+          "pin": [
+            38.544238,
+            140.501165
+          ]
+        },
+        "728_01": {
+          "ja": "久保",
+          "pin": [
+            38.544203,
+            140.501104
+          ]
+        },
+        "729_01": {
+          "ja": "鶴子河原",
+          "pin": [
+            38.542141,
+            140.503727
+          ]
+        },
+        "729_02": {
+          "ja": "鶴子河原",
+          "pin": [
+            38.542086,
+            140.503659
+          ]
+        },
+        "730_01": {
+          "ja": "鶴子",
+          "pin": [
+            38.539844,
+            140.507316
+          ]
+        },
+        "730_02": {
+          "ja": "鶴子",
+          "pin": [
+            38.539776,
+            140.507283
+          ]
+        },
+        "731_01": {
+          "ja": "紅内口",
+          "pin": [
+            38.539293,
+            140.508948
+          ]
+        },
+        "731_02": {
+          "ja": "紅内口",
+          "pin": [
+            38.539172,
+            140.508836
+          ]
+        },
+        "733_02": {
+          "ja": "室内運動場",
+          "pin": [
+            38.535053,
+            140.515043
+          ]
+        },
+        "733_01": {
+          "ja": "室内運動場",
+          "pin": [
+            38.535212,
+            140.514931
+          ]
+        },
+        "702_01": {
+          "ja": "北村山高校",
+          "pin": [
+            38.597642,
+            140.389634
+          ]
+        },
+        "702_02": {
+          "ja": "北村山高校",
+          "pin": [
+            38.59757,
+            140.390263
+          ]
+        },
+        "703_02": {
+          "ja": "上町西",
+          "pin": [
+            38.597657,
+            140.394182
+          ]
+        },
+        "703_01": {
+          "ja": "上町西",
+          "pin": [
+            38.597575,
+            140.394314
+          ]
         }
       }
     },
@@ -19053,6 +23097,13 @@
           "pin": [
             37.920626,
             140.146128
+          ]
+        },
+        "6_02": {
+          "ja": "木場",
+          "pin": [
+            37.887124,
+            140.181476
           ]
         }
       }
@@ -19360,6 +23411,13 @@
           "pin": [
             38.4552396578581,
             140.102355480194
+          ]
+        },
+        "22_02": {
+          "ja": "上野口",
+          "pin": [
+            38.4114049074905,
+            140.205277386157
           ]
         }
       }
@@ -19756,6 +23814,363 @@
           "pin": [
             41.218963,
             141.260222
+          ]
+        },
+        "98_02": {
+          "ja": "臨停今泉",
+          "pin": [
+            41.21527,
+            141.263498
+          ]
+        },
+        "98_01": {
+          "ja": "臨停今泉",
+          "pin": [
+            41.215216,
+            141.263414
+          ]
+        },
+        "95_02": {
+          "ja": "奥内",
+          "pin": [
+            41.203435,
+            141.273337
+          ]
+        },
+        "95_01": {
+          "ja": "奥内",
+          "pin": [
+            41.203246,
+            141.273237
+          ]
+        },
+        "94_02": {
+          "ja": "はまゆり学園前",
+          "pin": [
+            41.198041,
+            141.276859
+          ]
+        },
+        "94_01": {
+          "ja": "はまゆり学園前",
+          "pin": [
+            41.197927,
+            141.276716
+          ]
+        },
+        "93_02": {
+          "ja": "北近川",
+          "pin": [
+            41.193591,
+            141.279619
+          ]
+        },
+        "93_01": {
+          "ja": "北近川",
+          "pin": [
+            41.193548,
+            141.279508
+          ]
+        },
+        "91_02": {
+          "ja": "向近川",
+          "pin": [
+            41.187051,
+            141.282606
+          ]
+        },
+        "91_01": {
+          "ja": "向近川",
+          "pin": [
+            41.187043,
+            141.282498
+          ]
+        },
+        "90_02": {
+          "ja": "中野沢",
+          "pin": [
+            41.181345,
+            141.283308
+          ]
+        },
+        "90_01": {
+          "ja": "中野沢",
+          "pin": [
+            41.181561,
+            141.283138
+          ]
+        },
+        "88_02": {
+          "ja": "中野沢開墾",
+          "pin": [
+            41.162563,
+            141.282979
+          ]
+        },
+        "88_01": {
+          "ja": "中野沢開墾",
+          "pin": [
+            41.162562,
+            141.282861
+          ]
+        },
+        "87_02": {
+          "ja": "臨停山道園前",
+          "pin": [
+            41.158337,
+            141.283122
+          ]
+        },
+        "86_02": {
+          "ja": "食品工場前",
+          "pin": [
+            41.15309,
+            141.282615
+          ]
+        },
+        "86_01": {
+          "ja": "食品工場前",
+          "pin": [
+            41.153114,
+            141.282512
+          ]
+        },
+        "85_02": {
+          "ja": "浜田",
+          "pin": [
+            41.139385,
+            141.276438
+          ]
+        },
+        "85_01": {
+          "ja": "浜田",
+          "pin": [
+            41.139422,
+            141.276337
+          ]
+        },
+        "84_02": {
+          "ja": "有畑",
+          "pin": [
+            41.131551,
+            141.272211
+          ]
+        },
+        "84_01": {
+          "ja": "有畑",
+          "pin": [
+            41.131573,
+            141.272102
+          ]
+        },
+        "83_02": {
+          "ja": "鶏沢",
+          "pin": [
+            41.128021,
+            141.269386
+          ]
+        },
+        "82_02": {
+          "ja": "サンシャイン前",
+          "pin": [
+            41.124325,
+            141.261308
+          ]
+        },
+        "82_01": {
+          "ja": "サンシャイン前",
+          "pin": [
+            41.124396,
+            141.261266
+          ]
+        },
+        "81_02": {
+          "ja": "大豆田",
+          "pin": [
+            41.119078,
+            141.256575
+          ]
+        },
+        "81_01": {
+          "ja": "大豆田",
+          "pin": [
+            41.119089,
+            141.256479
+          ]
+        },
+        "80_02": {
+          "ja": "南大豆田",
+          "pin": [
+            41.113743,
+            141.255748
+          ]
+        },
+        "79_02": {
+          "ja": "北桧木",
+          "pin": [
+            41.108303,
+            141.254752
+          ]
+        },
+        "79_01": {
+          "ja": "北桧木",
+          "pin": [
+            41.108313,
+            141.254633
+          ]
+        },
+        "69_02": {
+          "ja": "保育園前",
+          "pin": [
+            41.070702,
+            141.24763
+          ]
+        },
+        "68_02": {
+          "ja": "イタヤの木",
+          "pin": [
+            41.067913,
+            141.248246
+          ]
+        },
+        "68_01": {
+          "ja": "イタヤの木",
+          "pin": [
+            41.0679,
+            141.248132
+          ]
+        },
+        "67_02": {
+          "ja": "横浜海水浴場前",
+          "pin": [
+            41.059699,
+            141.250001
+          ]
+        },
+        "67_01": {
+          "ja": "横浜海水浴場前",
+          "pin": [
+            41.059678,
+            141.249895
+          ]
+        },
+        "66_02": {
+          "ja": "向平",
+          "pin": [
+            41.054069,
+            141.250528
+          ]
+        },
+        "66_01": {
+          "ja": "向平",
+          "pin": [
+            41.054069,
+            141.250442
+          ]
+        },
+        "65_02": {
+          "ja": "南向平",
+          "pin": [
+            41.049731,
+            141.250579
+          ]
+        },
+        "65_01": {
+          "ja": "南向平",
+          "pin": [
+            41.049728,
+            141.250473
+          ]
+        },
+        "60_02": {
+          "ja": "豊栄平",
+          "pin": [
+            41.01814,
+            141.24472
+          ]
+        },
+        "58_02": {
+          "ja": "はまなす公園前",
+          "pin": [
+            40.996141,
+            141.232129
+          ]
+        },
+        "57_02": {
+          "ja": "東北ファーム横浜農場前",
+          "pin": [
+            40.986583,
+            141.229189
+          ]
+        },
+        "57_01": {
+          "ja": "東北ファーム横浜農場前",
+          "pin": [
+            40.986611,
+            141.229096
+          ]
+        },
+        "56_02": {
+          "ja": "第一牧場前",
+          "pin": [
+            40.979519,
+            141.22604
+          ]
+        },
+        "56_01": {
+          "ja": "第一牧場前",
+          "pin": [
+            40.979546,
+            141.225933
+          ]
+        },
+        "55_02": {
+          "ja": "砂沼",
+          "pin": [
+            40.948493,
+            141.215504
+          ]
+        },
+        "55_01": {
+          "ja": "砂沼",
+          "pin": [
+            40.948535,
+            141.215413
+          ]
+        },
+        "42_02": {
+          "ja": "野辺地金沢",
+          "pin": [
+            40.867117,
+            141.128102
+          ]
+        },
+        "42_01": {
+          "ja": "野辺地金沢",
+          "pin": [
+            40.867161,
+            141.127957
+          ]
+        },
+        "41_02": {
+          "ja": "野辺地中央",
+          "pin": [
+            40.865377,
+            141.127815
+          ]
+        },
+        "39_02": {
+          "ja": "野辺地病院前",
+          "pin": [
+            40.856852,
+            141.125833
+          ]
+        },
+        "38_02": {
+          "ja": "野辺地駅前",
+          "pin": [
+            40.856112,
+            141.119206
           ]
         }
       }
@@ -20780,6 +25195,1735 @@
             43.770202,
             142.305906
           ]
+        },
+        "0140_01": {
+          "ja": "末広1条3丁目",
+          "pin": [
+            43.804882,
+            142.388297
+          ]
+        },
+        "0140_02": {
+          "ja": "末広1条3丁目",
+          "pin": [
+            43.803721,
+            142.387034
+          ]
+        },
+        "0147_01": {
+          "ja": "末広1条5丁目",
+          "pin": [
+            43.806125,
+            142.390032
+          ]
+        },
+        "0147_02": {
+          "ja": "末広1条5丁目",
+          "pin": [
+            43.805815,
+            142.389938
+          ]
+        },
+        "0670_01": {
+          "ja": "末広1条7丁目",
+          "pin": [
+            43.808209,
+            142.392796
+          ]
+        },
+        "0670_02": {
+          "ja": "末広1条7丁目",
+          "pin": [
+            43.807559,
+            142.392289
+          ]
+        },
+        "0680_01": {
+          "ja": "末広1条10丁目",
+          "pin": [
+            43.811728,
+            142.397676
+          ]
+        },
+        "0680_02": {
+          "ja": "末広1条10丁目",
+          "pin": [
+            43.811028,
+            142.39716
+          ]
+        },
+        "0690_01": {
+          "ja": "末広1条11丁目",
+          "pin": [
+            43.81318,
+            142.399662
+          ]
+        },
+        "0690_02": {
+          "ja": "末広1条11丁目",
+          "pin": [
+            43.813192,
+            142.400143
+          ]
+        },
+        "0700_01": {
+          "ja": "末広1条12丁目",
+          "pin": [
+            43.815411,
+            142.402758
+          ]
+        },
+        "0700_02": {
+          "ja": "末広1条12丁目",
+          "pin": [
+            43.814509,
+            142.401998
+          ]
+        },
+        "0710_01": {
+          "ja": "1線11号",
+          "pin": [
+            43.818886,
+            142.407563
+          ]
+        },
+        "0710_02": {
+          "ja": "1線11号",
+          "pin": [
+            43.818054,
+            142.406865
+          ]
+        },
+        "0720_01": {
+          "ja": "1線12号",
+          "pin": [
+            43.822405,
+            142.412453
+          ]
+        },
+        "0720_02": {
+          "ja": "1線12号",
+          "pin": [
+            43.821683,
+            142.411887
+          ]
+        },
+        "0730_01": {
+          "ja": "1線13号",
+          "pin": [
+            43.825965,
+            142.417422
+          ]
+        },
+        "0730_02": {
+          "ja": "1線13号",
+          "pin": [
+            43.824774,
+            142.416184
+          ]
+        },
+        "0740_01": {
+          "ja": "1線14号",
+          "pin": [
+            43.829696,
+            142.422541
+          ]
+        },
+        "0740_02": {
+          "ja": "1線14号",
+          "pin": [
+            43.828639,
+            142.42154
+          ]
+        },
+        "0750_01": {
+          "ja": "1線15号",
+          "pin": [
+            43.832307,
+            142.42632
+          ]
+        },
+        "0750_02": {
+          "ja": "1線15号",
+          "pin": [
+            43.8322,
+            142.426476
+          ]
+        },
+        "0760_01": {
+          "ja": "1線16号",
+          "pin": [
+            43.836582,
+            142.432133
+          ]
+        },
+        "0760_02": {
+          "ja": "1線16号",
+          "pin": [
+            43.835726,
+            142.43129
+          ]
+        },
+        "0770_01": {
+          "ja": "1線17号",
+          "pin": [
+            43.840277,
+            142.437269
+          ]
+        },
+        "0770_02": {
+          "ja": "1線17号",
+          "pin": [
+            43.839383,
+            142.436332
+          ]
+        },
+        "0780_01": {
+          "ja": "1線18号",
+          "pin": [
+            43.843876,
+            142.442272
+          ]
+        },
+        "0780_02": {
+          "ja": "1線18号",
+          "pin": [
+            43.842949,
+            142.441325
+          ]
+        },
+        "0790_01": {
+          "ja": "1線19号",
+          "pin": [
+            43.846199,
+            142.445479
+          ]
+        },
+        "0790_02": {
+          "ja": "1線19号",
+          "pin": [
+            43.845822,
+            142.445214
+          ]
+        },
+        "0800_01": {
+          "ja": "男山公園前",
+          "pin": [
+            43.847343,
+            142.449961
+          ]
+        },
+        "0800_02": {
+          "ja": "男山公園前",
+          "pin": [
+            43.847231,
+            142.449661
+          ]
+        },
+        "0810_01": {
+          "ja": "石灰山",
+          "pin": [
+            43.848785,
+            142.460411
+          ]
+        },
+        "0810_02": {
+          "ja": "石灰山",
+          "pin": [
+            43.848294,
+            142.460078
+          ]
+        },
+        "0820_01": {
+          "ja": "基線2号",
+          "pin": [
+            43.848794,
+            142.460425
+          ]
+        },
+        "0820_02": {
+          "ja": "基線2号",
+          "pin": [
+            43.850023,
+            142.462307
+          ]
+        },
+        "0830_01": {
+          "ja": "基線3号",
+          "pin": [
+            43.852698,
+            142.465375
+          ]
+        },
+        "0830_02": {
+          "ja": "基線3号",
+          "pin": [
+            43.852604,
+            142.465602
+          ]
+        },
+        "0840_01": {
+          "ja": "基線4号",
+          "pin": [
+            43.858259,
+            142.472373
+          ]
+        },
+        "0840_02": {
+          "ja": "基線4号",
+          "pin": [
+            43.857544,
+            142.471823
+          ]
+        },
+        "0850_01": {
+          "ja": "基線5号",
+          "pin": [
+            43.861835,
+            142.47698
+          ]
+        },
+        "0860_01": {
+          "ja": "基線6号",
+          "pin": [
+            43.865663,
+            142.481772
+          ]
+        },
+        "0860_02": {
+          "ja": "基線6号",
+          "pin": [
+            43.864926,
+            142.481125
+          ]
+        },
+        "0870_01": {
+          "ja": "基線7号",
+          "pin": [
+            43.870454,
+            142.483715
+          ]
+        },
+        "0870_02": {
+          "ja": "基線7号",
+          "pin": [
+            43.870709,
+            142.483627
+          ]
+        },
+        "0880_01": {
+          "ja": "比布神社前",
+          "pin": [
+            43.87253,
+            142.480591
+          ]
+        },
+        "0880_02": {
+          "ja": "比布神社前",
+          "pin": [
+            43.872617,
+            142.480728
+          ]
+        },
+        "0890_01": {
+          "ja": "比布",
+          "pin": [
+            43.87525,
+            142.47655
+          ]
+        },
+        "0890_02": {
+          "ja": "比布",
+          "pin": [
+            43.875115,
+            142.476937
+          ]
+        },
+        "0900_01": {
+          "ja": "北2線8号",
+          "pin": [
+            43.879875,
+            142.480824
+          ]
+        },
+        "0900_02": {
+          "ja": "北2線8号",
+          "pin": [
+            43.879304,
+            142.480344
+          ]
+        },
+        "0910_01": {
+          "ja": "ヴィレッジbyヴォレアス",
+          "pin": [
+            43.882805,
+            142.484537
+          ]
+        },
+        "0910_02": {
+          "ja": "ヴィレッジbyヴォレアス",
+          "pin": [
+            43.882726,
+            142.484733
+          ]
+        },
+        "0920_01": {
+          "ja": "北2線10号",
+          "pin": [
+            43.886586,
+            142.489305
+          ]
+        },
+        "0920_02": {
+          "ja": "北2線10号",
+          "pin": [
+            43.887239,
+            142.490451
+          ]
+        },
+        "9840_01": {
+          "ja": "北7線14号",
+          "pin": [
+            43.918459,
+            142.484597
+          ]
+        },
+        "9840_02": {
+          "ja": "北7線14号",
+          "pin": [
+            43.918259,
+            142.484474
+          ]
+        },
+        "9850_01": {
+          "ja": "北7線15号",
+          "pin": [
+            43.922085,
+            142.488493
+          ]
+        },
+        "9850_02": {
+          "ja": "北7線15号",
+          "pin": [
+            43.921465,
+            142.488133
+          ]
+        },
+        "6730_02": {
+          "ja": "風連",
+          "pin": [
+            44.293068,
+            142.420525
+          ]
+        },
+        "6730_01": {
+          "ja": "風連",
+          "pin": [
+            44.29277,
+            142.419992
+          ]
+        },
+        "6720_02": {
+          "ja": "風連小学校前",
+          "pin": [
+            44.29066,
+            142.417814
+          ]
+        },
+        "6720_01": {
+          "ja": "風連小学校前",
+          "pin": [
+            44.290422,
+            142.417329
+          ]
+        },
+        "6715_02": {
+          "ja": "道の駅「なよろ」",
+          "pin": [
+            44.286695,
+            142.414788
+          ]
+        },
+        "6715_01": {
+          "ja": "道の駅「なよろ」",
+          "pin": [
+            44.286778,
+            142.414627
+          ]
+        },
+        "6710_02": {
+          "ja": "28線",
+          "pin": [
+            44.28058,
+            142.40767
+          ]
+        },
+        "6710_01": {
+          "ja": "28線",
+          "pin": [
+            44.280754,
+            142.407714
+          ]
+        },
+        "6700_02": {
+          "ja": "29線",
+          "pin": [
+            44.276151,
+            142.402564
+          ]
+        },
+        "6700_01": {
+          "ja": "29線",
+          "pin": [
+            44.275752,
+            142.401926
+          ]
+        },
+        "6690_02": {
+          "ja": "30線",
+          "pin": [
+            44.271063,
+            142.39668
+          ]
+        },
+        "6690_01": {
+          "ja": "30線",
+          "pin": [
+            44.2712,
+            142.396654
+          ]
+        },
+        "6680_02": {
+          "ja": "31線",
+          "pin": [
+            44.266123,
+            142.394681
+          ]
+        },
+        "6680_01": {
+          "ja": "31線",
+          "pin": [
+            44.266301,
+            142.394539
+          ]
+        },
+        "6670_02": {
+          "ja": "32線",
+          "pin": [
+            44.261121,
+            142.394688
+          ]
+        },
+        "6670_01": {
+          "ja": "32線",
+          "pin": [
+            44.261326,
+            142.394543
+          ]
+        },
+        "6660_02": {
+          "ja": "33線",
+          "pin": [
+            44.25541,
+            142.39473
+          ]
+        },
+        "6660_01": {
+          "ja": "33線",
+          "pin": [
+            44.255405,
+            142.394549
+          ]
+        },
+        "6650_02": {
+          "ja": "34線",
+          "pin": [
+            44.250752,
+            142.394792
+          ]
+        },
+        "6650_01": {
+          "ja": "34線",
+          "pin": [
+            44.250453,
+            142.394629
+          ]
+        },
+        "6645_02": {
+          "ja": "35線",
+          "pin": [
+            44.245644,
+            142.39485
+          ]
+        },
+        "6645_01": {
+          "ja": "35線",
+          "pin": [
+            44.245419,
+            142.394612
+          ]
+        },
+        "6640_02": {
+          "ja": "多寄",
+          "pin": [
+            44.241238,
+            142.394844
+          ]
+        },
+        "6640_01": {
+          "ja": "多寄",
+          "pin": [
+            44.240334,
+            142.39466
+          ]
+        },
+        "6630_02": {
+          "ja": "37線",
+          "pin": [
+            44.236311,
+            142.394856
+          ]
+        },
+        "6630_01": {
+          "ja": "37線",
+          "pin": [
+            44.236136,
+            142.394661
+          ]
+        },
+        "6620_02": {
+          "ja": "38線",
+          "pin": [
+            44.230345,
+            142.394822
+          ]
+        },
+        "6620_01": {
+          "ja": "38線",
+          "pin": [
+            44.230803,
+            142.394782
+          ]
+        },
+        "6610_02": {
+          "ja": "39線",
+          "pin": [
+            44.225734,
+            142.394789
+          ]
+        },
+        "6610_01": {
+          "ja": "39線",
+          "pin": [
+            44.225814,
+            142.394805
+          ]
+        },
+        "6600_02": {
+          "ja": "40線",
+          "pin": [
+            44.219536,
+            142.394909
+          ]
+        },
+        "6600_01": {
+          "ja": "40線",
+          "pin": [
+            44.220118,
+            142.394752
+          ]
+        },
+        "6590_02": {
+          "ja": "41線",
+          "pin": [
+            44.215093,
+            142.394974
+          ]
+        },
+        "6590_01": {
+          "ja": "41線",
+          "pin": [
+            44.215417,
+            142.394707
+          ]
+        },
+        "6575_02": {
+          "ja": "42線",
+          "pin": [
+            44.210377,
+            142.394955
+          ]
+        },
+        "6575_01": {
+          "ja": "42線",
+          "pin": [
+            44.210108,
+            142.394807
+          ]
+        },
+        "6560_02": {
+          "ja": "44線",
+          "pin": [
+            44.200373,
+            142.394987
+          ]
+        },
+        "6560_01": {
+          "ja": "44線",
+          "pin": [
+            44.20165,
+            142.39482
+          ]
+        },
+        "6550_02": {
+          "ja": "45線",
+          "pin": [
+            44.195327,
+            142.395032
+          ]
+        },
+        "6550_01": {
+          "ja": "45線",
+          "pin": [
+            44.195058,
+            142.39489
+          ]
+        },
+        "6540_02": {
+          "ja": "道北自動車学校前",
+          "pin": [
+            44.189492,
+            142.391527
+          ]
+        },
+        "6540_01": {
+          "ja": "道北自動車学校前",
+          "pin": [
+            44.189367,
+            142.391219
+          ]
+        },
+        "6530_02": {
+          "ja": "北6丁目",
+          "pin": [
+            44.185247,
+            142.389499
+          ]
+        },
+        "6530_01": {
+          "ja": "北6丁目",
+          "pin": [
+            44.18515,
+            142.389319
+          ]
+        },
+        "6520_02": {
+          "ja": "士別大通1丁目",
+          "pin": [
+            44.180354,
+            142.391041
+          ]
+        },
+        "6520_01": {
+          "ja": "士別大通1丁目",
+          "pin": [
+            44.180402,
+            142.3908
+          ]
+        },
+        "6510_02": {
+          "ja": "士別大通6丁目",
+          "pin": [
+            44.175362,
+            142.392578
+          ]
+        },
+        "6510_01": {
+          "ja": "士別大通6丁目",
+          "pin": [
+            44.175506,
+            142.392327
+          ]
+        },
+        "6490_02": {
+          "ja": "士別駅前",
+          "pin": [
+            44.172342,
+            142.389484
+          ]
+        },
+        "6490_01": {
+          "ja": "士別駅前",
+          "pin": [
+            44.172589,
+            142.390143
+          ]
+        },
+        "6480_02": {
+          "ja": "西4条11丁目",
+          "pin": [
+            44.167621,
+            142.382842
+          ]
+        },
+        "6480_01": {
+          "ja": "西4条11丁目",
+          "pin": [
+            44.167876,
+            142.383285
+          ]
+        },
+        "6475_02": {
+          "ja": "博物館前",
+          "pin": [
+            44.16508,
+            142.376258
+          ]
+        },
+        "6475_01": {
+          "ja": "博物館前",
+          "pin": [
+            44.164788,
+            142.376273
+          ]
+        },
+        "6470_02": {
+          "ja": "運動公園前",
+          "pin": [
+            44.160532,
+            142.377529
+          ]
+        },
+        "6470_01": {
+          "ja": "運動公園前",
+          "pin": [
+            44.160404,
+            142.377188
+          ]
+        },
+        "6460_02": {
+          "ja": "南士別",
+          "pin": [
+            44.153709,
+            142.370209
+          ]
+        },
+        "6460_01": {
+          "ja": "南士別",
+          "pin": [
+            44.15339,
+            142.369712
+          ]
+        },
+        "6450_02": {
+          "ja": "灘波田橋",
+          "pin": [
+            44.139927,
+            142.361183
+          ]
+        },
+        "6450_01": {
+          "ja": "灘波田橋",
+          "pin": [
+            44.140056,
+            142.361036
+          ]
+        },
+        "6440_02": {
+          "ja": "藤本",
+          "pin": [
+            44.129103,
+            142.351463
+          ]
+        },
+        "6440_01": {
+          "ja": "藤本",
+          "pin": [
+            44.129815,
+            142.352054
+          ]
+        },
+        "6420_02": {
+          "ja": "剣淵中学校前",
+          "pin": [
+            44.103307,
+            142.354576
+          ]
+        },
+        "6420_01": {
+          "ja": "剣淵中学校前",
+          "pin": [
+            44.102682,
+            142.354517
+          ]
+        },
+        "6410_02": {
+          "ja": "剣淵小学校前",
+          "pin": [
+            44.098343,
+            142.356303
+          ]
+        },
+        "6410_01": {
+          "ja": "剣淵小学校前",
+          "pin": [
+            44.098175,
+            142.356105
+          ]
+        },
+        "6400_02": {
+          "ja": "剣淵",
+          "pin": [
+            44.0988,
+            142.362832
+          ]
+        },
+        "6400_01": {
+          "ja": "剣淵",
+          "pin": [
+            44.098608,
+            142.361881
+          ]
+        },
+        "6390_02": {
+          "ja": "元町",
+          "pin": [
+            44.099353,
+            142.370443
+          ]
+        },
+        "6390_01": {
+          "ja": "元町",
+          "pin": [
+            44.099237,
+            142.370161
+          ]
+        },
+        "6380_02": {
+          "ja": "道の駅けんぶち",
+          "pin": [
+            44.095138,
+            142.390043
+          ]
+        },
+        "6380_01": {
+          "ja": "道の駅けんぶち",
+          "pin": [
+            44.095229,
+            142.389856
+          ]
+        },
+        "6370_02": {
+          "ja": "東町3線",
+          "pin": [
+            44.089138,
+            142.391321
+          ]
+        },
+        "6370_01": {
+          "ja": "東町3線",
+          "pin": [
+            44.089107,
+            142.39115
+          ]
+        },
+        "6360_02": {
+          "ja": "東町4線",
+          "pin": [
+            44.081398,
+            142.391082
+          ]
+        },
+        "6360_01": {
+          "ja": "東町4線",
+          "pin": [
+            44.08073,
+            142.390862
+          ]
+        },
+        "6350_02": {
+          "ja": "東6線",
+          "pin": [
+            44.069896,
+            142.395257
+          ]
+        },
+        "6350_01": {
+          "ja": "東6線",
+          "pin": [
+            44.070989,
+            142.394197
+          ]
+        },
+        "6340_02": {
+          "ja": "東7線",
+          "pin": [
+            44.063514,
+            142.400553
+          ]
+        },
+        "6340_01": {
+          "ja": "東7線",
+          "pin": [
+            44.064056,
+            142.399527
+          ]
+        },
+        "6330_02": {
+          "ja": "東9線",
+          "pin": [
+            44.052981,
+            142.405932
+          ]
+        },
+        "6330_01": {
+          "ja": "東9線",
+          "pin": [
+            44.05318,
+            142.405689
+          ]
+        },
+        "6320_02": {
+          "ja": "日の出",
+          "pin": [
+            44.042821,
+            142.409102
+          ]
+        },
+        "6320_01": {
+          "ja": "日の出",
+          "pin": [
+            44.043331,
+            142.408939
+          ]
+        },
+        "6290_01": {
+          "ja": "和寒",
+          "pin": [
+            44.027148,
+            142.413901
+          ]
+        },
+        "6280_02": {
+          "ja": "和寒南町",
+          "pin": [
+            44.022345,
+            142.417855
+          ]
+        },
+        "6280_01": {
+          "ja": "和寒南町",
+          "pin": [
+            44.02316,
+            142.417103
+          ]
+        },
+        "6270_02": {
+          "ja": "18線(和寒町)",
+          "pin": [
+            44.014949,
+            142.423575
+          ]
+        },
+        "6270_01": {
+          "ja": "18線(和寒町)",
+          "pin": [
+            44.013874,
+            142.425013
+          ]
+        },
+        "6255_01": {
+          "ja": "19線(和寒町)",
+          "pin": [
+            44.010465,
+            142.427925
+          ]
+        },
+        "6250_02": {
+          "ja": "20線",
+          "pin": [
+            44.005421,
+            142.433178
+          ]
+        },
+        "6250_01": {
+          "ja": "20線",
+          "pin": [
+            44.006005,
+            142.432338
+          ]
+        },
+        "6245_02": {
+          "ja": "21線(和寒町)",
+          "pin": [
+            44.001751,
+            142.43776
+          ]
+        },
+        "6245_01": {
+          "ja": "21線(和寒町)",
+          "pin": [
+            44.002352,
+            142.43685
+          ]
+        },
+        "6240_02": {
+          "ja": "22線",
+          "pin": [
+            43.998389,
+            142.442016
+          ]
+        },
+        "6240_01": {
+          "ja": "22線",
+          "pin": [
+            43.998455,
+            142.441688
+          ]
+        },
+        "6230_02": {
+          "ja": "23線",
+          "pin": [
+            43.991896,
+            142.448116
+          ]
+        },
+        "6230_01": {
+          "ja": "23線",
+          "pin": [
+            43.991757,
+            142.448106
+          ]
+        },
+        "6220_02": {
+          "ja": "ひぐらし公園前",
+          "pin": [
+            43.981868,
+            142.453922
+          ]
+        },
+        "6220_01": {
+          "ja": "ひぐらし公園前",
+          "pin": [
+            43.983109,
+            142.453508
+          ]
+        },
+        "6210_02": {
+          "ja": "27線",
+          "pin": [
+            43.976585,
+            142.455068
+          ]
+        },
+        "6210_01": {
+          "ja": "27線",
+          "pin": [
+            43.975791,
+            142.455091
+          ]
+        },
+        "6200_02": {
+          "ja": "塩狩",
+          "pin": [
+            43.970865,
+            142.453908
+          ]
+        },
+        "6200_01": {
+          "ja": "塩狩",
+          "pin": [
+            43.971371,
+            142.453945
+          ]
+        },
+        "0320_01": {
+          "ja": "永山15丁目",
+          "pin": [
+            43.827924,
+            142.461598
+          ]
+        },
+        "0320_02": {
+          "ja": "永山15丁目",
+          "pin": [
+            43.827336,
+            142.461126
+          ]
+        },
+        "0330_01": {
+          "ja": "永山16丁目",
+          "pin": [
+            43.831349,
+            142.467093
+          ]
+        },
+        "0330_02": {
+          "ja": "永山16丁目",
+          "pin": [
+            43.830525,
+            142.466211
+          ]
+        },
+        "0340_01": {
+          "ja": "当麻17丁目",
+          "pin": [
+            43.835941,
+            142.47448
+          ]
+        },
+        "0340_02": {
+          "ja": "当麻17丁目",
+          "pin": [
+            43.834924,
+            142.473199
+          ]
+        },
+        "0350_01": {
+          "ja": "当麻18丁目",
+          "pin": [
+            43.839054,
+            142.479434
+          ]
+        },
+        "0350_02": {
+          "ja": "当麻18丁目",
+          "pin": [
+            43.83817,
+            142.478429
+          ]
+        },
+        "0360_01": {
+          "ja": "当麻19丁目",
+          "pin": [
+            43.842334,
+            142.484704
+          ]
+        },
+        "0360_02": {
+          "ja": "当麻19丁目",
+          "pin": [
+            43.842214,
+            142.484922
+          ]
+        },
+        "0370_01": {
+          "ja": "当麻20丁目",
+          "pin": [
+            43.845561,
+            142.489896
+          ]
+        },
+        "0370_02": {
+          "ja": "当麻20丁目",
+          "pin": [
+            43.844531,
+            142.488659
+          ]
+        },
+        "3190_01": {
+          "ja": "当麻21丁目",
+          "pin": [
+            43.84887,
+            142.495372
+          ]
+        },
+        "3190_02": {
+          "ja": "当麻21丁目",
+          "pin": [
+            43.848023,
+            142.494174
+          ]
+        },
+        "3200_01": {
+          "ja": "当麻22丁目",
+          "pin": [
+            43.852118,
+            142.500539
+          ]
+        },
+        "3200_02": {
+          "ja": "当麻22丁目",
+          "pin": [
+            43.851434,
+            142.499599
+          ]
+        },
+        "3210_01": {
+          "ja": "当麻23丁目",
+          "pin": [
+            43.855422,
+            142.505816
+          ]
+        },
+        "3210_02": {
+          "ja": "当麻23丁目",
+          "pin": [
+            43.854672,
+            142.504767
+          ]
+        },
+        "3220_01": {
+          "ja": "当麻24丁目",
+          "pin": [
+            43.859263,
+            142.51051
+          ]
+        },
+        "3220_02": {
+          "ja": "当麻24丁目",
+          "pin": [
+            43.85843,
+            142.509712
+          ]
+        },
+        "3230_01": {
+          "ja": "当麻25丁目",
+          "pin": [
+            43.862716,
+            142.513984
+          ]
+        },
+        "3230_02": {
+          "ja": "当麻25丁目",
+          "pin": [
+            43.862654,
+            142.514036
+          ]
+        },
+        "3240_01": {
+          "ja": "当麻26丁目",
+          "pin": [
+            43.869066,
+            142.517906
+          ]
+        },
+        "3240_02": {
+          "ja": "当麻26丁目",
+          "pin": [
+            43.867579,
+            142.517201
+          ]
+        },
+        "3250_01": {
+          "ja": "当麻27丁目",
+          "pin": [
+            43.873221,
+            142.520515
+          ]
+        },
+        "3250_02": {
+          "ja": "当麻27丁目",
+          "pin": [
+            43.872455,
+            142.52016
+          ]
+        },
+        "3270_01": {
+          "ja": "伊香牛分岐点",
+          "pin": [
+            43.885154,
+            142.527777
+          ]
+        },
+        "3270_02": {
+          "ja": "伊香牛分岐点",
+          "pin": [
+            43.885512,
+            142.528074
+          ]
+        },
+        "3300_01": {
+          "ja": "金富",
+          "pin": [
+            43.898171,
+            142.549071
+          ]
+        },
+        "3300_02": {
+          "ja": "金富",
+          "pin": [
+            43.898216,
+            142.548641
+          ]
+        },
+        "3310_01": {
+          "ja": "金富3線",
+          "pin": [
+            43.901332,
+            142.560076
+          ]
+        },
+        "3310_02": {
+          "ja": "金富3線",
+          "pin": [
+            43.90099,
+            142.559288
+          ]
+        },
+        "3320_01": {
+          "ja": "南町5線",
+          "pin": [
+            43.903366,
+            142.575271
+          ]
+        },
+        "3320_02": {
+          "ja": "南町5線",
+          "pin": [
+            43.902818,
+            142.574475
+          ]
+        },
+        "1320_01": {
+          "ja": "愛別橋",
+          "pin": [
+            43.905037,
+            142.578197
+          ]
+        },
+        "1320_02": {
+          "ja": "愛別橋",
+          "pin": [
+            43.904802,
+            142.577846
+          ]
+        },
+        "5050_01": {
+          "ja": "9線",
+          "pin": [
+            43.908708,
+            142.605797
+          ]
+        },
+        "5050_02": {
+          "ja": "9線",
+          "pin": [
+            43.908834,
+            142.605022
+          ]
+        },
+        "5060_01": {
+          "ja": "10線",
+          "pin": [
+            43.906807,
+            142.612831
+          ]
+        },
+        "5060_02": {
+          "ja": "10線",
+          "pin": [
+            43.907185,
+            142.611216
+          ]
+        },
+        "5070_01": {
+          "ja": "11線",
+          "pin": [
+            43.905105,
+            142.618959
+          ]
+        },
+        "5070_02": {
+          "ja": "11線",
+          "pin": [
+            43.905303,
+            142.617995
+          ]
+        },
+        "5080_01": {
+          "ja": "12線",
+          "pin": [
+            43.903349,
+            142.625284
+          ]
+        },
+        "5080_02": {
+          "ja": "12線",
+          "pin": [
+            43.903547,
+            142.624308
+          ]
+        },
+        "5090_01": {
+          "ja": "13線",
+          "pin": [
+            43.901758,
+            142.630895
+          ]
+        },
+        "5090_02": {
+          "ja": "13線",
+          "pin": [
+            43.901756,
+            142.630679
+          ]
+        },
+        "5100_01": {
+          "ja": "14線",
+          "pin": [
+            43.899688,
+            142.63856
+          ]
+        },
+        "5100_02": {
+          "ja": "14線",
+          "pin": [
+            43.899961,
+            142.637259
+          ]
+        },
+        "5110_01": {
+          "ja": "15線",
+          "pin": [
+            43.897665,
+            142.645837
+          ]
+        },
+        "5110_02": {
+          "ja": "15線",
+          "pin": [
+            43.897858,
+            142.644933
+          ]
+        },
+        "5130_01": {
+          "ja": "中愛別発電所前",
+          "pin": [
+            43.889454,
+            142.662787
+          ]
+        },
+        "5130_02": {
+          "ja": "中愛別発電所前",
+          "pin": [
+            43.890282,
+            142.661782
+          ]
+        },
+        "5140_01": {
+          "ja": "国道分岐点",
+          "pin": [
+            43.88279,
+            142.670667
+          ]
+        },
+        "5140_02": {
+          "ja": "国道分岐点",
+          "pin": [
+            43.882774,
+            142.670556
+          ]
+        },
+        "5150_01": {
+          "ja": "21線(愛別町)",
+          "pin": [
+            43.874107,
+            142.673274
+          ]
+        },
+        "5150_02": {
+          "ja": "21線(愛別町)",
+          "pin": [
+            43.874351,
+            142.67296
+          ]
+        },
+        "5160_01": {
+          "ja": "愛山小学校前",
+          "pin": [
+            43.866392,
+            142.680482
+          ]
+        },
+        "5160_02": {
+          "ja": "愛山小学校前",
+          "pin": [
+            43.867188,
+            142.679564
+          ]
+        },
+        "5170_01": {
+          "ja": "24線",
+          "pin": [
+            43.859771,
+            142.686416
+          ]
+        },
+        "5170_02": {
+          "ja": "24線",
+          "pin": [
+            43.859879,
+            142.686203
+          ]
+        },
+        "5180_01": {
+          "ja": "安足間入口",
+          "pin": [
+            43.848952,
+            142.694859
+          ]
+        },
+        "5180_02": {
+          "ja": "安足間入口",
+          "pin": [
+            43.849948,
+            142.693937
+          ]
+        },
+        "5190_01": {
+          "ja": "愛山渓入口",
+          "pin": [
+            43.842161,
+            142.704227
+          ]
+        },
+        "5190_02": {
+          "ja": "愛山渓入口",
+          "pin": [
+            43.84224,
+            142.703493
+          ]
+        },
+        "5200_01": {
+          "ja": "大雪かみかわヌクモ前",
+          "pin": [
+            43.841877,
+            142.711278
+          ]
+        },
+        "5200_02": {
+          "ja": "大雪かみかわヌクモ前",
+          "pin": [
+            43.841846,
+            142.711477
+          ]
+        },
+        "5210_01": {
+          "ja": "上川大橋",
+          "pin": [
+            43.845132,
+            142.728244
+          ]
+        },
+        "5210_02": {
+          "ja": "上川大橋",
+          "pin": [
+            43.845501,
+            142.728677
+          ]
+        },
+        "5220_01": {
+          "ja": "上川ポンモシリ",
+          "pin": [
+            43.846472,
+            142.756281
+          ]
+        },
+        "5220_02": {
+          "ja": "上川ポンモシリ",
+          "pin": [
+            43.846449,
+            142.756092
+          ]
+        },
+        "5250_01": {
+          "ja": "福祉会館前",
+          "pin": [
+            43.848743,
+            142.772904
+          ]
+        },
+        "5260_01": {
+          "ja": "上川高校前",
+          "pin": [
+            43.846757,
+            142.77971
+          ]
+        },
+        "5270_01": {
+          "ja": "ルベシベ橋",
+          "pin": [
+            43.839496,
+            142.7854
+          ]
+        },
+        "5280_01": {
+          "ja": "日東",
+          "pin": [
+            43.83565,
+            142.792034
+          ]
+        },
+        "5290_01": {
+          "ja": "古川",
+          "pin": [
+            43.830704,
+            142.802406
+          ]
+        },
+        "5300_01": {
+          "ja": "元白川",
+          "pin": [
+            43.826928,
+            142.814745
+          ]
+        },
+        "5310_01": {
+          "ja": "白川",
+          "pin": [
+            43.818286,
+            142.846814
+          ]
+        },
+        "5320_01": {
+          "ja": "真勲別",
+          "pin": [
+            43.813087,
+            142.872414
+          ]
+        },
+        "5330_01": {
+          "ja": "熊の沢",
+          "pin": [
+            43.801894,
+            142.883066
+          ]
+        },
+        "5340_01": {
+          "ja": "清川",
+          "pin": [
+            43.795526,
+            142.893169
+          ]
+        },
+        "5335_01": {
+          "ja": "パークゴルフ場",
+          "pin": [
+            43.790798,
+            142.897139
+          ]
+        },
+        "5360_01": {
+          "ja": "陸万",
+          "pin": [
+            43.774706,
+            142.903929
+          ]
+        },
+        "5365_01": {
+          "ja": "高山",
+          "pin": [
+            43.752787,
+            142.930251
+          ]
+        },
+        "9870_01": {
+          "ja": "遊湯ぴっぷ",
+          "pin": [
+            43.929738,
+            142.494629
+          ]
         }
       }
     },
@@ -21147,6 +27291,230 @@
             35.9406668,
             136.8492994
           ]
+        },
+        "971_02": {
+          "ja": "白鳥橋本町",
+          "pin": [
+            35.885866,
+            136.8576715
+          ]
+        },
+        "971_01": {
+          "ja": "白鳥橋本町",
+          "pin": [
+            35.885934,
+            136.8576666
+          ]
+        },
+        "970_02": {
+          "ja": "向小駄良",
+          "pin": [
+            35.8860063,
+            136.8542659
+          ]
+        },
+        "970_01": {
+          "ja": "向小駄良",
+          "pin": [
+            35.8860251,
+            136.8543714
+          ]
+        },
+        "969_02": {
+          "ja": "赤瀬橋",
+          "pin": [
+            35.8919509,
+            136.8537937
+          ]
+        },
+        "969_01": {
+          "ja": "赤瀬橋",
+          "pin": [
+            35.8919867,
+            136.8539256
+          ]
+        },
+        "968_02": {
+          "ja": "二日町下田",
+          "pin": [
+            35.897907,
+            136.8517028
+          ]
+        },
+        "968_01": {
+          "ja": "二日町下田",
+          "pin": [
+            35.8979423,
+            136.8518007
+          ]
+        },
+        "967_02": {
+          "ja": "二日町太田",
+          "pin": [
+            35.9012379,
+            136.8489833
+          ]
+        },
+        "967_01": {
+          "ja": "二日町太田",
+          "pin": [
+            35.9013737,
+            136.8490245
+          ]
+        },
+        "966_02": {
+          "ja": "二日町萩原",
+          "pin": [
+            35.903797,
+            136.847365
+          ]
+        },
+        "966_01": {
+          "ja": "二日町萩原",
+          "pin": [
+            35.9037541,
+            136.8475295
+          ]
+        },
+        "965_02": {
+          "ja": "二日町中切",
+          "pin": [
+            35.906551,
+            136.845435
+          ]
+        },
+        "965_01": {
+          "ja": "二日町中切",
+          "pin": [
+            35.9064904,
+            136.8455998
+          ]
+        },
+        "964_02": {
+          "ja": "白鳥高原駅前",
+          "pin": [
+            35.912732,
+            136.8420598
+          ]
+        },
+        "964_01": {
+          "ja": "白鳥高原駅前",
+          "pin": [
+            35.9127365,
+            136.8422346
+          ]
+        },
+        "963_02": {
+          "ja": "北濃小学校前",
+          "pin": [
+            35.9140525,
+            136.840149
+          ]
+        },
+        "963_01": {
+          "ja": "北濃小学校前",
+          "pin": [
+            35.9141193,
+            136.8402992
+          ]
+        },
+        "962_02": {
+          "ja": "長滝神社前",
+          "pin": [
+            35.9194488,
+            136.8327015
+          ]
+        },
+        "962_01": {
+          "ja": "長滝神社前",
+          "pin": [
+            35.9194732,
+            136.8327719
+          ]
+        },
+        "961_02": {
+          "ja": "北濃長滝",
+          "pin": [
+            35.9220756,
+            136.8313329
+          ]
+        },
+        "961_01": {
+          "ja": "北濃長滝",
+          "pin": [
+            35.9218972,
+            136.8314404
+          ]
+        },
+        "960_02": {
+          "ja": "干田野口",
+          "pin": [
+            35.9274329,
+            136.8303499
+          ]
+        },
+        "960_01": {
+          "ja": "干田野口",
+          "pin": [
+            35.9277681,
+            136.8302815
+          ]
+        },
+        "958_02": {
+          "ja": "悲願寺",
+          "pin": [
+            35.9349263,
+            136.8346533
+          ]
+        },
+        "958_01": {
+          "ja": "悲願寺",
+          "pin": [
+            35.9349304,
+            136.8347387
+          ]
+        },
+        "957_02": {
+          "ja": "前谷",
+          "pin": [
+            35.9378437,
+            136.8356893
+          ]
+        },
+        "957_01": {
+          "ja": "前谷",
+          "pin": [
+            35.9372235,
+            136.83553
+          ]
+        },
+        "956_02": {
+          "ja": "東前谷",
+          "pin": [
+            35.9403385,
+            136.8402315
+          ]
+        },
+        "956_01": {
+          "ja": "東前谷",
+          "pin": [
+            35.940218,
+            136.840948
+          ]
+        },
+        "937_02": {
+          "ja": "ひばりヶ丘",
+          "pin": [
+            36.0030365,
+            136.9036703
+          ]
+        },
+        "937_01": {
+          "ja": "ひばりヶ丘",
+          "pin": [
+            36.0031333,
+            136.9039625
+          ]
         }
       }
     },
@@ -21264,6 +27632,573 @@
           "pin": [
             36.22012,
             137.542105
+          ]
+        },
+        "6113_01": {
+          "ja": "三川公民館前",
+          "pin": [
+            36.187887,
+            137.259714
+          ]
+        },
+        "6114_01": {
+          "ja": "三川",
+          "pin": [
+            36.190145,
+            137.256997
+          ]
+        },
+        "6115_01": {
+          "ja": "丹生川口",
+          "pin": [
+            36.184792,
+            137.255722
+          ]
+        },
+        "6111_01": {
+          "ja": "新張二俣",
+          "pin": [
+            36.179168,
+            137.271022
+          ]
+        },
+        "6110_01": {
+          "ja": "千光寺橋",
+          "pin": [
+            36.180484,
+            137.280002
+          ]
+        },
+        "6110_02": {
+          "ja": "千光寺橋",
+          "pin": [
+            36.180712,
+            137.279392
+          ]
+        },
+        "6109_01": {
+          "ja": "新張諏訪神社前",
+          "pin": [
+            36.177047,
+            137.284081
+          ]
+        },
+        "6108_02": {
+          "ja": "新張ポンプ庫前",
+          "pin": [
+            36.174898,
+            137.289301
+          ]
+        },
+        "6132_01": {
+          "ja": "町方下",
+          "pin": [
+            36.171302,
+            137.299774
+          ]
+        },
+        "6104_01": {
+          "ja": "丹生川支所前",
+          "pin": [
+            36.170259,
+            137.310252
+          ]
+        },
+        "6103_01": {
+          "ja": "町方",
+          "pin": [
+            36.171258,
+            137.310039
+          ]
+        },
+        "6103_02": {
+          "ja": "町方",
+          "pin": [
+            36.171276,
+            137.309766
+          ]
+        },
+        "6102_01": {
+          "ja": "丹生川診療所前",
+          "pin": [
+            36.171118,
+            137.307922
+          ]
+        },
+        "6101_01": {
+          "ja": "町方歯科診療所前",
+          "pin": [
+            36.173174,
+            137.307797
+          ]
+        },
+        "6101_02": {
+          "ja": "町方歯科診療所前",
+          "pin": [
+            36.173427,
+            137.30795
+          ]
+        },
+        "6100_01": {
+          "ja": "北方足立前",
+          "pin": [
+            36.176245,
+            137.313676
+          ]
+        },
+        "6099_01": {
+          "ja": "北方集会所前",
+          "pin": [
+            36.174673,
+            137.319027
+          ]
+        },
+        "6098_01": {
+          "ja": "北方梨ヶ平",
+          "pin": [
+            36.173503,
+            137.324302
+          ]
+        },
+        "6097_01": {
+          "ja": "法力寺林前",
+          "pin": [
+            36.174161,
+            137.335694
+          ]
+        },
+        "6096_01": {
+          "ja": "法力公民館前",
+          "pin": [
+            36.173023,
+            137.339523
+          ]
+        },
+        "6095_01": {
+          "ja": "法力上野前",
+          "pin": [
+            36.172585,
+            137.347946
+          ]
+        },
+        "6094_01": {
+          "ja": "瓜田野上前",
+          "pin": [
+            36.174344,
+            137.356467
+          ]
+        },
+        "6093_01": {
+          "ja": "瓜田",
+          "pin": [
+            36.17564,
+            137.365269
+          ]
+        },
+        "6092_01": {
+          "ja": "根方",
+          "pin": [
+            36.17621,
+            137.377709
+          ]
+        },
+        "6091_01": {
+          "ja": "笠根橋",
+          "pin": [
+            36.175143,
+            137.386394
+          ]
+        },
+        "6591_01": {
+          "ja": "上小野",
+          "pin": [
+            36.175611,
+            137.390723
+          ]
+        },
+        "6090_01": {
+          "ja": "白井",
+          "pin": [
+            36.17518,
+            137.397118
+          ]
+        },
+        "6090_02": {
+          "ja": "白井",
+          "pin": [
+            36.174939,
+            137.395207
+          ]
+        },
+        "6089_01": {
+          "ja": "芦谷",
+          "pin": [
+            36.177532,
+            137.403761
+          ]
+        },
+        "6087_01": {
+          "ja": "日影",
+          "pin": [
+            36.177186,
+            137.408024
+          ]
+        },
+        "6087_02": {
+          "ja": "日影",
+          "pin": [
+            36.1771,
+            137.407763
+          ]
+        },
+        "6086_01": {
+          "ja": "鍾乳洞口",
+          "pin": [
+            36.177305,
+            137.416591
+          ]
+        },
+        "6086_02": {
+          "ja": "鍾乳洞口",
+          "pin": [
+            36.177082,
+            137.417144
+          ]
+        },
+        "6085_01": {
+          "ja": "掛の下",
+          "pin": [
+            36.173902,
+            137.422987
+          ]
+        },
+        "6085_02": {
+          "ja": "掛の下",
+          "pin": [
+            36.173811,
+            137.423774
+          ]
+        },
+        "6084_01": {
+          "ja": "日面",
+          "pin": [
+            36.17191,
+            137.430007
+          ]
+        },
+        "6084_02": {
+          "ja": "日面",
+          "pin": [
+            36.17217,
+            137.429262
+          ]
+        },
+        "6083_01": {
+          "ja": "駄吉",
+          "pin": [
+            36.169777,
+            137.435852
+          ]
+        },
+        "6082_01": {
+          "ja": "駄吉神童橋",
+          "pin": [
+            36.16845,
+            137.438218
+          ]
+        },
+        "6081_01": {
+          "ja": "岩井谷谷本前",
+          "pin": [
+            36.169911,
+            137.447478
+          ]
+        },
+        "6080_01": {
+          "ja": "岩井谷",
+          "pin": [
+            36.171325,
+            137.452488
+          ]
+        },
+        "6079_01": {
+          "ja": "旗鉾寺田前",
+          "pin": [
+            36.17516,
+            137.455169
+          ]
+        },
+        "6079_02": {
+          "ja": "旗鉾寺田前",
+          "pin": [
+            36.175024,
+            137.455002
+          ]
+        },
+        "6078_01": {
+          "ja": "旗鉾",
+          "pin": [
+            36.175911,
+            137.457336
+          ]
+        },
+        "6077_01": {
+          "ja": "久手",
+          "pin": [
+            36.180394,
+            137.477899
+          ]
+        },
+        "6077_02": {
+          "ja": "久手",
+          "pin": [
+            36.180378,
+            137.477753
+          ]
+        },
+        "6611_01": {
+          "ja": "双六口",
+          "pin": [
+            36.296404,
+            137.366365
+          ]
+        },
+        "6612_01": {
+          "ja": "中山口",
+          "pin": [
+            36.295845,
+            137.369562
+          ]
+        },
+        "6612_02": {
+          "ja": "中山口",
+          "pin": [
+            36.295574,
+            137.369883
+          ]
+        },
+        "6017_01": {
+          "ja": "見座",
+          "pin": [
+            36.292036,
+            137.373227
+          ]
+        },
+        "6596_01": {
+          "ja": "Ａコープほんごう前",
+          "pin": [
+            36.283092,
+            137.366382
+          ]
+        },
+        "6616_01": {
+          "ja": "かなた口",
+          "pin": [
+            36.282208,
+            137.37593
+          ]
+        },
+        "6615_01": {
+          "ja": "新田口上",
+          "pin": [
+            36.280839,
+            137.380587
+          ]
+        },
+        "6023_01": {
+          "ja": "新田口",
+          "pin": [
+            36.28014,
+            137.384685
+          ]
+        },
+        "6024_01": {
+          "ja": "岩井戸",
+          "pin": [
+            36.278637,
+            137.386925
+          ]
+        },
+        "6025_01": {
+          "ja": "古橋",
+          "pin": [
+            36.269971,
+            137.399111
+          ]
+        },
+        "6026_01": {
+          "ja": "長倉",
+          "pin": [
+            36.270078,
+            137.405235
+          ]
+        },
+        "6027_01": {
+          "ja": "細越和仁前",
+          "pin": [
+            36.268866,
+            137.423106
+          ]
+        },
+        "6028_01": {
+          "ja": "葛山",
+          "pin": [
+            36.264095,
+            137.430604
+          ]
+        },
+        "6029_01": {
+          "ja": "笹嶋",
+          "pin": [
+            36.253504,
+            137.47732
+          ]
+        },
+        "6029_02": {
+          "ja": "笹嶋",
+          "pin": [
+            36.253429,
+            137.477213
+          ]
+        },
+        "6030_01": {
+          "ja": "田頃家",
+          "pin": [
+            36.249897,
+            137.496044
+          ]
+        },
+        "6030_02": {
+          "ja": "田頃家",
+          "pin": [
+            36.249544,
+            137.495362
+          ]
+        },
+        "6031_01": {
+          "ja": "今見",
+          "pin": [
+            36.248812,
+            137.50567
+          ]
+        },
+        "6032_01": {
+          "ja": "柏当出荷場前",
+          "pin": [
+            36.245356,
+            137.509019
+          ]
+        },
+        "6608_01": {
+          "ja": "今見橋",
+          "pin": [
+            36.248022,
+            137.508609
+          ]
+        },
+        "6033_01": {
+          "ja": "栃尾温泉",
+          "pin": [
+            36.247969,
+            137.516223
+          ]
+        },
+        "6033_02": {
+          "ja": "栃尾温泉",
+          "pin": [
+            36.247865,
+            137.516337
+          ]
+        },
+        "6565_01": {
+          "ja": "栃尾診療所前",
+          "pin": [
+            36.247561,
+            137.519683
+          ]
+        },
+        "6034_01": {
+          "ja": "奥飛騨総合文化センター前",
+          "pin": [
+            36.24657,
+            137.51451
+          ]
+        },
+        "6035_01": {
+          "ja": "村上",
+          "pin": [
+            36.244012,
+            137.517915
+          ]
+        },
+        "6035_02": {
+          "ja": "村上",
+          "pin": [
+            36.243977,
+            137.517845
+          ]
+        },
+        "6566_01": {
+          "ja": "新平湯温泉口",
+          "pin": [
+            36.242572,
+            137.521005
+          ]
+        },
+        "6566_02": {
+          "ja": "新平湯温泉口",
+          "pin": [
+            36.242776,
+            137.520015
+          ]
+        },
+        "6568_01": {
+          "ja": "禅通寺前",
+          "pin": [
+            36.238602,
+            137.528668
+          ]
+        },
+        "6568_02": {
+          "ja": "禅通寺前",
+          "pin": [
+            36.239334,
+            137.528041
+          ]
+        },
+        "6570_01": {
+          "ja": "福地温泉口",
+          "pin": [
+            36.231793,
+            137.530404
+          ]
+        },
+        "6570_02": {
+          "ja": "福地温泉口",
+          "pin": [
+            36.231863,
+            137.530399
+          ]
+        },
+        "6571_01": {
+          "ja": "穂高の庭口",
+          "pin": [
+            36.230807,
+            137.529939
+          ]
+        },
+        "6572_01": {
+          "ja": "福地ゆりみ坂",
+          "pin": [
+            36.22653,
+            137.529552
+          ]
+        },
+        "6572_02": {
+          "ja": "福地ゆりみ坂",
+          "pin": [
+            36.226484,
+            137.529497
           ]
         }
       }
@@ -22156,6 +29091,335 @@
           "pin": [
             36.276351,
             137.572736
+          ]
+        },
+        "1543_01": {
+          "ja": "福地温泉口",
+          "pin": [
+            36.231659,
+            137.530799
+          ]
+        },
+        "1543_03": {
+          "ja": "福地温泉口",
+          "pin": [
+            36.231857,
+            137.530383
+          ]
+        },
+        "1542_02": {
+          "ja": "上地ヶ根高原",
+          "pin": [
+            36.233682,
+            137.533086
+          ]
+        },
+        "1542_01": {
+          "ja": "上地ヶ根高原",
+          "pin": [
+            36.233211,
+            137.533178
+          ]
+        },
+        "1541_02": {
+          "ja": "上地ヶ根",
+          "pin": [
+            36.230305,
+            137.533432
+          ]
+        },
+        "1541_01": {
+          "ja": "上地ヶ根",
+          "pin": [
+            36.230237,
+            137.533297
+          ]
+        },
+        "1540_02": {
+          "ja": "一宝水",
+          "pin": [
+            36.223342,
+            137.53615
+          ]
+        },
+        "1540_01": {
+          "ja": "一宝水",
+          "pin": [
+            36.223347,
+            137.535952
+          ]
+        },
+        "1559_01": {
+          "ja": "中尾焼岳登山口",
+          "pin": [
+            36.261016,
+            137.570849
+          ]
+        },
+        "1558_01": {
+          "ja": "中尾白山神社",
+          "pin": [
+            36.263049,
+            137.569567
+          ]
+        },
+        "1557_01": {
+          "ja": "星の鐘前",
+          "pin": [
+            36.263708,
+            137.566094
+          ]
+        },
+        "1539_02": {
+          "ja": "福地ゆりみ坂",
+          "pin": [
+            36.226512,
+            137.529571
+          ]
+        },
+        "1539_01": {
+          "ja": "福地ゆりみ坂",
+          "pin": [
+            36.226483,
+            137.5295
+          ]
+        },
+        "2031_99": {
+          "ja": "濃飛バス神岡営業所",
+          "pin": [
+            36.336932,
+            137.295324
+          ]
+        },
+        "2171_01": {
+          "ja": "千歳橋",
+          "pin": [
+            36.333629,
+            137.295842
+          ]
+        },
+        "2171_02": {
+          "ja": "千歳橋",
+          "pin": [
+            36.333553861,
+            137.29577199
+          ]
+        },
+        "2029_01": {
+          "ja": "西里",
+          "pin": [
+            36.332889,
+            137.297413
+          ]
+        },
+        "2029_02": {
+          "ja": "西里",
+          "pin": [
+            36.332831,
+            137.297387
+          ]
+        },
+        "2060_01": {
+          "ja": "西里橋",
+          "pin": [
+            36.332662,
+            137.299549
+          ]
+        },
+        "2060_02": {
+          "ja": "西里橋",
+          "pin": [
+            36.332614,
+            137.299298
+          ]
+        },
+        "2097_01": {
+          "ja": "飛騨市民病院",
+          "pin": [
+            36.334583,
+            137.300474
+          ]
+        },
+        "2097_02": {
+          "ja": "飛騨市民病院",
+          "pin": [
+            36.334583,
+            137.300474
+          ]
+        },
+        "2061_01": {
+          "ja": "東町",
+          "pin": [
+            36.332648,
+            137.301434
+          ]
+        },
+        "2061_02": {
+          "ja": "東町",
+          "pin": [
+            36.332576,
+            137.301339
+          ]
+        },
+        "2062_01": {
+          "ja": "神岡城口",
+          "pin": [
+            36.330401,
+            137.305421
+          ]
+        },
+        "2062_02": {
+          "ja": "神岡城口",
+          "pin": [
+            36.329716,
+            137.305792
+          ]
+        },
+        "2063_01": {
+          "ja": "殿村",
+          "pin": [
+            36.327085,
+            137.306883
+          ]
+        },
+        "2063_02": {
+          "ja": "殿村",
+          "pin": [
+            36.327151,
+            137.306864
+          ]
+        },
+        "2064_01": {
+          "ja": "殿",
+          "pin": [
+            36.325594,
+            137.303841
+          ]
+        },
+        "2064_02": {
+          "ja": "殿",
+          "pin": [
+            36.325653,
+            137.303781
+          ]
+        },
+        "2065_01": {
+          "ja": "神岡大橋",
+          "pin": [
+            36.324235,
+            137.300836
+          ]
+        },
+        "2065_02": {
+          "ja": "神岡大橋",
+          "pin": [
+            36.324179,
+            137.300739
+          ]
+        },
+        "2066_01": {
+          "ja": "釜崎",
+          "pin": [
+            36.322164,
+            137.304953
+          ]
+        },
+        "2066_02": {
+          "ja": "釜崎",
+          "pin": [
+            36.322109,
+            137.304927
+          ]
+        },
+        "2068_01": {
+          "ja": "釣瓶橋",
+          "pin": [
+            36.319374,
+            137.309951
+          ]
+        },
+        "2068_02": {
+          "ja": "釣瓶橋",
+          "pin": [
+            36.319142,
+            137.309411
+          ]
+        },
+        "2069_01": {
+          "ja": "坂巻",
+          "pin": [
+            36.319543,
+            137.312522
+          ]
+        },
+        "2070_01": {
+          "ja": "麻生野",
+          "pin": [
+            36.312285,
+            137.320547
+          ]
+        },
+        "2071_01": {
+          "ja": "東雲口",
+          "pin": [
+            36.309679,
+            137.320911
+          ]
+        },
+        "2073_01": {
+          "ja": "神岡下数河",
+          "pin": [
+            36.3022,
+            137.33447
+          ]
+        },
+        "2074_01": {
+          "ja": "神岡上数河",
+          "pin": [
+            36.30205,
+            137.34101
+          ]
+        },
+        "2075_01": {
+          "ja": "浅井田",
+          "pin": [
+            36.299131,
+            137.352347
+          ]
+        },
+        "2130_01": {
+          "ja": "本田前",
+          "pin": [
+            36.287526,
+            137.366327
+          ]
+        },
+        "2086_01": {
+          "ja": "細越",
+          "pin": [
+            36.269612,
+            137.419812
+          ]
+        },
+        "2088_01": {
+          "ja": "芋生茂橋",
+          "pin": [
+            36.259193,
+            137.437405
+          ]
+        },
+        "2089_01": {
+          "ja": "笠谷",
+          "pin": [
+            36.259146,
+            137.463184
+          ]
+        },
+        "2094_01": {
+          "ja": "栃尾保育園前",
+          "pin": [
+            36.248605,
+            137.512206
           ]
         }
       }
@@ -23313,6 +30577,55 @@
             35.374694,
             137.688111
           ]
+        },
+        "2042_01": {
+          "ja": "根羽",
+          "pin": [
+            35.252758,
+            137.581235
+          ]
+        },
+        "2041_01": {
+          "ja": "原田",
+          "pin": [
+            35.262755,
+            137.586469
+          ]
+        },
+        "2041_02": {
+          "ja": "原田",
+          "pin": [
+            35.262705,
+            137.586544
+          ]
+        },
+        "2040_01": {
+          "ja": "小川",
+          "pin": [
+            35.265478,
+            137.589224
+          ]
+        },
+        "2040_02": {
+          "ja": "小川",
+          "pin": [
+            35.265405,
+            137.589334
+          ]
+        },
+        "2039_01": {
+          "ja": "中野（根羽村）",
+          "pin": [
+            35.273298,
+            137.588503
+          ]
+        },
+        "2039_02": {
+          "ja": "中野（根羽村）",
+          "pin": [
+            35.273293,
+            137.588671
+          ]
         }
       }
     },
@@ -23388,6 +30701,279 @@
             35.384176,
             137.685977
           ]
+        },
+        "2564_01": {
+          "ja": "青木屋",
+          "pin": [
+            35.438702,
+            137.650238
+          ]
+        },
+        "2564_02": {
+          "ja": "青木屋",
+          "pin": [
+            35.438657,
+            137.650277
+          ]
+        },
+        "2565_01": {
+          "ja": "月川温泉入口",
+          "pin": [
+            35.443916,
+            137.66068
+          ]
+        },
+        "2565_02": {
+          "ja": "月川温泉入口",
+          "pin": [
+            35.443894,
+            137.660772
+          ]
+        },
+        "2563_01": {
+          "ja": "戸沢",
+          "pin": [
+            35.4372,
+            137.647162
+          ]
+        },
+        "2567_01": {
+          "ja": "割石（旧西小学校下）",
+          "pin": [
+            35.447983,
+            137.666193
+          ]
+        },
+        "2567_02": {
+          "ja": "割石（旧西小学校下）",
+          "pin": [
+            35.448012,
+            137.666256
+          ]
+        },
+        "2568_01": {
+          "ja": "中央（旧西小学校上）",
+          "pin": [
+            35.447837,
+            137.663546
+          ]
+        },
+        "2568_02": {
+          "ja": "中央（旧西小学校上）",
+          "pin": [
+            35.447864,
+            137.663513
+          ]
+        },
+        "2569_01": {
+          "ja": "濃間",
+          "pin": [
+            35.451202,
+            137.665602
+          ]
+        },
+        "2569_02": {
+          "ja": "濃間",
+          "pin": [
+            35.451238,
+            137.665693
+          ]
+        },
+        "2501_01": {
+          "ja": "阿智村役場",
+          "pin": [
+            35.443831,
+            137.746991
+          ]
+        },
+        "2502_01": {
+          "ja": "飯田病院阿智診療所",
+          "pin": [
+            35.44437,
+            137.74727
+          ]
+        },
+        "2503_02": {
+          "ja": "橋上医院",
+          "pin": [
+            35.445945,
+            137.750517
+          ]
+        },
+        "2503_01": {
+          "ja": "橋上医院",
+          "pin": [
+            35.445968,
+            137.750566
+          ]
+        },
+        "2504_01": {
+          "ja": "農協阿智（ラック）",
+          "pin": [
+            35.44824,
+            137.75001
+          ]
+        },
+        "1531_03": {
+          "ja": "役場入口",
+          "pin": [
+            35.4452,
+            137.74586
+          ]
+        },
+        "2505_02": {
+          "ja": "伍和入口（旧橋上医院前）",
+          "pin": [
+            35.444081,
+            137.742223
+          ]
+        },
+        "2505_01": {
+          "ja": "伍和入口（旧橋上医院前）",
+          "pin": [
+            35.444133,
+            137.742306
+          ]
+        },
+        "2506_02": {
+          "ja": "郵便局前",
+          "pin": [
+            35.44473,
+            137.7398
+          ]
+        },
+        "2506_01": {
+          "ja": "郵便局前",
+          "pin": [
+            35.444785,
+            137.739834
+          ]
+        },
+        "2507_02": {
+          "ja": "曽山入口（市の沢）",
+          "pin": [
+            35.44846,
+            137.73318
+          ]
+        },
+        "2507_01": {
+          "ja": "曽山入口（市の沢）",
+          "pin": [
+            35.44813,
+            137.73421
+          ]
+        },
+        "2508_02": {
+          "ja": "昼神温泉東（旧ガイドセンター前）",
+          "pin": [
+            35.45464,
+            137.71776
+          ]
+        },
+        "2508_01": {
+          "ja": "昼神温泉東（旧ガイドセンター前）",
+          "pin": [
+            35.45473,
+            137.71785
+          ]
+        },
+        "2533_01": {
+          "ja": "寿楽苑",
+          "pin": [
+            35.454763,
+            137.715447
+          ]
+        },
+        "2010_02": {
+          "ja": "七曲",
+          "pin": [
+            35.411452,
+            137.697272
+          ]
+        },
+        "2010_01": {
+          "ja": "七曲",
+          "pin": [
+            35.41145,
+            137.697155
+          ]
+        },
+        "2011_02": {
+          "ja": "寒原",
+          "pin": [
+            35.398552,
+            137.687679
+          ]
+        },
+        "2011_01": {
+          "ja": "寒原",
+          "pin": [
+            35.39867,
+            137.687671
+          ]
+        },
+        "2542_02": {
+          "ja": "恩田集会所",
+          "pin": [
+            35.396209,
+            137.685519
+          ]
+        },
+        "2542_01": {
+          "ja": "恩田集会所",
+          "pin": [
+            35.396206,
+            137.685462
+          ]
+        },
+        "2543_02": {
+          "ja": "華菱前",
+          "pin": [
+            35.391311,
+            137.68317
+          ]
+        },
+        "2543_01": {
+          "ja": "華菱前",
+          "pin": [
+            35.391324,
+            137.68308
+          ]
+        },
+        "2544_02": {
+          "ja": "宮の原入口",
+          "pin": [
+            35.382035,
+            137.686892
+          ]
+        },
+        "2544_01": {
+          "ja": "宮の原入口",
+          "pin": [
+            35.382035,
+            137.686831
+          ]
+        },
+        "2579_02": {
+          "ja": "宮の原",
+          "pin": [
+            35.378049,
+            137.690409
+          ]
+        },
+        "2579_01": {
+          "ja": "宮の原",
+          "pin": [
+            35.378003,
+            137.690386
+          ]
+        },
+        "2580_01": {
+          "ja": "浪合診療所（浪合振興室）",
+          "pin": [
+            35.374678,
+            137.690587
+          ]
         }
       }
     },
@@ -23407,6 +30993,97 @@
           "pin": [
             38.0971074,
             140.0320471
+          ]
+        },
+        "178_02": {
+          "ja": "谷地寺",
+          "pin": [
+            38.0854341445784,
+            140.019538971436
+          ]
+        },
+        "178_01": {
+          "ja": "谷地寺",
+          "pin": [
+            38.0853457765326,
+            140.0195552969
+          ]
+        },
+        "179_02": {
+          "ja": "川窪（大豆田）",
+          "pin": [
+            38.0844660130975,
+            140.02667415651
+          ]
+        },
+        "179_01": {
+          "ja": "川窪（大豆田）",
+          "pin": [
+            38.084388386177,
+            140.026651397213
+          ]
+        },
+        "134_02": {
+          "ja": "台町十字路",
+          "pin": [
+            38.0971602,
+            140.0320042
+          ]
+        },
+        "40_02": {
+          "ja": "長井高校前（西口）",
+          "pin": [
+            38.0981111,
+            140.036274
+          ]
+        },
+        "173_02": {
+          "ja": "長井警察署前",
+          "pin": [
+            38.092333,
+            140.037041
+          ]
+        },
+        "185_02": {
+          "ja": "八文字屋長井店前",
+          "pin": [
+            38.0911552499463,
+            140.039125194105
+          ]
+        },
+        "170_02": {
+          "ja": "裁判所前",
+          "pin": [
+            38.098442,
+            140.03774
+          ]
+        },
+        "186_02": {
+          "ja": "白つつじ公園北",
+          "pin": [
+            38.1030489,
+            140.0425141
+          ]
+        },
+        "169_02": {
+          "ja": "ドコモショップ長井店前",
+          "pin": [
+            38.104991,
+            140.043319
+          ]
+        },
+        "180_01": {
+          "ja": "長井病院前",
+          "pin": [
+            38.111021,
+            140.040828
+          ]
+        },
+        "176_01": {
+          "ja": "遊びと学びの交流施設 くるんと前",
+          "pin": [
+            38.104845,
+            140.035216
           ]
         }
       }

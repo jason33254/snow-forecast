@@ -856,10 +856,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 18 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 19 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,2290);
+  assert.equal(stops.length,3129);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1280,7 +1280,7 @@ test("Batch 22 uses the actual hotel platform for each leg, timetable and alert"
   assert.equal(tr.preferences(date,id,{mode:"driving"}).returnPlan.near,null);
 });
 
-test("Batch 22 through 24 supplemental pairs are unique and only return their own active daily trips",()=>{
+test("Batch 22 through 25 supplemental pairs are unique and only return their own active daily trips",()=>{
   const {rows,calendars,services} = require("../data/hotel-gtfs.js");
   const feeds = require("../data/winter-gtfs.js");
   let count=0;
@@ -1304,7 +1304,7 @@ test("Batch 22 through 24 supplemental pairs are unique and only return their ow
       }
     }
   }
-  assert.equal(count,785);
+  assert.equal(count,1815);
   assert.equal(Object.keys(rows).length,54);
 });
 
@@ -1415,4 +1415,32 @@ test("Batch 24 recommends the active hotel stop and keeps Nagai opposite platfor
   for(const pin of [hub.dropPin,hub.pickupPin])assert.ok(card.includes(pin.join(",")));
   assert.deepEqual(lookup(id,"",day,p.station)[4][1].at(-1),["17:22","17:40"]);
   assert.equal(lookup(id,"","2027-01-11"),undefined);
+});
+
+test("Batch 25 matches a confirmed hotel to the correct Pippu boarding and return poles",t=>{
+  const tr=require("../data/trip-transport.js");
+  const id="pippu", day="2027-01-12";
+  const row=require("../data/hotel-gtfs.js").rows[id].find(x=>x.poles[0]==="0050_01");
+  const stay={confirmed:true,start:"2027-01-10",end:"2027-01-14",pin:row.pin};
+  global.personal={stays:[stay],transport:{[day+"/"+id]:{mode:"transit",start:"10:14",end:"12:00"}}};
+  t.after(()=>delete global.personal);
+  const p=tr.preferences(day,id);
+  assert.ok(p.near?.gtfs);
+  const info=lookup(id,id,day,p.station);
+  assert.equal(info[2],row.origin[2]);
+  assert.deepEqual(info[4][0][0],["09:20","10:14"]);
+  assert.equal(row.poles[3],"0050_02");
+  assert.notDeepEqual(row.pin,row.returnPin);
+  stay.confirmed=false;
+  assert.equal(tr.preferences(day,id).near,null);
+});
+
+test("Batch 25 uses the actual Aokiya loop calls and filters off days",()=>{
+  const id="heavens_sonohara";
+  const i=require("../data/hotel-gtfs.js").rows[id].findIndex(x=>x.poles[0]==="2564_01");
+  assert.ok(i>=0);
+  assert.deepEqual(lookup(id,id,"2027-01-12",-2-i)[4],[
+    [["07:24","07:30"],["08:43","08:53"]],[["12:55","13:05"]]
+  ]);
+  assert.equal(lookup(id,id,"2027-01-10",-2-i),undefined);
 });
