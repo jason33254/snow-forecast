@@ -1,10 +1,9 @@
 {
-  "as_of": "2026-12-25T10:05:19+09:00",
+  "as_of": "2026-12-25T18:05:18+09:00",
   "resort_ids": [
     "adatara",
     "akita_hachimantai",
     "appi",
-    "asahidake",
     "asarigawa",
     "chateraise_koumi",
     "dynaland",
@@ -51,6 +50,7 @@
     "okuibuki",
     "okutadami",
     "ontake",
+    "otoifuji",
     "oze_tokura",
     "palcall_tsumagoi",
     "pilatus_tateshina",
@@ -71,6 +71,7 @@
     "shiga_kumanoyu",
     "shiga_yakebitaiyama",
     "shirakaba_2in1",
+    "shirakabako_royal_hill",
     "shiratori_kogen",
     "skijam",
     "snow_cruise_onze",
@@ -108,6 +109,7 @@
     "miyagi_zao_sumikawa": "open",
     "sapporo_bankei": "open",
     "shibetsu_hinata": "open",
+    "otoifuji": "open",
     "niseko_hanazono": "open",
     "sayama": "open",
     "kagura": "partial",
@@ -165,6 +167,7 @@
     "sapporo_moiwa": "partial",
     "shiratori_kogen": "partial",
     "kashimayari": "partial",
+    "shirakabako_royal_hill": "partial",
     "manza_onsen": "partial",
     "kotobiki": "partial",
     "pippu": "partial",
@@ -181,6 +184,7 @@
     "osorakan": "suspended",
     "nozawa": "suspended",
     "kurohime": "suspended",
+    "nikko_yumoto": "suspended",
     "tangram": "suspended",
     "wakasa_hyonosen": "suspended",
     "kamui_misaka": "suspended",
@@ -229,7 +233,6 @@
     "yogo_yap": "closed",
     "hyonosen_kokusai": "closed",
     "minakami_kogen": "closed",
-    "nikko_yumoto": "suspended",
     "iox_arosa": "closed",
     "takahata": "closed",
     "yudonosan": "closed",
@@ -279,7 +282,6 @@
     "osa_ski": "closed",
     "numajiri": "closed",
     "takeshi_banshogahara": "closed",
-    "shirakabako_royal_hill": "closed",
     "mineyama": "closed",
     "fus_snow": "closed",
     "iizuna_resort": "closed",
@@ -347,7 +349,6 @@
     "hidaka_kokusai": "closed",
     "dorogawa": "closed",
     "wassamu_higashiyama": "closed",
-    "otoifuji": "closed",
     "hagurosan": "closed",
     "hida_kawai": "closed",
     "tendo_kogen": "closed",
@@ -370,7 +371,6 @@
     "yamaboku": "closed",
     "hakuba_norikura": "suspended",
     "niseko_village": "partial",
-    "asahidake": "partial",
     "sanlaiva": "partial",
     "orofure": "closed",
     "miyagi_zao_shichikashuku": "closed"
@@ -423,6 +423,9 @@
     ],
     "shibetsu_hinata": [
       "/season/ski/1/1/10148/index.html"
+    ],
+    "otoifuji": [
+      "/season/ski/1/1/10157/index.html"
     ],
     "niseko_hanazono": [
       "/season/ski/1/2/10299/index.html"
@@ -595,6 +598,9 @@
     "kashimayari": [
       "/season/ski/3/23/15137/index.html"
     ],
+    "shirakabako_royal_hill": [
+      "/season/ski/3/23/15148/index.html"
+    ],
     "manza_onsen": [
       "/season/ski/3/13/14106/index.html"
     ],
@@ -643,6 +649,9 @@
     ],
     "kurohime": [
       "/season/ski/3/23/15101/index.html"
+    ],
+    "nikko_yumoto": [
+      "/season/ski/3/12/14401/index.html"
     ],
     "tangram": [
       "/season/ski/3/23/15176/index.html"
@@ -788,9 +797,6 @@
     ],
     "minakami_kogen": [
       "/season/ski/3/13/14133/index.html"
-    ],
-    "nikko_yumoto": [
-      "/season/ski/3/12/14401/index.html"
     ],
     "iox_arosa": [
       "/season/ski/4/19/15857/index.html"
@@ -938,9 +944,6 @@
     ],
     "takeshi_banshogahara": [
       "/season/ski/3/23/15187/index.html"
-    ],
-    "shirakabako_royal_hill": [
-      "/season/ski/3/23/15148/index.html"
     ],
     "mineyama": [
       "/season/ski/6/31/10304/index.html"
@@ -1145,9 +1148,6 @@
     "wassamu_higashiyama": [
       "/season/ski/1/1/10154/index.html"
     ],
-    "otoifuji": [
-      "/season/ski/1/1/10157/index.html"
-    ],
     "hagurosan": [
       "/season/ski/2/9/13101/index.html"
     ],
@@ -1213,9 +1213,6 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
-    ],
-    "asahidake": [
-      "https://asahidake.hokkaido.jp/ja/"
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
