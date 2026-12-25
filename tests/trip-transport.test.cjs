@@ -856,10 +856,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 15 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 16 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,1120);
+  assert.equal(stops.length,1400);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1246,4 +1246,64 @@ test("Hotel alternatives never duplicate boarding poles or expose malformed GTFS
       }
     }
   }
+});
+
+test("Batch 22 uses the actual hotel platform for each leg, timetable and alert", t => {
+  const tr = require("../data/trip-transport.js");
+  const {rows} = require("../data/hotel-gtfs.js");
+  const alerts = require("../data/bus-reminders.js");
+  const id = "hakuba_cortina";
+  const spicy = rows[id].find(r => r.origin[1].includes("SPICY"));
+  const jr = rows[id].find(r => r.origin[1] === "JR Hakuba Station");
+  const raw = {mode:"transit",start:"09:00",end:"16:00"};
+  const stay = {confirmed:true,pin:spicy.pin,start:"2027-01-16",end:"2027-01-19"};
+  global.personal = {stays:[stay],transport:{[date+"/"+id]:raw}};
+  global.getResortTitle = r=>r.id;
+  global.lodging = {directions,routes:()=>""};
+  global.busReminders = {panel:()=>""};
+  t.after(()=>{for (const k of ["personal","getResortTitle","lodging","busReminders"]) delete global[k]});
+  const plan = ()=>tr.preferences(date,id);
+  const card = ()=>decodeURIComponent(tr.card(date,{id},["",""]));
+  assert.equal(plan().near.m,0);
+  assert.deepEqual(alerts.departures(date,id,plan(),tr),{out:"07:57",back:"16:30",last:"17:10"});
+  assert.match(card(),/SPICY.*V2/);
+  assert.equal(alerts.departures(date,id,{...plan(),miss:["","16:30"]},tr).back,"17:10");
+  stay.pin=[spicy.pin[0]+0.0001,spicy.pin[1]];
+  stay.end=date;
+  personal.stays.push({...stay,start:date,end:"2027-01-19",pin:jr.returnPin});
+  assert.notEqual(plan().station,plan().returnPlan.station);
+  assert.ok(card().includes("destination="+spicy.pin));
+  assert.ok(card().includes("origin="+jr.returnPin));
+  assert.ok(!card().includes("origin="+spicy.returnPin));
+  stay.confirmed=false;
+  assert.equal(plan().near,null);
+  assert.equal(tr.preferences(date,id,{mode:"driving"}).returnPlan.near,null);
+});
+
+test("Batch 22 supplemental pairs are unique and only return their own active daily trips",()=>{
+  const {rows,calendars,services} = require("../data/hotel-gtfs.js");
+  const feeds = require("../data/winter-gtfs.js");
+  let count=0;
+  for(const [id,options] of Object.entries(rows)){
+    const f=feeds[id], existing=f?.alternatives || [];
+    const seen=new Set([f,...existing].filter(x=>x?.poles).map(x=>f.source+"/"+x.poles[0]));
+    for(const [i,r] of options.entries()){
+      count++;
+      const key=services[r.serviceIndex].source+"/"+r.poles[0];
+      assert.ok(!seen.has(key),id);
+      seen.add(key);
+      const station=-2-existing.length-i;
+      assert.equal(lookup(id,id,"2026-11-01",station),undefined);
+      for(const [day,n] of Object.entries(calendars[r.calendarIndex])){
+        const info=lookup(id,id,day,station);
+        assert.equal(info[2],r.origin[2]);
+        assert.equal(info[3],r.destination[2]);
+        assert.deepEqual(info[4],r.variants[n]);
+        const [go,back]=info[4];
+        assert.ok(go.some(x=>x[1]<back.at(-1)[0]));
+      }
+    }
+  }
+  assert.equal(count,178);
+  assert.equal(Object.keys(rows).length,26);
 });

@@ -113,15 +113,34 @@ const tripTransport = (() => {
   function stationFeed(base, station) {
     return base?.alternatives?.[-station - 2] || base;
   }
+  // Supplemental routes follow the original alternatives. They can use
+  // a different operator or resort entrance and have their own calendar.
+  function supplemental(id, station) {
+    return hotelOptions.get(id)?.[-station - 2 - (feeds[id]?.alternatives?.length || 0)];
+  }
   function hotelStop(day, id, stay, direction, p) {
     const base = feeds[id];
-    if (!base?.pin || !stay?.confirmed || !Array.isArray(stay.pin) ||
-        stay.pin.length !== 2 || !stay.pin.every(Number.isFinite) || !(day in base.calendar)) return;
-    const options = [base, ...(base.alternatives || [])].flatMap((f, index) => {
-      const runs = f.variants[f.calendar[day]];
+    if (!stay?.confirmed || !Array.isArray(stay.pin) ||
+        stay.pin.length !== 2 || !stay.pin.every(Number.isFinite)) return;
+    // Include the established terminal in the distance comparison, even
+    // when its schedule comes from an operator PDF rather than winterGtfs.
+    const extras = hotelOptions.get(id) || [];
+    let primary = base;
+    if (!primary && extras.length) {
+      const pins = furanoStops[id] || (hakubaPoles[id] && {out:spicy, back:spicy});
+      const pin = pins?.out || departurePins[id];
+      if (pin && !extras.some(f => day in f.calendar && metres(pin, f.pin) < 5)) {
+        const info = lookup(id, id, day);
+        if (info && day >= info[0] && day <= info[1])
+          primary = {pin, returnPin:pins?.back, runs:info[4]};
+      }
+    }
+    const options = [primary, ...(base?.alternatives || []), ...extras].flatMap((f, index) => {
+      if (!f?.pin) return [];
+      const runs = f.runs || f.variants[f.calendar[day]];
       if (!runs) return [];
       const out = direction !== "back", back = direction !== "out";
-      if (back && !f.returnPin && !out) return [];
+      if (back && !f.returnPin && (!out || f.runs)) return [];
       const m = metres(stay.pin, out ? f.pin : f.returnPin);
       const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
       if (distance > 1000) return [];
@@ -336,6 +355,14 @@ const tripTransport = (() => {
   };
   const additions = typeof module === "undefined" ? winterImports : require("./transport-imports.js");
   const feeds = typeof module === "undefined" ? winterGtfs : require("./winter-gtfs.js");
+  const hotelData = typeof module === "undefined"
+    ? (typeof hotelGtfs === "undefined" ? null : hotelGtfs) : require("./hotel-gtfs.js");
+  const hotelOptions = new Map();
+  for (const [id, rows] of Object.entries(hotelData?.rows || {})) {
+    hotelOptions.set(id, rows.map(row => ({
+      ...row, ...hotelData.services[row.serviceIndex], calendar: hotelData.calendars[row.calendarIndex]
+    })));
+  }
   for (const [id, feed] of Object.entries(feeds)) {
     if (feed.pin) departurePins[id] = feed.pin;
     access[id] ??= feed.home;
@@ -634,6 +661,16 @@ const tripTransport = (() => {
       };
     const clock = (list) => list.map(([a, b, l]) => [fmt(a), fmt(b), l]);
     function route(id, name, d, station = -1, free = false, suggested = -1) {
+      const extra = supplemental(id, station);
+      if (extra) {
+        const runs = extra.variants[extra.calendar[d]];
+        if (!runs) return;
+        const local = ([ja,en,zh]) => w(zh,en,ja);
+        return [d,d,local(extra.origin),local(extra.destination),runs,extra.home,
+          extra.operator + (["kamifurano_hinode","shiga_kogen","shiga_okushiga","zao","hida_nagareha"].includes(id)
+            ? w(" · 只到附近站牌，請先確認前往雪場的接駁或步行路線。"," · Nearby stop only. Check onward transport or walking access."," · 最寄りの停留所まで。降車後の交通手段をご確認ください。")
+            : w(" · 請確認下車站至雪場的步行路線。"," · Check winter access from the stop."," · 降車後の経路をご確認ください。"))];
+      }
       const h = hids.indexOf(id),
         i = iids.indexOf(id),
         n = nids.indexOf(id),
@@ -1388,7 +1425,7 @@ const tripTransport = (() => {
       manualBack: time(raw.manualBack, ""),
       manualLast: time(raw.manualLast, ""),
     };
-    if (p.mode === "transit" && feeds[id]) {
+    if (p.mode === "transit" && (feeds[id] || hotelOptions.has(id))) {
       p.near = hotelStop(day, id, stay, direction, p) || null;
       p.station = p.near?.i ?? -1;
     }
@@ -1461,7 +1498,7 @@ const tripTransport = (() => {
       return {
         title:w("登別溫泉 ↔ Sanlaiva 滑雪場","Noboribetsu Onsen ↔ Sanlaiva","登別温泉 ↔ サンライバスキー場"),
         note:closed ? w("星期一停駛。","No Monday service.","月曜運休。") :
-          w("免費，名額有限。去程及回程須分別於前一日 15:00 前預約。","Free, limited seats. Reserve each direction separately by 15:00 the previous day.","無料・定員制。前日15時までに往復それぞれ要予約。"),
+          w("免費，每班 10 位。1 月 3 日起接受預約，來回須於前一日 15:00 前分開預約。","Free, 10 seats per trip. Bookings open Jan 3. Reserve each direction separately by 15:00 the previous day.","無料・各便10名。1月3日受付開始。前日15時までに往復それぞれ要予約。"),
         out:closed ? "" : "08:50 → 09:10 · 09:50 → 10:10",
         back:closed ? "" : "14:10 → 14:30 · 15:10 → 15:30",
         url:"https://www.city.noboribetsu.lg.jp/article/2026120100039/"
@@ -1732,7 +1769,7 @@ const tripTransport = (() => {
     if(reference)return accessCard(reference,p) +
       (reference.alternative ? accessCard(referenceAccess(r.id,date,true),p) : "");
     const partial = departureTable(r.id, date);
-    if (partial && !lookup(r.id,r.id,date))
+    if (partial && !lookup(r.id,r.id,date,p.station))
       return departuresOnly(partial,p.direction !== "back",p.direction !== "out" || !!p.returnPlan);
     if (p.returnPlan && p.start >= p.end)
       return w(
@@ -1857,8 +1894,9 @@ const tripTransport = (() => {
           : "")
       );
     let hint = "";
-    const furano = date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
-    const base = r.id === "sapporo_bankei" ? bankeiStops : feeds[r.id];
+    const extra = supplemental(r.id, p.station);
+    const furano = !extra && date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
+    const base = extra || (r.id === "sapporo_bankei" ? bankeiStops : feeds[r.id]);
     const feed = stationFeed(base, p.station);
     const myokoPin = {
       myoko_suginohara: [36.8501259,138.1644416], ikenotaira: [36.87177,138.17945],
@@ -1866,7 +1904,7 @@ const tripTransport = (() => {
     }[r.id];
     const myoko = myokoPin && date >= "2026-12-05" && date <= "2027-04-05"
       ? {dropPin:myokoPin,pickupPin:myokoPin,returnPin:[36.642997,138.189855]} : null;
-    const hv = from === "Echoland SPICY" && hakubaPoles[r.id];
+    const hv = !extra && from === "Echoland SPICY" && hakubaPoles[r.id];
     const fixed = outbound && (hv ? spicy : furano?.out || feed?.pin || departurePins[r.id]);
     const returnStop = returnStopName(r.id, from);
     if ((p.near || fixed) && date >= min && date <= max) {
@@ -2073,7 +2111,7 @@ const tripTransport = (() => {
   function card(day, r, miss) {
     const p = preferences(day, r.id),
       bus = p.mode === "transit";
-    const only = bus && (referenceAccess(r.id,day) || (departureTable(r.id,day) && !lookup(r.id,r.id,day)));
+    const only = bus && (referenceAccess(r.id,day) || (departureTable(r.id,day) && !lookup(r.id,r.id,day,p.station)));
     const field = (name, label) =>
       "<label>" +
       label +
@@ -2085,7 +2123,7 @@ const tripTransport = (() => {
     return `<div class="trip-transport" data-id="${r.id}" data-day-trip="${day}">
  <strong>${getResortTitle(r)}</strong>
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
- ${bus && !only ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", (furanoStops[r.id] || feeds[r.id]?.poles || ["akan_utara","akan_royal_valley"].includes(r.id)) ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
+ ${bus && !only ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", (p.near?.gtfs || furanoStops[r.id] || feeds[r.id]?.poles || ["akan_utara","akan_royal_valley"].includes(r.id)) ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
  ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + (["ipponsugi","tayama","sayama"].includes(r.id)?"":busReminders.panel(day, r.id, p)) : ""}</div>`;
   }
