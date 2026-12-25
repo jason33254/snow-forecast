@@ -174,7 +174,15 @@
     const s=Math.sin(yaw), c=Math.cos(yaw), st=Math.sin(pitch),ct=Math.cos(pitch);
     const extent=Math.abs(s)+Math.abs(c), mid=(high+low)*.5;
     const unit=Math.min(W*.97/extent,H*.81/(st*extent+(high-low)*scale*ct))*zoom;
-    const ox=W*.5,oy=H*.54;
+    let ox=W*.5,oy=H*.54;
+    // Orbit the selected lift around its midpoint, including when zooming.
+    const focus=view.lifts?.picked;
+    if(focus){
+      const a=focus.xyz[0], b=focus.xyz.at(-1);
+      const u=(a[0]+b[0]-1)/2,v=(a[1]+b[1]-1)/2;
+      ox-=(u*c-v*s)*unit;
+      oy-=((u*s+v*c)*st-((a[2]+b[2])/2-mid)*scale*ct)*unit;
+    }
     const interval=high-low>450?100:high-low>150?50:20;
     const colors=[], palette=snowScale(hourly,view.field);
     for(let z=low;z<=high;z++){
@@ -270,8 +278,8 @@
           const name=trailNames.display(lines[id].name,state.lang,"");
           if(name)labels.push({name,x,y});
         }
-      }else if(view.mode==="lifts"){
-        for(const [x,y,line] of view.liftMarkers||[])labels.push({name:line.info.name,x,y:y-14});
+      }else if(view.mode==="lifts"&&!focus){
+        for(const [x,y,line] of view.liftMarkers||[])labels.push({name:goryuLifts.displayName(line.route),x,y:y-14});
       }
       // Labels use screen pixels and stay outside the control strips.
       ctx.save();ctx.scale(dpr,dpr);ctx.font="600 11px sans-serif";ctx.textAlign="center";
@@ -486,9 +494,17 @@
           ${id==="hakuba_goryu"?`<div class="mt-lift-tools">
             <button class="mt-cables" type="button"></button>
             <a href="${goryuLifts.source}" target="_blank" rel="noopener noreferrer" aria-label="${wording("官方公告","Official reports","公式情報")}">↗</a>
-          </div><button class="mt-cable-info" type="button" hidden></button>`:""}
+          </div>`:""}
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
+        ${id==="hakuba_goryu"?`<section class="mt-lift-panel">
+          <select class="mt-lift-picker"></select>
+          <div class="mt-lift-detail" hidden>
+            <div class="mt-stations"><span></span><span></span></div>
+            <div class="mt-lift-state" aria-live="polite"></div>
+            <small class="mt-lift-note"></small>
+          </div>
+        </section>`:""}
         <div class="mt-sheet">
           <button class="mt-grip" type="button" aria-expanded="true"></button>
           <div class="mt-body"></div>
@@ -737,7 +753,7 @@
       const zoom=ratio=>{view.zoom=clamp(view.zoom*ratio,.7,3);draw();};
       $(".mt-minus").onclick=()=>zoom(1/1.25);
       $(".mt-plus").onclick=()=>zoom(1.25);
-      $(".mt-reset").onclick=()=>{Object.assign(view,initial);draw();};
+      $(".mt-reset").onclick=()=>{view.lifts?.select(null);Object.assign(view,initial);draw();};
       const rotate=(a,b)=>{view.yaw+=a;view.pitch=clamp(view.pitch+b,.12,1.5);draw(true);};
       const pointers=new Map();
       const distance=()=>{
@@ -770,11 +786,10 @@
           for(const [x,y,line] of view.liftMarkers||[]){
             if(Math.hypot(ev.clientX-box.left-x,ev.clientY-box.top-y)<=10){closest=line;break;}
           }
-          view.lifts?.select(closest);
+          if(view.lifts?.enabled)view.lifts.select(closest);
           if(closest||!view.showLines){draw();return;}
           let best=13,hit=-1;
-          let previous=-1;
-        for(const [x,y,id] of view.hits){
+          for(const [x,y,id] of view.hits){
             const d=Math.hypot(ev.clientX-box.left-x,ev.clientY-box.top-y);
             if(d<best){best=d;hit=id;}
           }

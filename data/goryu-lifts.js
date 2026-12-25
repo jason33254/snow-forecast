@@ -51,25 +51,46 @@ const goryuLifts = (() => {
     ["アルプス第3ペアリフト","way/309911081",[3250,5878,2787,5980,2464,6051,2129,6124,2007,6151,1805,6195,1637,6232,1501,6261,1321,6301]],
     ["アルプス第1ペアリフト","way/309911070",[2105,4765,2036,4883,1975,4987,1916,5089,1866,5175,1800,5288,1729,5411,1644,5557,1573,5679,1486,5829,1336,6087,1272,6196,1168,6375]],
   ];
+  const names={
+    70:"Alps 1",71:"Goryu Telecabin",72:"Toomi 1",73:"Toomi 2",
+    74:"Toomi Sky Four",75:"Cosmo Four",76:"Milky Four",77:"Iimori 6",
+    78:"Iimori High Speed 1",79:"Alps 4",80:"Alps 2",81:"Alps 3"
+  };
+  function displayName([name,way]){
+    const id=Number(way.slice(-2));
+    const ja=name.replace("第2・第4",id===80?"第2":"第4");
+    return wording(id===71?"五龍 Gondola":ja,names[id],ja);
+  }
   function reading(report,[name,way],now) {
     const unknown={name,kind:"unknown",raw:"",note:""};
     if(!fresh(report?.checked,45,now))return unknown;
-    const hour=new Date(now+540*minute).getUTCHours();
+    const jst=new Date(now+540*minute);
+    const hour=jst.getUTCHours(),time=jst.toISOString().slice(11,16);
     if(hour>=18 && /^とおみ(スカイフォー|第2ペア)/.test(name))name+="（ナイター営業時）";
     if(hour<8 && name.startsWith("とおみスカイ"))name+="（早朝営業時）";
-    for(const area of report.areas){
+    for(const area of report.areas||[]){
+      if(area?.id && area.id!==(/いいもり|ミルキー|コスモ/.test(name)?"iimori":"toomi"))continue;
+      if(!Array.isArray(area?.rows))continue;
       if(!fresh(area.updated,360,now))continue;
-      const found=area.rows.find(row=>row[0]===name);
-      if(!found)continue;
+      const matching=area.rows.filter(row=>Array.isArray(row)&&row[0]===name);
+      if(matching.length!==1||matching[0].length!==3||!matching[0].every(v=>typeof v==="string"))continue;
+      const found=matching[0];
+      const window=area.hours?.[name];
+      const hours=Array.isArray(window)&&window.length===2&&window[0]<window[1]&&
+        window.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) ? window:null;
+      const details={updated:area.updated,hours};
       const [,raw,note]=found;
       let kind=raw==="運行中"?"running":raw==="準備中"?"waiting":
         raw.includes("運休")||raw==="営業終了"?"stopped":"unknown";
-      if(/一時運休|下山のみ/.test(note))kind="restricted";
+      if(kind!=="stopped"&&/一時運休|下山のみ|減速/.test(raw+note))kind="restricted";
+      // An old running row must not imply boarding outside published hours.
+      if(hours && kind==="running" && (time<hours[0]||time>=hours[1]))
+        return {...unknown,...details,note};
       if(name.includes("第2・第4") && kind!=="stopped"){
         const number=way==="way/309911080"?2:4;
-        if(!note.normalize("NFKC").includes("第"+number+"営業"))return {...unknown,note,updated:area.updated};
+        if(!new RegExp("第"+number+"営業").test(note.normalize("NFKC").replace(/\s/g,""))||/営業終了|営業休止|運休/.test(note))return {...unknown,...details,note};
       }
-      return {name,kind,raw,note,updated:area.updated};
+      return {name,kind,raw,note,...details};
     }
     return unknown;
   }
@@ -83,10 +104,10 @@ const goryuLifts = (() => {
     if(!view.lifts?.enabled)return;
     ctx.save();
     ctx.scale(dpr,dpr);
-    const markers=[];
+    const markers=[],picked=view.lifts.picked;
     for(const line of view.lifts.lines){
       const gondola=line.route[1]==="way/309911071";
-      if(view.zoom<.9&&!gondola)continue;
+      if(picked?line!==picked:view.zoom<.9&&!gondola)continue;
       const [color,icon,dash]=styles[line.info.kind];
       const path=new Path2D(),points=[];
       let started=false;
@@ -101,6 +122,20 @@ const goryuLifts = (() => {
       }
       ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=gondola?6:4.5;ctx.stroke(path);
       ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=gondola?4:2.5;ctx.stroke(path);
+      if(picked){
+        ctx.setLineDash([]);
+        for(const [index,vertex] of [line.xyz[0],line.xyz.at(-1)].entries()){
+          const pt=project(...vertex);
+          if(!pt)continue;
+          const [x,y]=pt;
+          ctx.fillStyle="#092037";ctx.strokeStyle="#fff";ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(x,y,11,0,2*Math.PI);ctx.fill();ctx.stroke();
+          ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+          ctx.fillText(index?"B":"A",x,y+4);
+          view.liftMarkers.push([x,y,line]);
+        }
+        continue;
+      }
       for(const ratio of [.5,.3,.7,.15,.85]){
         const p=points[Math.floor(points.length*ratio)];
         if(!p||markers.some(([x,y])=>Math.hypot(x-p[0],y-p[1])<20))continue;
@@ -120,33 +155,75 @@ const goryuLifts = (() => {
     ctx.restore();
   }
   function attach(host,view,lines,draw){
-    const toggle=host.querySelector(".mt-cables"), tip=host.querySelector(".mt-cable-info");
+    const $=selector=>host.querySelector(selector);
+    const toggle=$(".mt-cables"),picker=$(".mt-lift-picker"),detail=$(".mt-lift-detail");
     const clock=stamp=>new Date(stamp).toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
-    const layer=view.lifts={lines,enabled:true};
-    let picked=null;
-    function select(line){
-      picked=line;
-      tip.hidden=!line;
+    const layer=view.lifts={lines,enabled:true,picked:null};
+    const ordered=[...lines].sort((a,b)=>Number(b.route[1]==="way/309911071")-Number(a.route[1]==="way/309911071"));
+    picker.add(new Option("",""));
+    for(const line of ordered)picker.add(new Option("",line.route[1]));
+    let previous;
+    function render(){
+      const line=layer.picked;
+      picker.value=line?.route[1]||"";
+      detail.hidden=!line;
       if(!line)return;
-      const {name,kind,raw,note,updated}=line.info;
-      tip.textContent=[name,raw?status(raw):wording("未確認","Unconfirmed","未確認"),note,updated&&clock(updated)+" JST"].filter(Boolean).join(" · ");
+      const {kind,raw,note,updated,hours}=line.info;
+      const [lower,upper]=detail.querySelectorAll(".mt-stations span");
+      const gondola=line.route[1]==="way/309911071";
+      const elevation=p=>" ≈ "+fmtElev(Math.round(p[2]));
+      lower.textContent="A · "+wording("下站","Lower","山麓駅")+elevation(line.xyz[0]);
+      upper.textContent="B · "+wording("上站","Upper","山頂駅")+elevation(line.xyz.at(-1));
+      if(gondola){
+        lower.prepend(wording("とおみ","Toomi","とおみ"),document.createElement("br"));
+        upper.prepend(wording("アルプス平","Alps Daira","アルプス平"),document.createElement("br"));
+      }
+      const badge=$(".mt-lift-state");
+      badge.dataset.kind=kind;
+      let label=raw?status(raw):wording("未確認","Unconfirmed","未確認");
+      if(kind==="restricted")label=/一時運休/.test(raw+note)?status("一時運休"):wording("運行受限","Restricted","運行制限");
+      badge.textContent=[label,hours?.join(" – "),updated&&wording("官方更新 ","Updated ","公式更新 ")+clock(updated)+" JST"].filter(Boolean).join(" · ");
+      $(".mt-lift-note").textContent=[note,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
+    }
+    function select(line){
+      if(line!==layer.picked){
+        if(line){
+          if(!layer.picked)previous={yaw:view.yaw,pitch:view.pitch,zoom:view.zoom};
+          const a=line.xyz[0],b=line.xyz.at(-1);
+          view.yaw=Math.atan2(a[0]-b[0],a[1]-b[1])-.85;
+          view.pitch=1.15;
+          view.zoom=Math.min(3,.87/Math.hypot(a[0]-b[0],a[1]-b[1]));
+        }else if(previous)Object.assign(view,previous);
+        layer.picked=line;
+      }
+      render();
+      draw();
     }
     layer.select=select;
+    picker.onchange=()=>select(lines.find(l=>l.route[1]===picker.value)||null);
     function update(){
       const now=Date.now();
       for(const line of lines)line.info=reading(last,line.route,now);
       const recent=fresh(last?.checked,45,now) && lines.some(l=>l.info.updated);
-      toggle.textContent=recent ? "🚡 "+wording("現況","Now","現在")+" "+clock(last.checked)+" JST"
+      toggle.textContent=recent ? "🚡 "+wording("查核","Checked","確認")+" "+clock(last.checked)+" JST"
         : "🚡 "+wording("待更新","Pending","更新待ち");
       const link=host.querySelector(".mt-lift-tools a");
       if(link)link.textContent=recent?"↗":wording("官網 ↗","Official ↗","公式 ↗");
       toggle.title=wording("查核時間 · 點纜車查看公告","Check time · Tap a lift for its report","取得時刻 · リフトをタップ");
       toggle.setAttribute("aria-pressed",layer.enabled);
-      select(picked);
+      picker.disabled=!layer.enabled;
+      picker.setAttribute("aria-label",wording("選擇纜車","Select lift","リフト選択"));
+      picker.options[0].textContent=wording("全部纜車","All lifts","全リフト")+" · "+lines.length;
+      ordered.forEach((line,i)=>{
+        const type=line.route[1]==="way/309911071"?"Gondola":"Chairlift";
+        const title=displayName(line.route);
+        picker.options[i+1].textContent=wording(title,title+" · "+type,title);
+      });
+      render();
       draw();
     }
     toggle.onclick=()=>{layer.enabled=!layer.enabled;select(null);update();};
-    tip.onclick=()=>select(null);
+
     layer.update=update;
     const refresh=async()=>{
       if(document.hidden||view.flat||!host.isConnected)return;
@@ -163,5 +240,5 @@ const goryuLifts = (() => {
       view.lifts=null;
     };
   }
-  return {fresh,status,routes,reading,paint,attach,source};
+  return {fresh,status,routes,reading,paint,attach,source,displayName};
 })();

@@ -27,6 +27,13 @@ class LiftTest(unittest.TestCase):
         self.assertEqual(first['rows'],[['五竜テレキャビン','準備中','強風のため一時運休']])
         self.assertEqual(second['rows'][0][1],'運行中')
 
+    def test_published_hours(self):
+        self.assertEqual(parse(PAGE, NOW)['areas'][0]['hours']['五竜テレキャビン'], ['08:15', '16:00'])
+        for invalid in [':00 - :00', '08:60 - 15:00', '16:00 - 08:15', '08:00 - 25:00']:
+            area = parse(PAGE.replace('8:15 - 16:00', invalid), NOW)['areas'][0]
+            self.assertNotIn('hours', area)
+            self.assertEqual(area['rows'][0][1], '準備中')
+
     def test_invalid_or_partial_page(self):
         for html in ['', PAGE.replace('iimori','unknown'), PAGE.replace('11:56','15:56'),
                      PAGE.replace('準備中',''), PAGE.replace('<td></td>','')]:

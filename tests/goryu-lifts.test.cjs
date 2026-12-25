@@ -60,3 +60,40 @@ test("expired reports do not replace current data and the cache key rotates",asy
   assert.equal((await load()).checked,report.checked);
   assert.notEqual(urls[0],urls[1]);
 });
+
+test("official hours and platform identity constrain live operation",()=>{
+  const checked="2026-12-25T16:00:00+09:00", now=Date.parse(checked);
+  const name=routes[1][0];
+  const area={id:"toomi",updated:checked,rows:[[name,"運行中",""]],hours:{[name]:["08:15","16:00"]}};
+  const report={checked,areas:[area]};
+  const read=()=>reading(report,routes[1],now);
+  assert.equal(read().kind,"unknown");
+  assert.equal(read().raw,"");
+  area.hours[name][1]="16:01";
+  assert.equal(read().kind,"running");
+  area.rows[0][2]="下山のみ";
+  assert.equal(read().kind,"restricted");
+  area.id="iimori";
+  assert.equal(read().kind,"unknown");
+  area.id="toomi";
+  area.rows.push(area.rows[0]);
+  assert.equal(read().kind,"unknown");
+});
+test("focused lift draws both terminals and excludes adjacent runs",()=>{
+  const {paint,displayName}=vm.runInNewContext(code+"\ngoryuLifts",{
+    Path2D:class {moveTo(){} lineTo(){}},wording:(_,en)=>en
+  });
+  assert.equal(new Set(routes.map(displayName)).size,12);
+  const lines=routes.map(route=>({route,xyz:[[1,2],[3,4],[5,6]],info:{kind:"unknown"}}));
+  const view={zoom:1,lifts:{enabled:true,lines}};
+  const letters=[];
+  const ctx=new Proxy({fillText:(...args)=>letters.push(args)},{get:(o,k)=>o[k]||(()=>{})});
+  for(const line of lines){
+    view.lifts.picked=line;
+    letters.length=0;
+    paint(view,ctx,(x,y)=>[x,y],1);
+    assert.deepEqual(letters,[["A",1,6],["B",5,10]]);
+    assert.equal(view.liftHits.length,3);
+    assert.ok(view.liftHits.every(p=>p[2]===line));
+  }
+});

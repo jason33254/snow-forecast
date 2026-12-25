@@ -323,10 +323,9 @@ snow-mountain.mt-full {
 .mt-line .forecast-days button[aria-pressed=true] {color:var(--ice);background:color-mix(in srgb,var(--ice) 12%,transparent)}
 .mt-line .forecast-days i {background:var(--ice)}
 .mt-lift-tools {position:absolute;right:8px;top:50px;display:flex;gap:4px;align-items:center}
-.mt-lift-tools a,.mt-view .mt-lift-tools button,.mt-view .mt-cable-info {background:#081d31ed;color:#fff;border:1px solid #7c9db6;border-radius:10px;font-size:12px}
+.mt-lift-tools a,.mt-view .mt-lift-tools button {background:#081d31ed;color:#fff;border:1px solid #7c9db6;border-radius:10px;font-size:12px}
 .mt-lift-tools a {padding:7px 10px;text-decoration:none}
 .mt-view .mt-lift-tools button[aria-pressed=true] {border-color:#54d8fc;color:#94edff}
-.mt-view .mt-cable-info {position:absolute;bottom:8px;right:40px;max-width:62%;padding:7px 10px}
 
 /* 3D task switcher and elevation drawer. The flat map keeps its inset key. */
 .mt-modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;margin:6px 9px 9px;padding:3px;border:1px solid var(--edge);border-radius:12px}
@@ -335,8 +334,8 @@ snow-mountain.mt-full {
 .mt-empty:empty,
 [data-scene=flat] :is(.mt-modes,.mt-sheet,.mt-empty),
 [data-scene]:not([data-scene=flat]) .mt-level-toggle,
-[data-scene=weather] :is(.mt-options,.mt-description,.mt-grade,.mt-lift-tools,.mt-cable-info),
-[data-scene=trails] :is(.mt-fields,.mt-breeze,.mt-lift-tools,.mt-cable-info,.mt-wind-note,.mt-legend,.mt-sheet,.mt-lift-risk,.mt-thresholds),
+[data-scene=weather] :is(.mt-options,.mt-description,.mt-grade,.mt-lift-tools),
+[data-scene=trails] :is(.mt-fields,.mt-breeze,.mt-lift-tools,.mt-wind-note,.mt-legend,.mt-sheet,.mt-lift-risk,.mt-thresholds),
 [data-scene=lifts] :is(.mt-fields,.mt-breeze,.mt-options,.mt-description,.mt-grade,.mt-legend,.mt-wind-note,.mt-sheet,.mt-lift-risk,.mt-thresholds,.mt-line,.mt-info,.mt-head>div,.mt-plan,.mt-matrix) {display:none!important}
 [data-scene]:not([data-scene=flat]) .mt-layers {justify-content:flex-end}
 .mt-sheet {border-block:1px solid var(--edge)}
@@ -374,4 +373,21 @@ snow-mountain.mt-full:not([data-scene=flat]) .mt-view {flex:1 0 225px;height:aut
 }
 @media (min-width:1081px) {
   #mountain-view snow-mountain:not(.mt-full):not([data-scene=flat])>:is(.mt-plan,.mt-matrix,.mt-foot,.mt-notes) {grid-column:1/-1;order:1}
+}
+
+/* Keep the selected route unobstructed, including on a narrow phone. */
+snow-mountain:not([data-scene=lifts]) .mt-lift-panel {display:none}
+.mt-lift-panel {padding:9px;min-width:0;border-top:1px solid var(--edge);align-self:start}
+.mt-lift-picker {width:100%;min-height:42px;text-overflow:ellipsis}
+.mt-stations {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.mt-stations span {background:var(--panel);border:1px solid var(--edge);padding:7px;border-radius:9px;font-weight:650}
+.mt-lift-state {font-weight:650;line-height:1.65}
+.mt-lift-state:before {display:inline-block;content:"";width:9px;height:9px;border-radius:50%;background:#98a5b8;margin-right:6px}
+.mt-lift-state[data-kind=running]:before {background:#10ba85}
+.mt-lift-state[data-kind=stopped]:before {background:#f04456}
+.mt-lift-state:is([data-kind=restricted],[data-kind=waiting]):before {background:#ed9d12}
+.mt-lift-note {display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+[data-scene=lifts] .mt-lift-tools {top:7px}
+@container (max-width:360px) {
+  [data-scene=lifts] .mt-lift-tools {top:50px}
 }

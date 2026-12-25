@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 import json
+import re
 import sys
 from time import sleep
 from urllib.request import Request, urlopen
@@ -59,7 +60,16 @@ class Tables(HTMLParser):
         elif self.table and tag == 'tr' and self.row:
             if len(self.row) != 4 or not all(self.row[:2]):
                 raise ValueError('Incomplete lift row')
-            name, status, _, note = self.row
+            name, status, hours, note = self.row
+            if any(row[0] == name for row in section['rows']):
+                raise ValueError('Duplicate lift row')
+            # Keep the three-field rows compatible with older clients.
+            match = re.fullmatch(r'([01]?\d|2[0-3]):([0-5]\d)\s*[-–〜～]\s*([01]?\d|2[0-3]):([0-5]\d)', hours)
+            if match:
+                h, m, end_h, end_m = match.groups()
+                start, end = f'{int(h):02}:{m}', f'{int(end_h):02}:{end_m}'
+                if start < end:
+                    section.setdefault('hours', {})[name] = [start, end]
             section['rows'].append([name, status, note])
         elif tag == 'table':
             self.area = None
