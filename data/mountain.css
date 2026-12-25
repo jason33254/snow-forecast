@@ -327,3 +327,51 @@ snow-mountain.mt-full {
 .mt-lift-tools a {padding:7px 10px;text-decoration:none}
 .mt-view .mt-lift-tools button[aria-pressed=true] {border-color:#54d8fc;color:#94edff}
 .mt-view .mt-cable-info {position:absolute;bottom:8px;right:40px;max-width:62%;padding:7px 10px}
+
+/* 3D task switcher and elevation drawer. The flat map keeps its inset key. */
+.mt-modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;margin:6px 9px 9px;padding:3px;border:1px solid var(--edge);border-radius:12px}
+.mt-modes button {background:transparent;border-color:transparent;min-height:38px}
+.mt-empty {padding:12px;text-align:center;color:var(--ice)}
+.mt-empty:empty,
+[data-scene=flat] :is(.mt-modes,.mt-sheet,.mt-empty),
+[data-scene]:not([data-scene=flat]) .mt-level-toggle,
+[data-scene=weather] :is(.mt-options,.mt-description,.mt-grade,.mt-lift-tools,.mt-cable-info),
+[data-scene=trails] :is(.mt-fields,.mt-breeze,.mt-lift-tools,.mt-cable-info,.mt-wind-note,.mt-legend,.mt-sheet,.mt-lift-risk,.mt-thresholds),
+[data-scene=lifts] :is(.mt-fields,.mt-breeze,.mt-options,.mt-description,.mt-grade,.mt-legend,.mt-wind-note,.mt-sheet,.mt-lift-risk,.mt-thresholds,.mt-line,.mt-info,.mt-head>div,.mt-plan,.mt-matrix) {display:none!important}
+[data-scene]:not([data-scene=flat]) .mt-layers {justify-content:flex-end}
+.mt-sheet {border-block:1px solid var(--edge)}
+.mt-sheet .mt-grip {width:100%;touch-action:none;border:none;border-radius:0;cursor:ns-resize;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ice);min-height:38px}
+.mt-grip:after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.mt-grip[aria-expanded=false]:after {transform:rotate(225deg) translateY(-2px)}
+.mt-body .mt-scale {position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;gap:5px;padding:6px;pointer-events:auto}
+#mountain-view .mt-body .mt-level,.mt-body .mt-level {min-width:0;overflow-wrap:anywhere;border-left:0;border-top:2px solid var(--band);border-radius:7px;padding:6px}
+.mt-body .mt-level strong {margin:4px 0}
+.mt-body .mt-level b {flex-wrap:wrap}
+[data-scene=lifts] .mt-lift-tools {left:8px;right:auto}
+snow-mountain.mt-full:not([data-scene=flat]) {display:flex;flex-direction:column;overflow:auto}
+snow-mountain.mt-full:not([data-scene=flat])>* {flex:none}
+#mountain-view snow-mountain.mt-full:not([data-scene=flat]) .mt-view,
+snow-mountain.mt-full:not([data-scene=flat]) .mt-view {flex:1 0 225px;height:auto;min-height:225px}
+.mt-full .mt-modes {margin:2px 6px}
+@media (orientation:landscape) and (min-width:600px) {
+  snow-mountain.mt-full:not([data-scene=flat]) {display:grid;grid-template-columns:minmax(0,1fr) min(42vw,360px);grid-template-rows:repeat(18,auto);align-content:start}
+  snow-mountain.mt-full:not([data-scene=flat])>:not(.mt-view) {grid-area:auto/2}
+  #mountain-view snow-mountain.mt-full:not([data-scene=flat]) .mt-view,
+  snow-mountain.mt-full:not([data-scene=flat]) .mt-view {grid-area:1/1/-1/2;position:sticky;top:0;height:100dvh}
+}
+.mt-modes .mt-expand {border-color:var(--edge)}
+.mt-modes button {padding-inline:4px}
+.mt-notes summary {cursor:pointer;padding:10px;color:var(--ice)}
+.mt-full .mt-notes,
+:is([data-scene=lifts],[data-scene=trails]) :is(.mt-notes,.mt-layers),
+[data-scene=weather] .mt-breeze {display:none!important}
+[data-scene=weather] .mt-wind {display:flex;align-items:center;gap:4px;margin-right:auto}
+[data-scene=weather] .mt-wind svg {width:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+[data-scene=weather] .mt-fields {margin-right:0}
+@container (max-width:330px) {
+  [data-scene=weather] .mt-wind svg {display:none}
+  .mt-modes {margin-inline:4px;font-size:11px}
+}
+@media (min-width:1081px) {
+  #mountain-view snow-mountain:not(.mt-full):not([data-scene=flat])>:is(.mt-plan,.mt-matrix,.mt-foot,.mt-notes) {grid-column:1/-1;order:1}
+}

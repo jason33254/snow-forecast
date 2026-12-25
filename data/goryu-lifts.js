@@ -85,6 +85,8 @@ const goryuLifts = (() => {
     ctx.scale(dpr,dpr);
     const markers=[];
     for(const line of view.lifts.lines){
+      const gondola=line.route[1]==="way/309911071";
+      if(view.zoom<.9&&!gondola)continue;
       const [color,icon,dash]=styles[line.info.kind];
       const path=new Path2D(),points=[];
       let started=false;
@@ -97,8 +99,8 @@ const goryuLifts = (() => {
         points.push(pt);
         view.liftHits.push([x,y,line]);
       }
-      ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=4.5;ctx.stroke(path);
-      ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke(path);
+      ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=gondola?6:4.5;ctx.stroke(path);
+      ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=gondola?4:2.5;ctx.stroke(path);
       for(const ratio of [.5,.3,.7,.15,.85]){
         const p=points[Math.floor(points.length*ratio)];
         if(!p||markers.some(([x,y])=>Math.hypot(x-p[0],y-p[1])<20))continue;

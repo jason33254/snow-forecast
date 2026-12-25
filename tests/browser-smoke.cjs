@@ -69,6 +69,27 @@ const leaflet =
       await p.evaluate(l=>applyLanguage(l),lang);
       assert.equal(await p.locator(".mt-plan .ski-heading b").first().textContent(),label);
     }
+    const terrain=p.locator("#mountain-view snow-mountain");
+    const switchScene=async mode=>{
+      await terrain.locator('.mt-modes [data-mode="'+mode+'"]').click();
+      assert.equal(await terrain.getAttribute("data-scene"),mode);
+      assert.ok(await terrain.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    };
+    const clock=terrain.locator(".mt-clock strong");
+    const before=await clock.textContent();
+    await terrain.locator(".mt-grip").click();
+    assert.equal(await terrain.locator(".mt-scale").isVisible(),false);
+    await switchScene("trails");
+    assert.equal(await terrain.locator(".mt-options").isVisible(),true);
+    await terrain.locator(".mt-plus").click({clickCount:2});
+    await switchScene("lifts");
+    assert.equal(await terrain.locator(".mt-empty").isVisible(),true);
+    assert.equal(await clock.isVisible(),false);
+    await switchScene("weather");
+    assert.equal(await clock.textContent(),before);
+    await terrain.locator(".mt-grip").click();
+    assert.equal(await terrain.locator(".mt-body .mt-level:visible").count(),3);
+    await terrain.locator(".mt-reset").click();
     await p.locator('[data-resort-map="2d"]').click();
     for(const [width,height] of [[390,844],[393,852]]){
       await p.setViewportSize({width,height});
