@@ -6,13 +6,16 @@ const goryuLifts = (() => {
   let pending, last, attempt = 0;
   async function load() {
     if (pending) return pending;
-    if (Date.now()-attempt < 3*minute) return last;
+    if (Date.now()-attempt < (fresh(last?.checked,45,Date.now()) ? 3 : 1)*minute) return last;
     attempt = Date.now();
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(),8000);
-    pending = fetch(feed,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"})
+    // A cached raw response can outlive a newer lift-reports commit.
+    const url=feed+"?window="+Math.floor(attempt/(3*minute));
+    pending = fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"})
       .then(r=>r.ok?r.json():null).then(report=>{
-        if (report?.areas?.length===2) last=report;
+        if (report?.areas?.length===2 && fresh(report.checked,45,Date.now()) &&
+          (!last || Date.parse(report.checked)>Date.parse(last.checked))) last=report;
       }).catch(()=>{}).finally(()=>{clearTimeout(timer);pending=null;});
     await pending;
     return last;
@@ -131,7 +134,10 @@ const goryuLifts = (() => {
       const now=Date.now();
       for(const line of lines)line.info=reading(last,line.route,now);
       const recent=fresh(last?.checked,45,now) && lines.some(l=>l.info.updated);
-      toggle.textContent="🚡 "+wording("現況","Now","現在")+" "+(recent?clock(last.checked)+" JST":"?");
+      toggle.textContent=recent ? "🚡 "+wording("現況","Now","現在")+" "+clock(last.checked)+" JST"
+        : "🚡 "+wording("待更新","Pending","更新待ち");
+      const link=host.querySelector(".mt-lift-tools a");
+      if(link)link.textContent=recent?"↗":wording("官網 ↗","Official ↗","公式 ↗");
       toggle.title=wording("查核時間 · 點纜車查看公告","Check time · Tap a lift for its report","取得時刻 · リフトをタップ");
       toggle.setAttribute("aria-pressed",layer.enabled);
       select(picked);

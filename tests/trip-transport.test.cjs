@@ -1327,3 +1327,18 @@ test("missed outbound respects actual arrival and a new hotel's return stop",t=>
   next.pin=rows.kashimayari.find(r=>r.origin[1].includes("Goryu")).pin;
   assert.deepEqual(rides("kashimayari","11:40"),{out:"17:45",back:undefined,last:undefined});
 });
+
+test("a distant hotel requires explicit stop confirmation before any bus or last alert",t=>{
+  const tr=require("../data/trip-transport.js"),br=require("../data/bus-reminders.js");
+  const stay={confirmed:true,start:"2027-01-16",end:"2027-01-18",pin:[39.794563,140.951055]};
+  global.personal={stays:[stay]};
+  t.after(()=>delete global.personal);
+  const plan=raw=>tr.preferences(date,"appi",{mode:"transit",...raw});
+  const alerts=raw=>br.departures(date,"appi",plan(raw),tr);
+  assert.deepEqual(alerts(),{});
+  const ref=date+"/appi",record={mode:"transit",confirmStop:plan().confirmation.token};
+  const saved=tr.cleanTransport({[ref]:record},[{date,resort:"appi"}])[ref];
+  assert.equal(alerts(saved).out,"07:40");
+  stay.pin=[39.80,140.96];
+  assert.deepEqual(alerts(saved),{});
+});

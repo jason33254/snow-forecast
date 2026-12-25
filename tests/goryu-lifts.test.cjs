@@ -45,3 +45,18 @@ test("lift colours respect JST service variants, combined Alps reports and stale
   assert.equal(reading(day,routes[1],now).kind,"restricted");
   assert.equal(reading(day,routes[4],now+45*60000).kind,"unknown");
 });
+
+test("expired reports do not replace current data and the cache key rotates",async()=>{
+  const clock=Date.parse("2026-12-25T11:00:00+09:00");
+  let now=clock,checked=clock;
+  const urls=[];
+  const load=vm.runInNewContext(code.replace("return {fresh,status","return {load,fresh,status")+"\ngoryuLifts.load",{
+    Date:class extends Date{static now(){return now}},AbortController,setTimeout,clearTimeout,
+    japanDate:(_,n)=>new Date(n+9*3600000).toISOString().slice(0,10),
+    fetch:async url=>{urls.push(url);return {ok:true,json:async()=>({checked:new Date(checked).toISOString(),areas:[{},{}]})}}
+  });
+  const report=await load();
+  now+=180000;checked-=3600000;
+  assert.equal((await load()).checked,report.checked);
+  assert.notEqual(urls[0],urls[1]);
+});

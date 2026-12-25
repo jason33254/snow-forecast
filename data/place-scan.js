@@ -47,6 +47,30 @@ const placeScan=(()=>{
     if(iso.some(s=>!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)||iso[0]>=iso[1])return null;
     return {start:iso[0],end:iso[1]};
   }
+  // Only accept an explicit stay range. Ignore the calendar clock, alerts,
+  // unrelated events and numeric dates with ambiguous month/day order.
+  function calendarRange(input){
+    const months="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+    const month=s=>months.indexOf(s.slice(0,3).toLowerCase())+1;
+    const years=input.match(/\b20\d\d\b/g)||[];
+    const spans=[...input.matchAll(/\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})(?:,?\s+(20\d\d))?\s*(?:[-–—]|to)\s*(?:([a-z]{3,9})\s+)?(\d{1,2}),?\s+(20\d\d)\b/gi)];
+    if(spans.length===1&&place.test(input)){
+      const [,m,d,y,m2,d2,y2]=spans[0];
+      if(years.length!==(y?2:1)||(!y&&m2&&month(m2)<month(m)))return null;
+      return range([[null,y||y2,month(m),d],[null,y2,month(m2||m),d2]]);
+    }
+    const dates=[...input.matchAll(/(?<!\d)(20\d\d)\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})日?(?!\d)/g)];
+    if(dates.length!==2)return null;
+    const blocks=dates.map((item,i)=>input.slice(item.index+item[0].length,dates[i+1]?.index).trim());
+    if(!/^(?:入住|チェックイン|check[ -]?in\b)/i.test(blocks[0])||
+       !/^(?:退房|チェックアウト|check[ -]?out\b)/i.test(blocks[1]))return null;
+    const result=range(dates);
+    if(result)blocks.forEach((block,i)=>{
+      const t=block.match(/^(?:入住|退房|チェックイン|チェックアウト|check[ -]?(?:in|out))[: \t]*([01]?\d|2[0-3]):([0-5]\d)(?!\d|[ \t]*[ap]\.?m)/i);
+      if(t)result[i?"checkOutTime":"checkInTime"]=pad(t[1])+":"+t[2];
+    });
+    return result;
+  }
   // Sparse OCR may read both column headings before either date.
   function booking(text){
     const input=text.normalize("NFKC").split(/\r?\n/).map(clean).join("\n");
@@ -63,6 +87,8 @@ const placeScan=(()=>{
       if(stay&&h)stay.checkInTime=h.padStart(2,"0")+":"+min;
       return stay;
     }
+    const calendar=calendarRange(input);
+    if(calendar)return calendar;
     const labels=[...input.matchAll(/チェックイン|チェックアウト|入住|退房|check[ -]?(?:in|out)\b/gi)];
     const entry=labels.findIndex(m=>/イン|入住|in$/i.test(m[0]));
     if(entry<0||!labels[entry+1]||!/アウト|退房|out$/i.test(labels[entry+1][0]))return null;
@@ -130,7 +156,7 @@ const placeScan=(()=>{
       await worker.setParameters({tessedit_pageseg_mode:ocr.PSM.SPARSE_TEXT});
       if(signal.aborted)return [];
       const {data}=await worker.recognize(canvas);
-      return {rows:candidates(data.text),stay:booking(data.text),calendar:/\d\s*入\s*住|カレンダー|Calendar/i.test(data.text.normalize("NFKC"))};
+      return {rows:candidates(data.text),stay:booking(data.text),calendar:/\d\s*入\s*住|カレンダー|Calendar/i.test(data.text.normalize("NFKC"))||!!calendarRange(data.text.normalize("NFKC"))};
     }finally{
       stop();
       signal.removeEventListener("abort",stop);

@@ -32,3 +32,17 @@ class LiftTest(unittest.TestCase):
                      PAGE.replace('準備中',''), PAGE.replace('<td></td>','')]:
             with self.assertRaises(ValueError):
                 parse(html,NOW)
+
+
+class RetryTest(unittest.TestCase):
+    def test_retry_incomplete_page(self):
+        from unittest.mock import patch, MagicMock
+        from tools.fetch_goryu_lifts import fetch_report
+        page = MagicMock()
+        page.__enter__.return_value.read.side_effect = [b'partial', PAGE.encode()]
+        with patch('tools.fetch_goryu_lifts.urlopen', side_effect=[TimeoutError(), page, page]), \
+             patch('tools.fetch_goryu_lifts.sleep') as pause, \
+             patch('tools.fetch_goryu_lifts.datetime', wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            self.assertEqual(len(fetch_report()['areas']), 2)
+            self.assertEqual(pause.call_count, 2)

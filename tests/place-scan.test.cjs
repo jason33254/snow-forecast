@@ -82,3 +82,12 @@ test("calendar ignores ambiguous dates, reminder times and contact details",()=>
   assert.deepEqual(booking("2026/12/31\n12/31 入住 1/1 退房"),{start:"2026-12-31",end:"2027-01-01"});
   assert.deepEqual(candidates("15:00 Hotel Metropolitan Morioka\n入住 盛岡大都會酒店\nゆこたんの森\nHotel Pine・岩手県盛岡市 guest@example.org"),["Hotel Metropolitan Morioka","盛岡大都會酒店","ゆこたんの森"]);
 });
+
+test("English calendar spans and dates before multilingual check-in labels",()=>{
+  for(const date of ["January 17, 2027 – January 20, 2027","Jan 17–20, 2027"])
+    assert.deepEqual(booking("Google Calendar\nHotel Route-Inn Morioka Ekimae\n"+date+"\n9:00 notification"),range);
+  for(const labels of [["入住","退房"],["Check in","Check out"],["チェックイン","チェックアウト"]])
+    assert.deepEqual(booking("2027/01/17\n"+labels[0]+" 16:30\n2027/01/20\n"+labels[1]+" 10:00"),timed);
+  for(const text of ["Meeting\nJan 17–20, 2027","Hotel A\nFeb 30–31, 2027","Hotel A\nJan 17–20, 2027\nHotel B\nJan 21–23, 2027"])
+    assert.equal(booking(text),null);
+});

@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths: [tools/fetch_goryu_lifts.py, .github/workflows/goryu-lifts.yml]
+  workflow_call:
   workflow_dispatch:
   schedule:
     # Every 15 minutes, 06:07–22:52 JST during the winter season.
@@ -25,10 +26,12 @@ jobs:
           path: reports
       - name: Publish only a complete report, independently of Pages
         run: |
-          python3 tools/fetch_goryu_lifts.py > reports/goryu.json
+          python3 tools/fetch_goryu_lifts.py > "$RUNNER_TEMP/goryu.json"
+          mv "$RUNNER_TEMP/goryu.json" reports/goryu.json
           cd reports
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add goryu.json
+          git diff --cached --quiet && exit 0
           git commit -m 'Refresh Goryu lift report'
           git push origin HEAD:lift-reports

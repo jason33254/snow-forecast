@@ -6327,9 +6327,33 @@
     // =========================================================================
     // 5. FILTERING & SORTING
     // =========================================================================
+    const resortSearchAliases = {
+      hakuba_goryu:"白馬五龍 白马五龙 五竜 五龍 Goryu Goryuu",hakuba47:"白馬47 白马47",
+      hakuba_happo:"八方尾根 Happo One",hakuba_cortina:"白馬科爾蒂納 白馬柯蒂納",
+      appi:"安比高原 安比 APPI Kogen",shizukuishi:"雫石",
+      niseko:"比羅夫 Grand Hirafu",niseko_hanazono:"花園 花园",
+      niseko_annupuri:"安努普利",sapporo_kokusai:"札幌國際 札幌国际",
+      kiroro:"喜樂樂 喜乐乐",hachimantai_shimokura:"八幡平 下倉 下仓"
+    };
+    function searchKey(value) {
+      return value.normalize("NFKC").toLowerCase()
+        .replace(/[āēīōū]/g,c=>"aeiou"["āēīōū".indexOf(c)])
+        .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+        .replace(/[\s・._'’‐‑–—/-]+/gu,"");
+    }
+    const resortKeys=new WeakMap();
     function matchesResort(r, query) {
-      return [r.name_en, r.name_ja, RESORT_NAMES_ZH[r.id], r.region, r.region_ja,
-        r.pref, r.pref_ja, PREF_NAMES_ZH[r.pref]].join(" ").toLowerCase().includes(query);
+      if (!query.trim()) return true;
+      let keys=resortKeys.get(r);
+      if(!keys){
+        keys=[r.name_en,r.name_ja,RESORT_NAMES_ZH[r.id],r.region,r.region_ja,
+          r.pref,r.pref_ja,PREF_NAMES_ZH[r.pref],r.id,resortSearchAliases[r.id],
+          r.id.startsWith("niseko")?"二世谷 二世古 新雪谷 ニセコ Niseko":""]
+          .filter(Boolean).map(searchKey);
+        resortKeys.set(r,keys);
+      }
+      const terms=query.normalize("NFKC").trim().split(/\s+/).map(searchKey).filter(Boolean);
+      return terms.length>0 && terms.every(term=>keys.some(key=>key.includes(term)));
     }
 
     // The central shortcut spans three existing source groups. Keep their IDs
@@ -12585,7 +12609,15 @@
       more.onclick = appendBatch;
       box.append(more);
       appendBatch();
-      if (!matches.length) box.textContent = state.resorts.length ? t("noMatches") : emptyOpeningMessage();
+      const hiddenCount = state.openOnly ? state.allResorts.filter(r => !state.openIds.has(r.id) && matchesResort(r,query)).length : 0;
+      if (hiddenCount) {
+        const reveal=document.createElement("button");
+        reveal.type="button";
+        reveal.className="icon-btn";
+        reveal.textContent=wording("顯示被開放狀態篩選隱藏的雪場","Show resorts hidden by the open-only filter","営業中フィルターで非表示のスキー場を表示")+" ("+hiddenCount+")";
+        reveal.onclick=()=>{state.manualOpening=true;setOpeningFilter(false);renderQuickSearch();};
+        box.prepend(reveal);
+      } else if (!matches.length) box.textContent = state.resorts.length ? t("noMatches") : emptyOpeningMessage();
     }
 
     function exportTripCalendar(visits) {

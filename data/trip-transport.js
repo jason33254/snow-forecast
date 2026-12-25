@@ -1387,6 +1387,8 @@ const tripTransport = (() => {
         if(validTime(value[field]) || value[field]==="")item[field]=value[field];
       for(const field of ["station","returnStation"])
         if(Number.isInteger(value[field]) && value[field]>=-1 && value[field]<points.length)item[field]=value[field];
+      for(const field of ["confirmStop","confirmReturn"])
+        if(typeof value[field]==="string" && /^[-\d.,:]{3,90}$/.test(value[field]))item[field]=value[field];
       if(Array.isArray(value.miss))item.miss=[0,1].map(i=>validTime(value.miss[i])?value.miss[i]:"");
       // Preserve field order so healthy records do not trigger recovery.
       result[ref]=Object.fromEntries(Object.keys(value).filter(k=>Object.hasOwn(item,k)).map(k=>[k,item[k]]));
@@ -1437,6 +1439,17 @@ const tripTransport = (() => {
       p.near = hotelStop(day, id, stay, direction, p) || null;
       p.station = p.near?.i ?? -1;
       if (direction === "back" && stay?.confirmed && !p.near) p.unavailable = true;
+    }
+    if (p.mode === "transit" && stay?.confirmed && Array.isArray(stay.pin) &&
+        !p.unavailable && manual < 0 && !(p.near?.m <= 1000)) {
+      const fixed = furanoStops[id]?.[direction === "back" ? "back" : "out"] ||
+        (hakubaPoles[id] ? spicy : departurePins[id]);
+      if (p.near || !fixed || metres(stay.pin, fixed) > 1000) {
+        const field = direction === "back" ? "confirmReturn" : "confirmStop";
+        const token = stay.pin.join(",") + ":" + p.station;
+        p.confirmation = {field, token};
+        p.needsConfirmation = raw[field] !== token;
+      }
     }
     return { ...p, free: chooseFree(day, id, p) };
   }
@@ -1978,6 +1991,19 @@ const tripTransport = (() => {
       ? '<small><a href="' + (base.extension && date >= base.extension.start ? base.extension.source : base.source) + '" target="_blank" rel="noreferrer">' + base.operator +
         ' · GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>'
       : "";
+    if (p.confirmation && date >= min && date <= max && !guestsOnly(r.id)) {
+      const back = p.direction === "back";
+      const stop = back ? returnStop : from;
+      const label = back ? w("確認回程站","Confirm return stop","降車停留所を確認")
+        : w("確認上車站","Confirm boarding stop","乗車停留所を確認");
+      hint += (p.needsConfirmation ? '<p class="bus-alert">' +
+        w("住宿附近未配對到車站。以下班次只供參考，確認車站後先可設定提醒。",
+          "No nearby stop matched. Confirm this stop before setting reminders.",
+          "宿泊先付近の停留所が見つかりません。通知の設定前に停留所をご確認ください。") + "</p>" : "") +
+        '<button type="button" data-bus="' + p.confirmation.field + '">' +
+        (p.needsConfirmation ? label : w("取消確認","Undo confirmation","確認を取り消す")) +
+        " · " + stop + "</button>";
+    }
     const head =
       heading +
       hint +
@@ -2160,6 +2186,8 @@ const tripTransport = (() => {
             prev.direction === "back"
               ? prev.manual
               : (prev.returnPlan?.manual ?? -1),
+          ...Object.fromEntries(Object.entries(personal.transport?.[key(day,r.id)] || {})
+            .filter(([k])=>k==="confirmStop"||k==="confirmReturn")),
           miss: ["", ""],
           ...changes,
         };
@@ -2182,7 +2210,7 @@ const tripTransport = (() => {
         const holder = document.createElement("div");
         holder.innerHTML = card(day, r);
         // Keep the active native time picker mounted while the user edits.
-        if (changes.start || changes.end || changes.miss) {
+        if (changes.start || changes.end || (changes.miss && !("confirmStop" in changes || "confirmReturn" in changes))) {
           for (const selector of [
             ".stay-routes",
             ".bus-info",
@@ -2223,6 +2251,11 @@ const tripTransport = (() => {
         if (action === "auto") return save({ station: -1 });
         if (action === "autoBack") return save({ returnStation: -1 });
         const plan = preferences(day, r.id);
+        if (action === "confirmStop" || action === "confirmReturn") {
+          const leg = action === "confirmReturn" && plan.returnPlan ? plan.returnPlan : plan;
+          if (leg.confirmation?.field !== action) return;
+          return save({[action]:leg.needsConfirmation ? leg.confirmation.token : undefined,miss});
+        }
         const p =
           (action === "ret" || action === "fix") && plan.returnPlan
             ? plan.returnPlan

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 import json
 import sys
+from time import sleep
 from urllib.request import Request, urlopen
 
 URL = 'https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/'
@@ -78,9 +79,21 @@ def parse(html, now):
     return {'checked': now.isoformat(timespec='seconds'), 'areas': list(parser.areas.values())}
 
 
+def fetch_report():
+    request = Request(URL, headers={
+        'User-Agent': 'SnowForecast/1.0 (+https://jason33254.github.io/snow-forecast/)',
+        'Cache-Control': 'no-cache'
+    })
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=25) as response:
+                return parse(response.read().decode('utf-8'), datetime.now(JST))
+        except (OSError, ValueError):
+            if attempt == 2:
+                raise
+            sleep(5 * (attempt + 1))
+
+
 if __name__ == '__main__':
-    request = Request(URL, headers={'User-Agent': 'SnowForecast/1.0 (+https://jason33254.github.io/snow-forecast/)'})
-    with urlopen(request, timeout=25) as response:
-        report = parse(response.read().decode('utf-8'), datetime.now(JST))
-    json.dump(report, sys.stdout, ensure_ascii=False, indent=2)
+    json.dump(fetch_report(), sys.stdout, ensure_ascii=False, indent=2)
     print()

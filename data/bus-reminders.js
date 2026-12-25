@@ -30,7 +30,7 @@ const busReminders = (() => {
         ...(out ? { out: p.manualOut } : {}),
         ...(back ? { back: p.manualBack, last: p.manualLast } : {}),
       };
-    if (out && back && p.start >= p.end) return {};
+    if (p.needsConfirmation || (out && back && p.start >= p.end)) return {};
     const [a, b] = p.miss || [];
     const { go, ret, last } = transport.match(info[4], p.start, p.end, a, b, p);
     const arrival = out ? go?.[1] : p.arrival;

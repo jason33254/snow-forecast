@@ -21,6 +21,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Also check the lift page when the independent 15-minute cron is delayed.
+  # This job has no dependency on forecast downloads or Pages deployment.
+  lift-backup:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/goryu-lifts.yml
+
   build-and-refresh:
     runs-on: ubuntu-latest
     steps:
