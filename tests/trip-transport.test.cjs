@@ -856,10 +856,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 16 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 17 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,1400);
+  assert.equal(stops.length,1736);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1280,7 +1280,7 @@ test("Batch 22 uses the actual hotel platform for each leg, timetable and alert"
   assert.equal(tr.preferences(date,id,{mode:"driving"}).returnPlan.near,null);
 });
 
-test("Batch 22 supplemental pairs are unique and only return their own active daily trips",()=>{
+test("Batch 22 and 23 supplemental pairs are unique and only return their own active daily trips",()=>{
   const {rows,calendars,services} = require("../data/hotel-gtfs.js");
   const feeds = require("../data/winter-gtfs.js");
   let count=0;
@@ -1304,8 +1304,8 @@ test("Batch 22 supplemental pairs are unique and only return their own active da
       }
     }
   }
-  assert.equal(count,178);
-  assert.equal(Object.keys(rows).length,26);
+  assert.equal(count,326);
+  assert.equal(Object.keys(rows).length,34);
 });
 
 test("missed outbound respects actual arrival and a new hotel's return stop",t=>{
@@ -1341,4 +1341,36 @@ test("a distant hotel requires explicit stop confirmation before any bus or last
   assert.equal(alerts(saved).out,"07:40");
   stay.pin=[39.80,140.96];
   assert.deepEqual(alerts(saved),{});
+});
+
+test("Saku Miyota bus excludes holidays and keeps the separate JR departures",t=>{
+  const tr=require("../data/trip-transport.js"), id="saku_parada";
+  const day="2027-01-18";
+  const info=lookup(id,"",day);
+  assert.deepEqual(info[4],[[["07:35","07:43"]],[["16:51","16:59"]]]);
+  for(const off of ["2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-11","2027-01-17","2027-02-11","2027-02-23","2027-03-22","2027-04-01"])
+    assert.equal(lookup(id,"",off),undefined,off);
+  global.personal={stays:[],transport:{[day+"/"+id]:{mode:"transit"}}};
+  global.getResortTitle=r=>r.id;
+  global.lodging={routes:()=>"",directions};
+  global.busReminders={panel:()=>""};
+  t.after(()=>{for(const k of ["personal","getResortTitle","lodging","busReminders"])delete global[k]});
+  const card=tr.card(day,{id});
+  assert.match(card,/皎月原.*1\.66/);
+  assert.match(card,/16:51.*16:59/);
+  assert.match(card,/只有開車時間.*佐久平站.*17:00/);
+});
+
+test("Batch 23 access-only stops cannot trigger automatic round-trip reminders",t=>{
+  const tr=require("../data/trip-transport.js");
+  global.personal={stays:[],transport:{}};
+  global.getResortTitle=r=>r.id;
+  global.lodging={routes:()=>"",directions};
+  global.busReminders={panel:()=>assert.fail("no alert for onward access only")};
+  t.after(()=>{for(const k of ["personal","getResortTitle","lodging","busReminders"])delete global[k]});
+  for(const [id,label] of [["unazuki","5 分鐘"],["shichinohe","左組待機所"],["hida_takayama","2 分鐘"]]){
+    personal.transport[date+"/"+id]={mode:"transit"};
+    assert.equal(lookup(id,"",date),undefined);
+    assert.ok(tr.card(date,{id}).includes(label));
+  }
 });

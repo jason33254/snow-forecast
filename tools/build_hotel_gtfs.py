@@ -9,7 +9,7 @@ from pathlib import Path
 
 from build_winter_gtfs import ROOT, read, service_dates
 
-PAIRS = ROOT / "tools/reviews/batch22/HOTEL_PAIRS.csv"
+PAIRS = ROOT / "tools/reviews/batch23/HOTEL_PAIRS.csv"
 # Separate holiday notices take priority over generic service calendars.
 SKIP = {
     "nayoro_piyashiri": {"2026-12-31", "2027-01-01"},
