@@ -124,3 +124,53 @@ test("guest and inter-resort reservations are distinct from public shuttles",()=
   assert.match(card("eniwa","2027-01-18"),/當日沒有學生接駁車/);
   assert.match(card("eniwa","2027-02-11"),/只限學生及帶隊人員/);
 });
+const boundary=(name,date,leaving=false)=>guide.transfer(date,stay(name,[39,140],leaving?"2026-11-20":date,leaving?date:"2027-04-20"));
+test("Amihari has two reservation cutoffs and variable pickup near 27, no invented arrivals",()=>{
+  const h=card("amihari_onsen","2027-01-01");
+  for(const term of ["2026-12-31 17:00 JST","2026-12-30 JST","yoyaku_iwate@qkamura.or.jp","019-693-2211","27 號附近","只有開車時間","15:45"])assert.ok(h.includes(term),term);
+  assert.doesNotMatch(h,/17:45|12:30|09:30 → 10:30/);
+  const a=boundary("休暇村岩手網張温泉","2027-01-16");
+  assert.match(a,/09:30 11:30 14:45 16:45/);
+  assert.doesNotMatch(a,/08:30/);
+  assert.match(boundary("Kyukamura Iwate Amihari Onsen","2027-01-17",true),/08:30 10:30 13:45 15:45/);
+});
+test("Grandeco uses bus columns, Lake Resort has two different wing calls",()=>{
+  const a=boundary("EN Resort Grandeco Hotel","2027-01-16");
+  assert.match(a,/09:20 → 10:10.*17:00 → 17:50.*talkappi/);
+  assert.doesNotMatch(a,/09:10/);
+  assert.equal(boundary("裏磐梯グランデコ東急ホテル","2027-04-12"),"");
+  assert.match(boundary("裏磐梯レイクリゾート","2027-01-16",true),/10 人.*09:10 \/ 09:15 → 09:45/);
+});
+test("Maiko night exceptions and reserved direct bus",()=>{
+  const back=d=>boundary("Maiko Kogen Hotel",d,true);
+  assert.match(boundary("舞子高原ホテル","2027-01-09"),/2027-01-09 12:00.*08:20.*18:20/);
+  assert.match(back("2027-01-10"),/20:15/);
+  assert.doesNotMatch(back("2027-01-10"),/19:15/);
+  assert.match(back("2027-01-17"),/19:15/);
+  assert.match(back("2027-03-13"),/20:45/);
+  assert.doesNotMatch(back("2027-03-13"),/20:15/);
+  assert.doesNotMatch(back("2027-03-14"),/19:15/);
+});
+test("Minakami holiday price and suspended services apply to ski and hotel views",()=>{
+  for(const day of [13,18,21,28]){
+    const date="2027-01-"+day;
+    assert.equal(boundary("水上高原ホテル200",date),"");
+    assert.doesNotMatch(card("minakami_kogen",date),/gpcd=100017/);
+  }
+  assert.match(boundary("Minakami Kogen Hotel 200","2027-01-11"),/1,200.*08:10 → 09:20.*08:30.*100017/);
+  assert.match(boundary("Minakami Kogen Hotel 200","2027-01-12",true),/1,000.*17:00 → 17:50/);
+});
+test("public hotel stops, seasonal exceptions and private pickups remain separate",()=>{
+  assert.match(boundary("斑尾高原ホテル","2027-01-16"),/08:35 → 09:05/);
+  assert.doesNotMatch(boundary("斑尾高原ホテル","2027-01-16"),/08:00 → 08:56/);
+  assert.doesNotMatch(boundary("斑尾高原ホテル","2027-01-11",true),/07:20/);
+  assert.match(boundary("斑尾高原ホテル","2027-01-12",true),/07:20/);
+  assert.match(boundary("Hotel Grand Phenix Okushiga","2027-01-15"),/21:00 → 22:56.*2 分鐘/);
+  assert.doesNotMatch(boundary("奥志賀高原ホテル","2027-01-16"),/21:00/);
+  assert.match(boundary("Club Med Hokkaido Tomamu","2027-01-16"),/21:30.*5 日/);
+  assert.match(boundary("ANA Holiday Inn Resort Shinano-Omachi Kuroyon","2027-01-16"),/11:25.*location-bus/);
+  assert.match(boundary("Hotel Sierra Resort Hakuba","2027-01-16"),/12:05.*21:15/);
+  assert.match(boundary("白馬ハイランドホテル","2027-01-16"),/09:00–17:00/);
+  assert.match(boundary("白馬樅の木ホテル","2027-01-16"),/的士/);
+  assert.match(boundary("メルキュール裏磐梯リゾート＆スパ","2027-01-16"),/路線巴士/);
+});

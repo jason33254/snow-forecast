@@ -157,8 +157,35 @@ const shuttleGuide = (() => {
         '<p>'+w("如站前未有接駁車，可用 2 號月台專用電話聯絡酒店。","If no shuttle is waiting outside, call using the dedicated phone on platform 2.","駅前に送迎バスがいない場合は2番ホームの専用電話でお呼び出しください。")+'</p>'+info("https://www.snowtomamu.jp/winter/access/"));
     return "";
   }
+  // Station transfers and ski cards share the same operator facts. The
+  // Amihari timetable has no scheduled arrival times or fixed boarding bay.
+  function amihari(day){
+    if(day<"2026-12-01"||day>"2027-03-31")return;
+    return {
+      title:w("盛岡站西口 ↔ 休暇村岩手網張溫泉","Morioka West ↔ Kyukamura Iwate Amihari Onsen","盛岡駅西口 ↔ 休暇村岩手網張温泉"),
+      out:"09:30 11:30 14:45 16:45",back:"08:30 10:30 13:45 15:45",
+      note:w("免費，住客及滑雪季雪場使用者須預約。西口 27 號附近停車位不固定，認明「休暇村岩手網張温泉」車身，向司機報名。",
+        "Free with reservation for guests and, in ski season, skiers. Look near West Exit bay 27 for 休暇村岩手網張温泉. The bay varies. Give the driver your name.",
+        "無料・要予約。宿泊者とスキーシーズンのスキー場利用者対象。西口27番付近の空き区画で「休暇村岩手網張温泉」の車を探し、運転手にお名前をお伝えください。"),
+      url:"https://www.qkamura.or.jp/iwate/access/",
+      contact:phone("019-693-2211")+" · "+by(day,1,"17:00")+'<br><a href="mailto:yoyaku_iwate@qkamura.or.jp">yoyaku_iwate@qkamura.or.jp</a> · '+by(day,2)
+    };
+  }
+  function minakami(day){
+    if(day<"2026-12-18"||day>"2027-04-04"||["2027-01-13","2027-01-18","2027-01-21","2027-01-28"].includes(day))return;
+    const peak=[0,6].includes(new Date(day+"T00:00Z").getUTCDay())||
+      (day>="2026-12-30"&&day<="2027-01-03")||["2027-01-11","2027-02-11","2027-02-23","2027-03-22"].includes(day);
+    return {
+      out:"08100920 11351245 15001610",back:"10001110 13401450 17001810",
+      fare:w("網上預購單程（13 歲起 / 1–12 歲）","Online advance fare each way (13+ / ages 1–12)","片道WEB事前購入（13歳以上 / 1～12歳）")+
+        (peak?" ¥1,200 / ¥600":" ¥1,000 / ¥500"),
+      reserve:by(day,1,"17:00")+" "+book("https://secure.j-bus.co.jp/hon/Route/Highway?gpcd=100017&amp;rocd=0001")
+    };
+  }
   function booking(day,id,publicDay){
     const within=(start,end)=>start<=day&&day<=end;
+    if(id==="amihari_onsen")return amihari(day)?.contact||"";
+    if(id==="minakami_kogen")return minakami(day)?.reserve||"";
     if(id==="iwate_kogen"&&within("2026-12-26","2027-03-28"))return by(day,2)+" "+phone("019-693-4000");
     if(id==="muica"&&within("2026-12-24","2027-03-28")&&!publicDay)return by(day,1)+" "+phone("025-773-3311");
     if(id==="iwaki"&&within("2026-12-01","2027-03-31"))return "Aomori Spring Liner · "+phone("03-5627-7878");
@@ -205,7 +232,7 @@ const shuttleGuide = (() => {
   function transfer(day,stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return "";
     const arriving=day===stay.start, leaving=day===stay.end;
-    if(!(arriving||leaving)||day<"2026-12-01"||day>"2027-04-04")return "";
+    if(!(arriving||leaving)||day<"2026-11-28"||day>"2027-04-16")return "";
     const name=String(stay.name||"").normalize("NFKC").toLowerCase().replace(/[\s・.\-]/g,"");
     const within=(a,b)=>day>=a&&day<=b;
     const free=w("免費","Free","無料");
@@ -214,11 +241,98 @@ const shuttleGuide = (() => {
     const noBook=w("毋須預約","No booking","予約不要");
     const verify=w("出發前確認當日安排","Confirm service before travel","運行日は要確認");
     const hotel=/^([蔵藏]王[国國]際(飯店|酒店|ホテル)|zaokokusaihotel)$/.test(name)?w("藏王溫泉","Zao Onsen","蔵王温泉"):w("酒店","Hotel","ホテル");
-    const service=(station,inbound,outbound)=>'<p>'+(arriving?station+" → "+hotel:hotel+" → "+station)+'<br>'+(arriving?inbound:outbound)+'</p>';
-    function card(title,url,terms,body){
-      return '<details class="stay-shuttle"><summary>'+title+' · '+w("住客接送","Guest transfer","宿泊者送迎")+'</summary>'+
+    const service=(station,inbound,outbound,stop=hotel)=>'<p>'+(arriving?station+" → "+stop:stop+" → "+station)+'<br>'+(arriving?inbound:outbound)+'</p>';
+    const publicBus=w("公共巴士","Public bus","路線バス");
+    function card(title,url,terms,body,kind=w("住宿交通","Hotel access","宿泊先への交通")){
+      return '<details class="stay-shuttle"><summary>'+title+' · '+kind+'</summary>'+
         '<p>'+day+' JST · '+terms+'</p>'+body+link(url,w("官方資料","Official info","公式情報"))+'</details>';
     }
+    const hakuba=w("白馬站或八方巴士總站","Hakuba Station or Happo Bus Terminal","白馬駅・八方バスターミナル");
+    if(/^(休暇村(岩手)?網張[温溫]泉|kyukamura(iwate)?amiharionsen)$/.test(name)){
+      const bus=amihari(day);
+      return bus?card(w("網張溫泉","Amihari Onsen","網張温泉"),bus.url,bus.note,
+        service(w("盛岡站西口","Morioka West","盛岡駅西口"),bus.out,bus.back)+bus.contact+" "):"";
+    }
+    const ina=w("猪苗代站","Inawashiro Station","猪苗代駅");
+    if(/^(enresortgrandecohotel|urabandaigrandecotokyuhotel|grandecohotel|裏磐梯グランデコ東急ホテル|グランデコホテル|enresortグランデコホテル)$/.test(name)&&within("2026-11-28","2027-04-11"))
+      return card("EN Resort Grandeco Hotel","https://grandecoresort.co.jp/hotel/access/",free+" · "+by(day,1,"17:00"),
+        service(ina,"09:20 → 10:10 · 12:10 → 13:00 · 17:00 → 17:50","08:00 → 08:50 · 11:00 → 11:50 · 15:45 → 16:35")+
+        book("https://inquiry.talkappi.com/?f=en-hotel-grandeco-hp&amp;id=f2d692ee153ac848")+" ");
+    if(/^(裏磐梯レイクリゾート|urabandailakeresort)(五色の森|迎賓館猫魔離宮)?$/.test(name)){
+      const wings=w("貓魔離宮 / 五色之森","Nekoma Rikyu / Goshiki no Mori","猫魔離宮 / 五色の森");
+      return card("Urabandai Lake Resort","https://www.lakeresort.jp/access/",free+" · "+
+        w("10 人或以上須預約，其餘毋須預約","Book for groups of 10+ only","10名以上のみ要予約")+" "+phone("0241-37-1111"),
+        service(ina,wings+"<br>10:10 → 10:40 / 10:45<br>12:10 → 12:40 / 12:45<br>14:10 → 14:40 / 14:45<br>16:10 → 16:40 / 16:45",
+          wings+"<br>09:10 / 09:15 → 09:45<br>11:10 / 11:15 → 11:45<br>13:00 / 13:05 → 13:35<br>15:00 / 15:05 → 15:35"));
+    }
+    if(/^(メルキュール裏磐梯リゾート&スパ|mercureurabandairesort(&|and)spa|activeresorts裏磐梯)$/.test(name))
+      return card("Mercure Urabandai","https://mercure-urabandai-resortandspa.jp/access/",ask,
+        w("由猪苗代站乘路線巴士約 25 分鐘。","Public bus from Inawashiro Station, about 25 min.","猪苗代駅から路線バスで約25分。"),publicBus);
+    if(/^(anaホリデイインリゾート信濃大町くろよん|(ana)?holidayinnresortshinanoomachikuroyon)$/.test(name))
+      return card("ANA Holiday Inn Kuroyon","https://kuroyon.holidayinnresorts.com/location/",free+" · "+by(day,1,"17:00"),
+        service(w("信濃大町站","Shinano-Omachi Station","信濃大町駅")+" · "+w("拉麺げん屋門前","Outside 拉麺げん屋","拉麺げん屋前"),"11:25 14:15 15:20","10:45 13:30 14:45")+
+        book("https://kuroyon.holidayinnresorts.com/location-bus/")+" "+phone("0261-22-1530")+" ");
+    if(/^(クラブメッド(北海道)?トマム|clubmed(hokkaido)?tomamu)$/.test(name))
+      return card("Club Med Tomamu","https://www.clubmed.co.jp/r/tomamu-hokkaido/w",free+" · "+verify,
+        service("JR Tomamu","08:30 09:45 10:50 12:35 13:25 15:30 17:45 19:15 20:25 21:30","07:20 08:40 09:30 10:30 11:55 13:40 14:30 16:00")+
+        w("只接駁札幌／千歲方向列車，抵達後在月台找 Club Med 職員。","Sapporo/Chitose trains only. Meet Club Med staff on the platform.","札幌・千歳方面の列車のみ。到着ホームで係員と合流。")+
+        w("建議出發 5 日前在會員頁登記列車，無預約視乎空位。","Register the train in your account 5 days before departure if possible. Walk-ups subject to capacity.","出発5日前までに会員ページで列車登録推奨。未予約は空席次第。")+
+        link("https://www.clubmed.co.jp/auth/signin?returnTo=%2Faccount",w("會員頁","My account","会員ページ"))+" "+
+        link("https://assets.dream.clubmed/pm_7531_992_992712-i8iisyp7pa.pdf","PDF")+" ");
+    if(/^(白馬ハイランドホテル|hakubahighlandhotel)$/.test(name))
+      return card("Hakuba Highland","https://www.hakuba-highland.net/access/",free+" · "+phone("0261-72-3450"),
+        service(hakuba,"09:00–17:00","09:00–17:00")+(arriving?w("到白馬站後致電酒店。","Call upon arrival at Hakuba Station.","白馬駅に着いてから電話してください。"):""));
+    if(/^(白馬樅の木ホテル|hakubamominokihotel|mominokihotel)$/.test(name))
+      return card("Hakuba Mominoki","https://www.mominokihotel.com/access/",ask,hakuba+" · "+w("酒店建議搭的士。","The hotel recommends a taxi.","ホテルはタクシー利用を案内。"),w("的士","Taxi","タクシー"));
+    if(/^(ホテルシェラリゾート白馬|シェラリゾート白馬|(hotel)?sierraresorthakuba)$/.test(name)&&within("2026-12-18","2027-04-16"))
+      return card("Sierra Resort Hakuba","https://sierraresort.jp/hakuba/access/",ask+" · "+phone("0261-72-3250"),
+        service(w("白馬站","Hakuba Station","白馬駅"),"≈ 12:05 14:25 15:20 16:10 17:10 19:15 21:15","≈ 08:55 09:50 10:50 11:40 14:00 14:55 15:45 16:40 18:40 20:40")+
+        w("最少一小時前向前台或電話預約。","Book at reception or call at least an hour ahead.","1時間前までにフロントまたは電話で予約。")+
+        link("https://sierraresort.jp/hakuba/access/images/time_table.pdf?20260316","PDF")+" ");
+    if(/^(minakamikogenhotel200|水上高原ホテル200|水上高原hotel200)$/.test(name)){
+      const bus=minakami(day);
+      const schedule=runs=>runs.split(" ").map(run=>run.replace(/(\d{2})(\d{2})(\d{2})(\d{2})/g,"$1:$2 → $3:$4")).join(" · ");
+      return bus?card("Minakami Kogen Hotel 200","https://www.minakami-ski.jp/access/#liner",bus.fare,
+        service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅"),schedule(bus.out),schedule(bus.back))+
+        service(w("水上站","Minakami Station","水上駅"),"08:30 → 09:20","17:00 → 17:50")+bus.reserve+" ",publicBus):"";
+    }
+    if(/^(舞子高原ホテル|舞子高原酒店|maikokogenhotel)$/.test(name)&&within("2026-12-25","2027-03-28")){
+      const weekday=new Date(day+"T00:00Z").getUTCDay();
+      let extra="";
+      if(within("2026-12-29","2027-01-01"))extra=" 19:15";
+      if(within("2027-01-02","2027-03-13")){
+        if(weekday===0)extra=" 19:15";
+        if(weekday===6||day==="2027-01-10")extra=" 20:15";
+        if(day==="2027-03-13")extra=" 20:45";
+      }
+      const terms=arriving?w("只有 18:20 直達班次限住客預約","18:20 direct service only for booked guests","18:20直行便は宿泊者限定・要予約")+" · "+by(day,0,"12:00")+" "+phone("025-783-3511"):
+        extra?w("夜班視乎夜滑或煙花安排","Evening run subject to night skiing or fireworks","夜便はナイター・花火開催による"):verify;
+      return card("Maiko Kogen Hotel · A","https://www.maiko-resort.com/shuttle_bus_a.html",free+" · "+terms,
+        service(w("越後湯澤站","Echigo-Yuzawa Station","越後湯沢駅"),"08:20 09:40 11:00 12:10 14:20 15:40 17:00 18:20","09:00 10:20 11:40 13:50 15:00 16:20 17:40"+extra));
+    }
+    if(/^(奥志賀高原ホテル|okushigakogenhotel|ホテルグランフェニックス奥志賀|hotelgrandphenixokushiga)$/.test(name)&&within("2026-12-05","2027-04-05")){
+      const phenix=/phenix|フェニックス/.test(name);
+      const terminal=w("奧志賀高原酒店站","Okushiga Kogen Hotel stop","奥志賀高原ホテル停留所");
+      const late=within("2027-01-08","2027-03-19")&&new Date(day+"T00:00Z").getUTCDay()===5;
+      return card(phenix?"Grand Phenix Okushiga":"Okushiga Kogen Hotel",phenix?"https://www.hotelgrandphenix.co.jp/access/":"https://okushigakogenhotel.com/access/",
+        w("長電急行 · 一般班次 ¥3,000","Nagaden Express · standard runs ¥3,000","長電急行・通常便3,000円"),
+        service(w("長野站東口","Nagano East","長野駅東口"),"09:10 → 11:03 · 10:30 → 12:33 · 11:15 → 13:08 · 13:20 → 15:13 · 14:30 → 16:33 · 17:05 → 18:58"+
+          (late?" · 21:00 → 22:56 ("+advance+")":""),"07:45 → 09:44 · 09:40 → 11:45 · 11:40 → 13:39 · 13:55 → 15:54 · 14:45 → 16:44 · 16:00 → 17:59 · 17:20 → 19:19",terminal)+
+        (phenix?w("由車站步行約 2 分鐘。","About 2 min on foot from the stop.","停留所から徒歩約2分。"):"")+
+        link("https://www.nagadenbus.co.jp/news/f0a0983aa23d3262936e82a23ed5cb10b2e6f838.pdf","PDF")+" ",publicBus);
+    }
+    if(/^(madaraokogenhotel|斑尾高原ホテル|斑尾高原酒店)$/.test(name)&&within("2026-12-12","2027-03-31")){
+      const station=w("飯山站千曲川口 1 號","Iiyama Chikumagawa Exit bay 1","飯山駅千曲川口1番");
+      const weekday=new Date(day+"T00:00Z").getUTCDay();
+      const early=day<="2027-03-17"&&weekday!==0&&weekday!==6&&!within("2026-12-28","2027-01-06")&&!["2027-01-11","2027-02-11","2027-02-23"].includes(day);
+      return card("Madarao Kogen Hotel","https://www.madarao.jp/hotel/access",w("單程，兒童半價","One way, half price for children","片道・小人半額"),
+        service(station+" · "+w("社區巴士","Community bus","コミュニティバス")+" ¥500",
+          "09:00 → 09:32 · 10:50 → 11:22 · 12:40 → 13:12 · 16:20 → 16:52 · 17:45 → 18:17 · 19:15 → 19:47",
+          (early?"07:20 → 07:50 · ":"")+"09:45 → 10:15 · 11:35 → 12:05 · 13:25 → 13:55 · 17:05 → 17:35 · 18:30 → 19:00")+
+        (day<="2027-03-28"?service(station+" · "+w("急行","Express","急行")+" ¥800","08:35 → 09:05 · 11:20 → 11:50 · 13:15 → 13:45 · 16:30 → 17:00","09:15 → 09:40 · 13:55 → 14:25 · 14:30 → 15:00 · 17:20 → 17:50"):"")+
+        (day>="2026-12-19"?service(station+" · Tangram ¥800","10:05 → 10:27 · 12:45 → 13:07 · 15:15 → 15:37","11:20 → 11:45 · 13:10 → 13:35 · 16:25 → 16:50"):""),publicBus);
+    }
+    if(!within("2026-12-01","2027-04-04"))return "";
     if(/^(斑尾東急渡假村tangram飯店|hoteltangram\(tangrammadarao\)|ホテルタングラム(\(タングラム斑尾\))?|hoteltangram(madarao)?|tangrammadaraotokyuhotel)$/.test(name)&&within("2026-12-12","2027-03-31"))
       return card("Tangram","https://www.tangram.jp/ski/access/train.php",free+" · "+by(day,1,"17:00"),
         service(w("黑姬站","Kurohime Station","黒姫駅"),"10:05 → 10:30 · 17:10 → 17:35","08:40 → 09:05 · 16:10 → 16:35")+
@@ -234,7 +348,6 @@ const shuttleGuide = (() => {
     if(/^([蔵藏]王[国國]際(飯店|酒店|ホテル)|zaokokusaihotel)$/.test(name)&&within("2026-12-12","2027-03-15"))
       return card("Zao Kokusai","https://www.zao-kokusaihotel.jp/access/#bus",free+" · "+by(day,3)+" "+phone("023-694-2111")+" (09:00–20:00)",
         service(w("山形站西口","Yamagata West","山形駅西口"),"10:30 → 11:10 · 14:00 → 14:40","09:30 → 10:10 · 13:00 → 13:40"));
-    const hakuba=w("白馬站或八方巴士總站","Hakuba Station or Happo Bus Terminal","白馬駅・八方バスターミナル");
     if(/^(白馬東急(飯店|ホテル|酒店)|hakubatokyuhotel)$/.test(name))
       return card("Hakuba Tokyu","https://www.tokyuhotels.co.jp/hakuba-h/access/",free+" · "+phone("0261-72-3001"),
         service(hakuba,"08:00–20:00","08:00–20:00")+w("抵達前最少一小時預約，回程請洽前台。","Reserve at least an hour before arrival. Ask reception for the return.","到着1時間前までに予約。帰りはフロントへ。"));
@@ -277,6 +390,6 @@ const shuttleGuide = (() => {
         service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
     return "";
   }
-  return {render,transfer};
+  return {render,transfer,amihari,minakami};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;

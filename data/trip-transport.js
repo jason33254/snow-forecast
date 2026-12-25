@@ -1229,12 +1229,6 @@ const tripTransport = (() => {
           return pair("1201","0331",w("小松站","Komatsu Station","小松駅"),w("一里野溫泉","Ichirino Onsen","一里野温泉"),
             "09351035 14451545","11001200 16001700",id,"White Ring · "+paid+" · "+operating+" · "+
             w("提前 5 日預約","Reserve 5 days ahead","5日前までに予約"));
-        case "amihari_onsen":
-          // The operator publishes departures and an approximate one-hour journey.
-          return [...pair("0101","0228",w("盛岡站西口 27 號附近","Morioka Station West near stop 27","盛岡駅西口27番付近"),
-            w("休暇村岩手網張溫泉","Kyukamura Iwate Amihari Onsen","休暇村岩手網張温泉"),
-            "09301030 11301230 14451545 16451745","08300930 10301130 13451445 15451645",id,free+" · "+
-            w("滑雪季滑雪客可搭 · 前一天 17:00 前電話預約","Skiers in ski season · call by 17:00 the day before","スキーシーズンはスキー場利用者も可・前日17時までに電話予約")),"",true];
         case "zao":
           return pair("1219","0314",w("仙台站東口","Sendai Station East","仙台駅東口")+" #76",
             w("藏王溫泉巴士總站","Zao Onsen Bus Terminal","蔵王温泉バスターミナル"),
@@ -1301,10 +1295,12 @@ const tripTransport = (() => {
         case "hunter_mt":
           return pair("1212","0328",w("那須鹽原站","Nasushiobara Station","那須塩原駅"),name,
             weekend?"08100930 09501110":"08301000","16301745",id,free+" · "+reserve);
-        case "minakami_kogen":
-          if (["13","18","21","28"].some(day=>d==="2027-01-"+day)) return null;
+        case "minakami_kogen": {
+          const liner=guide?.minakami(d);
+          if (!liner) return null;
           return pair("1218","0404",w("上毛高原站","Jomo Kogen Station","上毛高原駅"),"Minakami Kogen Hotel",
-            "08100920 11351245 15001610","10001110 13401450 17001810",id,paid+" · "+w("建議預約","Booking recommended","予約推奨"));
+            liner.out,liner.back,id,liner.fare+" · "+w("須網上預約","Book online","WEB予約制"));
+        }
         case "tateshina_tokyu":
           return pair("1201","0331",w("茅野站東口","Chino Station East","茅野駅東口"),"Tateshina Tokyu Hotel",
             "10401121 13201401 14301511 17201801","09080950 11431225 12381320 15431625",id,w("酒店站下車","Hotel stop","ホテル下車"));
@@ -1704,6 +1700,7 @@ const tripTransport = (() => {
       (day>="2026-12-26" && day<="2027-01-06");
   }
   function departureTable(id, day) {
+    if(id==="amihari_onsen")return guide?.amihari(day);
     if(id==="muica" && day>="2026-12-24" && day<="2027-03-28")return {
       title:w("六日町站東口 ↔ Muica 溫泉酒店","Muikamachi East ↔ Muica Onsen Hotel","六日町駅東口 ↔ むいか温泉ホテル"),
       note:muicaPublic(day)?w("免費，當日毋須預約。","Free. No booking needed today.","無料・この日は予約不要。"):

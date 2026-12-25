@@ -27,7 +27,8 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 70 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  // Amihari publishes departures only and is checked separately.
+  assert.equal(count, 69 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -303,9 +304,8 @@ test("winter buses respect New Year closures, March changes and estimated arriva
   assert.ok(sendai(date)[8]);
   assert.equal(lookup("ichirino","", "2027-01-01"),undefined);
   assert.deepEqual(lookup("ichirino","","2027-01-04")[4][1].at(-1),["16:00","17:00"]);
-  const amihari=lookup("amihari_onsen","",date);
-  assert.equal(amihari[8],true);
-  assert.equal(match(amihari[4],"10:30","16:00").last,"15:45");
+  // Do not schedule matches or reminders using a synthesized one-hour arrival.
+  assert.equal(lookup("amihari_onsen","",date),undefined);
 });
 test("Hokkaido direct runs respect Kiroro season changes and skipped stops", () => {
   const kiroro = d => lookup("kiroro","",d)[4];
