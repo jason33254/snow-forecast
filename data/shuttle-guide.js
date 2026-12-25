@@ -20,6 +20,17 @@ const shuttleGuide = (() => {
   };
   const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
   const phone=n=>'<a href="tel:+81'+n.slice(1).replaceAll("-","")+'">☎ '+n+'</a>';
+  // The access diagram documents pickup only. No reverse timetable or fixed departures.
+  const yukotanPickup=()=>w("住客可預約由 JR 雫石站北口免費接送到酒店，車程約 20 分鐘。",
+    "Free guest pickup from JR Shizukuishi Station (North Exit) to the hotel, about 20 min. Advance booking required.",
+    "宿泊者はJR雫石駅北口から宿まで無料送迎あり（約20分・要事前予約）。");
+  const yukotanPhone=()=>w("請提前致電預約及確認時間","Call ahead to book and confirm times","電話で事前予約・時刻確認")+" "+phone("019-693-3600");
+  function amihariEntrance(){
+    // OSM node 12491893693, entrance=yes only. Never substitute for a pickup pin.
+    return "<p>"+link("https://www.openstreetmap.org/node/12491893693#map=19/39.8213509/140.9379626",
+      w("酒店入口候選位置","Possible hotel entrance","ホテル入口候補"))+
+      " · © OpenStreetMap<br>"+w("未確認為正門或接駁車站。","Not confirmed as the main entrance or shuttle stop.","正面玄関・送迎バス乗り場かは未確認です。")+"</p>";
+  }
   function identify(stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return;
     const [lat,lon]=stay.pin;
@@ -63,8 +74,8 @@ const shuttleGuide = (() => {
       if(id==="shizukuishi")note+=w("住 Route-Inn 並不符合王子酒店住客專車資格。"," A Route-Inn stay does not qualify for the Prince guest bus.","プリンスホテル宿泊者専用バスは対象外です。");
     }else if(key==="yukotan" && ["appi","iwate_kogen","shizukuishi","amihari_onsen","hachimantai","hachimantai_shimokura","geto"].includes(id)){
       title=w("ゆこたんの森 · 住客接送","Yukotan no Mori · Guest transfer","ゆこたんの森・宿泊者送迎");
-      note=w("一般住客接送至 JR 雫石站，須預約並確認時間。往雪場需另安排交通。","Book ahead and confirm times for JR Shizukuishi Station. Arrange separate transport to the slopes.","JR雫石駅への送迎は事前予約制。時刻は宿へ確認。スキー場へは別途交通手段が必要です。");
-      more=phone("019-693-3600");
+      note=yukotanPickup()+" "+w("往雪場需另安排交通。","Arrange separate transport to the slopes.","スキー場へは別途交通手段が必要です。");
+      more=yukotanPhone();
     }else if(key==="kanro" && day>="2026-12-17" && day<="2027-03-22" && ["niseko","niseko_annupuri","niseko_village","niseko_hanazono","niseko_moiwa"].includes(id)){
       title=w("甘露之森 · 住客專車","Kanronomori · Guests only","甘露の森・宿泊者限定");
       note=w("毋須預約。按班次在酒店或 Ski Centre 上車。","No booking. Check Hotel vs Ski Centre for each departure.","予約不要。便によりホテルまたはスキーセンター発。");
@@ -296,6 +307,27 @@ const shuttleGuide = (() => {
     const guests=w("住客限定","Guests only","宿泊者限定");
     const dep=w("只有開車時間","Departures only","出発時刻のみ");
     const kutchan=w("俱知安站","Kutchan Station","倶知安駅");
+    const property=identify(stay);
+    if(property==="yukotan"){
+      const station=w("JR 雫石站北口","JR Shizukuishi North Exit","JR雫石駅北口");
+      return card(w("ゆこたんの森","Yukotan no Mori","ゆこたんの森"),sources.yukotan,guests+" · "+advance,
+        service(arriving?station:w("JR 雫石站","JR Shizukuishi","JR雫石駅"),
+          free+" · "+w("約 20 分鐘","About 20 min","約20分"),
+          w("請向酒店確認送站安排、費用及下車位置。","Confirm return availability, fare and drop-off with the hotel.","駅への送りの可否・料金・降車場所は宿にご確認ください。"))+
+        "<p>"+yukotanPhone()+"</p>"+link("https://www.yu-kotan.jp/access/img/access_root01.gif",w("官方交通圖","Official access diagram","公式アクセス図"))+" ",
+        arriving?free+" · "+advance:w("送站查詢","Return enquiry","送りの確認"));
+    }
+    if((property==="green"||property==="hilton")&&within("2026-12-01","2027-03-31")){
+      const green=property==="green";
+      // JR columns in NV-Shuttle-Winter-26-27.pdf, separate from Hirafu services.
+      const toHotel=["09:30 10:05 10:13","11:20 11:55 12:03","12:40 13:15 13:23","14:05 14:40 14:48",
+        "15:30 16:05 16:13","19:30 20:05 20:13","21:15 21:50 21:58"];
+      const toStation=["08:30 08:38 09:10","10:30 10:38 11:10","11:50 11:58 12:33","13:10 13:18 13:53",
+        "14:10 14:18 14:53","18:20 18:28 19:00","20:20 20:28 21:03"];
+      return card(green?"Green Leaf":"Hilton",sources.village,verify,
+        service(kutchan,pairs(toHotel,0,green?1:2),pairs(toStation,green?1:0,2))+
+        (leaving?service("JR Niseko","",green?"06:08 → 06:20":"06:00 → 06:20"):""));
+    }
     if(/^(ホテル紫苑|盛岡つなぎ温泉ホテル紫苑|hotelshion(tsunagi(onsen)?)?|紫苑酒店|愛真館|aishinkan)$/.test(name)){
       const ai=/^(愛真館|aishinkan)$/.test(name);
       const station=w("盛岡西口 2 樓 28 號（或改 29 號）","Morioka West 2F bay 28 (may change to 29)","盛岡駅西口2階28番（29番の場合あり）");
@@ -350,7 +382,7 @@ const shuttleGuide = (() => {
     }
     if(/^(hinodehills(nisekovillage)?(,?curiocollectionbyhilton)?|ヒノデヒルズ(ニセコビレッジ)?)$/.test(name)&&within("2026-12-01","2027-03-31"))
       return card("Hinode Hills",sources.village,ask,
-        service(kutchan,"09:30 → 10:02 · 11:20 → 11:52 · 12:40 → 13:12 · 14:05 → 14:37 · 15:30 → 16:12 · 19:30 → 20:02 · 21:15 → 21:47",
+        service(kutchan,"09:30 → 10:02 · 11:20 → 11:52 · 12:40 → 13:12 · 14:05 → 14:37 · 15:30 → 16:02 · 19:30 → 20:02 · 21:15 → 21:47",
         "08:41 → 09:10 · 10:41 → 11:10 · 12:01 → 12:33 · 13:21 → 13:53 · 14:21 → 14:53 · 18:31 → 19:00 · 20:31 → 21:03")+
         (leaving?service("JR Niseko","","06:11 → 06:20"):""));
     if(/^(杢の抄|(ニセコ昆布温泉)?鶴雅別荘杢の抄|(nisekokonbuonsen)?(tsurugabesso)?mokunosho)$/.test(name))
@@ -371,7 +403,7 @@ const shuttleGuide = (() => {
     if(/^(休暇村(岩手)?網張[温溫]泉|kyukamura(iwate)?amiharionsen)$/.test(name)){
       const bus=amihari(day);
       return bus?card(w("網張溫泉","Amihari Onsen","網張温泉"),bus.url,bus.note,
-        service(w("盛岡站西口","Morioka West","盛岡駅西口"),bus.out,bus.back)+bus.contact+" "):"";
+        service(w("盛岡站西口","Morioka West","盛岡駅西口"),bus.out,bus.back)+amihariEntrance()+bus.contact+" "):"";
     }
     const ina=w("猪苗代站","Inawashiro Station","猪苗代駅");
     if(/^(enresortgrandecohotel|urabandaigrandecotokyuhotel|grandecohotel|裏磐梯グランデコ東急ホテル|グランデコホテル|enresortグランデコホテル)$/.test(name)&&within("2026-11-28","2027-04-11"))

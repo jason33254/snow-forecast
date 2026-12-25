@@ -329,3 +329,36 @@ test("Morioka bay 29 is an arrival fallback only for Shion and Aishinkan",()=>{
   }
   assert.doesNotMatch(boundary("Hotel Taikan","2027-01-17"),/39.7020491/);
 });
+
+test("Yukotan offers free reserved pickup only from the north exit, no invented departure",()=>{
+  const pickup=guide.transfer(forest.start,forest);
+  assert.match(pickup,/免費.*須預約.*JR 雫石站北口 → 酒店.*20 分鐘.*tel:\+81196933600.*access_root01.gif/);
+  assert.doesNotMatch(pickup,/\d\d:\d\d/);
+  const back=guide.transfer(forest.end,forest);
+  assert.match(back,/酒店 → JR 雫石站.*確認送站安排/);
+  assert.doesNotMatch(back,/免費|北口|20 分鐘/);
+  for(const wrong of [{...forest,confirmed:false},{...forest,pin:inn.pin}])assert.equal(guide.transfer(forest.start,wrong),"");
+  assert.equal(guide.transfer("2027-01-18",forest),"");
+});
+test("Amihari candidate entrance is distinct from the hotel and shuttle pins",async()=>{
+  const [hotel]=await require("../data/stay-location.js").findPlaces("Kyukamura Iwate-Amihari Onsen",new Set(["岩手県"]),true,null,()=>assert.fail());
+  const s=stay(hotel.name,hotel.pin);
+  const h=guide.transfer(s.start,s);
+  assert.match(h,/12491893693#map=19\/39.8213509\/140.9379626.*未確認為正門或接駁車站/);
+  assert.deepEqual(s.pin,[39.8218231,140.9378797]);
+});
+test("Niseko Village station columns stay distinct from Hirafu and expire after March",()=>{
+  for(const [name,pin,first,last,early] of [
+    ["Green Leaf",[42.846718,140.676115],"10:05","20:28","06:08"],
+    ["Hilton Niseko Village",[42.8465144,140.6847529],"10:13","20:20","06:00"]
+  ]){
+    const s=stay(name,pin,"2026-12-01","2027-03-31");
+    const a=guide.transfer(s.start,s), b=guide.transfer(s.end,s);
+    assert.ok(a.includes("09:30 → "+first)&&b.includes(last+" → 21:03")&&b.includes(early+" → 06:20"));
+    assert.equal(a.match(/\d\d:\d\d →/g).length,7);
+    assert.equal(b.match(/\d\d:\d\d →/g).length,8);
+    assert.doesNotMatch(a,/JR Niseko/);
+    assert.equal(guide.transfer("2027-04-01",{...s,end:"2027-04-01"}),"");
+  }
+  assert.match(boundary("Hinode Hills","2027-01-17"),/15:30 → 16:02/);
+});

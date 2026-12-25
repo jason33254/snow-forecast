@@ -78,6 +78,7 @@ const stayLocation=(()=>{
   // Property candidates only. See tools/reviews/recovery02/HOTELS.csv.
   // OSM contributors (ODbL). Keep the Japanese name used by shuttleGuide.
   const properties=[
+    ["岩手県","休暇村岩手網張温泉","Kyukamura Iwate Amihari Onsen",[39.8218231,140.9378797],"https://www.openstreetmap.org/way/737877688",["休暇村岩手網張溫泉","Kyukamura Amihari Onsen","休暇村網張温泉"]],
     ["北海道","ヒルトンニセコビレッジ","Hilton Niseko Village",[42.8465144,140.6847529],"https://www.openstreetmap.org/way/616199591",["Hilton Niseko","Niseko Hilton","二世古希爾頓酒店","二世谷希爾頓酒店"]],
     ["北海道","綾ニセコ","AYA Niseko",[42.857653,140.7028337],"https://www.openstreetmap.org/way/1092609217",[]],
     ["北海道","木ニセコ","Ki Niseko",[42.8632418,140.7012474],"https://www.openstreetmap.org/way/624244848",[]],
