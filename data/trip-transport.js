@@ -108,6 +108,29 @@ const tripTransport = (() => {
   // Both United directions call at Green Leaf before Hilton. Only offer
   // stop pairs that work in both directions, including the return journey.
   const compatible = (i, n) => n >= 0 && i !== n && !(i === 8 && n === 2);
+  // Negative station indexes below -1 identify a generated alternative on this feed.
+  // Never persist them: a different date, stay or timetable may change the choice.
+  function stationFeed(base, station) {
+    return base?.alternatives?.[-station - 2] || base;
+  }
+  function hotelStop(day, id, stay, direction, p) {
+    const base = feeds[id];
+    if (!base?.pin || !stay?.confirmed || !Array.isArray(stay.pin) ||
+        stay.pin.length !== 2 || !stay.pin.every(Number.isFinite) || !(day in base.calendar)) return;
+    const options = [base, ...(base.alternatives || [])].flatMap((f, index) => {
+      const runs = f.variants[f.calendar[day]];
+      if (!runs) return [];
+      const out = direction !== "back", back = direction !== "out";
+      if (back && !f.returnPin && !out) return [];
+      const m = metres(stay.pin, out ? f.pin : f.returnPin);
+      const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
+      if (distance > 1000) return [];
+      const {go,ret} = match(runs, p.start, p.end);
+      const fits = (!out || (go && go[1] <= p.start)) && (!back || (ret && ret[0] >= p.end));
+      return [{ i: -1 - index, m: distance, fits: !!fits, gtfs: true }];
+    });
+    return options.sort((a,b) => Number(b.fits) - Number(a.fits) || a.m - b.m)[0];
+  }
   function nearby(day, id, stay, back) {
     const n = nids.indexOf(id);
     if (
@@ -314,6 +337,15 @@ const tripTransport = (() => {
     if (feed.pin) departurePins[id] = feed.pin;
     access[id] ??= feed.home;
   }
+  // Maruyama line: Bankei Bus GTFS for stop locations only. The winter PDF
+  // is authoritative for times, including the first arrival and 19:42 return.
+  const bankeiStops = {
+    pin: [43.0559341458676, 141.317218361155], bay: "4",
+    returnPin: [43.0559341458676, 141.317218361155],
+    dropPin: [43.0314220712242, 141.278229778913],
+    pickupPin: [43.0314220712242, 141.278229778913],
+    source: "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/889906b8-eb1a-41c3-a7b3-75cd69aa891f/download/bankei_bus.zip", operator: "Bankei Bus"
+  };
   const imported = new Map(additions.map(row => [row.id,row]));
   for (const row of additions) access[row.id] = row.url;
 
@@ -771,7 +803,8 @@ const tripTransport = (() => {
       if (builtIn) return builtIn;
       const feed = feeds[id];
       if (feed) {
-        const runs = feed.variants[feed.calendar[d]];
+        const boarding = stationFeed(feed, station);
+        const runs = boarding.variants[boarding.calendar[d]];
         if (!runs) return;
         const local = stop => w(stop.zh,stop.en,stop.ja);
         const note = id === "shari_unabetsu"
@@ -789,7 +822,7 @@ const tripTransport = (() => {
           : feed.poles
           ? w("只到附近站牌，請確認冬季步行路線。","Nearby stop only. Check winter walking access.","最寄りの停留所まで。冬季の徒歩経路をご確認ください。")
           : w("只列直達班次，請確認下車站至雪場的路線。", "Direct buses only. Check access from the stop to the slopes.", "直通便のみ。下車後の移動手段をご確認ください。");
-        return [d,d,local(feed.origin),local(feed.destination),runs,feed.extension && d >= feed.extension.start ? feed.extension.pdf : access[id],note,"",false];
+        return [d,d,local(boarding.origin),local(feed.destination),runs,feed.extension && d >= feed.extension.start ? feed.extension.pdf : access[id],note,"",false];
       }
       const row = imported.get(id);
       // Meishi Bus 2026/27 holiday notice: only the third round trip is cancelled on Dec 31.
@@ -1352,6 +1385,10 @@ const tripTransport = (() => {
       manualBack: time(raw.manualBack, ""),
       manualLast: time(raw.manualLast, ""),
     };
+    if (p.mode === "transit" && feeds[id]) {
+      p.near = hotelStop(day, id, stay, direction, p) || null;
+      p.station = p.near?.i ?? -1;
+    }
     return { ...p, free: chooseFree(day, id, p) };
   }
   function rideLine([a, b, l, exit, via], j, from, to, approx) {
@@ -1397,7 +1434,7 @@ const tripTransport = (() => {
       ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
       : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
     const walk = lodging.directions((back ? stop : pin).join(","), (back ? pin : stop).join(","), "walking");
-    let credit = feeds[id] ? "GTFS" : niseko
+    let credit = feeds[id] || id === "sapporo_bankei" ? "GTFS" : niseko
       ? '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Niseko Bus / HODA</a>'
       : '<a href="https://gtfs-data.jp/" target="_blank" rel="noreferrer">GTFS-data.jp</a>';
     if (furanoStops[id]) credit = '<a href="https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9" target="_blank" rel="noreferrer">Furano Bus / HODA</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
@@ -1554,6 +1591,19 @@ const tripTransport = (() => {
     if (day < "2026-12-01" || day > "2027-03-31") return;
     const weekday = new Date(day + "T00:00:00Z").getUTCDay();
     const weekend = weekday === 6 || weekday === 0 || holidays.includes(day);
+    // Sendai Route 10 publishes both departures but not stop-to-stop arrivals.
+    if (id === "izumigatake" && day >= "2026-12-19" && day <= "2027-03-28" && day !== "2027-01-01") {
+      const extended = weekend || (day >= "2026-12-29" && day <= "2027-01-03");
+      return {
+        title:w("泉中央站 2 號站 ↔ 泉岳自然交流館","Izumi-Chuo bay 2 ↔ Izumigatake Shizen Fureai-kan","泉中央駅2番 ↔ 泉岳自然ふれあい館"),
+        note:extended
+          ? w("10 號線，來回均用縣道臨時站。","Route 10. Use the temporary road stop in both directions.","10系統。往復とも県道の臨時停留所。")
+          : w("10 號線，使用大停車場出入口站。","Route 10. Use the main car park entrance stop.","10系統。大駐車場出入口の停留所。"),
+        out:extended ? "07:15 08:20 10:30 13:30" : "07:15 10:10 13:50 15:55",
+        back:extended ? "08:50 11:05 12:55 16:05 17:05" : "08:30 11:15 15:10 17:05",
+        url:"https://www.navi.kotsu.city.sendai.jp/dia/bustime/bus/result.cgi?FreeSelectCode=1155&FreeSelectSeq=*&FreeNoribaName="
+      };
+    }
     if (id === "greenpia_onuma") return {
       title:w("新函館北斗站北口 ↔ 綠色廣場大沼","Shin-Hakodate-Hokuto North Exit ↔ Greenpia Onuma","新函館北斗駅北口 ↔ グリーンピア大沼"),
       out:"11:00 12:25 14:05 15:30", back:"10:00 13:20 16:30",
@@ -1795,7 +1845,8 @@ const tripTransport = (() => {
       );
     let hint = "";
     const furano = date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
-    const feed = feeds[r.id];
+    const base = r.id === "sapporo_bankei" ? bankeiStops : feeds[r.id];
+    const feed = stationFeed(base, p.station);
     const myokoPin = {
       myoko_suginohara: [36.8501259,138.1644416], ikenotaira: [36.87177,138.17945],
       akakura: [36.8866022,138.1783759], akakura_onsen: [36.8907257,138.1771969],
@@ -1803,7 +1854,7 @@ const tripTransport = (() => {
     const myoko = myokoPin && date >= "2026-12-05" && date <= "2027-04-05"
       ? {dropPin:myokoPin,pickupPin:myokoPin,returnPin:[36.642997,138.189855]} : null;
     const hv = from === "Echoland SPICY" && hakubaPoles[r.id];
-    const fixed = outbound && (hv ? spicy : furano?.out || departurePins[r.id]);
+    const fixed = outbound && (hv ? spicy : furano?.out || feed?.pin || departurePins[r.id]);
     const returnStop = returnStopName(r.id, from);
     if ((p.near || fixed) && date >= min && date <= max) {
       const legs = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date);
@@ -1812,9 +1863,11 @@ const tripTransport = (() => {
       const n = nids.indexOf(r.id);
       if (fixed && stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, fixed) <= 10000) {
-        hint = "<p><b>" + w("此班車上車站", "Board at", "乗車停留所") + " · " + from + "</b></p>" +
+        hint = "<p><b>" + (p.near?.gtfs
+          ? w("建議上車站", "Suggested stop", "おすすめの乗り場")
+          : w("此班車上車站", "Board at", "乗車停留所")) + " · " + from + "</b></p>" +
           walkHint(stay.pin, fixed, false, false, r.id);
-      } else if (p.near) {
+      } else if (p.near && !p.near.gtfs) {
         const name = from;
         hint = "<p><b>" + (i === hotel
           ? w("酒店接駁站", "Hotel shuttle", "ホテル送迎")
@@ -1838,20 +1891,20 @@ const tripTransport = (() => {
     if (fixed === naganoEast && date >= min && date <= max)
       hint += "<small>" + w("EX28 去程：長野站東口 24 號乘車處", "EX28 outbound · Nagano East Exit, bay 24", "EX28 往路・長野駅東口24番のりば") + "</small>";
     const arrivalPin = hv ? spicy : r.id === "nakayama_toge" ? sapporoReturn : (furano?.back || myoko?.returnPin || feed?.returnPin);
-    if (arrivalPin && returning) {
+    if (arrivalPin && returning && date >= min && date <= max) {
       const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
       if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, arrivalPin) <= 10000)
-        hint += "<p>" + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id);
+        hint += "<p>" + (p.near?.gtfs ? w("回程落車站","Return stop","復路の降車停留所") + " · " : "") + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id);
     }
     const resortPoles = hv ? {dropPin:hv[0],pickupPin:hv[1] || hv[0]} : furano || myoko || feed;
-    if (resortPoles?.dropPin) {
+    if (resortPoles?.dropPin && date >= min && date <= max) {
       const map = (pin, label) => '<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=' +
         pin.join(",") + '">' + label + ' ↗</a>';
       hint += "<small>" + [outbound && map(resortPoles.dropPin,w("去程落車站","Outbound drop-off","往路降車")),
         returning && map(resortPoles.pickupPin,w("回程上車站","Return boarding","復路乗車"))].filter(Boolean).join(" · ") + "</small>";
     }
-    if (feed?.bay && outbound)
+    if (feed?.bay && outbound && date >= min && date <= max)
       hint += "<small>" + from + w(" · " + feed.bay + " 號乘車處", " · Bay " + feed.bay, " · " + feed.bay + "番のりば") + "</small>";
     const sourceLabel = feed ? w("交通資訊","Access","アクセス") : w("官方班表","Timetable","公式時刻表");
     const attribution = hv
@@ -1859,7 +1912,7 @@ const tripTransport = (() => {
       : myoko
       ? '<small><a href="https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-exp/files/feed.zip" target="_blank" rel="noreferrer">Nagaden Bus GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>'
       : feed
-      ? '<small><a href="' + (feed.extension && date >= feed.extension.start ? feed.extension.source : feed.source) + '" target="_blank" rel="noreferrer">' + feed.operator +
+      ? '<small><a href="' + (base.extension && date >= base.extension.start ? base.extension.source : base.source) + '" target="_blank" rel="noreferrer">' + base.operator +
         ' · GTFS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></small>'
       : "";
     const head =

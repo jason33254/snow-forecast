@@ -817,6 +817,9 @@ test("departures-only cards never assume arrivals, issue automatic reminders or 
   assert.doesNotMatch(render("saku_parada","2027-01-18"),/10:10/);
   assert.match(render("kawaba"),/田園廣場 P4/);
   assert.doesNotMatch(render("kawaba","2027-01-18"),/16:30/);
+  assert.match(render("izumigatake"),/臨時站.*07:15 08:20 10:30 13:30.*08:50 11:05 12:55 16:05 17:05/);
+  assert.match(render("izumigatake","2027-01-18"),/07:15 10:10 13:50 15:55/);
+  assert.doesNotMatch(render("izumigatake","2027-01-01"),/只有開車時間/);
   assert.match(render("biwako","2026-12-29"),/07:39/);
   assert.match(render("biwako","2027-01-18"),/16:47[\s\S]*17:35/);
   assert.match(render("kusatsu","2027-04-04"),/16:45/);
@@ -853,10 +856,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 13 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 14 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,648);
+  assert.equal(stops.length,908);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1133,8 +1136,70 @@ test("Batch 19 uses the operator calendar for both the trip and the last bus ale
   assert.equal(transport.returnStopName("nihonmatsu_shiozawa",lookup("nihonmatsu_shiozawa","",monday)[2]),"二本松站前");
   for(const [id,d] of [["taiheizan_opas","2026-12-29"],["horotachi","2026-12-26"],
     ["imakane_pirika","2027-01-01"],["yunodai",monday],["nihonmatsu_shiozawa",holiday],
-    ["yawata191","2026-12-24"],["shiriuchi",sunday],["izumigatake",sunday],["kamui_misaka",sunday]]){
+    ["yawata191","2026-12-24"],["izumigatake",sunday],["kamui_misaka",sunday]]){
     assert.equal(run(id,d),undefined,id);
     assert.equal(departures(id,d).manual,true,id);
   }
+});
+
+test("Hotel suggestions use the active timetable and each hotel's correct platform",t=>{
+  const id="tengendai", transport=require("../data/trip-transport.js");
+  const alerts=require("../data/bus-reminders.js");
+  const [a,b]=require("../data/winter-gtfs.js")[id].alternatives;
+  const old={name:"Onogawa",start:"2027-01-16",end:"2027-01-18",confirmed:true,pin:a.pin};
+  const raw={mode:"transit",start:"10:00",end:"16:00"};
+  global.personal={stays:[old],transport:{[date+"/"+id]:raw}};
+  global.lodging={...require("../data/lodging.js"),routes:()=>""};
+  global.getResortTitle=r=>r.id;
+  global.busReminders={panel:()=>""};
+  t.after(()=>{for(const k of ["personal","lodging","getResortTitle","busReminders"]) delete global[k]});
+  const plan=()=>transport.preferences(date,id);
+  const card=()=>decodeURIComponent(transport.card(date,{id},["",""]));
+  assert.equal(plan().station,-2);
+  assert.match(card(),/建議上車站.*小野川溫泉/);
+  assert.ok(card().includes("destination="+a.pin));
+  assert.ok(card().includes("origin="+a.returnPin));
+  assert.deepEqual(alerts.departures(date,id,plan(),transport),{out:"08:55",back:"16:50",last:"16:50"});
+  old.end=date;
+  personal.stays.push({...old,pin:b.returnPin,start:date,end:"2027-01-19"});
+  const move=plan();
+  assert.equal(move.returnPlan.station,-3);
+  assert.ok(card().includes("destination="+a.pin));
+  assert.ok(card().includes("origin="+b.returnPin));
+  assert.ok(!card().includes("origin="+a.returnPin));
+  assert.equal(alerts.departures(date,id,move,transport).last,b.variants[b.calendar[date]][1].at(-1)[0]);
+  personal.stays=[{...old,confirmed:false}];
+  assert.equal(plan().near,null);
+  assert.doesNotMatch(card(),/建議上車站/);
+  personal.stays=[{...old,pin:[43,141]}];
+  assert.equal(plan().near,null);
+  assert.equal(transport.preferences(date,id,{mode:"driving"}).station,-1);
+});
+
+test("Every alternative has a dated direct trip in each direction to the original resort poles",()=>{
+  let count=0;
+  for(const [id,f] of Object.entries(require("../data/winter-gtfs.js"))){
+    for(const [i,alt] of (f.alternatives||[]).entries()){
+      count++;
+      assert.deepEqual(alt.poles.slice(1,3),f.poles.slice(1,3));
+      for(const [d,v] of Object.entries(alt.calendar)){
+        assert.ok(d in f.calendar,id);
+        const info=lookup(id,id,d,-2-i);
+        assert.equal(info[2],alt.origin.zh);
+        assert.deepEqual(info[4],alt.variants[v]);
+        assert.ok(info[4][0][0][1]<=info[4][1].at(-1)[0]);
+      }
+    }
+  }
+  assert.equal(count,26);
+});
+
+test("Batch 20 differentiates Kikonai weekdays and Sendai departure-only service",()=>{
+  const transport=require("../data/trip-transport.js");
+  assert.equal(lookup("shiriuchi","","2027-01-03"),undefined);
+  for(const d of [date,"2027-01-11","2027-02-23","2027-03-22"])
+    assert.equal(lookup("shiriuchi","",d)[4][0][0][0],"09:00");
+  assert.deepEqual(lookup("shiriuchi","","2027-01-04")[4][0][0],["06:20","06:39"]);
+  assert.equal(lookup("shiriuchi","","2027-04-01"),undefined);
+  assert.equal(require("../data/bus-reminders.js").departures(date,"izumigatake",{},transport).manual,true);
 });

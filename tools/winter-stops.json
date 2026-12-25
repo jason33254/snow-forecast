@@ -56,8 +56,51 @@
       ]
     },
     "directional_routes": [
+      "otaru_tenguyama",
+      "takino",
+      "greenland_white_park",
       "kamoidake"
-    ]
+    ],
+    "hotel_stops": {
+      "otaru_tenguyama": [
+        {
+          "ja": "富岡１丁目",
+          "en": "Tomioka 1",
+          "zh": "富岡一丁目"
+        },
+        {
+          "ja": "市民会館通",
+          "en": "Civic Hall Street",
+          "zh": "市民會館通"
+        }
+      ],
+      "takino": [
+        {
+          "ja": "すずらん公園渓流口",
+          "en": "Suzuran Park Keiryu Gate",
+          "zh": "鈴蘭公園溪流口"
+        }
+      ],
+      "greenland_white_park": [
+        {
+          "ja": "春日町１丁目",
+          "en": "Kasugacho 1",
+          "zh": "春日町一丁目"
+        },
+        {
+          "ja": "４条西５丁目",
+          "en": "4-jo Nishi 5",
+          "zh": "西五丁目四條"
+        }
+      ],
+      "kamoidake": [
+        {
+          "ja": "砂川十字街",
+          "en": "Sunagawa Jujigai",
+          "zh": "砂川十字街"
+        }
+      ]
+    }
   },
   "1031": {
     "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/a89a7707-f346-45e7-8f98-0da0f3332531/download/dohoku_bus.zip",
@@ -84,6 +127,41 @@
           "ja": "和寒中学校前",
           "en": "Wassamu Junior High School",
           "zh": "和寒中學前"
+        }
+      ]
+    },
+    "directional_routes": [
+      "kurodake",
+      "wassamu_higashiyama"
+    ],
+    "hotel_stops": {
+      "kurodake": [
+        {
+          "ja": "中愛別駅前",
+          "en": "Naka-Aibetsu Station",
+          "zh": "中愛別站"
+        },
+        {
+          "ja": "伊香牛駅前",
+          "en": "Ikauushi Station",
+          "zh": "伊香牛站"
+        }
+      ],
+      "wassamu_higashiyama": [
+        {
+          "ja": "5条緑橋通",
+          "en": "5-jo Midoribashi",
+          "zh": "五條綠橋通"
+        },
+        {
+          "ja": "市役所前",
+          "en": "City Hall",
+          "zh": "市役所前"
+        },
+        {
+          "ja": "比布駅前",
+          "en": "Pippu Station",
+          "zh": "比布站"
         }
       ]
     }
@@ -120,6 +198,18 @@
           "zh": "遠輕森林鄂霍次克"
         }
       ]
+    },
+    "directional_routes": [
+      "engaru_rock_valley"
+    ],
+    "hotel_stops": {
+      "engaru_rock_valley": [
+        {
+          "ja": "大通南２丁目",
+          "en": "Odori Minami 2",
+          "zh": "大通南二丁目"
+        }
+      ]
     }
   },
   "1068": {
@@ -135,6 +225,18 @@
           "ja": "日向温泉",
           "en": "Hinata Onsen",
           "zh": "日向溫泉"
+        }
+      ]
+    },
+    "directional_routes": [
+      "shibetsu_hinata"
+    ],
+    "hotel_stops": {
+      "shibetsu_hinata": [
+        {
+          "ja": "大通り１丁目",
+          "en": "Odori 1",
+          "zh": "大通一丁目"
         }
       ]
     }
@@ -164,6 +266,51 @@
           "ja": "小野川温泉",
           "en": "Onogawa Onsen",
           "zh": "小野川溫泉"
+        }
+      ]
+    },
+    "directional_routes": [
+      "tengendai",
+      "onogawa_onsen"
+    ],
+    "hotel_stops": {
+      "tengendai": [
+        {
+          "ja": "小野川温泉",
+          "en": "Onogawa Onsen",
+          "zh": "小野川溫泉"
+        },
+        {
+          "ja": "白布温泉",
+          "en": "Shirabu Onsen",
+          "zh": "白布溫泉"
+        },
+        {
+          "ja": "白布温泉待合所",
+          "en": "Shirabu Onsen Waiting Room",
+          "zh": "白布溫泉候車室"
+        },
+        {
+          "ja": "文化センター南",
+          "en": "Culture Center South",
+          "zh": "文化中心南"
+        },
+        {
+          "ja": "駅前四丁目",
+          "en": "Ekimae 4",
+          "zh": "站前四丁目"
+        }
+      ],
+      "onogawa_onsen": [
+        {
+          "ja": "文化センター南",
+          "en": "Culture Center South",
+          "zh": "文化中心南"
+        },
+        {
+          "ja": "駅前四丁目",
+          "en": "Ekimae 4",
+          "zh": "站前四丁目"
         }
       ]
     }
@@ -207,7 +354,10 @@
           "zh": "流葉溫泉滑雪場"
         }
       ]
-    }
+    },
+    "directional_routes": [
+      "honokidaira"
+    ]
   },
   "391": {
     "source": "https://api.gtfs-data.jp/v2/organizations/takashimacity/feeds/takasimasicommunitybus/files/feed.zip",
@@ -236,6 +386,19 @@
           "zh": "國境"
         }
       ]
+    },
+    "directional_routes": [
+      "hakodateyama",
+      "ohana_resort"
+    ],
+    "hotel_stops": {
+      "ohana_resort": [
+        {
+          "ja": "マキノ駅",
+          "en": "Makino Station",
+          "zh": "牧野站"
+        }
+      ]
     }
   },
   "53": {
@@ -251,6 +414,18 @@
           "ja": "花笠高原スキー場",
           "en": "Hanagasa Kogen Ski Area",
           "zh": "花笠高原滑雪場"
+        }
+      ]
+    },
+    "directional_routes": [
+      "hanagasa_kogen"
+    ],
+    "hotel_stops": {
+      "hanagasa_kogen": [
+        {
+          "ja": "鶴子温泉",
+          "en": "Tsuruko Onsen",
+          "zh": "鶴子溫泉"
         }
       ]
     }
@@ -270,7 +445,10 @@
           "zh": "Hot House 神室"
         }
       ]
-    }
+    },
+    "directional_routes": [
+      "kamuro"
+    ]
   },
   "229": {
     "source": "https://api.gtfs-data.jp/v2/organizations/minamishinshu/feeds/Minamishinshu-seibu-1/files/feed.zip",
@@ -299,6 +477,31 @@
           "zh": "赤坂"
         }
       ]
+    },
+    "directional_routes": [
+      "jibuzaka",
+      "hiraya"
+    ],
+    "hotel_stops": {
+      "jibuzaka": [
+        {
+          "ja": "阿智川橋",
+          "en": "Achigawa Bridge",
+          "zh": "阿智川橋"
+        }
+      ],
+      "hiraya": [
+        {
+          "ja": "阿智川橋",
+          "en": "Achigawa Bridge",
+          "zh": "阿智川橋"
+        },
+        {
+          "ja": "道の駅信州平谷ひまわりの湯",
+          "en": "Hiraya Himawari no Yu",
+          "zh": "信州平谷向日葵之湯"
+        }
+      ]
     }
   },
   "195": {
@@ -316,7 +519,10 @@
           "zh": "千丈溫泉"
         }
       ]
-    }
+    },
+    "directional_routes": [
+      "hakusan_seymour"
+    ]
   },
   "362": {
     "source": "https://api.gtfs-data.jp/v2/organizations/mie-kotsu/feeds/sancoyokkaichi/files/feed.zip",
@@ -348,6 +554,18 @@
           "ja": "片岩（道の駅）",
           "en": "Kataiwa (roadside station)",
           "zh": "片岩（道之驛）"
+        }
+      ]
+    },
+    "directional_routes": [
+      "yokone_ski"
+    ],
+    "hotel_stops": {
+      "yokone_ski": [
+        {
+          "ja": "役場前",
+          "en": "Town Office",
+          "zh": "町役場前"
         }
       ]
     }

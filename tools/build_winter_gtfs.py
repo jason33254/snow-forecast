@@ -130,6 +130,14 @@ def build(folder):
                 rows[rid] = dict(row, operator=operator, home=home, source=source["source"])
                 if source.get("phone_booking"):
                     rows[rid]["phoneBooking"] = True
+                # Each hotel-area stop needs its own timetable, including skipped stops.
+                for origin in source.get("hotel_stops", {}).get(rid, []):
+                    pair = {rid: [origin, row["destination"]]}
+                    alt = dict(compile_feed(z, pair, agency_id, True, through, source.get("phone_booking")))[rid]
+                    if alt["poles"][1:3] != row["poles"][1:3]:
+                        raise ValueError(f"{rid}: hotel stop serves different resort platforms")
+                    del alt["destination"]
+                    rows[rid].setdefault("alternatives", []).append(alt)
                 if ext := source.get("extension"):
                     with zipfile.ZipFile(folder / (key + "-extension.zip")) as extra:
                         more = dict(compile_feed(extra, pairs, agency_id, True, date.fromisoformat(ext["until"])))[rid]
