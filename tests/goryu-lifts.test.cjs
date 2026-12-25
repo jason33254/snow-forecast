@@ -97,3 +97,63 @@ test("focused lift draws both terminals and excludes adjacent runs",()=>{
     assert.ok(view.liftHits.every(p=>p[2]===line));
   }
 });
+
+const phase7=vm.runInNewContext(require("node:fs").readFileSync("data/pressure-wind.js","utf8")+"\n"+code+"\ngoryuLifts");
+test("route risk follows terrain extremes, middle-level peaks and shared gusts",()=>{
+  const check=(range,speeds,gust=20,mask=0)=>phase7.exposure(range,[500,1000,1500],{speeds,gust,incomplete:mask});
+  assert.equal(check([500,750],[10,30,70]).speed,20);
+  assert.equal(check([500,750],[10,30,70]).risk,0);
+  assert.equal(check([750,1250],[10,30,70]).risk,2);
+  assert.equal(check([700,1300],[10,55,5]).speed,55);
+  assert.equal(check([500,650],[10,10,10],45).risk,1);
+  assert.equal(check([500,650],[10,10,10],65).risk,2);
+  assert.equal(check([500,1000],[10,10,null],20,4).risk,0);
+  assert.equal(check([500,1050],[10,10,null]).risk,-1);
+  assert.equal(check([500,1050],[10,10,20],20,4).risk,-1);
+  assert.equal(check([500,700],[10,10,20],null).risk,-1);
+  assert.equal(check([500,1500],[null,null,null],66).risk,2);
+});
+test("lift overview preserves gondolas and keeps chair-only areas usable",()=>{
+  const chairs=[1,2,3,4].map(n=>({route:[],xyz:Array(n)}));
+  const gondola={route:[0,0,0,0,"gondola"]};
+  assert.deepEqual([...phase7.overview([...chairs,gondola])],[gondola]);
+  assert.deepEqual([...phase7.overview(chairs)],chairs.slice(1).reverse());
+  assert.equal(phase7.vehicle([[0,0],[5,0]],true),"");
+  assert.match(phase7.vehicle([[0,0],[10,20],[100,100]],true),/animateMotion path="M0 0 L10 20 L100 100"/);
+});
+
+test("zoom, pause and official status gate vehicles independently of forecast rings",()=>{
+  const {paint,overview}=vm.runInNewContext(code+"\ngoryuLifts",{Path2D:class {moveTo(){} lineTo(){}}});
+  const lines=["gondola","chair_lift"].map(type=>({
+    route:["","",[],null,type],xyz:[[10,10],[40,40],[70,70]],info:{kind:"running"},wind:{risk:2}
+  }));
+  const motion={replaceChildren(){this.innerHTML=""},setAttribute(){}};
+  const layer={enabled:true,lines,motion,main:overview(lines),hint:{},pauseButton:{}};
+  const view={zoom:1,lifts:layer};
+  const rings=[];
+  const ctx=new Proxy({canvas:{width:100,height:100},arc(x,y,r){if(r>11)rings.push(r)}},
+    {get:(o,k)=>o[k]||(()=>{})});
+  const render=()=>{
+    rings.length=0;
+    paint(view,ctx,(x,y)=>[x,y],1);
+    return (motion.innerHTML.match(/animateMotion/g)||[]).length;
+  };
+  assert.equal(render(),1);
+  assert.deepEqual(rings,[12,16]);
+  assert.equal(view.liftHits.length,3);
+  view.zoom=1.25;
+  assert.equal(render(),2);
+  assert.equal(view.liftHits.length,6);
+  layer.paused=true;
+  assert.equal(render(),0);
+  layer.paused=false;
+  layer.picked=lines[0];
+  for(const kind of ["waiting","stopped","restricted","unknown"]){
+    lines[0].info.kind=kind;
+    assert.equal(render(),0);
+    assert.deepEqual(rings,[12,16]);
+  }
+  layer.enabled=false;
+  assert.equal(render(),0);
+  assert.equal(view.liftHits.length,0);
+});

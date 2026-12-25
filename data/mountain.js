@@ -483,6 +483,7 @@
         </div>
         <div class="mt-view">
           <canvas tabindex="0" aria-label="${copy.title} · ${copy.help}"></canvas>
+          <svg class="mt-vehicles" aria-hidden="true" preserveAspectRatio="none"></svg>
           <canvas class="mt-flow" aria-hidden="true"></canvas>
           <div class="mt-buttons">
             <button class="mt-minus" aria-label="${t("zoomOut")}">−</button>
@@ -499,11 +500,15 @@
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
         ${liftRoutes?`<section class="mt-lift-panel">
-          <select class="mt-lift-picker"></select>
+          <div class="mt-lift-row"><select class="mt-lift-picker"></select>
+            <button type="button" class="mt-motion" hidden></button></div>
+          <small class="mt-lift-hint"></small>
+          <small class="mt-ring-key"></small>
           <div class="mt-lift-detail" hidden>
             <div class="mt-stations"><span></span><span></span></div>
             <div class="mt-lift-state" aria-live="polite"></div>
             <small class="mt-lift-note"></small>
+            <div class="mt-route-risk"></div>
           </div>
         </section>`:""}
         <div class="mt-sheet">
@@ -655,6 +660,7 @@
         });
         const lift=liftWind.assess(f.values.map(v=>hourly?v.speed:v.maximum?.speed),f.values[0].gust,
           f.values.reduce((mask,v,k)=>mask | ((hourly?v.surfaceFallback:v.partial)?1<<k:0),0));
+        view.lifts?.forecast(lift,levels,stamp+" JST"+(hourly?"":" · "+wording("每日最高","Daily peaks","日最大")));
         $(".mt-lift-risk").innerHTML=`<strong>${t("liftRisk")} · ${hourly?stamp:wording("每日最高","Daily peaks","日最大")}</strong>
           ${liftBreakdown(lift,levels)}`;
         const available=f.values.map(v=>Number.isFinite(v.speed));
@@ -983,7 +989,8 @@
               xyz.push([u,v,sample(mesh.heights,u,v)]);
             }
           }
-          return {route,xyz};
+          const elevations=xyz.map(p=>p[2]);
+          return {route,xyz,range:[Math.min(...elevations),Math.max(...elevations)]};
         });
         this.detachLifts=goryuLifts.attach(this,view,cables,draw,id);
       }

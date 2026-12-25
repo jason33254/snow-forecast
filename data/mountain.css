@@ -393,3 +393,10 @@ snow-mountain:not([data-scene=lifts]) .mt-lift-panel {display:none}
 }
 .mt-lift-panel details {margin-top:8px;font-size:12px;line-height:1.8}
 .mt-lift-panel summary {cursor:pointer;color:var(--ice)}
+.mt-view .mt-vehicles {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+snow-mountain:not([data-scene=lifts]) .mt-vehicles {display:none}
+.mt-lift-row {display:flex;align-items:center;gap:6px}
+.mt-lift-row select {min-width:0;flex:1}
+.mt-lift-row .mt-motion {font-size:12px;min-height:42px;padding:5px 9px}
+.mt-lift-panel :is(.mt-lift-hint,.mt-ring-key):not([hidden]):not(:empty) {display:block;font-size:12px;margin-top:6px;line-height:1.45}
+.mt-route-risk {border-top:1px solid var(--edge);margin-top:6px;padding-top:6px;font-size:13px;line-height:1.65}
