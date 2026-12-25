@@ -1,8 +1,8 @@
-name: Check official Hakuba Valley lift reports
+name: Check official ski lift reports
 on:
   push:
     branches: [main]
-    paths: [tools/fetch_goryu_lifts.py, tools/fetch_hakuba_lifts.py, .github/workflows/goryu-lifts.yml]
+    paths: [tools/fetch_goryu_lifts.py, tools/fetch_hakuba_lifts.py, tools/fetch_north_lifts.py, .github/workflows/goryu-lifts.yml]
   workflow_call:
   workflow_dispatch:
   schedule:
@@ -24,10 +24,10 @@ jobs:
         with:
           ref: lift-reports
           path: reports
-      - name: Publish independent Hakuba and Goryu reports
+      - name: Publish independent regional reports
         run: |
           failed=0
-          for name in goryu hakuba; do
+          for name in goryu hakuba north; do
             if python3 "tools/fetch_${name}_lifts.py" > "$RUNNER_TEMP/$name.json"; then
               mv "$RUNNER_TEMP/$name.json" "reports/$name.json"
               git -C reports add "$name.json"
@@ -39,6 +39,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git diff --cached --quiet && exit "$failed"
-          git commit -m 'Refresh Hakuba Valley lift reports'
+          git commit -m 'Refresh regional lift reports'
           git push origin HEAD:lift-reports
           exit "$failed"

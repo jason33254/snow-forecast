@@ -83,7 +83,14 @@ const leaflet =
     assert.equal(await terrain.locator(".mt-options").isVisible(),true);
     await terrain.locator(".mt-plus").click({clickCount:2});
     await switchScene("lifts");
-    assert.equal(await terrain.locator(".mt-empty").isVisible(),true);
+    assert.equal(await terrain.locator(".mt-empty").isVisible(),false);
+    const lifts=terrain.locator(".mt-lift-picker");
+    assert.equal(await lifts.isVisible(),true);
+    assert.equal(await lifts.locator("option").count(),9);
+    await lifts.selectOption({index:1});
+    const stations=await terrain.locator(".mt-stations span").allTextContents();
+    assert.match(stations[0],/^A · 下站/);
+    assert.match(stations[1],/^B · 上站/);
     assert.equal(await clock.isVisible(),false);
     await switchScene("weather");
     assert.equal(await clock.textContent(),before);

@@ -1,0 +1,37 @@
+import unittest
+
+from tools.fetch_north_lifts import parse, board
+
+TIME = "2026-12-25T10:00:00+09:00"
+
+
+class NorthernReports(unittest.TestCase):
+    def test_grand_hirafu_shared_board(self):
+        row = '''<p class="p-status__lift-name">ニセコゴンドラ</p>
+        <span class="p-status__lift-status"><span>運行中</span></span>
+        <p class="p-status__lift-time">8:30 ～ 16:00</p>
+        <p class="p-status__lift-note"></p>'''
+        areas = parse("niseko", row * 2, TIME)
+        self.assertEqual([a["id"] for a in areas if a["rows"]], ["niseko_village"])
+        self.assertEqual(areas[2]["hours"]["ニセコゴンドラ"], ["08:30", "16:00"])
+        self.assertTrue(areas[2]["asOfCheck"])
+        self.assertEqual(len(areas[2]["rows"]), 1)
+
+    def test_conflicting_or_scheduled_rows(self):
+        records = [("A", "運行中", "", ""), ("A", "運休", "", ""), ("B", "-", "08:00〜16:00", "")]
+        self.assertEqual([r[1] for r in board("test", TIME, records)["rows"]], ["未確認"] * 2)
+        page = '2026年12月25日10:00更新<tr><th>第１ペアリフトＡ（12/26～予定）</th><td>〇 8：30～16：00</td></tr>'
+        self.assertEqual(parse("amihari_onsen", page, TIME)[0]["rows"][0][:2], ["第1ペアリフトA", "未確認"])
+
+    def test_appi(self):
+        page = '''12月25日 10:00 更新 安比ゴンドラは遊覧
+        <ul class="lift-list"><li><div>安比ゴンドラ</div><div>10:00〜14:00</div>
+        <div><span class="operating"></span></div></li><!--<li>old</li>--></ul>'''
+        area = parse("appi", page, TIME)[0]
+        self.assertEqual(area["updated"], TIME)
+        self.assertEqual(area["rows"], [["安比ゴンドラ", "運行中", "遊覧運行"]])
+
+    def test_prince_minified_and_normal(self):
+        row = '<p class=name><span class=num>R</span>ロープウェー</p><p class=status><img src="/ski_status_close_02.png"></p>'
+        for page in [row, row.replace("=name", '="name"').replace("=num", '="num"')]:
+            self.assertEqual(parse("shizukuishi", page, TIME)[0]["rows"], [["ロープウェー", "運休", ""]])

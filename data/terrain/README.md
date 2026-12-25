@@ -25,3 +25,20 @@ The 2026-12-24 [OpenSkiMap lift extract](https://tiles.openskimap.org/geojson/li
 Eve sections #1 and #2 share the Shirakaba station at 137.8607604 E, 36.7542514 N. Tsugaike T3, Tsuga 1 and the ropeway have status only. No former Han-no-ki No.3 or disused chair geometry is reused. Happo Kokusai 3 and Nakiyama 3 each have two mapped parallel ways with one shared report. Hakuba47 Line A/B has one mapped path. Ski jumping stadium infrastructure and surface conveyors are excluded.
 
 Reports use the named lift rows from [Hakuba Valley](https://www.hakubavalley.com/weather/#lift), [Iwatake](https://iwatake-mountain-resort.com/) and [Goryu and Hakuba47](https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/). A check expires after 45 minutes, an operator timestamp after six hours, and both at midnight JST. Missing or unmatched rows do not imply closure.
+
+### Niseko and Iwate lift overlay
+
+`north-lifts.js` uses OpenSkiMap lifts.geojson (OpenStreetMap contributors,
+ODbL, December 2026 snapshot). Coordinates are projected into each resort's
+coverage square from lower to upper terminal. Both positions and sampled
+GSI elevations are approximate. Ace 3 and King 3 use the mapped corridors
+with current operator names. Wonderland B has a joint A/B bulletin. The
+old Mori chair is not used to locate Shin Mori. Iwate Kogen's single
+parallel corridor cannot identify A vs B. Both reports are listed separately.
+Unidentified chairs use elevation ranges, without inferred operating status.
+
+The lift-reports branch stores north.json. Source pages are listed in
+tools/fetch_north_lifts.py. Grand Hirafu publishes all four Niseko areas.
+For Niseko and Shizukuishi only the time of checking the page is available.
+Geto publishes image overlays, so link to its official board directly.
+Namari, Tayama, Hiraniwa, Yuda and Matsurube are geometry-only.
