@@ -1529,8 +1529,24 @@ const tripTransport = (() => {
         (l ? " · " + l : "")
       );
     }
-  function walkHint(pin, stop, back, niseko, id) {
-    const m = metres(pin, stop);
+  const walks = typeof module === "undefined"
+    ? (typeof hotelWalks === "undefined" ? [] : hotelWalks) : require("./hotel-walks.js");
+  // Match both platforms and the confirmed property. Never transfer a walking
+  // estimate to a different hotel, a manual pin down the road or another service.
+  function walkEstimate(id, day, feed, pin, back) {
+    if (!feed?.variants?.[feed.calendar?.[day]] || !feed.returnPin) return;
+    const row = walks.find(([resort, hotel, board, alight]) =>
+      resort === id && metres(hotel,pin) <= 1 &&
+      metres(board,feed.pin) <= 1 && metres(alight,feed.returnPin) <= 1);
+    return row?.[back ? 5 : 4];
+  }
+  function walkHint(pin, stop, back, niseko, id, estimate) {
+    const direct = metres(pin, stop);
+    const [length,seconds,startGap,endGap] = estimate || [];
+    // A path shorter than the separation of the pins may omit the entire
+    // approach to the road. Never present that as a door-to-stop duration.
+    const routed = seconds > 0 && length >= direct;
+    const m = routed ? Math.round(length) : direct;
     const dist = typeof state !== "undefined" && state.unit === "imperial"
       ? (m < 305 ? Math.round(m * 3.28084) + " ft" : (m / 1609.344).toFixed(1) + " mi")
       : m < 1000 ? m + " m" : (m / 1000).toFixed(1) + " km";
@@ -1543,11 +1559,20 @@ const tripTransport = (() => {
     else if (mlitPins[id]) credit = '<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P11-v3_0.html" target="_blank" rel="noreferrer">国土数値情報（バス停留所）国土交通省・加工</a>';
     else if (id === "nakayama_toge") credit = '<a href="https://developer.odpt.org/terms/data_basic_license.html" target="_blank" rel="noreferrer">道南バス · ODPT</a>';
     else credit += ' <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
-    return "<small>" + w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist +
-      ' · <a href="' + walk + '" target="_blank" rel="noreferrer">' +
-      (back ? w("步行回住宿", "Walk back to lodging", "宿まで歩く") : w("步行到車站", "Walk to stop", "乗り場まで歩く")) +
-      ' ↗</a> · ' + credit + '</small>' +
-      (m > 1000 ? "<small>" + w("距離較遠，請確認前往車站的交通。","Check transport to this stop before leaving.","停留所までの交通手段をご確認ください。") + "</small>" : "");
+    const minutes = Math.max(1, Math.round(seconds / 60));
+    const detail = routed
+      ? w("步行約 "+minutes+" 分鐘", "About "+minutes+" min on foot", "徒歩約"+minutes+"分") + " · " + dist
+      : w("約直線距離", "Approx. straight-line distance", "直線距離 約") + " " + dist;
+    const gaps = estimate && (!routed || Math.max(startGap,endGap) > 50);
+    const warning = gaps
+      ? w("路線未接到入口或站牌，請核對實際走法。","Path may miss the entrance or stop. Check access.","入口や停留所までの経路を確認してください。")
+      : routed ? w("冬季請確認步道通行。","Check winter footpath access.","冬の歩道状況を確認してください。") : "";
+    const label = back ? w("步行回住宿", "Walk back to lodging", "宿まで歩く") : w("步行到車站", "Walk to stop", "乗り場まで歩く");
+    const attribution = routed ? ' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OSRM · © OpenStreetMap</a>' : "";
+    return "<small>" + detail + ' · <a href="' + walk + '" target="_blank" rel="noreferrer">' +
+      label + ' ↗</a> · ' + credit + attribution + '</small>' +
+      (warning ? "<small>"+warning+"</small>" : "") +
+      (direct > 1000 ? "<small>" + w("距離較遠，請確認前往車站的交通。","Check transport to this stop before leaving.","停留所までの交通手段をご確認ください。") + "</small>" : "");
   }
   // Display only. These departures must never enter arrival matching or reminders.
   // References to transfer hubs must not enter lookup(), daily picks or automatic alerts.
@@ -2043,7 +2068,7 @@ const tripTransport = (() => {
         hint = "<p><b>" + (p.near?.gtfs
           ? w("建議上車站", "Suggested stop", "おすすめの乗り場")
           : w("此班車上車站", "Board at", "乗車停留所")) + " · " + from + "</b></p>" +
-          walkHint(stay.pin, fixed, false, false, r.id);
+          walkHint(stay.pin, fixed, false, false, r.id, walkEstimate(r.id,date,extra,stay.pin,false));
       } else if (p.near && !p.near.gtfs) {
         const name = from;
         hint = "<p><b>" + (i === hotel
@@ -2072,7 +2097,7 @@ const tripTransport = (() => {
       const stay = (typeof module === "undefined" ? lodging : require("./lodging.js")).legs(personal.stays || [], date).to;
       if (stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, arrivalPin) <= 10000)
-        hint += "<p>" + (p.near?.gtfs ? w("回程落車站","Return stop","復路の降車停留所") + " · " : "") + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id);
+        hint += "<p>" + (p.near?.gtfs ? w("回程落車站","Return stop","復路の降車停留所") + " · " : "") + returnStop + "</p>" + walkHint(stay.pin, arrivalPin, true, false, r.id, walkEstimate(r.id,date,extra,stay.pin,true));
     }
     const resortPoles = r.id === "saku_parada" ? {dropPin:kogetsubara,pickupPin:kogetsubara} : hv ? {dropPin:hv[0],pickupPin:hv[1] || hv[0]} : furano || myoko || feed;
     if (resortPoles?.dropPin && date >= min && date <= max) {
