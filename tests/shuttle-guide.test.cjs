@@ -20,7 +20,7 @@ test("guest guidance follows check-in and checkout, with separate booking number
   assert.match(card("appi","2027-01-17"),/26 號站/);
   assert.doesNotMatch(card("appi","2027-01-18"),/26 號站/);
   assert.doesNotMatch(card("iwate_kogen","2027-01-17","drive"),/stay-shuttle|shuttle-booking/);
-  for(const from of [{...inn,confirmed:false},{...inn,pin:forest.pin}])assert.equal(guide.render("2027-01-17","appi",{from}),"");
+  for(const from of [{...inn,confirmed:false},{...inn,pin:forest.pin}])assert.equal(guide.render("2027-01-17","appi",{from}),guide.render("2027-01-17","appi",{}));
 });
 test("Niseko guest departures exclude station-only runs and respect each hotel",()=>{
   const from=stay("The Green Leaf by Hilton",[42.846718,140.676115]);
@@ -43,4 +43,20 @@ test("Wing Hills tour dates, reservation cutoffs and Geto fares",()=>{
   assert.match(card("fujiten","2027-01-01"),/2027-01-01 08:30 JST/);
   assert.match(card("okuibuki","2027-01-01"),/reserve_bus/);
   assert.match(card("geto","2027-01-18"),/¥1,000.*¥500.*現金/);
+});
+test("Rusutsu Express stays distinct from Big Runs, including price and hotel stops",()=>{
+  const h=card("rusutsu","2027-01-01");
+  for(const s of ["Big Runs","Rusutsu Express","¥3,000","K-Winter Pass","2026-12-31 15:00 JST","https://cs.kamori-ticket.com/tabs/home"])assert.ok(h.includes(s),s);
+  assert.match(h,/18:45.*Convention.*09:45.*17:00.*Westin.*09:55.*16:50.*Vale.*10:05.*16:40/s);
+  for(const day of ["2026-11-28","2027-03-31"])assert.match(card("rusutsu",day),/Rusutsu Express/);
+  for(const day of ["2026-11-27","2027-04-01"])assert.doesNotMatch(card("rusutsu",day),/Rusutsu Express/);
+});
+test("Kiroro directional bookings, Tomamu platform and Appi area loop",()=>{
+  assert.match(card("kiroro","2027-03-14"),/2027-03-13 18:00 JST.*1010.*小樽 → 雪場.*1011.*雪場 → 小樽/s);
+  assert.doesNotMatch(card("kiroro","2027-03-15"),/sel-date/);
+  assert.match(card("tomamu","2027-01-16"),/2 號月台/);
+  const h=guide.render("2026-12-05","appi",{});
+  assert.match(h,/08:27.*13:27 14:27 14:57.*21:27.*08:00.*21:00.*08:11.*21:11/s);
+  assert.equal(guide.render("2026-12-04","appi",{}),"");
+  assert.equal(guide.render("2027-04-01","appi",{}),"");
 });

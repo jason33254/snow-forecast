@@ -1,0 +1,4 @@
+stop_id,submitted_route_id,official_routes,decision,reason
+5249_01,NV_SHUTTLE_2026_27,0203|0205|1073|1074|1501|1502|1503|1504,hold,Guest PDF separate from public stops
+5250_01,NV_SHUTTLE_2026_27,0203|0205|1073|1074|1501|1502|1503|1504,hold,Guest PDF separate from public stops
+7007_01,NISEKO_TOWN_LOOP_2026_27,1501|1502|1503|1504,hold,Overlap with guest schedule. 10:15 departure arrives 10:29 in GTFS vs 10:27 in guest PDF

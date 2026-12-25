@@ -53,17 +53,61 @@ const shuttleGuide = (() => {
     }else return "";
     return '<details class="stay-shuttle"'+(key==="yukotan"?" open":"")+'><summary>'+title+' · '+direction+'</summary><p>'+note+'</p>'+more+' '+link(url,w("官方資料","Official info","公式情報"))+'</details>';
   }
+  // Separate operator services. Do not mix hotel departures into the airport
+  // or Morioka timetable, including the last-return alert.
+  const book=url=>link(url,w("前往預約","Book with operator","予約サイト"));
+  function by(day,days,time=""){
+    const date=new Date(Date.parse(day+"T00:00:00Z")-days*86400000).toISOString().slice(0,10);
+    return w("預約期限","Book by","予約期限")+" · "+date+(time?" "+time:"")+" JST";
+  }
+  function regional(day,id){
+    const info=url=>link(url,w("官方資料","Official info","公式情報"));
+    const panel=(title,body)=>'<details class="stay-shuttle"><summary>'+title+'</summary>'+body+'</details>';
+    if(id==="rusutsu" && day>="2026-11-28" && day<="2027-03-31"){
+      const hotels=[["Rusutsu Resort Hotel & Convention","09:45","17:00"],
+        ["The Westin Rusutsu","09:55","16:50"],["The Vale Rusutsu","10:05","16:40"]];
+      return panel(w("札幌","Sapporo","札幌")+" ↔ Rusutsu Express · ¥3,000",
+        '<p>'+w("札幌加森大樓③附近 08:00 開出，回程 18:45 抵達札幌。","Near Sapporo Kamori Building 3. Depart 08:00, arrive back 18:45.","札幌・加森ビル③周辺 08:00 発、復路 18:45 着。")+'</p>'+
+        hotels.map(([name,a,b])=>'<p><b>'+name+'</b><br>'+w("抵達","Arrive","着")+' '+a+' · '+w("回程開出","Return departs","復路発")+' '+b+'</p>').join("")+
+        '<p>'+w("單程每座 ¥3,000，網上預付。滿 4 歲須訂座，3 歲或以下不佔座免費。K-Winter Pass 持有人免費。須預約。",
+          "Prepay online. ¥3,000 per seat each way. Ages 4+ need a seat. Free with K-Winter Pass or for children under 4 on a lap. Reservation required.",
+          "要予約・事前決済。片道1席 ¥3,000。4歳以上は座席必須。3歳以下の膝上乗車とK-ウィンターパス所持者は無料。")+'</p>'+
+        by(day,1,"15:00")+'<br>'+book("https://cs.kamori-ticket.com/tabs/home")+' '+info("https://rusutsu.com/access-shuttle-bus-sapporo/"));
+    }
+    if(id==="kiroro" && day>="2026-12-01" && day<="2027-03-14"){
+      const base="https://www.access-n.jp/rsv_e/sel-date.php?k_cd=2026G&amp;f=";
+      return panel("Kiroro Liner · "+w("小樽來回預約","Otaru reservations","小樽線予約"),
+        '<p>'+w("每位 13 歲起 ¥2,200，3–12 歲 ¥1,600，未滿 3 歲不佔座免費。",
+          "Per person, ages 13+ ¥2,200, ages 3–12 ¥1,600. Under 3 free without a seat.",
+          "1名13歳以上 ¥2,200、3～12歳 ¥1,600、3歳未満は座席なしで無料。")+'</p>'+
+        by(day,1,"18:00")+'<br>'+link(base+"1010",w("小樽 → 雪場","Otaru → Kiroro","小樽 → キロロ"))+' '+
+        link(base+"1011",w("雪場 → 小樽","Kiroro → Otaru","キロロ → 小樽"))+'<br>'+
+        link("https://www.kiroro.co.jp/access-winter/",w("Club Med 住客交通","Club Med guest access","クラブメッド宿泊者の交通案内")));
+    }
+    if(id==="appi" && day>="2026-12-05" && day<="2027-03-31"){
+      // All 21 loops share the same minute offsets, including the change at 14:00.
+      const times=offset=>Array.from({length:21},(_,i)=>{
+        const m=480+Math.min(i,6)*60+Math.max(0,i-6)*30+offset;
+        return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+      }).join(" ");
+      return panel(w("安比高原站 · 酒店區接駁","Appi Kogen Station · Hotel loop","安比高原駅・エリアシャトル"),
+        '<p>'+w("JR 安比高原站開出","JR Appi Kogen departures","JR安比高原駅発")+'<br>'+times(27)+'</p>'+
+        '<p>'+w("經 ANA Crowne Plaza、Appi Plaza 前往 ANA Holiday Inn Hills。","Via ANA Crowne Plaza and Appi Plaza to ANA Holiday Inn Hills.","ANAクラウンプラザ・安比プラザ経由、ホリデイインヒルズ行き。")+'</p>'+
+        '<p>'+w("往車站 · ANA Holiday Inn Hills 開出","To station · ANA Holiday Inn Hills departures","駅行き・ホリデイインヒルズ発")+'<br>'+times(0)+'</p>'+
+        '<p>'+w("往車站 · ANA Crowne Plaza 開出","To station · ANA Crowne Plaza departures","駅行き・ANAクラウンプラザ発")+'<br>'+times(11)+'</p>'+
+        info("https://www.appi.co.jp/access-winter/"));
+    }
+    if(id==="tomamu" && day>="2026-12-01" && day<="2027-03-31")
+      return panel(w("JR Tomamu 站接送","JR Tomamu Station pickup","JRトマム駅送迎"),
+        '<p>'+w("如站前未有接駁車，可用 2 號月台專用電話聯絡酒店。","If no shuttle is waiting outside, call using the dedicated phone on platform 2.","駅前に送迎バスがいない場合は2番ホームの専用電話でお呼び出しください。")+'</p>'+info("https://www.snowtomamu.jp/winter/access/"));
+    return "";
+  }
   function booking(day,id,publicDay){
     const within=(start,end)=>start<=day&&day<=end;
-    const book=url=>link(url,w("前往預約","Book with operator","予約サイト"));
-    const by=(days,time="")=>{
-      const date=new Date(Date.parse(day+"T00:00:00Z")-days*86400000).toISOString().slice(0,10);
-      return w("預約期限","Book by","予約期限")+" · "+date+(time?" "+time:"")+" JST";
-    };
-    if(id==="iwate_kogen"&&within("2026-12-26","2027-03-28"))return by(2)+" "+phone("019-693-4000");
-    if(id==="muica"&&within("2026-12-24","2027-03-28")&&!publicDay)return by(1)+" "+phone("025-773-3311");
-    if(id==="meiho"&&within("2026-12-19","2027-03-31"))return by(2,"15:00")+" "+book("https://rental.meihoski.co.jp/bus/");
-    if(id==="fujiten"&&within("2026-12-25","2027-02-28"))return by(0,"08:30")+" "+book("https://fujikanko-travel.rezio.shop/ja-JP/product/FK42401");
+    if(id==="iwate_kogen"&&within("2026-12-26","2027-03-28"))return by(day,2)+" "+phone("019-693-4000");
+    if(id==="muica"&&within("2026-12-24","2027-03-28")&&!publicDay)return by(day,1)+" "+phone("025-773-3311");
+    if(id==="meiho"&&within("2026-12-19","2027-03-31"))return by(day,2,"15:00")+" "+book("https://rental.meihoski.co.jp/bus/");
+    if(id==="fujiten"&&within("2026-12-25","2027-02-28"))return by(day,0,"08:30")+" "+book("https://fujikanko-travel.rezio.shop/ja-JP/product/FK42401");
     if(id==="okuibuki"&&within("2026-12-24","2027-03-31"))return book("https://www.okuibuki.co.jp/web_reserve/#reserve_bus");
     return "";
   }
@@ -71,7 +115,8 @@ const shuttleGuide = (() => {
     const a=identify(from),b=identify(to);
     const cards=a===b?hotel(a,id,day,true,true):hotel(a,id,day,true,false)+hotel(b,id,day,false,true);
     const action=booking(day,id,publicDay);
-    return cards+(action?'<div class="shuttle-booking">'+action+'</div>':"");
+
+    return cards+regional(day,id)+(action?'<div class="shuttle-booking">'+action+'</div>':"");
   }
   return {render};
 })();

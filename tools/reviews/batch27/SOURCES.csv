@@ -1,0 +1,10 @@
+feed,publisher,license,url,sha256,start,end
+chitetsu__chitetsubus,富山地方鉄道株式会社,CC0 1.0,https://api.gtfs-data.jp/v2/organizations/chitetsu/feeds/chitetsubus/files/feed.zip,ccc4d2ffb2bcfd80112c41784fa7f496c4899405e91957fe00ac1e9f2c2a5c05,20261223,20271222
+itoigawabus__itoigawabus,糸魚川バス株式会社,CC BY 4.0,https://api.gtfs-data.jp/v2/organizations/itoigawabus/feeds/itoigawabus/files/feed.zip,1c2ddda247c3111c002c0cbaf5cccf2e5d4c794f7a6c796870e525a26dcca347,20260731,20270331
+joetsucity__joetsu,上越市総合政策部交通政策課,CC BY 2.1 JP,https://api.gtfs-data.jp/v2/organizations/joetsucity/feeds/joetsu/files/feed.zip,bf9d668c03cf4f7631817b15695473513b0c2af68b73e75aaa650e2ad40623f7,20260401,20270331
+karuizawatown__junkan-bus,軽井沢町,CC BY 4.0,https://api.gtfs-data.jp/v2/organizations/karuizawatown/feeds/junkan-bus/files/feed.zip,b86b6ab058c0acc5286971447a1c3318b375ba32d79f6986ed66e08f7cd6aa2f,20260805,20270331
+kusakarukotsu__kusakarubus,草軽交通株式会社,CC BY 4.0,https://api.gtfs-data.jp/v2/organizations/kusakarukotsu/feeds/kusakarubus/files/feed.zip,6265d1e4355430cc340d4d4c82ca61ce1c82b4c3a1ec0729be5b67b672b674a9,20261101,20271031
+nagadenbus__nagadenbus-nagano,長電バス株式会社,CC BY 4.0,https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-nagano/files/feed.zip,331410c3d3390d7810a2c0c0e01873e8292d13472a319ad25f4acf8da5d188d0,20260330,20270329
+nagadenbus__nagadenbus-nakano,長電バス株式会社,CC BY 4.0,https://api.gtfs-data.jp/v2/organizations/nagadenbus/feeds/nagadenbus-nakano/files/feed.zip,63a49f7b1a399f1cf0a80ad8cbe15780fe8127b76d9fddcd400d8ba3f76b9bbf,20260415,20270414
+niseko_bus,ニセコバス,CC BY 4.0,https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/c46f9cd8-4c92-42eb-89a5-26e3fabb1dce/download/niseko_bus.zip,b436655efa3c8cc56ae102d3d67b439bd7df34a23e753cf24ed4085c6eef988f,20261128,20270925
+nouhibus__nouhibus_kanko,濃飛乗合自動車（濃飛バス）,CC BY 4.0,https://api.gtfs-data.jp/v2/organizations/nouhibus/feeds/nouhibus_kanko/files/feed.zip,48dccfc6960de066fefb7fd32143fd8a90d76c7fcfbb76c256e5a1a426483768,20260401,20270331
