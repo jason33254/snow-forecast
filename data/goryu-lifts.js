@@ -145,12 +145,9 @@ const goryuLifts = (() => {
     const speed=liftWind.peak(speeds);
     return {speed,gust:wind.gust,risk:liftWind.grade(speed,wind.gust,!incomplete),incomplete};
   }
-  function overview(lines) {
-    const main=lines.filter(l=>isGondola(l.route));
-    if(main.length)return new Set(main);
-    // Chair-only areas keep their longest routes visible.
-    const length=l=>l.xyz.length;
-    return new Set([...lines].sort((a,b)=>length(b)-length(a)).slice(0,3));
+  function filtered(lines,type){
+    if(type==="all")return lines;
+    return lines.filter(line=>isGondola(line.route)===(type==="gondola"));
   }
   // Project once per camera change. SVG moves independently of the DEM renderer.
   function vehicle(segment,gondola){
@@ -158,7 +155,7 @@ const goryuLifts = (() => {
     const [a,b]=[segment[0],segment.at(-1)];
     if(Math.hypot(a[0]-b[0],a[1]-b[1])<36)return "";
     const body=gondola?'<rect x="-6" y="3" width="12" height="10" rx="3" fill="#39f5ac"/><path d="M-4 7h8" stroke-width="3"/>':
-      '<path d="M-4 4v7h9" stroke-width="5"/><path d="M-4 4v7h9" stroke="#39f5ac"/>';
+      '<path d="M-3 4v5h7" stroke-width="5"/><path d="M-3 4v5h7" stroke="#39f5ac"/>';
     return '<g stroke="#071526" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M0 0v5"/>'+body+
       '<animateMotion path="M'+segment.map(p=>p.join(" ")).join(" L")+'" dur="24s" begin="-3s" calcMode="linear" keyPoints="0;1;0" keyTimes="0;0.5;1" rotate="0" repeatCount="indefinite"/></g>';
   }
@@ -168,18 +165,19 @@ const goryuLifts = (() => {
     const motion=view.lifts?.motion;
     if(motion)motion.replaceChildren();
     if(!view.lifts?.enabled){
-      if(view.lifts){view.lifts.pauseButton.hidden=true;view.lifts.hint.hidden=true;}
+      if(view.lifts){view.lifts.pauseButton.hidden=true;}
       return;
     }
     let vehicles="",canMove=false;
     const compact=view.zoom<1.2;
-    if(view.lifts.hint)view.lifts.hint.hidden=!!view.lifts.picked||!compact||view.lifts.main.size===view.lifts.lines.length;
+
     ctx.save();
     ctx.scale(dpr,dpr);
     const markers=[],picked=view.lifts.picked;
     for(const line of view.lifts.lines){
       const gondola=isGondola(line.route);
-      if(picked?line!==picked:compact&&!view.lifts.main.has(line))continue;
+      if(picked && line!==picked)continue;
+      const subtle=compact&&!picked&&!gondola;
       const [color,icon,dash]=styles[line.info.kind];
       const path=new Path2D(),points=[];
       let started=false,segment=[],longest=[];
@@ -194,17 +192,19 @@ const goryuLifts = (() => {
         if(segment.length>longest.length)longest=segment;
         view.liftHits.push([x,y,line]);
       }
-      ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=gondola?6:4.5;ctx.stroke(path);
-      ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=gondola?4:2.5;ctx.stroke(path);
+      ctx.globalAlpha=subtle ? .84 : 1;
+      ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=gondola?6:subtle?4:4.5;ctx.stroke(path);
+      ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=gondola?4:subtle?2:2.5;ctx.stroke(path);
+      ctx.globalAlpha=1;
       if(line.info.kind==="running"){
         const symbol=vehicle(longest,gondola);
         if(symbol)canMove=true;
         if(!view.lifts.paused)vehicles+=symbol;
       }
-      if(line.wind?.risk>0){
+      if(picked && line.wind?.risk>0){
         ctx.setLineDash([]);
         ctx.strokeStyle="#ffe552";ctx.lineWidth=2;
-        const target=picked?longest[Math.floor(longest.length/2)]:points.at(-1);
+        const target=longest[Math.floor(longest.length/2)];
         if(target){
           ctx.beginPath();ctx.arc(...target,12,0,2*Math.PI);ctx.stroke();
           if(line.wind.risk===2){ctx.beginPath();ctx.arc(...target,16,0,2*Math.PI);ctx.stroke();}
@@ -224,16 +224,26 @@ const goryuLifts = (() => {
         }
         continue;
       }
-      for(const ratio of [.5,.3,.7,.15,.85]){
+      // Keep the warning and status together on dense upper slopes.
+      const radius=subtle?6:9;
+      const risk=line.wind?.risk||0;
+      const extent=radius+(risk>0?risk*2.5:0);
+      for(const ratio of [.5,.3,.7,.15,.85,.05,.95]){
         const p=points[Math.floor(points.length*ratio)];
-        if(!p||markers.some(([x,y])=>Math.hypot(x-p[0],y-p[1])<20))continue;
-        markers.push([...p,color,icon]);
+        if(!p||markers.some(([x,y,r])=>Math.hypot(x-p[0],y-p[1])<extent+r+2))continue;
+        markers.push([...p,extent,color,icon,radius,risk]);
         view.liftMarkers.push([...p,line]);break;
       }
     }
     ctx.setLineDash([]);ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 14px sans-serif";
-    for(const [x,y,color,icon] of markers){
-      ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);
+    for(const [x,y,,color,icon,radius,risk] of markers){
+      ctx.font=radius<9?"bold 11px sans-serif":"bold 14px sans-serif";
+      ctx.strokeStyle="#ffe552";ctx.lineWidth=1.5;
+      for(let i=1;i<=risk;i++){
+        ctx.beginPath();ctx.arc(x,y,radius+i*2.5,0,2*Math.PI);ctx.stroke();
+      }
+      ctx.strokeStyle=color;
+      ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);
       ctx.fillStyle="#071526";ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle=color;
       if(icon==="Ⅱ"){
@@ -254,8 +264,8 @@ const goryuLifts = (() => {
     const $=selector=>host.querySelector(selector);
     const toggle=$(".mt-cables"),picker=$(".mt-lift-picker"),detail=$(".mt-lift-detail");
     const clock=stamp=>new Date(stamp).toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
-    const layer=view.lifts={lines,enabled:true,picked:null,main:overview(lines),
-      motion:$(".mt-vehicles"),hint:$(".mt-lift-hint"),pauseButton:$(".mt-motion"),
+    const layer=view.lifts={lines,enabled:true,picked:null,filter:"all",
+      motion:$(".mt-vehicles"),pauseButton:$(".mt-motion"),
       paused:matchMedia("(prefers-reduced-motion: reduce)").matches};
     layer.pauseButton.title=wording("示意動畫，並非實時車廂位置","Illustration only. Vehicle positions are simulated.","車両の位置はイメージです");
     layer.pauseButton.onclick=()=>{layer.paused=!layer.paused;update();};
@@ -273,8 +283,23 @@ const goryuLifts = (() => {
       detail.after(extra);
     }
     const ordered=[...lines].sort((a,b)=>Number(isGondola(b.route))-Number(isGondola(a.route)));
-    picker.add(new Option("",""));
-    for(const line of ordered)picker.add(new Option("",line.route[1]));
+    const filters=$(".mt-lift-filters");
+    const groups={all:ordered,gondola:filtered(ordered,"gondola"),chair:filtered(ordered,"chair")};
+    filters.hidden=!groups.gondola.length||!groups.chair.length;
+    function setFilter(type){
+      layer.filter=type;
+      layer.lines=groups[type];
+      picker.replaceChildren(new Option("",""));
+      for(const line of layer.lines)picker.add(new Option("",line.route[1]));
+    }
+    setFilter("all");
+    filters.onclick=event=>{
+      const type=event.target.closest("button")?.dataset.type;
+      if(!groups[type]?.length)return;
+      setFilter(type);
+      select(null);
+      update();
+    };
     let previous;
     function render(){
       const line=layer.picked;
@@ -328,7 +353,7 @@ const goryuLifts = (() => {
       draw();
     }
     layer.select=select;
-    picker.onchange=()=>select(lines.find(l=>l.route[1]===picker.value)||null);
+    picker.onchange=()=>select(layer.lines.find(l=>l.route[1]===picker.value)||null);
     function update(){
       const now=Date.now();
       for(const line of lines)line.info=reading(last,line.route,now,id);
@@ -353,11 +378,18 @@ const goryuLifts = (() => {
       picker.disabled=!layer.enabled;
       picker.setAttribute("aria-label",wording("選擇纜車","Select lift","リフト選択"));
       layer.pauseButton.textContent=layer.paused?wording("播放動畫","Play motion","再生"):wording("暫停動畫","Pause motion","一時停止");
-      layer.hint.textContent=wording("放大或選擇纜車查看其他路線","Zoom in or choose a lift for more routes","拡大または選択で他の路線を表示");
-      $(".mt-ring-key").textContent=layer.enabled&&(layer.picked?[layer.picked]:lines).some(l=>l.wind?.risk>0)?
+      filters.setAttribute("aria-label",wording("纜車類型","Lift type","リフトの種類"));
+      const names={all:wording("全部","All","すべて"),gondola:wording("Gondola","Gondola","ゴンドラ"),chair:wording("Chairlift","Chairlift","リフト")};
+      for(const button of filters.children){
+        const type=button.dataset.type;
+        button.textContent=names[type]+" · "+groups[type].length;
+        button.setAttribute("aria-pressed",type===layer.filter);
+        button.disabled=!layer.enabled;
+      }
+      $(".mt-ring-key").textContent=layer.enabled&&(layer.picked?[layer.picked]:layer.lines).some(l=>l.wind?.risk>0)?
         wording("黃圈 · 強風預測　單圈留意，雙圈高風險","Wind forecast · One yellow ring for caution, two for high risk","強風予測 · 黄色の一重丸は注意、二重丸は高リスク")+" · "+layer.stamp:"";
-      picker.options[0].textContent=wording("全部纜車","All lifts","全リフト")+" · "+lines.length;
-      ordered.forEach((line,i)=>{
+      picker.options[0].textContent=(layer.filter==="all"?wording("全部纜車","All lifts","全リフト"):names[layer.filter])+" · "+layer.lines.length;
+      layer.lines.forEach((line,i)=>{
         const type=line.route[4]==="mixed_lift"?"Chondola":line.route[4]==="ropeway"?"Ropeway":isGondola(line.route)?"Gondola":"Chairlift";
         const title=displayName(line.route);
         picker.options[i+1].textContent=wording(title,title+" · "+type,title)+
@@ -385,5 +417,5 @@ const goryuLifts = (() => {
       view.lifts=null;
     };
   }
-  return {fresh,status,exposure,overview,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
+  return {fresh,status,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
 })();

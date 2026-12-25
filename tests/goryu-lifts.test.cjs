@@ -113,34 +113,37 @@ test("route risk follows terrain extremes, middle-level peaks and shared gusts",
   assert.equal(check([500,700],[10,10,20],null).risk,-1);
   assert.equal(check([500,1500],[null,null,null],66).risk,2);
 });
-test("lift overview preserves gondolas and keeps chair-only areas usable",()=>{
+test("all mapped lifts appear by default and type filters partition the routes",()=>{
   const chairs=[1,2,3,4].map(n=>({route:[],xyz:Array(n)}));
   const gondola={route:[0,0,0,0,"gondola"]};
-  assert.deepEqual([...phase7.overview([...chairs,gondola])],[gondola]);
-  assert.deepEqual([...phase7.overview(chairs)],chairs.slice(1).reverse());
+  const all=[...chairs,gondola];
+  assert.deepEqual(phase7.filtered(all,"all"),all);
+  assert.deepEqual(phase7.filtered(all,"gondola"),[gondola]);
+  assert.deepEqual(phase7.filtered(all,"chair"),chairs);
+  assert.equal(phase7.filtered(routes.map(route=>({route})),"chair").length,11);
   assert.equal(phase7.vehicle([[0,0],[5,0]],true),"");
   assert.match(phase7.vehicle([[0,0],[10,20],[100,100]],true),/animateMotion path="M0 0 L10 20 L100 100"/);
 });
 
 test("zoom, pause and official status gate vehicles independently of forecast rings",()=>{
-  const {paint,overview}=vm.runInNewContext(code+"\ngoryuLifts",{Path2D:class {moveTo(){} lineTo(){}}});
+  const {paint}=vm.runInNewContext(code+"\ngoryuLifts",{Path2D:class {moveTo(){} lineTo(){}}});
   const lines=["gondola","chair_lift"].map(type=>({
     route:["","",[],null,type],xyz:[[10,10],[40,40],[70,70]],info:{kind:"running"},wind:{risk:2}
   }));
   const motion={replaceChildren(){this.innerHTML=""},setAttribute(){}};
-  const layer={enabled:true,lines,motion,main:overview(lines),hint:{},pauseButton:{}};
+  const layer={enabled:true,lines,motion,pauseButton:{}};
   const view={zoom:1,lifts:layer};
   const rings=[];
-  const ctx=new Proxy({canvas:{width:100,height:100},arc(x,y,r){if(r>11)rings.push(r)}},
+  const ctx=new Proxy({canvas:{width:100,height:100},arc(x,y,r){if(ctx.strokeStyle==="#ffe552")rings.push(r)}},
     {get:(o,k)=>o[k]||(()=>{})});
   const render=()=>{
     rings.length=0;
     paint(view,ctx,(x,y)=>[x,y],1);
     return (motion.innerHTML.match(/animateMotion/g)||[]).length;
   };
-  assert.equal(render(),1);
-  assert.deepEqual(rings,[12,16]);
-  assert.equal(view.liftHits.length,3);
+  assert.equal(render(),2);
+  assert.deepEqual(rings,[11.5,14,8.5,11]);
+  assert.equal(view.liftHits.length,6);
   view.zoom=1.25;
   assert.equal(render(),2);
   assert.equal(view.liftHits.length,6);

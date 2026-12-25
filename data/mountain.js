@@ -500,9 +500,13 @@
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
         ${liftRoutes?`<section class="mt-lift-panel">
+          <div class="mt-lift-filters" role="group" aria-label="${wording('纜車類型','Lift type','リフトの種類')}">
+            <button type="button" data-type="all"></button>
+            <button type="button" data-type="gondola"></button>
+            <button type="button" data-type="chair"></button>
+          </div>
           <div class="mt-lift-row"><select class="mt-lift-picker"></select>
             <button type="button" class="mt-motion" hidden></button></div>
-          <small class="mt-lift-hint"></small>
           <small class="mt-ring-key"></small>
           <div class="mt-lift-detail" hidden>
             <div class="mt-stations"><span></span><span></span></div>
