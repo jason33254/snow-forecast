@@ -7,6 +7,7 @@ const lodging = (() => {
   });
   const overlaps=(a,b)=>a.start<b.end && b.start<a.end;
   const locationCheck=typeof module==="undefined"?stayLocation:require("./stay-location.js");
+  const transfers=typeof module==="undefined"?shuttleGuide:require("./shuttle-guide.js");
   const place=s=>locationCheck.confirmed(s)?s.pin.join(","):null;
   const directions=(origin,destination,travelmode="driving")=>!origin||!destination?null:"https://www.google.com/maps/dir/?"+new URLSearchParams({
     api:"1",origin,destination,travelmode
@@ -59,6 +60,7 @@ const lodging = (() => {
     const visits=personal.trips.filter(v=>v.date===date).map(v=>state.allResorts.find(r=>r.id===v.resort)).filter(Boolean);
     box.innerHTML=`<button id="manage-stays" type="button"><strong>${hotelLabel()}</strong>
       <span>${active.map(s=>escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
+      ${active.filter(place).map(s=>transfers.transfer(date,s)).filter(Boolean).map(html=>`<div class="bus-info">${html}</div>`).join("")}
       ${!visits.length?active.filter(s=>!place(s)).map(s=>pending(date,s)).join(""):""}
       ${visits.map(r=>tripTransport.card(date,r)).join("")}`;
     tripTransport.bind(box,date,visits);

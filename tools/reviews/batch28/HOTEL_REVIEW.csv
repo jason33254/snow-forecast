@@ -1,0 +1,52 @@
+hotel_id,hotel_name,source_checked,decision
+shizukuishi_prince_hotel,雫石プリンスホテル,https://www.princehotels.co.jp/ski/shizukuishi/winter/access/,Partial: free guest bus confirmed. Hotel access page unavailable for rechecking times and cutoff.
+naeba_prince_hotel,苗場プリンスホテル,https://www.princehotels.co.jp/naeba/access/,Hold: hotel page blocked. No new times.
+lotte_arai_resort,ロッテアライリゾート,https://www.lottehotel.com/arai-resort/ja/location.html,Hold: JS shell only.
+manza_prince_hotel,万座プリンスホテル,https://www.princehotels.co.jp/manza/access/,Hold: access page blocked.
+manza_kogen_hotel,万座高原ホテル,https://www.princehotels.co.jp/manza-kogen/access/,Hold: access page blocked.
+hotel_tangram_madarao,ホテルタングラム（タングラム斑尾）,https://www.tangram.jp/ski/access/train.php,Added: free reserved guest service to Kurohime and Nagano. Previous day 17:00.
+new_furano_prince_hotel,新富良野プリンスホテル,https://www.princehotels.co.jp/shinfurano/access/,Public Lavender bus only in evidence. No hotel timetable imported.
+rusutsu_resort_hotel,ルスツリゾートホテル&コンベンション,https://rusutsu.com/access-shuttle-bus-sapporo/,Retain Rusutsu Express JPY3000 prior day 15:00. Separate from Big Runs.
+westin_rusutsu_resort,ウェスティン ルスツリゾート,https://rusutsu.com/access-shuttle-bus-sapporo/,Retain Westin stop on existing Express.
+the_vale_rusutsu,ザ・ヴェール・ルスツ,https://rusutsu.com/access-shuttle-bus-sapporo/,Retain Vale stop on existing Express.
+hotel_listel_inawashiro,ホテルリステル猪苗代,https://www.listel-inawashiro.jp/access/,Added: free Inawashiro to Wing Tower. Previous day 17:00. No closure-day guarantee.
+akakura_kanko_hotel,赤倉観光ホテル,https://www.akr-hotel.com/access/,Added: free reserved Myoko Kogen station departures. Reconfirm date.
+hilton_niseko_village,ヒルトンニセコビレッジ,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf,Direct Hirafu only. Hilton first 11:50. Added arrivals. Through Mar 31 per Village PDF and access page (Mar 30 applies to Resort Liner).
+green_leaf_niseko_village,ザ・グリーンリーフ・ニセコビレッジ,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf,Direct Hirafu only. Green Leaf first 11:58. Exclude Kutchan-only journeys.
+muika_onsen_hotel,むいか温泉ホテル,https://www.muikamachi.com/access.php,Retain existing Muica calendar and weekday booking.
+yuzawa_park_hotel,湯沢パークホテル,https://www.park-resort.com/access/,Retain existing Yuzawa Park data.
+kyukamura_myoko,休暇村妙高,https://www.qkamura.or.jp/myoko/access/,Hold: HTTP 500.
+palcall_tsumagoi_hotel,パルコール嬬恋リゾートホテル,https://palcallresort.com/about-shuttle-bus/,Hold: HTTP 403.
+yukotan_no_mori,ゆこたんの森,https://www.yu-kotan.jp/q_a/index.html,Retain: reserve JR Shizukuishi pickup. No ski transfer inferred.
+hoshino_tomamu_tower,星野リゾート トマム ザ・タワー,https://www.snowtomamu.jp/winter/access/,Retain station pickup instructions. No fixed departures inferred.
+hoshino_risonare_tomamu,星野リゾート リゾナーレトマム,https://www.snowtomamu.jp/winter/access/,Same station service. Do not duplicate.
+ana_intercontinental_appi,ANAインターコンチネンタル安比高原リゾート,https://www.appi.co.jp/access-winter/,No separate InterContinental stop confirmed. Do not infer from resort loop.
+ana_crowne_plaza_appi,ANAクラウンプラザリゾート安比高原,https://www.appi.co.jp/access-winter/,Retain Crowne Plaza loop. Not a private charter.
+ana_holiday_inn_appi,ANAホリデイ・インリゾート安比高原,https://www.appi.co.jp/access-winter/,Retain Holiday Inn Hills loop.
+club_med_kiroro_grand,クラブメッド・キロロ グランド,https://www.kiroro.co.jp/access-winter/,Club Med arrangements separate from public Kiroro Liner.
+club_med_kiroro_peak,クラブメッド・キロロ ピーク,https://www.kiroro.co.jp/access-winter/,Club Med arrangements separate from public Kiroro Liner.
+yu_kiroro,ユウ キロロ,https://www.kiroro.co.jp/access-winter/,No dedicated hotel service confirmed from Mountain Center listing.
+hotel_kanronomori,ホテル甘露の森,https://www.kanronomori.com/pdf-file/2027_bus_schedule.pdf,Retain guest service without reservation. Separate Ski Centre departures.
+hachimantai_mountain_hotel,八幡平マウンテンホテル,https://www.hachimantai.co.jp/access/,Reject free Morioka station transfer. Operator explicitly excludes it.
+zao_kokusai_hotel,蔵王国際ホテル,https://www.zao-kokusaihotel.jp/access/,Added: free Yamagata West winter service. Reserve three days ahead.
+route_inn_morioka,ホテルルートイン盛岡駅前,https://www.route-inn.co.jp/hotel_list/iwate/index_hotel_id_239/,Retain branch 239. Reject branch 201. Appi bay 26 is not bay 27.
+hakuba_tokyu_hotel,白馬東急ホテル,https://www.tokyuhotels.co.jp/hakuba-h/access/,Added: free on request. Call at least one hour before arrival. Return via desk.
+courtyard_marriott_hakuba,コートヤード・バイ・マリオット 白馬,https://www.cyhakuba.com/access/,Added: free prebooked arrivals and departures only. No synthetic departures.
+naspa_new_otani,NASPAニューオータニ,https://www.naspa.co.jp/media-download/5376/b68e482f8047dd27/PDF/,Added guest shuttle PDF. No fare inferred from separate four-resort bus.
+angel_grandia_nakazato,エンゼルグランディア越後中里,https://www.angel-g.co.jp/access/,Retain free unreserved Yuzawa West shuttle.
+niseko_northern_annupuri,ニセコ ノーザンリゾート・アンヌプリ,https://www.niseko-northern.com/access/,Public airport service does not prove guest shuttle.
+park_hyatt_niseko_hanazono,パーク ハイアット ニセコ HANAZONO,https://www.hyatt.com/park-hyatt/en-US/ctsph-park-hyatt-niseko-hanazono/parking-and-transportation,No dedicated guest timetable verified.
+higashiyama_niseko_ritz,東山ニセコビレッジ・リッツ・カールトン・リザーブ,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf,Stop in Village timetable. No validated boarding pin. No Hilton substitution.
+shiga_kogen_prince_hotel,志賀高原プリンスホテル,https://www.princehotels.co.jp/shiga/access/,Regular Nagaden bus only in evidence.
+karuizawa_prince_hotel_east,軽井沢プリンスホテル イースト,https://www.princehotels.co.jp/karuizawa-east/access/,Added: free approximate frequency only. South exit.
+karuizawa_prince_hotel_west,軽井沢プリンスホテル ウエスト,https://www.princehotels.co.jp/karuizawa-west/access/,Added: free approximate frequency only. South exit.
+nozawa_grand_hotel,野沢グランドホテル,https://www.nozawagrand.com/access/,Hold: HTTP 503.
+hotel_green_plaza_hakuba,ホテルグリーンプラザ白馬,https://www.hgp.co.jp/hakuba/access/,Added free unreserved Minami Otari only. Tsugaike reservation rules separate.
+hotel_green_plaza_joetsu,ホテルグリーンプラザ上越,https://www.jkokusai.co.jp/access/,Added planned guest timetable with calendar exceptions. Previous day noon. Fare unconfirmed.
+hotel_naturwald_furano,ホテルナトゥールヴァルト富良野,https://naturwald-furano.com/access/,Public bus only in evidence.
+sapporo_prince_hotel,札幌プリンスホテル,https://www.princehotels.co.jp/sapporo/access/,Free JR Sapporo North. Morning bookings at check-in. Older schedule held for reconfirmation.
+otaru_grand_park,グランドパーク小樽,https://www.parkhotelgroup.com/grand-park-otaru,No dedicated service verified.
+tazawako_lake_resort,亀の井ホテル 田沢湖,https://kamenoi-hotels.com/tazawako/access/,Added free station service. Previous day 17:00. Ski detour season unconfirmed.
+geto_kogen_skiers_bed,夏油高原スキーヤーズベッド,https://www.getokogen.com/winter/05access/index.html,Public paid Kitakami East service retained. No guest waiver assumed.
+minakami_hotel_juraku,みなかみホテルジュラク,https://www.hotel-juraku.co.jp/minakami/access/,Added Minakami call on arrival and separate free Jomo Kogen four-day reservation.
+bandai_mountain_hotel,星野リゾート 磐梯山温泉ホテル,https://hoshinoresorts.com/ja/hotels/bandai/access/,Public Aizu service JPY1000 adult and 500 child. No guest bus inferred.

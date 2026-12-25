@@ -26,8 +26,9 @@ test("Niseko guest departures exclude station-only runs and respect each hotel",
   const from=stay("The Green Leaf by Hilton",[42.846718,140.676115]);
   const to=stay("Hilton",[42.847167,140.684874]);
   const h=guide.render("2027-01-17","niseko",{from,to});
-  assert.match(h,/Green Leaf.*11:58.*Hilton.*19:40 19:50.*翌日 00:00/);
+  assert.match(h,/Green Leaf.*11:58 → 12:13.*Hilton.*19:40 → 20:03.*19:50 → 20:13.*翌日 00:00 → 00:23/);
   assert.doesNotMatch(h,/08:38|11:50|18:28/);
+  assert.match(guide.render("2027-03-31","niseko",{from,to}),/11:58 → 12:13/);
   assert.equal(guide.render("2027-04-01","niseko",{from,to}),"");
   assert.match(guide.render("2027-01-17","niseko_moiwa",{to:stay("甘露の森",[42.846507,140.622952])}),/14:10/);
 });
@@ -59,4 +60,33 @@ test("Kiroro directional bookings, Tomamu platform and Appi area loop",()=>{
   assert.match(h,/08:27.*13:27 14:27 14:57.*21:27.*08:00.*21:00.*08:11.*21:11/s);
   assert.equal(guide.render("2026-12-04","appi",{}),"");
   assert.equal(guide.render("2027-04-01","appi",{}),"");
+});
+test("Village shuttle pairs preserve irregular intervals and each direction",()=>{
+  const from=stay("Hilton",[42.847167,140.684874]);
+  const to=stay("Green Leaf",[42.846718,140.676115]);
+  const h=guide.render("2027-01-17","niseko",{from,to});
+  assert.match(h,/Hilton.*11:50 → 12:13.*16:30 → 16:52.*23:30 → 23:53.*Green Leaf.*11:40 → 11:55.*翌日 00:00 → 00:15/);
+  assert.equal(h.match(/\d\d:\d\d → \d\d:\d\d/g).length,38);
+});
+test("guest transfers are directional on moving day, never on drafts or unrelated dates",()=>{
+  const a=stay("ホテルリステル猪苗代",[37.5,140.2],"2027-01-15","2027-01-17");
+  const b=stay("Hotel Tangram",[36.8,138.2],"2027-01-17","2027-01-19");
+  const d="2027-01-17";
+  assert.match(guide.transfer(d,a),/2027-01-16 17:00 JST.*08:35.*16:30/);
+  assert.doesNotMatch(guide.transfer(d,a),/09:15/);
+  assert.match(guide.transfer(d,b),/10:05 → 10:30.*13:30 → 14:50.*talkappi/);
+  for(const s of [{...a,confirmed:false},{...a,name:"Hotel Green Plaza"},{...a,pin:null},stay(a.name,a.pin)])assert.equal(guide.transfer(d,s),"");
+});
+test("station shuttle winter windows, extra dates and booking cutoffs",()=>{
+  const show=(name,day,out=false)=>guide.transfer(day,stay(name,[36.9,138.8],out?"2026-11-30":day,out?day:"2027-04-05"));
+  const jo="Hotel Green Plaza Joetsu";
+  assert.match(show(jo,"2027-01-01"),/2026-12-31 12:00 JST.*09:15.*22:00/);
+  assert.doesNotMatch(show(jo,"2027-01-01",true),/17:30/);
+  assert.match(show(jo,"2027-03-22",true),/17:30/);
+  assert.doesNotMatch(show(jo,"2027-03-28",true),/17:30/);
+  assert.equal(show(jo,"2026-12-18"),"");
+  assert.match(show("ホテルグリーンプラザ白馬","2027-03-29"),/21:25/);
+  assert.equal(show("ホテルグリーンプラザ白馬","2027-03-30"),"");
+  assert.match(show("Minakami Hotel Juraku","2027-01-01"),/2026-12-28.*15:00 → 15:30/);
+  assert.match(show("蔵王国際ホテル","2027-01-01"),/2026-12-29.*14:00 → 14:40/);
 });

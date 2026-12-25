@@ -1,5 +1,5 @@
 // Public resort booking actions and stay-specific guidance. Reference only:
-// these links never create a reservation, a timetable or a reminder.
+// these links never create a reservation, a public route or a reminder.
 const shuttleGuide = (() => {
   const w = (zh,en,ja) => typeof wording==="function" ? wording(zh,en,ja) : zh;
   const sources = {
@@ -42,19 +42,17 @@ const shuttleGuide = (() => {
         if(out)more+=w("去程","Outbound","往路")+" · Hotel 07:51 / 10:15 · Ski Centre 08:30 / 09:15 / 11:15 / 12:45<br>";
         if(back)more+=w("回程","Return","復路")+" · 14:10 / 14:55 / 15:40";
       }else if(id!=="niseko_annupuri")note+=w("經安努普利轉車。"," Change at Annupuri.","アンヌプリで乗換。");
-    }else if((key==="green"||key==="hilton") && id==="niseko" && day>="2026-12-01" && day<="2027-03-30"){
+    }else if((key==="green"||key==="hilton") && id==="niseko" && day>="2026-12-01" && day<="2027-03-31"){
       url=sources.village;
-      title=(key==="green"?"Green Leaf":"Hilton")+" · "+w("住客免費專車","Free guest shuttle","宿泊者無料バス");
+      title=(key==="green"?"Green Leaf":"Hilton")+" · "+w("免費專車，住客優先","Free shuttle, guests first","無料バス・宿泊者優先");
       note=w("比羅夫 Welcome Center，與 Niseko United 公共巴士分開。","Hirafu Welcome Center. Separate from Niseko United buses.","ひらふウェルカムセンター。ニセコユナイテッドバスとは別便。");
-      if(out)more+=w("酒店開出","Hotel departures","ホテル発")+" · "+(key==="green"?
-        "11:58 13:18 14:18 15:38 16:08 16:38 17:08 17:38 18:18 18:48 19:18 20:08 20:28 20:38 21:38 22:08 22:38 23:38":
-        "11:50 13:10 14:10 15:30 16:00 16:30 17:00 17:30 18:10 18:40 19:10 20:00 20:20 20:30 21:30 22:00 22:30 23:30")+"<br>";
-      if(back)more+=w("比羅夫開出","Hirafu departures","ひらふ発")+" · 11:40 13:00 14:25 15:50 16:00 16:40 17:10 17:40 18:10 18:40 19:10 19:40 19:50 20:30 21:00 21:35 22:00 22:30 23:00 "+w("翌日","next day","翌日")+" 00:00";
+      if(out)more+=w("酒店 → 比羅夫","Hotel → Hirafu","ホテル → ひらふ")+" · "+pairs(villageOut,key==="green"?1:0,2)+"<br>";
+      if(back)more+=w("比羅夫 → 酒店","Hirafu → Hotel","ひらふ → ホテル")+" · "+pairs(villageBack,0,key==="green"?1:2);
     }else return "";
     return '<details class="stay-shuttle"'+(key==="yukotan"?" open":"")+'><summary>'+title+' · '+direction+'</summary><p>'+note+'</p>'+more+' '+link(url,w("官方資料","Official info","公式情報"))+'</details>';
   }
   // Separate operator services. Do not mix hotel departures into the airport
-  // or Morioka timetable, including the last-return alert.
+  // or Morioka public route, including the last-return alert.
   const book=url=>link(url,w("前往預約","Book with operator","予約サイト"));
   function by(day,days,time=""){
     const date=new Date(Date.parse(day+"T00:00:00Z")-days*86400000).toISOString().slice(0,10);
@@ -118,6 +116,109 @@ const shuttleGuide = (() => {
 
     return cards+regional(day,id)+(action?'<div class="shuttle-booking">'+action+'</div>':"");
   }
-  return {render};
+  // Niseko Village winter PDF, direct Hirafu runs only. Columns are in travel order.
+  // Hilton → Green Leaf → Hirafu; Hirafu → Green Leaf → Hilton.
+  const villageOut = [
+    "11:50 11:58 12:13","13:10 13:18 13:33","14:10 14:18 14:33",
+    "15:30 15:38 15:53","16:00 16:08 16:23","16:30 16:38 16:52",
+    "17:00 17:08 17:23","17:30 17:38 17:53","18:10 18:18 18:33",
+    "18:40 18:48 19:03","19:10 19:18 19:33","20:00 20:08 20:23",
+    "20:20 20:28 20:43","20:30 20:38 20:53","21:30 21:38 21:53",
+    "22:00 22:08 22:23","22:30 22:38 22:53","23:30 23:38 23:53"
+  ];
+  const villageBack = [
+    "11:40 11:55 12:03","13:00 13:15 13:23","14:25 14:40 14:48",
+    "15:50 16:05 16:13","16:00 16:15 16:23","16:40 16:55 17:03",
+    "17:10 17:25 17:33","17:40 17:55 18:03","18:10 18:25 18:33",
+    "18:40 18:55 19:03","19:10 19:25 19:33","19:40 19:55 20:03",
+    "19:50 20:05 20:13","20:30 20:45 20:53","21:00 21:15 21:23",
+    "21:35 21:50 21:58","22:00 22:15 22:23","22:30 22:45 22:53",
+    "23:00 23:15 23:23","00:00 00:15 00:23"
+  ];
+  function pairs(rows,start,end){
+    return rows.map(row=>{
+      const t=row.split(" ");
+      return (t[0]==="00:00"?w("翌日","Next day","翌日")+" ":"")+t[start]+" → "+t[end];
+    }).join(" · ");
+  }
+
+  // Station transfers are separate from resort trips. No generated stop pins,
+  // reservations or reminders. Only display a leg on the relevant stay boundary.
+  function transfer(day,stay){
+    if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return "";
+    const arriving=day===stay.start, leaving=day===stay.end;
+    if(!(arriving||leaving)||day<"2026-12-01"||day>"2027-04-04")return "";
+    const name=String(stay.name||"").normalize("NFKC").toLowerCase().replace(/[\s・.\-]/g,"");
+    const within=(a,b)=>day>=a&&day<=b;
+    const free=w("免費","Free","無料");
+    const ask=w("車費請向酒店確認","Confirm fare with hotel","料金はホテルに確認");
+    const advance=w("須預約","Book ahead","要予約");
+    const noBook=w("毋須預約","No booking","予約不要");
+    const verify=w("出發前確認當日安排","Confirm service before travel","運行日は要確認");
+    const hotel=/^([蔵藏]王[国國]際(飯店|酒店|ホテル)|zaokokusaihotel)$/.test(name)?w("藏王溫泉","Zao Onsen","蔵王温泉"):w("酒店","Hotel","ホテル");
+    const service=(station,inbound,outbound)=>'<p>'+(arriving?station+" → "+hotel:hotel+" → "+station)+'<br>'+(arriving?inbound:outbound)+'</p>';
+    function card(title,url,terms,body){
+      return '<details class="stay-shuttle"><summary>'+title+' · '+w("住客接送","Guest transfer","宿泊者送迎")+'</summary>'+
+        '<p>'+day+' JST · '+terms+'</p>'+body+link(url,w("官方資料","Official info","公式情報"))+'</details>';
+    }
+    if(/^(斑尾東急渡假村tangram飯店|hoteltangram\(tangrammadarao\)|ホテルタングラム(\(タングラム斑尾\))?|hoteltangram(madarao)?|tangrammadaraotokyuhotel)$/.test(name)&&within("2026-12-12","2027-03-31"))
+      return card("Tangram","https://www.tangram.jp/ski/access/train.php",free+" · "+by(day,1,"17:00"),
+        service(w("黑姬站","Kurohime Station","黒姫駅"),"10:05 → 10:30 · 17:10 → 17:35","08:40 → 09:05 · 16:10 → 16:35")+
+        service(w("長野站東口","Nagano East","長野駅東口")+" · Yumeria Bus Park","13:30 → 14:50","11:50 → 13:10")+
+        book("https://inquiry.talkappi.com/?f=tangram-madarao-tokyu-hp&id=46ea5973c8080212"));
+    if(/^(豬苗代listel飯店|ホテルリステル猪苗代|hotellistelinawashiro|listelinawashiro)(wingtower|ウイングタワー)?$/.test(name)&&day<="2027-03-15")
+      return card("Listel Inawashiro · Wing Tower","https://www.listel-inawashiro.jp/access/",free+" · "+by(day,1,"17:00")+" "+phone("0242-66-2233"),
+        service(w("猪苗代站","Inawashiro Station","猪苗代駅"),"09:15 10:05 11:00 12:05 14:05 15:00 16:05 17:00","08:35 09:35 10:30 11:30 13:30 14:30 15:30 16:30")+
+        w("休館或無預約時停駛。","No service on closure days or without bookings.","休館日・予約なしの場合は運休。"));
+    if(/^(赤倉[観觀]光(酒店|飯店)|赤倉観光ホテル|akakurakankohotel)$/.test(name))
+      return card("Akakura Kanko","https://www.akr-hotel.com/access/",free+" · "+advance+" "+phone("0255-87-2501")+" · "+verify,
+        service(w("妙高高原站","Myoko Kogen Station","妙高高原駅"),"08:40 09:20 10:15 10:55 11:45 13:05 14:10 15:00 15:40 16:15 17:00","08:10 08:40 09:40 10:20 11:15 12:30 14:10 15:10 16:10 17:00"));
+    if(/^([蔵藏]王[国國]際(飯店|酒店|ホテル)|zaokokusaihotel)$/.test(name)&&within("2026-12-12","2027-03-15"))
+      return card("Zao Kokusai","https://www.zao-kokusaihotel.jp/access/#bus",free+" · "+by(day,3)+" "+phone("023-694-2111")+" (09:00–20:00)",
+        service(w("山形站西口","Yamagata West","山形駅西口"),"10:30 → 11:10 · 14:00 → 14:40","09:30 → 10:10 · 13:00 → 13:40"));
+    const hakuba=w("白馬站或八方巴士總站","Hakuba Station or Happo Bus Terminal","白馬駅・八方バスターミナル");
+    if(/^(白馬東急(飯店|ホテル|酒店)|hakubatokyuhotel)$/.test(name))
+      return card("Hakuba Tokyu","https://www.tokyuhotels.co.jp/hakuba-h/access/",free+" · "+phone("0261-72-3001"),
+        service(hakuba,"08:00–20:00","08:00–20:00")+w("抵達前最少一小時預約，回程請洽前台。","Reserve at least an hour before arrival. Ask reception for the return.","到着1時間前までに予約。帰りはフロントへ。"));
+    if(/^(白馬萬怡酒店|コートヤードバイマリオット白馬|courtyard(bymarriott)?hakuba)$/.test(name))
+      return card("Courtyard Hakuba","https://www.cyhakuba.com/access/",free+" · "+advance+" "+phone("0261-72-3511"),service(hakuba,"09:30–18:30","09:30–18:30"));
+    if(/^(naspa新大谷飯店|naspaニューオータニ|naspanewotani)$/.test(name)&&within("2026-12-24","2027-03-31"))
+      return card("NASPA New Otani","https://www.naspa.co.jp/access/",ask+" · "+verify,
+        service(w("越後湯澤站","Echigo-Yuzawa Station","越後湯沢駅"),"","")+link("https://www.naspa.co.jp/media-download/5376/b68e482f8047dd27/PDF/",w("藍色接駁車班表","Blue shuttle timetable","青い送迎バス時刻表"))+" ");
+    const prince=name.match(/^(?:輕井澤王子大飯店|軽井沢プリンスホテル|karuizawaprincehotel)(東館|西館|イースト|ウエスト|east|west)$/);
+    if(prince){
+      const freq=w("08:00–21:00 約每 30 分鐘","08:00–21:00 about every 30 min","08:00–21:00 約30分間隔");
+      const east=["東館","east","イースト"].includes(prince[1]);
+      return card("Karuizawa Prince "+(east?"East":"West"),"https://www.princehotels.co.jp/karuizawa-"+(east?"east":"west")+"/access/",free+" · "+verify,
+        service(w("輕井澤站南口","Karuizawa South","軽井沢駅南口"),freq,freq));
+    }
+    if(/^(白馬綠色廣場飯店|ホテルグリーンプラザ白馬|(hotel)?greenplazahakuba)$/.test(name)&&within("2026-12-12","2027-03-29"))
+      return card("Green Plaza Hakuba","https://www.hgp.co.jp/hakuba/access/",free+" · "+noBook,
+        service(w("南小谷站","Minami-Otari Station","南小谷駅"),"08:20 10:05 12:15 13:20 14:30 16:30 18:30 20:10 21:25","09:30 11:35 13:55 15:00 15:55 17:55 19:20 20:40"));
+    if(/^(上越綠色廣場飯店|ホテルグリーンプラザ上越|(hotel)?greenplazajoetsu)$/.test(name)&&day>="2026-12-19"){
+      const weekday=new Date(day+"T00:00Z").getUTCDay();
+      const inbound="08:30 10:00 11:15 12:10 14:10 15:10 16:10 17:10".split(" ");
+      const outbound="09:00 10:00 11:00 13:00 14:00 15:00 16:00 17:00".split(" ");
+      const holiday=["2027-01-11","2027-03-22"].includes(day);
+      if((day<="2027-03-21"&&[0,6].includes(weekday))||within("2026-12-28","2027-01-04")||holiday){
+        inbound.push("09:15","13:10");
+        outbound.push("12:00");
+      }
+      if((within("2026-12-27","2027-03-21")&&weekday===0)||within("2026-12-28","2026-12-31")||within("2027-01-02","2027-01-03")||holiday)
+        outbound.push("15:30","16:30","17:30");
+      if(within("2026-12-25","2027-03-19")&&weekday===5)inbound.push("20:30","22:00");
+      return card("Green Plaza Joetsu","https://jkokusai.co.jp/access/",ask+" · "+by(day,1,"12:00")+" "+phone("025-782-1030")+" · "+verify,
+        service(w("越後湯澤站東口停車場","Echigo-Yuzawa East parking","越後湯沢駅東口駐車場"),inbound.sort().join(" "),outbound.sort().join(" ")));
+    }
+    if(/^(田澤湖龜之井飯店|亀の井ホテル田沢湖|kamenoihoteltazawako)$/.test(name))
+      return card("Kamenoi Tazawako","https://kamenoi-hotels.com/tazawako/access/",free+" · "+by(day,1,"17:00")+" "+phone("0187-46-2131")+" · "+verify,
+        service(w("田澤湖站","Tazawako Station","田沢湖駅"),"15:30 16:30 17:30","08:00 09:00 10:00"));
+    if(/^(水上聚樂飯店|みなかみホテルジュラク|みなかみホテル聚楽|minakamihoteljuraku)$/.test(name))
+      return card("Minakami Juraku","https://www.hotel-juraku.co.jp/minakami/access/",verify,
+        service(w("水上站","Minakami Station","水上駅")+" · "+noBook,w("抵達後致電酒店，車費請查詢","Call hotel on arrival and confirm fare","到着後に電話、料金要確認"), "08:00 08:30 09:20 10:20")+
+        service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
+    return "";
+  }
+  return {render,transfer};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;
