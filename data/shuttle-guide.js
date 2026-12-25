@@ -18,6 +18,9 @@ const shuttleGuide = (() => {
     if(near(39.70069,141.1385)&&/routeinn|ルトイン/.test(name)&&/盛岡|morioka/.test(name))return "route";
     if(near(39.794563,140.951055)&&/ゆこたんの森|yukotannomori/.test(name))return "yukotan";
     if(near(42.846507,140.622952)&&/甘露の森|kanronomori/.test(name))return "kanro";
+    // City bounds disambiguate aliases only. Never use these as navigation pins.
+    if(lat>43.04&&lat<43.08&&lon>141.32&&lon<141.37&&/^(札幌プリンス(ホテル)?|sapporoprince(hotel)?|札幌王子(大飯店|飯店|酒店))$/.test(name))return "sapporo";
+    if(lat>43.17&&lat<43.20&&lon>141.01&&lon<141.04&&/^(グランドパク小樽|grandparkotaru|otarugrandpark|小樽豪景酒店|小樽君樂酒店|小樽格蘭公園酒店)$/.test(name))return "park";
     // Test Green Leaf first: its full name includes "by Hilton".
     if(near(42.846718,140.676115)&&/greenleaf|グリンリフ/.test(name))return "green";
     if(near(42.847167,140.684874)&&/hilton|ヒルトン|希爾頓/.test(name))return "hilton";
@@ -58,9 +61,63 @@ const shuttleGuide = (() => {
     const date=new Date(Date.parse(day+"T00:00:00Z")-days*86400000).toISOString().slice(0,10);
     return w("預約期限","Book by","予約期限")+" · "+date+(time?" "+time:"")+" JST";
   }
+  // The liner may serve different hotels on the two legs of a moving day.
+  // Keep it separate from the default city stop and its reminder times.
+  function liner(day,id,a,b){
+    const panel=(title,body)=>'<details class="stay-shuttle"><summary>'+title+'</summary>'+body+'</details>';
+    const direction=(label,times)=>'<p>'+label+'<br>'+times+'</p>';
+    const info=slug=>link("https://www.access-n.jp/winter2026/skibus/detail/"+slug+".html",w("官方班表","Official schedule","公式時刻表"));
+    const reserve=(code,label)=>link("https://www.access-n.jp/rsv_e/sel-date.php?k_cd=2026G&amp;f="+code,label);
+    const out=w("預約去程","Book outbound","往路予約"),back=w("預約回程","Book return","復路予約");
+    const prince=w("札幌王子酒店","Sapporo Prince Hotel","札幌プリンスホテル");
+    const furano=id==="furano"&&day>="2027-01-04"&&day<="2027-03-14";
+    const kokusai=id==="sapporo_kokusai"&&day>="2026-12-02"&&day<="2027-03-31";
+    if((a==="sapporo"||b==="sapporo")&&(furano||kokusai)){
+      const destination=furano?w("富良野","Furano","富良野"):w("札幌國際","Sapporo Kokusai","札幌国際");
+      const base=w("北之峰纜車","Kitanomine Gondola","北の峰ゴンドラ");
+      const newPrince=w("新富良野王子酒店","New Furano Prince Hotel","新富良野プリンスホテル");
+      const fares=furano?"¥6,000 / ¥5,000":"¥4,000 / ¥3,000";
+      let body='<p>'+w("須預約 · 12 歲起 / 3–11 歲","Book ahead · Ages 12+ / 3–11","要予約 · 12歳以上 / 3～11歳")+' · '+fares+'</p>';
+      if(a==="sapporo")body+=direction(prince+" → "+destination,furano?
+        "821 · 08:50 → "+base+" 11:20 → "+newPrince+" 11:35":"407 · 08:50 → 10:30")+reserve(furano?"100S":"1008",out)+" ";
+      if(b==="sapporo")body+=direction(destination+" → "+prince,furano?
+        "822 · "+newPrince+" 16:05 → "+base+" 16:20 → 18:50":
+        "408 · 16:00 · "+w("酒店到站時間未公布","Hotel arrival time not listed","ホテル到着時刻の記載なし"))+reserve(furano?"100T":"1009",back)+" ";
+      if(furano)body+='<p>'+w("北之峰集合點在纜車站 2 樓停車場。即日來回遇纜車停駛，改在新富良野王子酒店上落。",
+        "Meet at Kitanomine Gondola 2F parking. Day trippers use New Furano Prince Hotel if the gondola is suspended.",
+        "北の峰ゴンドラ2階駐車場集合。日帰りでゴンドラ運休時は新富良野プリンスホテルで乗降。")+'</p>';
+      return panel(prince+" · "+destination,body+info(furano?"sapporo_furano":"sapporo_kokusaiski"));
+    }
+    if(id==="kiroro"&&(a==="park"||b==="park")&&day>="2026-12-01"&&day<="2027-03-14"){
+      const early=day<"2026-12-19";
+      const scheduleA=day>="2027-03-01"||[0,2,4,6].includes(new Date(day+"T00:00Z").getUTCDay());
+      const title=w("小樽豪景酒店","Grand Park Otaru","グランドパーク小樽");
+      const center=w("Kiroro 山麓中心","Kiroro Mountain Center","キロロマウンテンセンター");
+      let body="";
+      if(a==="park")body+=direction(title+" → "+center,early?"08:25 → 09:20":"07:20 → 08:25 · 08:22 → 09:15 · 09:02 → 09:57");
+      if(b==="park")body+=direction(center+" → "+title,early?"15:45 → 17:00":scheduleA?
+        "15:30 → 16:55 · 16:10 → 17:25 · 17:20 → 18:35":"15:30 → 16:55 · 16:10 → 17:25");
+      return panel(title+" · Kiroro Liner",body+w("酒店正門外集合，預約見下方。","Meet outside the main entrance. Booking below.","正面玄関前集合。予約は下記へ。")+" "+info("otaru_kiroro"));
+    }
+    return "";
+  }
   function regional(day,id){
     const info=url=>link(url,w("官方資料","Official info","公式情報"));
     const panel=(title,body)=>'<details class="stay-shuttle"><summary>'+title+'</summary>'+body+'</details>';
+    if(id==="greenpia_onuma"&&day>="2026-12-01"&&day<="2027-03-31")
+      return panel(w("大沼公園站 · 住客免費接送","Onuma Koen Station · Free guest pickup","大沼公園駅・宿泊者無料送迎"),
+        '<p>'+w("車站開出","Station departures","駅発")+" · 11:20 12:45 14:25 15:50<br>"+
+        w("酒店開出","Hotel departures","ホテル発")+" · 10:00 13:20 16:30</p>"+
+        w("回程請洽前台。到站接送","Request return at reception. Pickup","帰りはフロントで申込。迎え")+" · "+by(day,1,"18:00")+" "+book("https://www.gp-onuma.com/courtesybus/"));
+    if(id==="iwappara"&&day>="2026-12-25"&&day<="2027-03-28")
+      return panel(w("岩原 ↔ 上越國際滑雪場站 · 免費","Iwappara ↔ Joetsu Kokusai Ski Station · Free","岩原 ↔ 上越国際スキー場駅・無料"),
+        '<p>'+w("雪場開放後運行。越後湯澤站線毋須預約，以下跨場線須預約。",
+        "From opening day. Reserve this inter-resort bus only. No booking for the Echigo-Yuzawa shuttle.",
+        "オープン日から。岩原・上国間は要予約。越後湯沢駅線は予約不要。")+'</p>'+
+        '<p>RC2 → RC1 → JR<br>09:45 → 09:47 → 10:30<br>16:10 → 16:14 → 16:44</p>'+
+        '<p>JR → RC1 → RC2<br>09:10 → 09:40 → 09:44<br>15:30 → 16:00 → 16:05</p>'+
+        w("RC1 山腳 · RC2 山腰","RC1 Base · RC2 Mid-mountain","RC1 山麓・RC2 中腹")+"<br>"+
+        by(day,1,"17:00")+" "+phone("025-782-1030")+" "+info("https://iwa-ppara.com/access/"));
     if(id==="rusutsu" && day>="2026-11-28" && day<="2027-03-31"){
       const hotels=[["Rusutsu Resort Hotel & Convention","09:45","17:00"],
         ["The Westin Rusutsu","09:55","16:50"],["The Vale Rusutsu","10:05","16:40"]];
@@ -104,6 +161,7 @@ const shuttleGuide = (() => {
     const within=(start,end)=>start<=day&&day<=end;
     if(id==="iwate_kogen"&&within("2026-12-26","2027-03-28"))return by(day,2)+" "+phone("019-693-4000");
     if(id==="muica"&&within("2026-12-24","2027-03-28")&&!publicDay)return by(day,1)+" "+phone("025-773-3311");
+    if(id==="iwaki"&&within("2026-12-01","2027-03-31"))return "Aomori Spring Liner · "+phone("03-5627-7878");
     if(id==="meiho"&&within("2026-12-19","2027-03-31"))return by(day,2,"15:00")+" "+book("https://rental.meihoski.co.jp/bus/");
     if(id==="fujiten"&&within("2026-12-25","2027-02-28"))return by(day,0,"08:30")+" "+book("https://fujikanko-travel.rezio.shop/ja-JP/product/FK42401");
     if(id==="okuibuki"&&within("2026-12-24","2027-03-31"))return book("https://www.okuibuki.co.jp/web_reserve/#reserve_bus");
@@ -114,7 +172,7 @@ const shuttleGuide = (() => {
     const cards=a===b?hotel(a,id,day,true,true):hotel(a,id,day,true,false)+hotel(b,id,day,false,true);
     const action=booking(day,id,publicDay);
 
-    return cards+regional(day,id)+(action?'<div class="shuttle-booking">'+action+'</div>':"");
+    return cards+liner(day,id,a,b)+regional(day,id)+(action?'<div class="shuttle-booking">'+action+'</div>':"");
   }
   // Niseko Village winter PDF, direct Hirafu runs only. Columns are in travel order.
   // Hilton → Green Leaf → Hirafu; Hirafu → Green Leaf → Hilton.

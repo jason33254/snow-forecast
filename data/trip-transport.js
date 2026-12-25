@@ -1540,6 +1540,28 @@ const tripTransport = (() => {
   const kumaDay = new Set(["12-29","12-30","01-02","01-03","01-09","01-10","01-11","01-16",
     "01-17","01-23","01-24","01-30","01-31","02-06","02-13","02-14","02-20","02-21","02-27","02-28"]);
   function referenceAccess(id, day, viaHub = false) {
+    if(id==="sky_valley"&&day>="2026-12-26"&&day<="2027-03-14")return {
+      title:w("新大阪站南側巴士停車場 ↔ Sky Valley","Shin-Osaka south bus park ↔ Sky Valley","新大阪駅南側バス駐車場 ↔ スカイバレイ"),
+      note:w("預約制即日來回 ¥6,300–8,500，不包雪票。請先確認當日有團及有位。",
+        "Reserved day tour ¥6,300–8,500 excluding lift pass. Check the departure calendar and seats.",
+        "日帰りバスのみ・要予約 ¥6,300～8,500。設定日・空席をご確認ください。"),
+      out:"07:30 → "+w("約","around ","約")+"10:20",back:"16:20 → "+w("約","around ","約")+"19:30",
+      url:"https://www.limonbus.com/booking_proc_snk_sh/limon/main/detail?XCD=757883&amp;CODE1=HS&amp;CODE2=2026&amp;CODE3=B00000"
+    };
+    if(id==="eniwa"&&day>="2027-01-04"&&day<="2027-02-14"){
+      const runs=day<="2027-01-13"||[0,6].includes(new Date(day+"T00:00Z").getUTCDay())||day==="2027-02-11";
+      return {
+        title:w("恵庭市學生接駁車","Eniwa student shuttle","恵庭市学生シャトル"),
+        note:runs?w("雪場開放後，只限學生及帶隊人員。","Only for students and their chaperones once the resort opens.","開設後、児童・生徒・学生と引率者が対象。"):
+          w("當日沒有學生接駁車。","No student shuttle on this date.","この日は学生シャトルの運行なし。"),
+        url:"https://www.city.eniwa.hokkaido.jp/kurashi/kosodate_kyoiku/sports/sportsshisetsu/7967.html"
+      };
+    }
+    if(id==="ishikari_heigen"&&day>="2026-12-01"&&day<="2027-03-31")return {
+      title:w("石狩平原滑雪學校接送","Ishikari Heigen ski school shuttle","石狩平原スキー学校送迎"),
+      note:w("只限滑雪學校學生，免費，須預約，限 8 人。","Ski school students only. Free, 8 seats, advance booking required.","スキー学校生限定。無料・定員8名・完全予約制。"),
+      url:"https://www.ishikari-heigen-ski.net/bus"
+    };
     if(id==="wing_hills" && !departureTable(id,day))return {
       title:w("名古屋來回套票","Nagoya day return","名古屋発日帰り"),
       note:w("未確認當日有車，請查出發日曆。","No confirmed trip for this date. Check the calendar.","この日の運行は未確認です。出発日をご確認ください。"),

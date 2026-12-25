@@ -90,3 +90,37 @@ test("station shuttle winter windows, extra dates and booking cutoffs",()=>{
   assert.match(show("Minakami Hotel Juraku","2027-01-01"),/2026-12-28.*15:00 → 15:30/);
   assert.match(show("蔵王国際ホテル","2027-01-01"),/2026-12-29.*14:00 → 14:40/);
 });
+test("Prince liner uses only confirmed Sapporo stays on the correct legs",()=>{
+  const from=stay("札幌プリンスホテル",[43.055,141.34]);
+  const to=stay("Sapporo Prince Hotel",from.pin);
+  const d="2027-01-16";
+  const show=(date,stays)=>guide.render(date,"furano",stays);
+  assert.match(show(d,{from,to}),/821 · 08:50.*11:20.*11:35.*100S.*822.*16:05.*16:20.*18:50.*100T/);
+  assert.doesNotMatch(show(d,{from}),/100T/);
+  assert.doesNotMatch(show(d,{to}),/100S/);
+  for(const day of ["2027-01-03","2027-03-15"]) assert.equal(show(day,{from}),"");
+  for(const s of [{...from,pin:forest.pin},{...from,confirmed:false},{...from,name:"New Furano Prince Hotel"}])
+    assert.equal(show(d,{from:s}),"");
+  const h=guide.render(d,"sapporo_kokusai",{from,to});
+  assert.match(h,/4,000.*407 · 08:50 → 10:30.*408 · 16:00.*未公布/);
+  assert.doesNotMatch(h,/17:10|17:50|6,000/);
+});
+test("Grand Park only shows Mountain Center trips calling at the hotel",()=>{
+  const from=stay("グランドパーク小樽",[43.18,141.02]);
+  const render=d=>guide.render(d,"kiroro",{from,to:from});
+  assert.match(render("2026-12-18"),/08:25 → 09:20.*15:45 → 17:00/);
+  assert.match(render("2027-01-16"),/07:20 → 08:25.*09:02 → 09:57.*17:20 → 18:35/);
+  assert.doesNotMatch(render("2027-01-18"),/17:20|17:05|09:45|15:10/);
+  assert.match(render("2027-03-01"),/17:20 → 18:35/);
+  assert.doesNotMatch(render("2027-03-15"),/17:20/);
+});
+test("guest and inter-resort reservations are distinct from public shuttles",()=>{
+  assert.match(card("greenpia_onuma","2027-01-01"),/11:20.*15:50.*2026-12-31 18:00.*courtesybus/);
+  assert.match(card("iwappara","2027-01-18"),/毋須預約.*09:45.*10:30.*2027-01-17 17:00.*025-782-1030/);
+  assert.doesNotMatch(card("iwappara","2027-03-29"),/025-782-1030/);
+  assert.match(card("iwaki","2027-01-18"),/03-5627-7878/);
+  assert.match(card("sky_valley","2027-01-18"),/6,300.*07:30.*10:20.*16:20.*19:30/);
+  assert.match(card("ishikari_heigen","2027-01-18"),/只限滑雪學校學生/);
+  assert.match(card("eniwa","2027-01-18"),/當日沒有學生接駁車/);
+  assert.match(card("eniwa","2027-02-11"),/只限學生及帶隊人員/);
+});

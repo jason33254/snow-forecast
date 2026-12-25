@@ -1,0 +1,33 @@
+id,submitted_group,official_pages_checked,decision
+sapporo_prince_hotel,hotel,https://www.access-n.jp/winter2026/skibus/detail/sapporo_kokusaiski.html | https://www.access-n.jp/winter2026/skibus/detail/sapporo_furano.html | https://www.access-n.jp/winter2026/en/skibus/detail/sapporo_kokusaiski.html | https://www.access-n.jp/winter2026/en/skibus/detail/sapporo_furano.html,Added 407/408 Kokusai and 821/822 Furano. No exact 408 hotel arrival. Different prices. Excluded unsubstantiated destinations.
+otaru_grand_park,hotel,https://www.access-n.jp/winter2026/skibus/detail/otaru_kiroro.html | https://www.kiroro.co.jp/access-winter/,Added calls at Grand Park front entrance to/from Mountain Center only through March 14. Omit runs skipping either stop.
+nozawa_grand_hotel,hotel,https://www.nozawagrandhotel.com/access/ | https://www.nozawagrand.com/access/ | https://www.vill.nozawaonsen.nagano.jp/www/contents/1050000000201/files/nozawaonsenlinerbusschedule2026winter.pdf,Hold: supplied hotel domain inaccessible and alternative HTTP 503. Public Liner confirmed at Chuo Terminal only. No claimed hotel pickup or walking time.
+asahi_prime,C,https://www.vill.asahi.nagano.jp/material/files/group/11/koukyoukoutuuguide2026.pdf,Hold: municipal PDF has garbled text extraction. No confirmed ski stop.
+bibai,C,https://www.city.bibai.hokkaido.jp/soshiki/6/22995.html | https://www.city.bibai.hokkaido.jp/uploaded/attachment/20381.pdf,Hold: demand service without confirmed resort boarding point.
+chateau_shiozawa,C,https://chateau-shiozawa.jp/access/ | https://chateau-shiozawa.jp/wp/wp-content/uploads/2026/11/2026～2027-シャトルバス時刻表.pdf,Hold: guest PDF says daily and no reservation but access page excludes weekdays and holidays and requests contact for Shiozawa.
+chausuyama,C,https://www.qkamura.or.jp/chausu/access/,Hold: reserved Kyukamura lodging transfer only. No ski stop inferred.
+eniwa,C,https://www.city.eniwa.hokkaido.jp/kurashi/kosodate_kyoiku/sports/sportsshisetsu/7967.html,Added student and chaperone eligibility and dates after opening. No general rides.
+fujimi_kogen,C,https://fujimikogen-ski.jp/access.html,Hold: no verified booking or bus schedule on cited page.
+fujiten,C,https://www.fujikanko-travel.jp/news/161/,Retain existing shuttle booking. Reservation announcement alone is insufficient for new trips.
+greenpia_onuma,C,https://www.gp-onuma.com/access/ | https://www.gp-onuma.com/courtesybus/,Added Onuma Koen guest departures and pickup form. Reception handles returns.
+hakkaisan,C,https://www.princehotels.co.jp/ski/hakkaisan/winter/access/ | https://www.princehotels.co.jp/ski/hakkaisan/winter/access/localbus_green/,Hold: linked green-season page did not supply winter evidence.
+ishikari_heigen,C,https://www.ishikari-heigen-ski.net/bus,Added school-only eight-seat reservation restriction.
+iwaki,C,https://aomorispring.com/ja/access,Added YKT reservation phone for Aomori Spring Liner. No fixed departures inferred.
+iwappara,B,https://iwa-ppara.com/access/,Added separate inter-resort schedule and booking cutoff. Station service needs no booking. Confirm resort opening.
+kandatsu,B,https://www.kandatsu.com/access/,Free service from Echigo-Yuzawa East confirmed. Do not reuse March 2026 dates.
+kawaba,B,https://www.kawaba.co.jp/access/,Retain free parking shuttle and distinct Jomo-Kogen package through March 22.
+kusatsu,B,https://www.932-onsen.com/common/access/ | https://www.932-onsen.com/bea75ada8489132bbceb99f00999859ebc3c4cd2.pdf,Retain free terminal beside bay 9 to P4. No platform coordinates inferred.
+lotte_arai,C,https://www.lottehotel.com/arai-resort/,Hold: JS shell without usable boarding evidence.
+maiko,B,https://www.maiko-resort.com/winter/access.html | https://www.maiko-resort.com/bus.html,Retain route B. No hotel or internal shuttle times merged.
+meiho,C,https://www.meihoski.co.jp/winter/access/,Retain prior two-day booking requirement.
+muica,B,https://www.muikamachi.com/access.php,Retain guest rules and phone. Do not generalize restricted departures.
+nakazato_snow_wood,B,https://www.angel-g.co.jp/access/ | https://www.angel-g.co.jp/snowinformation/bus/index.html,Retain hotel shuttle separately from ski transfers.
+okudaisen,C,https://www.qkamura.or.jp/daisen/access/,Hold: reserved Kyukamura transfer. Resort connection not proven.
+onbara,C,https://www.town.kagamino.lg.jp/soshiki/22/2132.html,Hold: general municipal network with no verified direct ski service.
+ontake,C,https://ontakeskijo.com/access/,Reservation portal present. No verified trip calendar to add.
+oze_iwakura,C,https://kan-etsu.net/,Hold: operator homepage does not verify specific stop and winter runs.
+palcall_tsumagoi,C,https://palcallresort.com/,Hold: HTTP 403. No changes to historical guidance.
+sky_valley,B,https://www.limonbus.com/booking_proc_snk_sh/limon/main/detail?XCD=757883&CODE1=HS&CODE2=2026&CODE3=B00000,Added conditional Limon day tour. Indicative arrivals only. No daily service assumed.
+tengamori,C,https://tengamori.com/ski/,Hold: no shuttle schedule on cited site.
+wing_hills,C,https://winghills.net/access/,Retain February weekdays except Feb 11 and 23. JPY3000 round trip.
+yuzawa_park,B,https://www.park-resort.com/access/,Retain free seasonal shuttle without reservation. No fabricated arrival times.
