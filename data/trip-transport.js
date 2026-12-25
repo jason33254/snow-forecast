@@ -3,6 +3,7 @@
 const tripTransport = (() => {
   const w = (zh, en, ja) =>
     typeof wording === "function" ? wording(zh, en, ja) : zh;
+  const guide = typeof module==="undefined" ? (typeof shuttleGuide==="undefined"?null:shuttleGuide) : require("./shuttle-guide.js");
   const nids = [
     "niseko_hanazono",
     "niseko",
@@ -1216,7 +1217,7 @@ const tripTransport = (() => {
           return pair("1205","0411",w("北上站東口","Kitakami Station East","北上駅東口"),name,
             c ? "06400730 07400830 09101000" : a ? "06400730 07100800 07400830 08400930 09101000 10001050 15401630" : "06400730 07400830 09101000 10001050 15401630",
             c ? "08100900 14301520 16451735" : a ? "07400830 08400930 14001450 14301520 15151605 16151705 16451735 17151805" : "07400830 08400930 14301520 15151605 16451735 17151805",
-            id,(c?"C":a?"A":"B")+" · ¥1,000 · "+w("只收現金","Cash only","現金のみ"));
+            id,(c?"C":a?"A":"B")+" · "+w("北上站單程 ¥1,000，部分短途 ¥500。只收現金。","Kitakami ¥1,000 each way. Selected shorter sections ¥500. Cash only.","北上駅から片道1,000円・一部短区間500円。現金のみ。"));
         }
         case "spring_valley_izumi":
           if (d >= "2026-12-29" && d <= "2027-01-03") return;
@@ -1539,6 +1540,11 @@ const tripTransport = (() => {
   const kumaDay = new Set(["12-29","12-30","01-02","01-03","01-09","01-10","01-11","01-16",
     "01-17","01-23","01-24","01-30","01-31","02-06","02-13","02-14","02-20","02-21","02-27","02-28"]);
   function referenceAccess(id, day, viaHub = false) {
+    if(id==="wing_hills" && !departureTable(id,day))return {
+      title:w("名古屋來回套票","Nagoya day return","名古屋発日帰り"),
+      note:w("未確認當日有車，請查出發日曆。","No confirmed trip for this date. Check the calendar.","この日の運行は未確認です。出発日をご確認ください。"),
+      url:"https://winghills.net/access/"
+    };
     if (id === "sanlaiva" && day >= "2027-02-02" && day <= "2027-02-24") {
       const closed = new Date(day+"T00:00:00Z").getUTCDay() === 1;
       return {
@@ -1671,7 +1677,25 @@ const tripTransport = (() => {
       link(row.url,w("官方資料","Official details","公式情報"))+
       (row.pickup?link(access.kuma_ski,w("接駁","Pickup","送迎")):"")+'</section>';
   }
+  function muicaPublic(day){
+    return [0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) || holidays.includes(day) ||
+      (day>="2026-12-26" && day<="2027-01-06");
+  }
   function departureTable(id, day) {
+    if(id==="muica" && day>="2026-12-24" && day<="2027-03-28")return {
+      title:w("六日町站東口 ↔ Muica 溫泉酒店","Muikamachi East ↔ Muica Onsen Hotel","六日町駅東口 ↔ むいか温泉ホテル"),
+      note:muicaPublic(day)?w("免費，當日毋須預約。","Free. No booking needed today.","無料・この日は予約不要。"):
+        w("只限 Muica 溫泉酒店住客，前一天或之前電話預約。","Muica Onsen Hotel guests only. Call by the previous day.","むいか温泉ホテル宿泊者限定・前日までに電話予約。"),
+      out:"08:50 09:40 11:10 12:50 13:50 14:50 15:50",
+      back:"08:25 09:10 10:30 12:10 13:05 14:20 15:05 16:05 17:00",
+      url:access.muica
+    };
+    if(id==="wing_hills" && day.startsWith("2027-02-") &&
+        [1,2,3,4,5,8,9,10,12,15,16,17,18,19,22,24,25,26].includes(Number(day.slice(-2))))return {
+      title:w("名古屋站太閤通口 ↔ Wing Hills","Nagoya Taiko-dori exit ↔ Wing Hills","名古屋駅太閤通口 ↔ ウイングヒルズ"),
+      note:w("須網上預訂即日來回套票 ¥3,000，07:10 集合。","Book the ¥3,000 day return online. Meet at 07:10.","日帰り往復 ¥3,000・事前WEB予約限定・07:10集合。"),
+      out:"07:30",back:"16:00",booking:true,url:"https://www.sanq-tripal.com/item/ski/daytrip/ski_bus.php?eid=00378"
+    };
     if (id==="karuizawa" && day>="2026-10-31" && day<="2027-03-31") {
       const autumn=day<="2026-11-29";
       if (autumn && ![0,6].includes(new Date(day+"T00:00:00Z").getUTCDay()) &&
@@ -1813,7 +1837,7 @@ const tripTransport = (() => {
     const last = row.back.split(" ").at(-1);
     return '<section class="departures-only"><strong>' + label + '</strong><p>' + row.title +
       '</p><small>' + row.note + ' <a target="_blank" rel="noreferrer" href="' + row.url + '">' +
-      w("官方班表","Timetable","公式時刻表") + ' ↗</a></small>' +
+      (row.booking?w("前往預約","Book with operator","予約サイト"):w("官方班表","Timetable","公式時刻表")) + ' ↗</a></small>' +
       (outbound ? '<p>' + w("去程","Outbound","往路") + ' · ' + row.out + '</p>' : '') +
       (returning ? '<p>' + w("回程","Return","復路") + ' · ' + row.back + '</p><b>' +
         w("本線尾班回程","Last return on this service","この路線の復路最終便") + ' · ' + last + '</b>' : '') +
@@ -1906,8 +1930,7 @@ const tripTransport = (() => {
           "12 月下旬至 3 月下旬參考班次：郡上八幡 08:35 → 明寶 09:30，回程 16:45 → 17:40。須提前兩日 15:00 前預約，如前一日無人預約會停駛。",
           "Late Dec–late Mar reference only. Gujo Hachiman 08:35 → Meiho 09:30, return 16:45 → 17:40. Book by 15:00 two days ahead as the bus is cancelled without bookings the day before.",
           "12月下旬〜3月下旬の参考時刻。郡上八幡 08:35 → めいほう 09:30、復路 16:45 → 17:40。前々日15:00までに要予約。前日予約ゼロの場合は運休。"
-        ) + ' <a target="_blank" rel="noreferrer" href="https://rental.meihoski.co.jp/bus/">' +
-          w("預約","Reserve","予約") + ' ↗</a></small>';
+        ) + "</small>";
       }
       const message = earlyReturn
         ? w("特別班表：尾班車提前至 15:15，未公布到站時間。",
@@ -2189,6 +2212,8 @@ const tripTransport = (() => {
   function card(day, r, miss) {
     const p = preferences(day, r.id),
       bus = p.mode === "transit";
+    const stays = bus && (typeof module==="undefined"?lodging:require("./lodging.js")).legs(personal.stays||[],day);
+    const guidance = bus && guide ? guide.render(day,r.id,stays,muicaPublic(day)) : "";
     const only = bus && (referenceAccess(r.id,day) || (departureTable(r.id,day) && !lookup(r.id,r.id,day,p.station)));
     const field = (name, label) =>
       "<label>" +
@@ -2203,7 +2228,7 @@ const tripTransport = (() => {
  <label>${w("交通方式", "Travel mode", "交通手段")}<select data-field="mode"><option value="driving">${w("自駕", "Driving", "車")}</option><option value="transit" ${bus ? "selected" : ""}>${w("公共交通", "Public transport", "公共交通")}</option></select></label>
  ${bus && !only ? '<div class="bus-times">' + (p.direction === "back" ? "" : field("start", (r.id === "saku_parada" || p.near?.gtfs || furanoStops[r.id] || feeds[r.id]?.poles || ["akan_utara","akan_royal_valley"].includes(r.id)) ? w("最遲到達站牌","Arrive at stop by","バス停到着期限") : w("最遲到達雪場", "Arrive by", "到着期限"))) + (p.direction === "out" && !p.returnPlan ? "" : field("end", w("最早回程發車", "Return from", "帰りの出発"))) + "</div>" : ""}
  ${lodging.routes(day, r, undefined, true)}
- ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + (["ipponsugi","tayama","sayama","unazuki","shichinohe","hida_takayama"].includes(r.id)?"":busReminders.panel(day, r.id, p)) : ""}</div>`;
+ ${bus ? "<small>" + day + " JST · " + w("請在 Google Maps 再設定日期和時間。部分接駁車可能未列出。", "Set date and time in Google Maps. Some shuttles may be missing.", "Google Maps で日時を設定してください。送迎バスが表示されない場合があります。") + '</small><div class="bus-info" aria-live="polite">' + guidance + timetable(day, r, p, miss) + alternativeBus(day,r.id,p) + stopMap(r.id) + "</div>" + (["ipponsugi","tayama","sayama","unazuki","shichinohe","hida_takayama"].includes(r.id)?"":busReminders.panel(day, r.id, p)) : ""}</div>`;
   }
   function bind(box, day, visits) {
     box.querySelectorAll(".trip-transport").forEach((node) => {
