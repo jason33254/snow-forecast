@@ -27,7 +27,7 @@ test("all resorts accept both Maps modes, with built-in and imported reference t
       });
     }
   }
-  assert.equal(count, 69 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
+  assert.equal(count, 70 + Object.values(require("../data/winter-gtfs.js")).filter(r=>date in r.calendar).length + require("../data/transport-imports.js").filter(r=>r.days.includes(date)).length);
 });
 test("Appi uses scheduled times with inclusive limits and no margins", () => {
   const runs = lookup("appi", "", date)[4];
@@ -856,10 +856,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 17 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 18 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,1736);
+  assert.equal(stops.length,2290);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1280,7 +1280,7 @@ test("Batch 22 uses the actual hotel platform for each leg, timetable and alert"
   assert.equal(tr.preferences(date,id,{mode:"driving"}).returnPlan.near,null);
 });
 
-test("Batch 22 and 23 supplemental pairs are unique and only return their own active daily trips",()=>{
+test("Batch 22 through 24 supplemental pairs are unique and only return their own active daily trips",()=>{
   const {rows,calendars,services} = require("../data/hotel-gtfs.js");
   const feeds = require("../data/winter-gtfs.js");
   let count=0;
@@ -1304,8 +1304,8 @@ test("Batch 22 and 23 supplemental pairs are unique and only return their own ac
       }
     }
   }
-  assert.equal(count,326);
-  assert.equal(Object.keys(rows).length,34);
+  assert.equal(count,785);
+  assert.equal(Object.keys(rows).length,54);
 });
 
 test("missed outbound respects actual arrival and a new hotel's return stop",t=>{
@@ -1373,4 +1373,46 @@ test("Batch 23 access-only stops cannot trigger automatic round-trip reminders",
     assert.equal(lookup(id,"",date),undefined);
     assert.ok(tr.card(date,{id}).includes(label));
   }
+});
+
+test("Batch 24 limits Ushidake to the city notice and uses the holiday hub",()=>{
+  const run=d=>lookup("ushidake","",d)?.[4];
+  for(const d of ["2026-12-25","2026-12-29","2027-01-03","2027-03-08","2027-03-21"])
+    assert.equal(run(d),undefined);
+  for(const d of ["2026-12-26","2027-01-12"])
+    assert.deepEqual(run(d)[0][0],["08:20","08:31"]);
+  for(const d of ["2026-12-27","2027-01-11","2027-03-07"]){
+    assert.deepEqual(run(d)[0][0],["08:35","09:07"]);
+    assert.deepEqual(run(d)[1].at(-1),["14:59","15:33"]);
+  }
+});
+
+test("Batch 24 keeps Hirugami loop variants separate and does not combine weekday arrivals",()=>{
+  const run=d=>lookup("heavens_sonohara","",d)?.[4];
+  assert.equal(run("2027-01-10"),undefined);
+  for(const [d,dep,arr] of [["2027-01-12","08:22","13:21"],["2027-01-13","08:05","13:46"]]){
+    const [out,back]=run(d);
+    assert.equal(out.length,3);
+    assert.deepEqual(out[0],[dep,"08:53"]);
+    assert.deepEqual(back.at(-1),["12:55",arr]);
+  }
+});
+
+test("Batch 24 recommends the active hotel stop and keeps Nagai opposite platforms",t=>{
+  const tr=require("../data/trip-transport.js");
+  const {rows}=require("../data/hotel-gtfs.js");
+  const id="doshojidaira",day="2027-01-12",hub=rows[id][0];
+  global.lodging={directions,routes:()=>""};
+  global.getResortTitle=r=>r.id;
+  global.personal={stays:[{name:"Inn",start:"2027-01-10",end:"2027-01-14",confirmed:true,pin:hub.pin}],transport:{[day+"/"+id]:{mode:"transit"}}};
+  global.busReminders={panel:()=>""};
+  t.after(()=>{for(const k of ["personal","getResortTitle","lodging","busReminders"])delete global[k]});
+  assert.deepEqual(hub.poles,["27_01","99_01","99_02","27_01"]);
+  assert.notDeepEqual(hub.dropPin,hub.pickupPin);
+  const p=tr.preferences(day,id);
+  assert.equal(p.near.m,0);
+  const card=decodeURIComponent(tr.card(day,{id},["",""]));
+  for(const pin of [hub.dropPin,hub.pickupPin])assert.ok(card.includes(pin.join(",")));
+  assert.deepEqual(lookup(id,"",day,p.station)[4][1].at(-1),["17:22","17:40"]);
+  assert.equal(lookup(id,"","2027-01-11"),undefined);
 });

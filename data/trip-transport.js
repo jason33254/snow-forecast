@@ -119,7 +119,15 @@ const tripTransport = (() => {
   }
   // Supplemental routes follow the original alternatives. They can use
   // a different operator or resort entrance and have their own calendar.
-  function supplemental(id, station) {
+  // Default hubs use the same directional poles and daily variants as hotel matches.
+  const hubs = {ushidake:["101_01","130_01"], doshojidaira:["27_01"], heavens_sonohara:["2509_01"]};
+  function supplemental(id, station, day) {
+    if (station === -1 && hubs[id]) {
+      for (const pole of hubs[id]) {
+        const service = hotelOptions.get(id)?.find(f => f.poles[0] === pole && day in f.calendar);
+        if (service) return service;
+      }
+    }
     return hotelOptions.get(id)?.[-station - 2 - (feeds[id]?.alternatives?.length || 0)];
   }
   function hotelStop(day, id, stay, direction, p) {
@@ -665,13 +673,15 @@ const tripTransport = (() => {
       };
     const clock = (list) => list.map(([a, b, l]) => [fmt(a), fmt(b), l]);
     function route(id, name, d, station = -1, free = false, suggested = -1) {
-      const extra = supplemental(id, station);
+      const extra = supplemental(id, station, d);
       if (extra) {
         const runs = extra.variants[extra.calendar[d]];
         if (!runs) return;
         const local = ([ja,en,zh]) => w(zh,en,ja);
         return [d,d,local(extra.origin),local(extra.destination),runs,extra.home,
-          extra.operator + (["kamifurano_hinode","shiga_kogen","shiga_okushiga","zao","hida_nagareha"].includes(id)
+          extra.operator + (id === "ushidake"
+            ? w(" · 臨時班次視雪場開放情況而定。"," · Seasonal service depends on resort opening."," · スキー場の営業に合わせて運行。")
+            : ["doshojidaira","heavens_sonohara","kamifurano_hinode","shiga_kogen","shiga_okushiga","zao","hida_nagareha"].includes(id)
             ? w(" · 只到附近站牌，請先確認前往雪場的接駁或步行路線。"," · Nearby stop only. Check onward transport or walking access."," · 最寄りの停留所まで。降車後の交通手段をご確認ください。")
             : w(" · 請確認下車站至雪場的步行路線。"," · Check winter access from the stop."," · 降車後の経路をご確認ください。"))];
       }
@@ -1574,8 +1584,7 @@ const tripTransport = (() => {
           out:scheduled?"08:50 → 09:40":"",back:scheduled?"15:30 → 16:30":"",url:access[id]
         };
       }
-      if (id==="romance_no_kamisama" || id==="takahata" || id==="ushidake") {
-        const sunday=new Date(day+"T00:00:00Z").getUTCDay()===0 || holidays.includes(day);
+      if (id==="romance_no_kamisama" || id==="takahata" || (id==="ushidake" && !supplemental(id,-1,day))) {
         const delayed=w("開業日期有變，請先向雪場確認。以下為參考班次。","Opening dates changed. Confirm service with the resort. Provisional times only.","営業開始日変更。運行状況はスキー場にご確認ください。参考時刻です。");
         if(id==="romance_no_kamisama")return {
           title:w("飯山站千曲川口 4 號站","Iiyama Station Chikumagawa Exit Bay 4","飯山駅千曲川口4番"),note:delayed,
@@ -1587,10 +1596,9 @@ const tripTransport = (() => {
           title:w("會津田島站前 ↔ 高畑","Aizu-Tajima Station ↔ Takahata","会津田島駅前 ↔ 高畑"),note:delayed,
           out:"10:00 → 11:15 · 14:20 → 15:35",back:"07:37 → 09:00 · 12:47 → 14:10",url:"https://aizu.busget.fukushima-koutu.co.jp/fromto/result/387/536/"
         };
-        const show=sunday && day>="2027-01-04" && day<="2027-03-07";
         return {title:w("越中八尾站 ↔ 牛岳（星期日及假日）","Etchu-Yatsuo ↔ Ushidake (Sundays and holidays)","八尾駅 ↔ 牛岳（日祝）"),
-          note:show?delayed:w("請查當日臨時班表及雪場營業狀況。","Check the special timetable and opening status.","臨時便と営業状況をご確認ください。"),
-          out:show?"08:35 → 09:07 · 14:27 → 14:59":"",back:show?"09:07 → 09:41 · 14:59 → 15:33":"",url:"https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/014/152/r8usidake.pdf"};
+          note:w("請查當日臨時班表及雪場營業狀況。","Check the special timetable and opening status.","臨時便と営業状況をご確認ください。"),
+          out:"",back:"",url:"https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/014/152/r8usidake.pdf"};
       }
       if (id==="yogo_yap") {
         // Planned only. Dec 24 notice defers bookings until opening is confirmed.
@@ -1950,7 +1958,7 @@ const tripTransport = (() => {
           : "")
       );
     let hint = "";
-    const extra = supplemental(r.id, p.station);
+    const extra = supplemental(r.id, p.station, date);
     const furano = !extra && date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
     const base = extra || (r.id === "sapporo_bankei" ? bankeiStops : feeds[r.id]);
     const feed = stationFeed(base, p.station);
