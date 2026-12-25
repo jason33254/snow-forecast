@@ -140,7 +140,7 @@ def parse(key, page, checked):
             continue
         name, _, planned = cells[0].partition("(")
         if key == "amihari_onsen":
-            records.append((name, "" if planned else cells[1][:1], cells[1], planned.rstrip(")")))
+            records.append((name, "" if planned else "準備中" if cells[1].startswith("△") else cells[1][:1], cells[1], planned.rstrip(")")))
         elif key == "okunakayama":
             records.append((name, cells[1], "", ""))
         elif len(cells) >= 3:
@@ -158,8 +158,9 @@ def collect(key):
         now = datetime.now(JST)
         # No lift-specific publication clock on these pages. Respect HTTP cache age.
         if key in ("niseko", "shizukuishi"):
-            issued = parsedate_to_datetime(response.headers["Date"]).astimezone(JST)
-            now = min(now - timedelta(seconds=int(response.headers.get("Age", 0))), issued)
+            now -= timedelta(seconds=max(0, int(response.headers.get("Age", 0))))
+            if response.headers.get("Date"):
+                now = min(now, parsedate_to_datetime(response.headers["Date"]).astimezone(JST))
         return parse(key, raw.decode("utf-8"), now.isoformat(timespec="seconds"))
 
 

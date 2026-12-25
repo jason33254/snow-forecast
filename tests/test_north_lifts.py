@@ -1,6 +1,7 @@
 import unittest
 
-from tools.fetch_north_lifts import parse, board
+from unittest.mock import patch
+from tools.fetch_north_lifts import parse, board, collect
 
 TIME = "2026-12-25T10:00:00+09:00"
 
@@ -35,3 +36,13 @@ class NorthernReports(unittest.TestCase):
         row = '<p class=name><span class=num>R</span>ロープウェー</p><p class=status><img src="/ski_status_close_02.png"></p>'
         for page in [row, row.replace("=name", '="name"').replace("=num", '="num"')]:
             self.assertEqual(parse("shizukuishi", page, TIME)[0]["rows"], [["ロープウェー", "運休", ""]])
+
+
+    @patch("urllib.request.urlopen")
+    def test_prince_without_http_date(self, request):
+        response = request.return_value.__enter__.return_value
+        response.headers = {}
+        response.read.return_value = '<p class=name><span class=num>R</span>ロープウェー</p><p class=status><img src="/ski_status_open.png"></p>'.encode()
+        area = collect("shizukuishi")[0]
+        self.assertTrue(area["asOfCheck"])
+        self.assertEqual(area["rows"][0][1], "運行中")
