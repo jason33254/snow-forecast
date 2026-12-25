@@ -13,9 +13,21 @@ const placeScan=(()=>{
     const options=[];
     const safe=s=>s.length>=2&&s.length<=120&&/\p{L}/u.test(s)&&!privateLine.test(s)&&!other.test(s);
     for(const [i,line] of lines.entries()){
-      let value=line.replace(prefix,"").trim();
+      if(privateLine.test(line))continue;
+      const title=line.replace(/^(?:\d{1,2}:\d\d\s+)?(?:🏨\uFE0F?\s*|(?:入住(?=\s|:|[一-龥])|check[ -]?in(?: at)?(?=\s|:))\s*:?\s*)?/iu,"")
+        .replace(/\s*\(\s*\d{1,2}\s*[-–—〜~]\s*(?:\d{1,2}\/\d{1,2}\))?$/u,"").trim();
+      let value=title.replace(prefix,"").trim();
+      const location=value.match(/^(.+?)\s*[・·•]\s*((?:北海道|東京都|京都府|大阪府|.{2,3}県).+[市郡区町村])$/u);
+      if(location&&place.test(location[1])&&safe(location[1])){
+        options.push({value:location[1],score:6});
+        const street=lines[i+1];
+        if(street&&/\d+\s*(?:番|号|-)/u.test(street)&&safe(location[2]+street))
+          options.push({value:location[2]+street,score:5});
+        continue;
+      }
       if(!safe(value)||/^(日本|住所|所在地|地點|地址|酒店|旅館|hotel|address|location|japan)$/iu.test(value))continue;
-      const labelled=value!==line;
+      const labelled=value!==title||/^🏨/u.test(line);
+      if(value==="ゆこたんの森")options.push({value,score:3});
       value=value.replace(/([温溫]泉)\s*[,、]\s*/u,"$1");
       const next=lines[i+1];
       if(labelled&&next&&/^[ぁ-んァ-ヶー]{1,6}[一-龥ぁ-ん]{0,6}$/u.test(next)&&safe(next)&&value.length+next.length<=120)value+=next;
@@ -29,9 +41,28 @@ const placeScan=(()=>{
     return [...new Set(ranked)].filter(v=>!ranked.some(longer=>longer!==v&&longer.startsWith(v))).slice(0,5);
   }
 
+  const pad=n=>String(n).padStart(2,"0");
+  function range(dates){
+    const iso=dates.map(([,y,m,d])=>y+"-"+pad(m)+"-"+pad(d));
+    if(iso.some(s=>!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)||iso[0]>=iso[1])return null;
+    return {start:iso[0],end:iso[1]};
+  }
   // Sparse OCR may read both column headings before either date.
   function booking(text){
     const input=text.normalize("NFKC").split(/\r?\n/).map(clean).join("\n");
+    // Calendar notes use month/day before each label. Require a matching
+    // event date and never treat the end of a check-in window as checkout.
+    const notes=[...input.matchAll(/(?<![\d/])(\d{1,2})\s*\/\s*(\d{1,2})\s*入住\s*(?:\(?\s*([01]?\d|2[0-3]):([0-5]\d)(?:\s*[-–—~〜]\s*\d{1,2}:\d\d)?\s*\)?)?[\s,;、]*(\d{1,2})\s*\/\s*(\d{1,2})\s*退房/g)];
+    if(notes.length){
+      const anchors=[...input.matchAll(/(?<!\d)(20\d\d)\s*[/年.-]\s*(\d{1,2})\s*[/月.-]\s*(\d{1,2})(?!\d)/g)];
+      if(notes.length!==1||anchors.length!==1)return null;
+      const [,m,d,h,min,em,ed]=notes[0], [,y,am,ad]=anchors[0];
+      if(+m!==+am||+d!==+ad)return null;
+      const year=+y+Number(+m===12&&+em===1);
+      const stay=range([anchors[0],[null,year,em,ed]]);
+      if(stay&&h)stay.checkInTime=h.padStart(2,"0")+":"+min;
+      return stay;
+    }
     const labels=[...input.matchAll(/チェックイン|チェックアウト|入住|退房|check[ -]?(?:in|out)\b/gi)];
     const entry=labels.findIndex(m=>/イン|入住|in$/i.test(m[0]));
     if(entry<0||!labels[entry+1]||!/アウト|退房|out$/i.test(labels[entry+1][0]))return null;
@@ -39,10 +70,8 @@ const placeScan=(()=>{
     const block=input.slice(start,start+220).split(/キャンセル|取消|cancel|支払|付款|payment|breakfast|朝食|チェックイン・アウト/i)[0];
     const dates=[...block.matchAll(/(?<!\d)(20\d\d)\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})(?!\d)/g)];
     if(dates.length!==2||dates[1].index<end)return null;
-    const pad=n=>String(n).padStart(2,"0");
-    const iso=dates.map(([,y,m,d])=>y+"-"+pad(m)+"-"+pad(d));
-    if(iso.some(s=>!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)||iso[0]>=iso[1])return null;
-    const result={start:iso[0],end:iso[1]};
+    const result=range(dates);
+    if(!result)return null;
     const times=[...block.matchAll(/(?<![\d:])(\d{1,2})\s*:\s*(\d\d)(?![\d:])(?:\s*([ap])\.?m\.?)?/gi)];
     const paired=dates[0].index>end
       ? times[0]?.index>dates[1].index
@@ -82,7 +111,7 @@ const placeScan=(()=>{
       img.src=url;
       await img.decode();
       if(signal.aborted)return [];
-      const scale=Math.min(1,840/img.width,2400/Math.max(img.width,img.height),Math.sqrt(2200000/(img.width*img.height)));
+      const scale=Math.min(1,(img.width>img.height?2000:840)/img.width,2400/Math.max(img.width,img.height),Math.sqrt(2200000/(img.width*img.height)));
       canvas.width=Math.max(1,Math.round(img.width*scale));
       canvas.height=Math.max(1,Math.round(img.height*scale));
       const ctx=canvas.getContext("2d");
@@ -101,7 +130,7 @@ const placeScan=(()=>{
       await worker.setParameters({tessedit_pageseg_mode:ocr.PSM.SPARSE_TEXT});
       if(signal.aborted)return [];
       const {data}=await worker.recognize(canvas);
-      return {rows:candidates(data.text),stay:booking(data.text)};
+      return {rows:candidates(data.text),stay:booking(data.text),calendar:/\d\s*入\s*住|カレンダー|Calendar/i.test(data.text.normalize("NFKC"))};
     }finally{
       stop();
       signal.removeEventListener("abort",stop);
@@ -135,25 +164,27 @@ const placeScan=(()=>{
       const failure=wording("無法辨認。請裁剪至地點名稱或地址後重試，或直接在地圖標記。","Try cropping to the place name or address, or drop a pin.","地名・住所だけに切り抜いて再試行するか、地図で指定してください。");
       const timer=setTimeout(()=>{if(!signal.aborted){job.abort();status.textContent=failure;}},60000);
       try{
-        const {rows,stay}=await recognise(selected,signal,n=>{
+        const {rows,stay,calendar}=await recognise(selected,signal,n=>{
           if(!signal.aborted)status.textContent=wording("正在裝置上辨認","Reading on this device","端末内で認識中")+" "+n+"%";
         });
         if(signal.aborted)return;
         status.textContent=rows.length?wording("選擇地點，核對文字後再搜尋。","Pick a place and check the text before searching.","候補を選び、文字を確認してから検索してください。"):failure;
+        const separate=calendar&&stay&&rows.length>1;
+        let applied=false,selectedPlace=false;
         if(stay){
           const range=stay.start+" "+(stay.checkInTime||"")+" → "+stay.end+" "+(stay.checkOutTime||"");
-          status.textContent=(rows.length?wording("選擇住宿會一併填入","Selecting a place also fills in","宿泊先を選ぶと自動入力"):"")+" "+range;
+          status.textContent=(separate?wording("請分開確認日期及住宿","Confirm dates and place separately","日付と宿泊先を個別に確認"):rows.length?wording("選擇住宿會一併填入","Selecting a place also fills in","宿泊先を選ぶと自動入力"):"")+" "+range;
           const dates=document.createElement("button");
           dates.type="button";
           dates.textContent=wording("只套用日期及時間","Apply dates and times only","日付・時刻のみ反映");
-          dates.onclick=()=>{clear();choose(null,stay);};
+          dates.onclick=()=>{applied=true;if(separate&&!selectedPlace)dates.remove();else clear();choose(null,stay);};
           choices.append(dates);
         }
         for(const row of rows){
           const button=document.createElement("button");
           button.type="button";
           button.textContent=row;
-          button.onclick=()=>{clear();choose(row,stay);};
+          button.onclick=()=>{selectedPlace=true;if(!separate||applied)clear();choose(row,separate?null:stay);};
           choices.append(button);
         }
       }catch{

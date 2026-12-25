@@ -1307,3 +1307,23 @@ test("Batch 22 supplemental pairs are unique and only return their own active da
   assert.equal(count,178);
   assert.equal(Object.keys(rows).length,26);
 });
+
+test("missed outbound respects actual arrival and a new hotel's return stop",t=>{
+  const tr=require("../data/trip-transport.js"),alerts=require("../data/bus-reminders.js");
+  const {rows}=require("../data/hotel-gtfs.js");
+  const id="hakuba_cortina",pin=rows[id].find(r=>r.origin[1].includes("SPICY")).pin;
+  const stay={start:"2027-01-16",end:date,confirmed:true,pin};
+  const next={...stay,start:date,end:"2027-01-19",pin:[36.642884,138.189706]};
+  global.personal={stays:[stay,next]};
+  t.after(()=>delete global.personal);
+  const raw={mode:"transit",start:"09:00",end:"16:00"};
+  const rides=(key,miss="")=>alerts.departures(date,key,tr.preferences(date,key,{...raw,miss:[miss,""]}),tr);
+  assert.deepEqual(rides(id),{out:"07:57"});
+  next.pin=[...pin];
+  assert.equal(rides(id,"15:57").back,"17:10");
+  personal.stays=[next];
+  assert.equal(rides(id,"15:57").back,"16:30");
+  next.start=stay.start;
+  next.pin=rows.kashimayari.find(r=>r.origin[1].includes("Goryu")).pin;
+  assert.deepEqual(rides("kashimayari","11:40"),{out:"17:45",back:undefined,last:undefined});
+});

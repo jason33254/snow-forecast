@@ -32,10 +32,11 @@ const busReminders = (() => {
       };
     if (out && back && p.start >= p.end) return {};
     const [a, b] = p.miss || [];
-    const { go, ret, last } = transport.match(info[4], p.start, p.end, a, b);
+    const { go, ret, last } = transport.match(info[4], p.start, p.end, a, b, p);
+    const arrival = out ? go?.[1] : p.arrival;
     return {
       ...(out ? { out: b ? undefined : go?.[0] } : {}),
-      ...(back ? { back: ret?.[0], last: b >= last ? undefined : last } : {}),
+      ...(back ? { back: ret?.[0], last: b >= last || arrival >= last ? undefined : last } : {}),
     };
   }
   function events(day, id, values, opt, lang, now = Date.now()) {

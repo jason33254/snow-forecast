@@ -62,3 +62,23 @@ test("reject ambiguous dates, unrelated times, invalid dates and reversed stays"
   for(const time of ["25:00 10:00","16:30 10:00 12:00","16:30 - 19:00","取消 16:30 10:00"])
     assert.deepEqual(booking("入住 退房 2027/1/17 2027/1/20 "+time),range);
 });
+
+test("calendar location and wrapped title match the same branch locally",async()=>{
+  const {findPlaces}=require("../data/stay-location.js");
+  const input="🏨 盛岡站前 Route-Inn (16–\n17/1)\nホテルルートイン盛岡駅前・岩手県盛岡市\n盛岡駅前通３番２５号\n2027/01/16\n1日前の9:00に通知\n1晚；1/16 入住 (15:00–00:00)，1/17 退房。";
+  assert.deepEqual(booking(input),{start:"2027-01-16",end:"2027-01-17",checkInTime:"15:00"});
+  const rows=candidates(input);
+  assert.equal(rows[0],"ホテルルートイン盛岡駅前");
+  assert.ok(rows.includes("盛岡站前 Route-Inn"));
+  assert.ok(rows.includes("岩手県盛岡市盛岡駅前通3番25号"));
+  for(const q of [...rows,"Hotel Route Inn Morioka Ekimae"]){
+    const [place]=await findPlaces(q,new Set(["岩手県"]),true,null,()=>assert.fail("network"));
+    assert.deepEqual(place.pin,[39.70069,141.1385]);
+  }
+});
+test("calendar ignores ambiguous dates, reminder times and contact details",()=>{
+  for(const input of ["1/16 入住 1/17 退房","2027/1/18\n1/16 入住 1/17 退房","2027/2/28\n2/28 入住 2/30 退房","2027/1/16\n2027/1/17\n1/16 入住 1/17 退房"])
+    assert.equal(booking(input),null);
+  assert.deepEqual(booking("2026/12/31\n12/31 入住 1/1 退房"),{start:"2026-12-31",end:"2027-01-01"});
+  assert.deepEqual(candidates("15:00 Hotel Metropolitan Morioka\n入住 盛岡大都會酒店\nゆこたんの森\nHotel Pine・岩手県盛岡市 guest@example.org"),["Hotel Metropolitan Morioka","盛岡大都會酒店","ゆこたんの森"]);
+});

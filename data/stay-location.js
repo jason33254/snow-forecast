@@ -51,6 +51,12 @@ const stayLocation=(()=>{
   // Only exact normalized aliases resolve locally. The Niseko Village hotel,
   // its United shuttle stop and Hilton Niseko Village have distinct pins.
   const hotels=[
+    // Map pin for 3-25 Moriokaekimaedori, https://www.hotelscombined.com/Hotel/Hotel_Route_Inn_Morioka_Ekimae.htm
+    {pref:"岩手県",name:"ホテルルートイン盛岡駅前",address:"〒020-0034 岩手県盛岡市盛岡駅前通3番25号",
+      pin:[39.70069,141.1385],url:"https://www.route-inn.co.jp/hotel_list/iwate/index_hotel_id_239/",
+      aliases:["盛岡站前 Route-Inn","盛岡駅前 Route-Inn","盛岡駅前 ルートイン","ルートイン盛岡駅前",
+        "Hotel Route-Inn Morioka Ekimae","Route Inn Morioka Ekimae","Route Inn Morioka Station",
+        "岩手県盛岡市盛岡駅前通3番25号","岩手県盛岡市盛岡駅前通3-25","盛岡駅前通3番25号"]},
     {pref:"岩手県",name:"雫石南網張ありね温泉 ゆこたんの森",
       address:"〒020-0585 岩手県岩手郡雫石町長山猫沢3-6",
       pin:[39.794563,140.951055],url:"https://www.yu-kotan.jp/access/index.html",

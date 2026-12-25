@@ -144,7 +144,7 @@ const tripTransport = (() => {
       const m = metres(stay.pin, out ? f.pin : f.returnPin);
       const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
       if (distance > 1000) return [];
-      const {go,ret} = match(runs, p.start, p.end);
+      const {go,ret} = match(runs, p.start, p.end, "", "", p);
       const fits = (!out || (go && go[1] <= p.start)) && (!back || (ret && ret[0] >= p.end));
       // If no stop fits both targets, prefer a usable same-day return
       // over a closer stop whose last bus has already left.
@@ -1300,7 +1300,7 @@ const tripTransport = (() => {
     if (!cache.has(lang)) cache.set(lang, schedules());
     return cache.get(lang)(...args);
   }
-  function match([out, back], start, end, missed = "", returned = "") {
+  function match([out, back], start, end, missed = "", returned = "", plan = {}) {
     const left = out.filter((x) => x[0] > missed);
     // Keep both boarding points in the timetable. Prefer less waiting
     // when two departures connect to the same onward bus.
@@ -1308,9 +1308,11 @@ const tripTransport = (() => {
       (a, b) => (!a || b[1] < a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a),
       undefined,
     );
+    const go = left.filter((x) => x[1] <= start).pop() || earliest;
+    const arrival = plan.direction === "back" ? plan.arrival : go?.[1];
     return {
-      go: left.filter((x) => x[1] <= start).pop() || earliest,
-      ret: back.find((x) => x[0] >= end && x[0] > returned),
+      go,
+      ret: back.find((x) => x[0] >= end && x[0] > returned && (!arrival || x[0] > arrival)),
       last: back.at(-1)?.[0],
     };
   }
@@ -1336,6 +1338,7 @@ const tripTransport = (() => {
         p.end,
         p.miss[0],
         p.direction === "back" ? p.miss[1] : "",
+        p,
       );
       const needsGo = p.direction !== "back";
       const needsBack = p.direction !== "out";
@@ -1398,10 +1401,15 @@ const tripTransport = (() => {
     if (from === to) return leg(day, id, raw, from, "both");
     if (!from) return leg(day, id, raw, to, "back");
     const out = leg(day, id, raw, from, "out");
-    if (to) out.returnPlan = leg(day, id, raw, to, "back");
+    if (to) {
+      const info = out.mode === "transit" && lookup(id, id, day, out.station, out.free);
+      const arrival = info && day >= info[0] && day <= info[1]
+        ? match(info[4], out.start, out.end, ...out.miss).go?.[1] : undefined;
+      out.returnPlan = leg(day, id, raw, to, "back", arrival);
+    }
     return out;
   }
-  function leg(day, id, raw, stay, direction) {
+  function leg(day, id, raw, stay, direction, arrival) {
     const selected = direction === "back" ? raw.returnStation : raw.station;
     const near = nearby(day, id, stay, direction === "back");
     const manual =
@@ -1417,7 +1425,7 @@ const tripTransport = (() => {
       end: time(raw.end, "16:00"),
       station: manual >= 0 ? manual : (near?.i ?? -1),
       near,
-      direction,
+      direction, arrival,
       unavailable: direction === "back" && nids.includes(id) && !near && manual < 0,
       manual,
       miss: [time(raw.miss?.[0], ""), time(raw.miss?.[1], "")],
@@ -1428,6 +1436,7 @@ const tripTransport = (() => {
     if (p.mode === "transit" && (feeds[id] || hotelOptions.has(id))) {
       p.near = hotelStop(day, id, stay, direction, p) || null;
       p.station = p.near?.i ?? -1;
+      if (direction === "back" && stay?.confirmed && !p.near) p.unavailable = true;
     }
     return { ...p, free: chooseFree(day, id, p) };
   }
@@ -1793,6 +1802,9 @@ const tripTransport = (() => {
             ? w("去程", "To resort", "往路")
             : w("回程", "Return", "復路")) +
           "</b>";
+    if (p.unavailable && !nids.includes(r.id))
+      return heading + "<p>" + w("未能確認新住宿的回程站，請查看 Google Maps。",
+        "Return stop unconfirmed. Check Google Maps.", "復路の停留所未確認。Google Maps で確認してください。") + "</p>";
     const info = lookup(
       r.id,
       getResortTitle(r),
@@ -1992,7 +2004,8 @@ const tripTransport = (() => {
         head +
         w("請核對來回時間", "Check the time range", "時刻を確認してください")
       );
-    const { go, ret, last } = match(runs, p.start, p.end, ...miss);
+    const { go, ret, last } = match(runs, p.start, p.end, miss[0], miss[1], p);
+    const arrival = outbound ? go?.[1] : p.arrival;
     const est = approx ? "≈ " : "";
     const button = (act, label) =>
       '<button type="button" data-bus="' + act + '">' + label + "</button>";
@@ -2084,18 +2097,18 @@ const tripTransport = (() => {
                     )
                 : tail,
             );
-      if (!ret && !miss[1] && last > p.start)
+      if (!ret && !miss[1] && last > p.start && (!arrival || last > arrival))
         html += button(
           "fix",
           w("改為尾班車時間", "Use last departure", "最終便に変更"),
         );
     }
-    if (outbound && returning && go && ret && go[1] >= ret[0])
+    if (returning && arrival && last <= arrival && !miss[1])
       html += alert(
         w(
-          "到達與回程時間重疊",
-          "Return overlaps arrival",
-          "到着と復路が重複しています",
+          "到達時已無較後的回程車。",
+          "No return after arrival.",
+          "到着後の復路便はありません。",
         ),
       );
     if ((outbound && miss[0]) || (returning && miss[1]))
@@ -2218,7 +2231,7 @@ const tripTransport = (() => {
           lookup(r.id, getResortTitle(r), day, p.station, p.free)[4],
           p.start,
           p.end,
-          ...miss,
+          miss[0], miss[1], p,
         );
         if (action === "fix") return save({ end: last });
         if (action === "go") miss[0] = go[0];
