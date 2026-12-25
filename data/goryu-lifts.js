@@ -3,23 +3,37 @@ const goryuLifts = (() => {
   const source = "https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/";
   const feed = "https://raw.githubusercontent.com/jason33254/snow-forecast/lift-reports/goryu.json";
   const minute = 60000;
-  let pending, last, attempt = 0;
-  async function load() {
-    if (pending) return pending;
-    if (Date.now()-attempt < (fresh(last?.checked,45,Date.now()) ? 3 : 1)*minute) return last;
-    attempt = Date.now();
-    const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),8000);
-    // A cached raw response can outlive a newer lift-reports commit.
-    const url=feed+"?window="+Math.floor(attempt/(3*minute));
-    pending = fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"})
-      .then(r=>r.ok?r.json():null).then(report=>{
-        if (report?.areas?.length===2 && fresh(report.checked,45,Date.now()) &&
-          (!last || Date.parse(report.checked)>Date.parse(last.checked))) last=report;
-      }).catch(()=>{}).finally(()=>{clearTimeout(timer);pending=null;});
-    await pending;
-    return last;
+  function loader(address,valid) {
+    let pending, last, attempt = 0;
+    return async function load() {
+      if (pending) {await pending;return last;}
+      if (Date.now()-attempt < (fresh(last?.checked,45,Date.now()) ? 3 : 1)*minute) return last;
+      attempt = Date.now();
+      const controller = new AbortController();
+      const timer = setTimeout(()=>controller.abort(),8000);
+      // A cached raw response can outlive a newer lift-reports commit.
+      const url=address+"?window="+Math.floor(attempt/(3*minute));
+      pending = fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"})
+        .then(r=>r.ok?r.json():null).then(report=>{
+          if (Array.isArray(report?.areas) && valid(report.areas) && fresh(report.checked,45,Date.now()) &&
+            (!last || Date.parse(report.checked)>Date.parse(last.checked))) last=report;
+        }).catch(()=>{}).finally(()=>{clearTimeout(timer);pending=null;});
+      await pending;
+      return last;
+    }
   }
+  const load=loader(feed,areas=>areas.length===2);
+  const valley=loader(feed.replace("goryu.json","hakuba.json"),areas=>
+    areas.length>0 && areas.every(a=>a?.id) && new Set(areas.map(a=>a.id)).size===areas.length);
+  function official(id){
+    if(id==="hakuba_goryu"||id==="hakuba47")return source+(id==="hakuba47"?"#hakuba47":"");
+    if(id==="hakuba_iwatake")return "https://iwatake-mountain-resort.com/";
+    return "https://www.hakubavalley.com/weather/detail_"+id.replace(/^hakuba_/,"")+"/";
+  }
+  function routesFor(id){
+    return id==="hakuba_goryu"?routes:hakubaLiftRoutes[id];
+  }
+  const isGondola=route=>route[1]==="way/309911071"||route[4]==="gondola";
   function fresh(stamp, minutes, now) {
     const time=Date.parse(stamp);
     return Number.isFinite(time) && time<=now+5*minute && now-time<minutes*minute &&
@@ -28,6 +42,9 @@ const goryuLifts = (() => {
   function status(raw) {
     switch(raw) {
       case "運行中": return wording("運行中","Running","運行中");
+      case "未確認": return wording("未確認","Unconfirmed","未確認");
+      case "営業時間外": return wording("非營運時間","Outside hours","営業時間外");
+      case "運休":
       case "運休中": return wording("停駛","Suspended","運休中");
       case "準備中": return wording("準備中","Preparing","準備中");
       case "一時運休": return wording("暫停運行","Temporarily suspended","一時運休");
@@ -56,12 +73,16 @@ const goryuLifts = (() => {
     74:"Toomi Sky Four",75:"Cosmo Four",76:"Milky Four",77:"Iimori 6",
     78:"Iimori High Speed 1",79:"Alps 4",80:"Alps 2",81:"Alps 3"
   };
-  function displayName([name,way]){
+  function displayName([name,way,,english,,suffix]){
+    if(english){
+      const local=name+(suffix?" "+suffix:"");
+      return wording(local,english,local);
+    }
     const id=Number(way.slice(-2));
     const ja=name.replace("第2・第4",id===80?"第2":"第4");
     return wording(id===71?"五龍 Gondola":ja,names[id],ja);
   }
-  function reading(report,[name,way],now) {
+  function reading(report,[name,way],now,id="hakuba_goryu") {
     const unknown={name,kind:"unknown",raw:"",note:""};
     if(!fresh(report?.checked,45,now))return unknown;
     const jst=new Date(now+540*minute);
@@ -69,24 +90,26 @@ const goryuLifts = (() => {
     if(hour>=18 && /^とおみ(スカイフォー|第2ペア)/.test(name))name+="（ナイター営業時）";
     if(hour<8 && name.startsWith("とおみスカイ"))name+="（早朝営業時）";
     for(const area of report.areas||[]){
-      if(area?.id && area.id!==(/いいもり|ミルキー|コスモ/.test(name)?"iimori":"toomi"))continue;
+      if(id!=="hakuba_goryu"){
+        if(area?.id!==id)continue;
+      }else if(area?.id && area.id!==(/いいもり|ミルキー|コスモ/.test(name)?"iimori":"toomi"))continue;
       if(!Array.isArray(area?.rows))continue;
       if(!fresh(area.updated,360,now))continue;
       const matching=area.rows.filter(row=>Array.isArray(row)&&row[0]===name);
       if(matching.length!==1||matching[0].length!==3||!matching[0].every(v=>typeof v==="string"))continue;
       const found=matching[0];
-      const window=area.hours?.[name];
-      const hours=Array.isArray(window)&&window.length===2&&window[0]<window[1]&&
-        window.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) ? window:null;
+      const times=area.hours?.[name];
+      const hours=Array.isArray(times)&&times.length===2&&times[0]<times[1]&&
+        times.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) ? times:null;
       const details={updated:area.updated,hours};
       const [,raw,note]=found;
       let kind=raw==="運行中"?"running":raw==="準備中"?"waiting":
-        raw.includes("運休")||raw==="営業終了"?"stopped":"unknown";
-      if(kind!=="stopped"&&/一時運休|下山のみ|減速/.test(raw+note))kind="restricted";
+        raw.includes("運休")||raw==="営業終了"||raw==="営業時間外"?"stopped":"unknown";
+      if(kind!=="stopped"&&/一時運休|下山のみ|減速|見合わせ|輸送用/.test(raw+note))kind="restricted";
       // An old running row must not imply boarding outside published hours.
       if(hours && kind==="running" && (time<hours[0]||time>=hours[1]))
         return {...unknown,...details,note};
-      if(name.includes("第2・第4") && kind!=="stopped"){
+      if(id==="hakuba_goryu"&&name.includes("第2・第4") && kind!=="stopped"){
         const number=way==="way/309911080"?2:4;
         if(!new RegExp("第"+number+"営業").test(note.normalize("NFKC").replace(/\s/g,""))||/営業終了|営業休止|運休/.test(note))return {...unknown,...details,note};
       }
@@ -106,8 +129,8 @@ const goryuLifts = (() => {
     ctx.scale(dpr,dpr);
     const markers=[],picked=view.lifts.picked;
     for(const line of view.lifts.lines){
-      const gondola=line.route[1]==="way/309911071";
-      if(picked?line!==picked:view.zoom<.9&&!gondola)continue;
+      const gondola=isGondola(line.route);
+      if(picked?line!==picked:view.zoom<.9&&view.lifts.hasGondola&&!gondola)continue;
       const [color,icon,dash]=styles[line.info.kind];
       const path=new Path2D(),points=[];
       let started=false;
@@ -154,12 +177,20 @@ const goryuLifts = (() => {
     }
     ctx.restore();
   }
-  function attach(host,view,lines,draw){
+  function attach(host,view,lines,draw,id="hakuba_goryu"){
+    const getReport=id==="hakuba_goryu"?load:valley;
+    let last;
     const $=selector=>host.querySelector(selector);
     const toggle=$(".mt-cables"),picker=$(".mt-lift-picker"),detail=$(".mt-lift-detail");
     const clock=stamp=>new Date(stamp).toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
-    const layer=view.lifts={lines,enabled:true,picked:null};
-    const ordered=[...lines].sort((a,b)=>Number(b.route[1]==="way/309911071")-Number(a.route[1]==="way/309911071"));
+    const layer=view.lifts={lines,enabled:true,picked:null,hasGondola:lines.some(l=>isGondola(l.route))};
+    // These have an official row but no verified current-season geometry.
+    const extra=id==="hakuba_tsugaike"?document.createElement("details"):null;
+    if(extra){
+      extra.append(document.createElement("summary"),document.createElement("div"));
+      detail.after(extra);
+    }
+    const ordered=[...lines].sort((a,b)=>Number(isGondola(b.route))-Number(isGondola(a.route)));
     picker.add(new Option("",""));
     for(const line of ordered)picker.add(new Option("",line.route[1]));
     let previous;
@@ -178,12 +209,18 @@ const goryuLifts = (() => {
         lower.prepend(wording("とおみ","Toomi","とおみ"),document.createElement("br"));
         upper.prepend(wording("アルプス平","Alps Daira","アルプス平"),document.createElement("br"));
       }
+      if(line.route[1].startsWith("way/309732711#")){
+        const first=line.route[1].endsWith("#1");
+        const mid=wording("白樺","Shirakaba","白樺");
+        lower.prepend(first?wording("栂池高原","Tsugaike Kogen","栂池高原"):mid,document.createElement("br"));
+        upper.prepend(first?mid:wording("栂之森","Tsuga no Mori","栂の森"),document.createElement("br"));
+      }
       const badge=$(".mt-lift-state");
       badge.dataset.kind=kind;
       let label=raw?status(raw):wording("未確認","Unconfirmed","未確認");
       if(kind==="restricted")label=/一時運休/.test(raw+note)?status("一時運休"):wording("運行受限","Restricted","運行制限");
       badge.textContent=[label,hours?.join(" – "),updated&&wording("官方更新 ","Updated ","公式更新 ")+clock(updated)+" JST"].filter(Boolean).join(" · ");
-      $(".mt-lift-note").textContent=[note,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
+      $(".mt-lift-note").textContent=[line.route[5]&&wording("A/B 線合併公告","Combined A/B report","A/B線の共通情報"),note,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
     }
     function select(line){
       if(line!==layer.picked){
@@ -203,7 +240,18 @@ const goryuLifts = (() => {
     picker.onchange=()=>select(lines.find(l=>l.route[1]===picker.value)||null);
     function update(){
       const now=Date.now();
-      for(const line of lines)line.info=reading(last,line.route,now);
+      for(const line of lines)line.info=reading(last,line.route,now,id);
+      if(extra){
+        extra.firstChild.textContent=wording("未標示路線的纜車","Lifts without mapped routes","地図未掲載のリフト");
+        const rows=["T3","つが第1ペアリフト","栂池ロープウェイ"].map((name,i)=>{
+          const info=reading(last,[name],now,id);
+          const row=document.createElement("div");
+          const en=["T3","Tsuga No.1 Pair","Tsugaike Ropeway"][i];
+          row.textContent=[wording(name,en,name),status(info.raw||"未確認"),info.updated&&clock(info.updated)+" JST"].filter(Boolean).join(" · ");
+          return row;
+        });
+        extra.lastChild.replaceChildren(...rows);
+      }
       const recent=fresh(last?.checked,45,now) && lines.some(l=>l.info.updated);
       toggle.textContent=recent ? "🚡 "+wording("查核","Checked","確認")+" "+clock(last.checked)+" JST"
         : "🚡 "+wording("待更新","Pending","更新待ち");
@@ -215,7 +263,7 @@ const goryuLifts = (() => {
       picker.setAttribute("aria-label",wording("選擇纜車","Select lift","リフト選択"));
       picker.options[0].textContent=wording("全部纜車","All lifts","全リフト")+" · "+lines.length;
       ordered.forEach((line,i)=>{
-        const type=line.route[1]==="way/309911071"?"Gondola":"Chairlift";
+        const type=isGondola(line.route)?"Gondola":"Chairlift";
         const title=displayName(line.route);
         picker.options[i+1].textContent=wording(title,title+" · "+type,title);
       });
@@ -227,7 +275,7 @@ const goryuLifts = (() => {
     layer.update=update;
     const refresh=async()=>{
       if(document.hidden||view.flat||!host.isConnected)return;
-      await load();
+      last=await getReport();
       if(view.lifts===layer)update();
     };
     layer.refresh=refresh;
@@ -240,5 +288,5 @@ const goryuLifts = (() => {
       view.lifts=null;
     };
   }
-  return {fresh,status,routes,reading,paint,attach,source,displayName};
+  return {fresh,status,routes,reading,paint,attach,source,displayName,official,routesFor};
 })();

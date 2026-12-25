@@ -13,7 +13,8 @@ AREAS = {'toomi': 'アルプス平/とおみ', 'iimori': 'いいもり'}
 
 
 class Tables(HTMLParser):
-    def __init__(self):
+    def __init__(self, targets=AREAS):
+        self.targets = targets
         super().__init__()
         self.areas = {}
         self.area = self.tag = None
@@ -25,9 +26,9 @@ class Tables(HTMLParser):
         if 'p-lift-section' in classes:
             self.area = attrs.get('id')
             self.table = False
-            if self.area in AREAS:
+            if self.area in self.targets:
                 self.areas[self.area] = {'rows': []}
-        if self.area not in AREAS:
+        if self.area not in self.targets:
             return
         if tag == 'table':
             self.table = True
@@ -42,7 +43,7 @@ class Tables(HTMLParser):
             self.parts.append(text)
 
     def handle_endtag(self, tag):
-        if self.area not in AREAS:
+        if self.area not in self.targets:
             return
         section = self.areas[self.area]
         if tag == self.tag:
@@ -51,7 +52,7 @@ class Tables(HTMLParser):
             if tag == 'td':
                 self.row.append(text)
             elif tag == 'h2':
-                if text != AREAS[self.area]:
+                if text != self.targets[self.area]:
                     raise ValueError('Unexpected area name')
                 section['id'] = self.area
             elif tag == 'p':

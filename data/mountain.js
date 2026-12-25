@@ -456,6 +456,7 @@
       copy=labels[state.lang];
       e=t("elevation");
       const {lines}=mesh;
+      const liftRoutes=goryuLifts.routesFor(id);
       const initial={yaw:mesh.yaw,pitch:.63,zoom:1};
       const markup=()=>`
         <div class="mt-head"><strong>${copy.title}</strong><div>
@@ -491,13 +492,13 @@
           <div class="mt-scale">${[2,1,0].map(k=>`<div class="mt-level" style="--band:${["#75ead6","#89d5ff","#e5efff"][k]}">
             <b>${e.levels[k]}<i></i></b> <small>${fmtElev(levels[k])}</small><strong></strong><span></span><span></span><em></em>
           </div>`).join("")}</div>
-          ${id==="hakuba_goryu"?`<div class="mt-lift-tools">
+          ${liftRoutes?`<div class="mt-lift-tools">
             <button class="mt-cables" type="button"></button>
-            <a href="${goryuLifts.source}" target="_blank" rel="noopener noreferrer" aria-label="${wording("官方公告","Official reports","公式情報")}">↗</a>
+            <a href="${goryuLifts.official(id)}" target="_blank" rel="noopener noreferrer" aria-label="${wording("官方公告","Official reports","公式情報")}">↗</a>
           </div>`:""}
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
-        ${id==="hakuba_goryu"?`<section class="mt-lift-panel">
+        ${liftRoutes?`<section class="mt-lift-panel">
           <select class="mt-lift-picker"></select>
           <div class="mt-lift-detail" hidden>
             <div class="mt-stations"><span></span><span></span></div>
@@ -971,8 +972,8 @@
         viewport.after($(".mt-description"));
         $(".mt-description").setAttribute("aria-live","polite");
       }
-      if(id==="hakuba_goryu"){
-        const cables=goryuLifts.routes.map(route=>{
+      if(liftRoutes){
+        const cables=liftRoutes.map(route=>{
           const xyz=[],coords=route[2];
           for(let i=2;i<coords.length;i+=2){
             const x=coords[i-2],y=coords[i-1],dx=coords[i]-x,dy=coords[i+1]-y;
@@ -984,7 +985,7 @@
           }
           return {route,xyz};
         });
-        this.detachLifts=goryuLifts.attach(this,view,cables,draw);
+        this.detachLifts=goryuLifts.attach(this,view,cables,draw,id);
       }
       syncMode();
       this.observer=new ResizeObserver(()=>draw());

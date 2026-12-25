@@ -391,3 +391,5 @@ snow-mountain:not([data-scene=lifts]) .mt-lift-panel {display:none}
 @container (max-width:360px) {
   [data-scene=lifts] .mt-lift-tools {top:50px}
 }
+.mt-lift-panel details {margin-top:8px;font-size:12px;line-height:1.8}
+.mt-lift-panel summary {cursor:pointer;color:var(--ice)}

@@ -1,0 +1,93 @@
+"""Per-resort Hakuba lift reports, independent of the Goryu report."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from html import unescape
+import json
+import re
+import sys
+from urllib.request import Request, urlopen
+
+if __package__:
+    from .fetch_goryu_lifts import JST, URL, Tables
+else:
+    from fetch_goryu_lifts import JST, URL, Tables
+
+IDS = {'jiigatake': 234, 'kashimayari': 232, 'hakuba_sanosaka': 231,
+       'hakuba47': 252, 'hakuba_happo': 229, 'hakuba_iwatake': 228,
+       'hakuba_tsugaike': 227, 'hakuba_norikura': 226, 'hakuba_cortina': 251}
+IWATAKE = 'https://iwatake-mountain-resort.com/'
+
+
+def text(cell):
+    return ' '.join(unescape(re.sub(r'<[^>]*>', '', cell)).split())
+
+
+def valley(key, html):
+    stamp = re.search(fr'id="y-updateDateLift-{IDS[key]}"[^>]*>\s*([0-9/: ]+?)\s*現在', html)
+    tables = re.findall(r'<table id="y-lift-table"[^>]*>(.*?)</table>', html, re.S)
+    if not stamp or len(tables) != 1:
+        raise ValueError('Missing lift update or table')
+    rows = []
+    for tr in re.findall(r'<tr class="status_[^"]+">(.*?)</tr>', tables[0], re.S):
+        row = [text(td) for td in re.findall(r'<td\b[^>]*>(.*?)</td>', tr, re.S)]
+        if len(row) != 3:
+            raise ValueError('Changed lift row format')
+        rows.append(row)
+    return stamp[1], rows
+
+
+def iwatake(html):
+    stamp = re.search(r'class="lift_update_data">([0-9.: ]+)<', html)
+    if not stamp:
+        raise ValueError('Missing Iwatake lift update')
+    rows = []
+    for block in re.findall(r'<dl class="lift_each_data">(.*?)</dl>', html, re.S):
+        fields = re.findall(r'<d[td] class="lift_(name|activity|state)[^"]*">(.*?)</d[td]>', block, re.S)
+        if [k for k, _ in fields] != ['name', 'activity', 'state']:
+            raise ValueError('Changed Iwatake format')
+        name, note, flag = [text(v) for _, v in fields]
+        rows.append([name, {'○':'運行中', '×':'運休中'}.get(flag, '未確認'), note])
+    return stamp[1].replace('.', '/'), rows
+
+
+def parse(key, html, now):
+    if key == 'hakuba47':
+        parser = Tables({'hakuba47': 'Hakuba47'})
+        parser.feed(html)
+        parser.close()
+        area = parser.areas.get(key, {})
+        if area.get('id') != key or not area.get('updated'):
+            raise ValueError('Missing Hakuba47 section')
+        updated = datetime.fromisoformat(area['updated'])
+    else:
+        stamp, rows = iwatake(html) if key == 'hakuba_iwatake' else valley(key, html)
+        updated = datetime.strptime(stamp, '%Y/%m/%d %H:%M').replace(tzinfo=JST)
+        area = dict(id=key, updated=updated.isoformat(), rows=rows)
+    rows = area['rows']
+    if not rows or any(not all(row[:2]) for row in rows) or len({r[0] for r in rows}) != len(rows):
+        raise ValueError('Empty or ambiguous rows')
+    if updated > now + timedelta(minutes=5):
+        raise ValueError('Future lift update')
+    return area
+
+
+def fetch(key):
+    url = f'https://www.hakubavalley.com/weather/detail_{key.removeprefix("hakuba_")}/'
+    url = {'hakuba_iwatake': IWATAKE, 'hakuba47': URL}.get(key, url)
+    request = Request(url, headers={'User-Agent': 'SnowForecast/1.0 (+https://jason33254.github.io/snow-forecast/)'})
+    try:
+        with urlopen(request, timeout=18) as response:
+            return parse(key, response.read().decode('utf-8'), datetime.now(JST))
+    except (ValueError, OSError) as exc:
+        print(key, exc, file=sys.stderr)
+        return None
+
+
+if __name__ == '__main__':
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        areas = list(filter(None, pool.map(fetch, IDS)))
+    if not areas:
+        sys.exit('No verified Hakuba lift tables')
+    json.dump(dict(checked=datetime.now(JST).isoformat(timespec='seconds'), areas=areas),
+              sys.stdout, ensure_ascii=False, indent=2)
+    print()
