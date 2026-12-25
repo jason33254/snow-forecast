@@ -2,7 +2,9 @@
 // these links never create a reservation, a public route or a reminder.
 const shuttleGuide = (() => {
   const w = (zh,en,ja) => typeof wording==="function" ? wording(zh,en,ja) : zh;
+  const isKamenoi=name=>/^(田澤湖龜之井飯店|亀の井ホテル田沢湖(\(旧プラザホテル山麓荘\))?|プラザホテル山麓荘|kamenoihoteltazawako(\(formerlyplazahotelsanrokuso\))?|plazahotelsanrokuso)$/.test(name);
   const sources = {
+    kamenoi:"https://kamenoi-hotels.com/tazawako/access/",
     route:"https://www.route-inn.co.jp/hotel_list/iwate/index_hotel_id_239/",
     yukotan:"https://www.yu-kotan.jp/q_a/index.html",
     village:"https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf",
@@ -15,6 +17,7 @@ const shuttleGuide = (() => {
     const [lat,lon]=stay.pin;
     const near=(a,b)=>111195*Math.hypot(lat-a,(lon-b)*Math.cos(a*Math.PI/180))<=220;
     const name=String(stay.name||"").normalize("NFKC").replace(/[\s・.ー\-]/g,"").toLowerCase();
+    if(isKamenoi(name))return "kamenoi";
     if(near(39.70069,141.1385)&&/routeinn|ルトイン/.test(name)&&/盛岡|morioka/.test(name))return "route";
     if(near(39.794563,140.951055)&&/ゆこたんの森|yukotannomori/.test(name))return "yukotan";
     if(near(42.846507,140.622952)&&/甘露の森|kanronomori/.test(name))return "kanro";
@@ -29,7 +32,13 @@ const shuttleGuide = (() => {
     if(!key)return "";
     const direction=out&&back?w("來回","Both ways","往復"):out?w("去程","Outbound","往路"):w("回程","Return","復路");
     let title,note,more="",url=sources[key];
-    if(key==="route" && ["appi","iwate_kogen","shizukuishi"].includes(id)){
+    if(key==="kamenoi" && id==="nyuto" && day>="2026-12-01" && day<="2027-03-31"){
+      title="Kamenoi · "+w("田澤湖滑雪場","Tazawako Ski Resort","たざわ湖スキー場");
+      note=w("冬季免費接送，只有開車時間。請電話確認運行日及預約。","Free winter shuttle, departures only. Call to confirm dates and book.","冬季無料送迎、発車時刻のみ。運行日は電話確認・要予約。");
+      if(out)more+=w("酒店開出","From hotel","ホテル発")+" · 08:00 09:00<br>";
+      if(back)more+=w("雪場開出","From ski area","スキー場発")+" · 16:10<br>";
+      more+=by(day,1,"17:00")+" "+phone("0187-46-2131");
+    }else if(key==="route" && ["appi","iwate_kogen","shizukuishi"].includes(id)){
       title="Route-Inn · "+w("盛岡站西口 · 步行","Morioka West · On foot","盛岡駅西口・徒歩");
       note=w("經車站 2 樓東西通道。","Use the station’s second-floor passage.","駅2階の東西自由通路を利用。");
       if(id==="appi")note+=w("安比巴士喺 26 號站。"," Appi bus at bay 26.","安比行きは26番乗り場。");
@@ -112,6 +121,11 @@ const shuttleGuide = (() => {
   function regional(day,id){
     const info=url=>link(url,w("官方資料","Official info","公式情報"));
     const panel=(title,body)=>'<details class="stay-shuttle"><summary>'+title+'</summary>'+body+'</details>';
+    if(id==="inawashiro"&&day>="2026-12-18"&&day<="2027-03-22")
+      return panel(w("郡山西口 ↔ 豬苗代滑雪場 · 免費預約車","Koriyama West ↔ Inawashiro Ski Resort · Free, booking required","郡山駅西口 ↔ 猪苗代スキー場・無料要予約"),
+        "<p>"+w("團體巴士站","Group bus stop","団体バス用停留所")+" 09:00 → ≈10:20<br>"+
+        w("磐梯中心屋","Bandai Center House","センターハウスばんだい")+" 17:00 → ≈18:20</p>"+
+        w("雪板須入袋，官網預約","Bag skis and boards. Reserve online","板はケースに収納、ウェブ予約")+" · "+by(day,1,"16:00")+" "+info("https://www.inawashiro-ski.com/access/"));
     if(id==="greenpia_onuma"&&day>="2026-12-01"&&day<="2027-03-31")
       return panel(w("大沼公園站 · 住客免費接送","Onuma Koen Station · Free guest pickup","大沼公園駅・宿泊者無料送迎"),
         '<p>'+w("車站開出","Station departures","駅発")+" · 11:20 12:45 14:25 15:50<br>"+
@@ -459,9 +473,67 @@ const shuttleGuide = (() => {
       return card("Green Plaza Joetsu","https://jkokusai.co.jp/access/",ask+" · "+by(day,1,"12:00")+" "+phone("025-782-1030")+" · "+verify,
         service(w("越後湯澤站東口停車場","Echigo-Yuzawa East parking","越後湯沢駅東口駐車場"),inbound.sort().join(" "),outbound.sort().join(" ")));
     }
-    if(/^(田澤湖龜之井飯店|亀の井ホテル田沢湖|kamenoihoteltazawako)$/.test(name))
-      return card("Kamenoi Tazawako","https://kamenoi-hotels.com/tazawako/access/",free+" · "+by(day,1,"17:00")+" "+phone("0187-46-2131")+" · "+verify,
-        service(w("田澤湖站","Tazawako Station","田沢湖駅"),"15:30 16:30 17:30","08:00 09:00 10:00"));
+    // Undated timetables are reference information, never reminder inputs.
+    const reference=w("參考班次，請向酒店確認當日運行","Reference times. Confirm your date with the hotel","参考時刻。運行日は宿に要確認");
+    const tazawa=w("田澤湖站","Tazawako Station","田沢湖駅");
+    if(/^((湯守)?ホテル大[観觀]|(盛岡繫溫泉)?大觀酒店|(yumori)?hoteltaikan(\(moriokatsunagionsen\))?)$/.test(name))
+      return card("Hotel Taikan","https://www.itoenhotel.com/taikan/access/",guests+" · "+free+" · "+dep+" · "+reference,
+        service(w("盛岡西口 28 號","Morioka West bay 28","盛岡駅西口28番"),"14:10 16:10","09:10 10:30")+
+        by(stay.start,3)+' <a href="tel:0570072780">0570-072-780</a><br>'+
+        w("入住前 3 日或之前電話預約，開車前 10 分鐘集合。","Call at least three days before check-in. Meet 10 minutes before departure.","宿泊日の3日前までに電話予約。出発10分前集合。"));
+    if(/^(田[沢澤]湖ローズパークホテル|tazawakoroseparkhotel|田澤湖玫瑰公園酒店)$/.test(name)){
+      const returnTime=day<="2027-03-30"?"09:10 → 10:00 · "+w("經滑雪場，官網只列至 3/30，年份未註明","Via ski area. Listed through Mar 30, year unspecified","スキー場経由、3/30まで（年の記載なし）"):verify;
+      return card("Tazawako Rose Park", "https://tazawako-hotel.jp/access/",guests+" · "+free+" · "+reference,
+        service(tazawa,dep+" · 16:20 17:20",returnTime)+by(day,1)+" "+phone("0187-47-2211"));
+    }
+    if(isKamenoi(name))
+      return card("Kamenoi Tazawako",sources.kamenoi,free+" · "+dep+" · "+reference,
+        service(tazawa+" · "+w("站前迴旋處，無固定站號","Station rotary, no fixed bay","駅前ロータリー・番号指定なし"),"15:30 16:30 17:30","08:00 09:00 10:00")+
+        by(day,1,"17:00")+" "+phone("0187-46-2131"));
+    if(arriving && /^(乳頭温泉郷)?鶴の湯(温泉)?$|^(nyutoonsen(kyo)?)?tsurunoyu(onsen)?$/.test(name))
+      return card("Tsurunoyu","https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html",ask,
+        w("到田澤湖站先致電酒店告知乘搭邊班乳頭溫泉巴士。酒店車只喺 Alpa Komakusa 站接人。",
+          "Call from Tazawako Station with your Nyuto Onsen bus departure. Hotel pickup only at Alpa Komakusa.",
+          "田沢湖駅で乳頭温泉行きの乗車便を電話連絡。お迎えはアルパこまくさバス停のみ。")+" "+phone("0187-46-2139"));
+    if(arriving && /^(乳頭温泉郷)?妙乃湯$|^(nyutoonsen(kyo)?)?taenoyu$/.test(name))
+      return card("Taenoyu","https://taenoyu.com/access/",w("酒店列明單程 ¥820，請核對最新車費","Hotel lists ¥820 one way. Check current fare","宿の案内は片道820円。最新運賃を要確認"),
+        w("田澤湖站乘乳頭溫泉線，妙乃湯温泉前落車步行 1 分鐘。車站無免費接送。",
+          "From Tazawako Station take the Nyuto Onsen bus to Taenoyu Onsen-mae, then walk one minute. No free station pickup.",
+          "田沢湖駅から乳頭温泉行き、妙乃湯温泉前下車徒歩1分。駅から無料送迎なし。"),publicBus);
+    const terminal=w("藏王溫泉巴士總站","Zao Onsen Bus Terminal","蔵王温泉バスターミナル");
+    const call=w("抵達後致電酒店","Call on arrival","到着時に電話");
+    if(/^([蔵藏]王四季のホテル|[蔵藏]王四季酒店|zaoshikinohotel)$/.test(name)){
+      const pickup=arriving && within("2026-12-12","2027-03-15")?
+        w("霞城 Central 前右邊樓梯落，認明「のぞみ観光」","Take the right stairs before Kajo Central. Look for のぞみ観光","霞城セントラル手前の右階段を下り「のぞみ観光」へ"):"";
+      return card("Zao Shiki no Hotel","https://www.zao-shikinohotel.jp/access/",guests+" · "+free+" · "+verify,
+        service(w("山形站西口","Yamagata Station West","山形駅西口"),"10:30 → 11:10 · 14:00 → 14:40","09:30 → 10:10 · 13:00 → 13:40")+
+        pickup+" "+by(day,3)+" "+phone("023-693-1211")+(arriving?service(terminal,call,""):""));
+    }
+    if(arriving){
+      const pickups=[
+        [/^((名湯リゾート)?ルーセントタカミヤ|(hotel)?lucenttakamiya)$/,"Lucent Takamiya","https://www.meito-lucent.com/access/","023-694-9135"],
+        [/^((和歌(\(うた\))?の宿)?わかまつや|(zao)?wakamatsuya(zao)?)$/,"Wakamatsuya","https://www.wakamatuya.co.jp/access/","023-694-9525"],
+        [/^(深山荘高見屋|miyamasotakamiya)$/,"Miyamaso Takamiya","https://www.miyamaso-takamiya.com/access/","023-694-9333"]
+      ];
+      const pickup=pickups.find(([pattern])=>pattern.test(name));
+      if(pickup)return card(pickup[1],pickup[2],free,service(terminal,call+" "+phone(pickup[3]),""));
+    }
+    if(/^((ホテル)?オークフォレスト(白馬)?|(hotel)?oakforest(hakuba)?)$/.test(name))
+      return card("Hotel Oak Forest","https://www.oak-forest.jp/faq/",ask+" · "+reference+"<br>"+by(day,1)+" "+phone("0261-85-2135"),
+        service(w("JR 白馬站","JR Hakuba","JR白馬駅"),"16:10 → 16:25 · 17:10 → 17:25","09:00 → 09:15 · 10:00 → 10:15")+
+        service(w("八方巴士總站","Happo Bus Terminal","八方バスターミナル"),"16:17 → 16:25 · 17:17 → 17:25","09:00 → 09:07 · 10:00 → 10:07")+
+        w("請喺候車室等候。","Wait in the waiting room.","待合室でお待ちください。"));
+    if(/^((白馬八方温泉)?(ホテル)?五龍館|(hotel)?goryukan(hakuba)?)$/.test(name)&&within("2026-12-01","2027-03-31"))
+      return card("Hotel Goryukan","https://goryukan.jp/access/",guests+" · "+free+" · "+verify,
+        service(hakuba+" / Hakuba Base Camp",
+          w("接送時段 12:00–21:00，乘 11:40 到站嘅梓號可提早接。官網填表","Pickup window 12:00–21:00. Earlier pickup for the 11:40 Azusa only. Use the official form","迎え 12:00～21:00（11:40着あずさのみ早迎え可）。公式フォームから予約")+" · "+by(stay.start,2),
+          w("送站時段 08:00–10:00，入住後向前台預約","Drop-off window 08:00–10:00. Book at reception after check-in","送り 08:00～10:00、チェックイン後フロントで予約")));
+    if(/^(志賀パレスホテル|shigapalacehotel)$/.test(name))
+      return card("Shiga Palace","https://shigapalace.co.jp/faq/",verify,
+        w("長電巴士「ほたる温泉」站喺酒店正門。湯田中直達橫手山嘅雪場車不設中途上落。",
+          "Nagaden buses stop at Hotaru Onsen outside the hotel. The Yudanaka–Yokoteyama ski shuttle makes no intermediate stops.",
+          "ホテル正面は長電バス「ほたる温泉」。湯田中駅直通の横手山シャトルは途中乗降不可。")+" "+
+        link("https://yokoteyama2307.com/shuttle_bus/",w("雪場班表","Ski shuttle","スキー場シャトル"))+" ",publicBus);
     if(/^(水上聚樂飯店|みなかみホテルジュラク|みなかみホテル聚楽|minakamihoteljuraku)$/.test(name))
       return card("Minakami Juraku","https://www.hotel-juraku.co.jp/minakami/access/",verify,
         service(w("水上站","Minakami Station","水上駅")+" · "+noBook,w("抵達後致電酒店，車費請查詢","Call hotel on arrival and confirm fare","到着後に電話、料金要確認"), "08:00 08:30 09:20 10:20")+

@@ -1,0 +1,23 @@
+hotel_id,operator_sources,decision
+hotel_taikan_tsunagi,https://www.itoenhotel.com/taikan/access/,Free guest only. Telephone by three days before stay. West bay 28. No fixed arrival.
+hotel_metropolitan_morioka,https://morioka.metropolitan.jp/access/,"Station access, hotel shuttle unconfirmed."
+richmond_hotel_morioka,https://richmondhotel.jp/morioka/access/,"Station access, hotel shuttle unconfirmed."
+dormy_inn_morioka,https://dormy-hotels.com/dormyinn/hotels/morioka/access/ | https://dormy-hotels.com/dormyinn/hotels/morioka/faq/,Generic airport FAQ does not prove a station service.
+comfort_hotel_kitakami,https://www.choice-hotels.jp/hotel/kitakami/access/,"Station access, hotel shuttle unconfirmed."
+hotel_city_plaza_kitakami,https://www.ihg.com/holidayinn/hotels/jp/ja/kitakami/hnakk/hoteldetail/directions,IHG lists no local or airport shuttle.
+tazawako_rose_park_hotel,https://tazawako-hotel.jp/access/,"Free, previous day booking. Return via ski area only printed to March 30 without year."
+plaza_hotel_sanroku,https://kamenoi-hotels.com/tazawako/access/,"Consolidate old name. Station rotary, no bay. Only 08:00 and 09:00 stop at ski area in winter, pickup 16:10. Confirm by previous day 17:00."
+nyuto_onsen_tsurunoyu,https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html,Call from station before Nyuto bus. Hotel pickup at Alpa Komakusa only.
+nyuto_onsen_taenoyu,https://taenoyu.com/access/,No free station bus. Taenoyu Onsen-mae public stop. Fare per inn.
+zao_shiki_no_hotel,https://www.zao-shikinohotel.jp/access/ | https://www.zao-shikinohotel.jp/faq/,Free. Reserve JR three days ahead. West pickup changes Dec 12 to Mar 15. Separate on-call terminal pickup.
+hotel_lucent_takamiya,https://www.meito-lucent.com/access/,Free terminal pickup on call.
+wakamatsuya_zao,https://www.wakamatuya.co.jp/access/ | https://www.wakamatuya.co.jp/faq/,Free terminal pickup on call. No fixed ski times.
+meitoyu_so_takamiya,https://www.miyamaso-takamiya.com/access/,Free terminal pickup on call.
+inawashiro_kanko_hotel,https://inakan.jp/access/ | https://www.inawashiro-ski.com/access/,"Hotel lists taxi. Resort only Dec 18 to Mar 22. Reuse JR route. Add reserved Koriyama service, previous day 16:00."
+hakuba_alps_hotel,https://thealpshotelhakuba.com/access/ | https://thealpshotelhakuba.com/news/,HTTP 403. Hold pending direct verification.
+hakuba_sun_valley_hotel,https://hakuba-sunvalleyhotel.jp/facilities.html,Advance reservation mentioned without confirmed times or endpoints.
+hotel_oak_forest_hakuba,https://www.oak-forest.jp/faq/,Book by phone previous day. Station and Happo calls on same loops. Fare not stated.
+marillen_hotel_hakuba,https://www.hakubahospitalitygroup.com/winter/concierge-services/resort-and-restaurant-shuttles/,Do not apply chalet windows to hotels. Hotel timetable not specified on group page.
+tsugaike_kogen_hotel,,No trusted official source in submission. Hold.
+hotel_goryukan_hakuba,https://goryukan.jp/access/ | https://goryukan.jp/faqs/,Dec to Mar only. Arrival request two days ahead. Departure via desk. No ski shuttle inferred.
+shiga_palace_hotel,https://yokoteyama2307.com/shuttle_bus/ | https://shigapalace.co.jp/faq/,Hotaru Onsen public stop. Existing direct Yudanaka resort bus cannot stop at hotel.

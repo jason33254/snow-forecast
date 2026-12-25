@@ -218,3 +218,54 @@ test("Kutchan guest schedules separate departures, arrivals and seasonal changes
   assert.match(boundary("The Vale Niseko",d),/Welcome Center/);
   for(const name of ["Fenix Furano","Nozo Hotel","Hotel Munin Furano","JR Tower Hotel Nikko Sapporo"])assert.equal(boundary(name,d),"");
 });
+
+test("Taikan booking is relative to check-in, not return, with no assumed arrival",()=>{
+  const s=stay("湯守 ホテル大観",[39.68,141],"2027-01-02","2027-01-06");
+  assert.match(guide.transfer(s.start,s),/28.*14:10 16:10.*2026-12-30 JST.*0570-072-780/);
+  assert.match(guide.transfer(s.end,s),/09:10 10:30.*2026-12-30 JST/);
+  assert.equal(guide.transfer("2027-01-03",s),"");
+  assert.equal(guide.transfer(s.start,{...s,confirmed:false}),"");
+  assert.doesNotMatch(guide.transfer(s.start,s),/14:35|16:35|17:00/);
+});
+test("Nyuto and Tazawako distinguish bus transfers, station and ski stops",()=>{
+  const d="2027-01-16",k=stay("亀の井ホテル 田沢湖",[39.75,140.76]);
+  assert.match(boundary("Tazawako Rose Park Hotel",d),/16:20 17:20.*2027-01-15 JST/);
+  assert.match(boundary("田沢湖ローズパークホテル","2027-03-30",true),/09:10 → 10:00/);
+  assert.doesNotMatch(boundary("田沢湖ローズパークホテル","2027-03-31",true),/09:10/);
+  assert.match(boundary("乳頭温泉郷 鶴の湯温泉",d),/Alpa Komakusa.*0187-46-2139/);
+  assert.match(boundary("Taenoyu",d),/820.*妙乃湯温泉前/);
+  assert.match(boundary("Plaza Hotel Sanrokuso",d,true),/08:00 09:00 10:00/);
+  assert.match(guide.render(d,"nyuto",{from:k,to:k}),/08:00 09:00.*16:10.*2027-01-15 17:00/);
+  assert.doesNotMatch(guide.render(d,"nyuto",{from:k}),/10:00|16:10/);
+  assert.doesNotMatch(guide.render(d,"nyuto",{to:k}),/08:00/);
+  assert.doesNotMatch(guide.render("2027-04-01","nyuto",{to:k}),/16:10/);
+});
+test("Zao winter pickup changes location, terminal pickup only on arrival",()=>{
+  for(const d of ["2026-12-12","2027-03-15"])
+    assert.match(boundary("蔵王四季のホテル",d),/14:00 → 14:40.*のぞみ観光.*023-693-1211/);
+  for(const d of ["2026-12-11","2027-03-16"])
+    assert.doesNotMatch(boundary("Zao Shiki no Hotel",d),/のぞみ観光/);
+  assert.match(boundary("Zao Shiki no Hotel","2027-01-03",true),/13:00 → 13:40.*2026-12-31 JST/);
+  for(const [name,n] of [["Hotel Lucent Takamiya","9135"],["Wakamatsuya","9525"],["深山荘 高見屋","9333"]]){
+    assert.ok(boundary(name,"2027-01-16").includes("023-694-"+n));
+    assert.equal(boundary(name,"2027-01-16",true),"");
+  }
+});
+test("Hakuba calls and Koriyama booking stay separate from ski resort hotel pins",()=>{
+  const d="2027-01-16";
+  assert.match(boundary("Hotel Oak Forest Hakuba",d),/16:10 → 16:25.*16:17 → 16:25/);
+  assert.match(boundary("ホテルオークフォレスト",d,true),/09:00 → 09:15.*09:00 → 09:07/);
+  assert.match(boundary("白馬八方温泉 ホテル五龍館",d),/12:00–21:00.*2027-01-14 JST/);
+  assert.match(boundary("Hotel Goryukan Hakuba",d,true),/08:00–10:00/);
+  assert.equal(boundary("Hotel Goryukan","2027-04-01"),"");
+  assert.equal(boundary("Inawashiro Kanko Hotel",d),"");
+  assert.match(guide.render(d,"inawashiro",{}),/09:00 → ≈10:20.*17:00 → ≈18:20.*2027-01-15 16:00/);
+  assert.equal(guide.render("2027-03-23","inawashiro",{}),"");
+});
+test("Long-form booking names and Shiga public stop remain distinct",()=>{
+  assert.match(boundary("Hotel Taikan (Morioka Tsunagi Onsen)","2027-01-16"),/14:10/);
+  assert.match(boundary("和歌（うた）の宿 わかまつや","2027-01-16"),/9525/);
+  const s=boundary("Shiga Palace Hotel","2027-01-16");
+  assert.match(s,/ほたる温泉/);
+  assert.doesNotMatch(s,/09:00|16:00/);
+});
