@@ -72,6 +72,41 @@
           "ja": "市民会館通",
           "en": "Civic Hall Street",
           "zh": "市民會館通"
+        },
+        {
+          "ja": "稲穂３丁目（小樽）",
+          "zh": "稲穂３丁目（小樽）",
+          "en": "Inaho 3-chome (Otaru)"
+        },
+        {
+          "ja": "色内１丁目",
+          "zh": "色内１丁目",
+          "en": "Ironai 1 Chome"
+        },
+        {
+          "ja": "本局前",
+          "zh": "本局前",
+          "en": "Honkyoku mae"
+        },
+        {
+          "ja": "産業会館前",
+          "zh": "産業会館前",
+          "en": "Sangyo Kaikan mae"
+        },
+        {
+          "ja": "緑１丁目",
+          "zh": "緑１丁目",
+          "en": "Midori 1 Chome"
+        },
+        {
+          "ja": "緑２丁目",
+          "zh": "緑２丁目",
+          "en": "Midori 2 Chome"
+        },
+        {
+          "ja": "柏通",
+          "zh": "柏通",
+          "en": "Kashiwa Dori"
         }
       ],
       "takino": [
@@ -79,6 +114,56 @@
           "ja": "すずらん公園渓流口",
           "en": "Suzuran Park Keiryu Gate",
           "zh": "鈴蘭公園溪流口"
+        },
+        {
+          "ja": "南区役所前",
+          "zh": "南区役所前",
+          "en": "Minami Kuyakusho mae"
+        },
+        {
+          "ja": "柏丘８丁目",
+          "zh": "柏丘８丁目",
+          "en": "Kashiwaoka 8 Chome"
+        },
+        {
+          "ja": "真駒内花園",
+          "zh": "真駒内花園",
+          "en": "Makomanai Hanazono"
+        },
+        {
+          "ja": "石山陸橋",
+          "zh": "石山陸橋",
+          "en": "Ishiyama Rikkyo"
+        },
+        {
+          "ja": "石山東３丁目",
+          "zh": "石山東３丁目",
+          "en": "Ishiyama Higashi 3 Chome"
+        },
+        {
+          "ja": "石山東４丁目",
+          "zh": "石山東４丁目",
+          "en": "Ishiyama Higashi 4 Chome"
+        },
+        {
+          "ja": "石山東５丁目",
+          "zh": "石山東５丁目",
+          "en": "Ishiyama Higashi 5 Chome"
+        },
+        {
+          "ja": "石山東６丁目",
+          "zh": "石山東６丁目",
+          "en": "Ishiyama Higashi 6 Chome"
+        },
+        {
+          "ja": "石山東７丁目",
+          "zh": "石山東７丁目",
+          "en": "Ishiyama Higashi 7 Chome"
+        },
+        {
+          "ja": "常盤橋",
+          "zh": "常盤橋",
+          "en": "Tokiwabashi"
         }
       ],
       "greenland_white_park": [
@@ -91,6 +176,46 @@
           "ja": "４条西５丁目",
           "en": "4-jo Nishi 5",
           "zh": "西五丁目四條"
+        },
+        {
+          "ja": "７条西５丁目",
+          "zh": "７条西５丁目",
+          "en": "7 Jo Nishi 5 Chome"
+        },
+        {
+          "ja": "市民会館前（岩見沢）",
+          "zh": "市民会館前（岩見沢）",
+          "en": "Civic Hall (Iwamizawa)"
+        },
+        {
+          "ja": "市立病院通",
+          "zh": "市立病院通",
+          "en": "Shiritsu Byoin Dori"
+        },
+        {
+          "ja": "スポーツセンター前",
+          "zh": "スポーツセンター前",
+          "en": "Sports Center mae"
+        },
+        {
+          "ja": "教大前",
+          "zh": "教大前",
+          "en": "Kyodai mae"
+        },
+        {
+          "ja": "大正池入口",
+          "zh": "大正池入口",
+          "en": "Taishoike Iriguchi"
+        },
+        {
+          "ja": "緑が丘５丁目",
+          "zh": "緑が丘５丁目",
+          "en": "Midorigaoka 5 Chome"
+        },
+        {
+          "ja": "緑ヶ丘４丁目",
+          "zh": "緑ヶ丘４丁目",
+          "en": "Midorigaoka 4 Chome"
         }
       ],
       "kamoidake": [
@@ -98,6 +223,56 @@
           "ja": "砂川十字街",
           "en": "Sunagawa Jujigai",
           "zh": "砂川十字街"
+        },
+        {
+          "ja": "栄町１丁目",
+          "zh": "栄町１丁目",
+          "en": "Sakaemachi 1 Chome"
+        },
+        {
+          "ja": "開発局前（滝川）",
+          "zh": "開発局前（滝川）",
+          "en": "Development Bureau (Takikawa)"
+        },
+        {
+          "ja": "滝川公園入口",
+          "zh": "滝川公園入口",
+          "en": "Takikawa Koen Iriguchi"
+        },
+        {
+          "ja": "空知太小学校",
+          "zh": "空知太小学校",
+          "en": "Sorachibuto Shogakko"
+        },
+        {
+          "ja": "あかね団地",
+          "zh": "あかね団地",
+          "en": "Akane Danchi"
+        },
+        {
+          "ja": "空知太車庫前",
+          "zh": "空知太車庫前",
+          "en": "Sorachibuto Depot"
+        },
+        {
+          "ja": "子どもの国入口",
+          "zh": "子どもの国入口",
+          "en": "Kodomo no Kuni Iriguchi"
+        },
+        {
+          "ja": "石山団地",
+          "zh": "石山団地",
+          "en": "Ishiyama Danchi"
+        },
+        {
+          "ja": "工業団地入口",
+          "zh": "工業団地入口",
+          "en": "Kogyo Danchi Iriguchi"
+        },
+        {
+          "ja": "北光団地",
+          "zh": "北光団地",
+          "en": "Hokko Danchi"
         }
       ]
     }
@@ -145,6 +320,31 @@
           "ja": "伊香牛駅前",
           "en": "Ikauushi Station",
           "zh": "伊香牛站"
+        },
+        {
+          "ja": "4条14丁目",
+          "zh": "4条14丁目",
+          "en": "4-jo 14-chome"
+        },
+        {
+          "ja": "4条18丁目",
+          "zh": "4条18丁目",
+          "en": "4-jo 18-chome"
+        },
+        {
+          "ja": "6条18丁目",
+          "zh": "6条18丁目",
+          "en": "6-jo 18-chome"
+        },
+        {
+          "ja": "8条18丁目",
+          "zh": "8条18丁目",
+          "en": "8-jo 18-chome"
+        },
+        {
+          "ja": "大雪通2丁目",
+          "zh": "大雪通2丁目",
+          "en": "Taisetsu-dori 2-chome"
         }
       ],
       "wassamu_higashiyama": [
@@ -299,6 +499,51 @@
           "ja": "駅前四丁目",
           "en": "Ekimae 4",
           "zh": "站前四丁目"
+        },
+        {
+          "ja": "米沢営業所",
+          "en": "Yonezawa Bus Depot",
+          "zh": "米澤營業所"
+        },
+        {
+          "ja": "住之江橋",
+          "zh": "住之江橋",
+          "en": "Suminoebashi"
+        },
+        {
+          "ja": "大町",
+          "zh": "大町",
+          "en": "Omachi"
+        },
+        {
+          "ja": "門東町三丁目ナセＢＡ前",
+          "zh": "門東町三丁目ナセＢＡ前",
+          "en": "Montomachi 3 Chome NaseBA mae"
+        },
+        {
+          "ja": "上杉神社前",
+          "zh": "上杉神社前",
+          "en": "Uesugi Jinja mae"
+        },
+        {
+          "ja": "上杉神社北口",
+          "zh": "上杉神社北口",
+          "en": "Uesugi Jinja Kitaguchi"
+        },
+        {
+          "ja": "松ケ岬",
+          "zh": "松ケ岬",
+          "en": "Matsugasaki"
+        },
+        {
+          "ja": "城西町",
+          "zh": "城西町",
+          "en": "Joseicho"
+        },
+        {
+          "ja": "御廟前",
+          "zh": "御廟前",
+          "en": "Gobyo mae"
         }
       ],
       "onogawa_onsen": [
@@ -397,6 +642,108 @@
           "ja": "マキノ駅",
           "en": "Makino Station",
           "zh": "牧野站"
+        },
+        {
+          "ja": "中庄",
+          "zh": "中庄",
+          "en": "Nakasho"
+        },
+        {
+          "ja": "マキノ病院前",
+          "zh": "マキノ病院前",
+          "en": "Makino-byoin-mae (Makino Hospital)"
+        },
+        {
+          "ja": "新保南",
+          "zh": "新保南",
+          "en": "Shinbo-minami"
+        },
+        {
+          "ja": "新保",
+          "zh": "新保",
+          "en": "Shinbo"
+        },
+        {
+          "ja": "湖西平前",
+          "zh": "湖西平前",
+          "en": "Koseidaira-mae"
+        },
+        {
+          "ja": "沢南口",
+          "zh": "沢南口",
+          "en": "Sawa-minamiguchi"
+        },
+        {
+          "ja": "沢",
+          "zh": "沢",
+          "en": "Sawa"
+        },
+        {
+          "ja": "ＪＡマキノ町前",
+          "zh": "ＪＡマキノ町前",
+          "en": "JA Makinocho-mae"
+        },
+        {
+          "ja": "マキノ支所前",
+          "zh": "マキノ支所前",
+          "en": "Makino-shisho-mae"
+        },
+        {
+          "ja": "蛭口",
+          "zh": "蛭口",
+          "en": "Hiruguchi"
+        }
+      ],
+      "hakodateyama": [
+        {
+          "ja": "今津西町",
+          "zh": "今津西町",
+          "en": "Imazu-nishimachi"
+        },
+        {
+          "ja": "高島高校前",
+          "zh": "高島高校前",
+          "en": "Takashima-koko-mae (Takashima High School)"
+        },
+        {
+          "ja": "勤労者体育センター前",
+          "zh": "勤労者体育センター前",
+          "en": "Kinrosha-taiiku-center-mae"
+        },
+        {
+          "ja": "弘川口",
+          "zh": "弘川口",
+          "en": "Hirokawa-guchi"
+        },
+        {
+          "ja": "弘川",
+          "zh": "弘川",
+          "en": "Hirokawa"
+        },
+        {
+          "ja": "井ノ口",
+          "zh": "井ノ口",
+          "en": "Inokuchi"
+        },
+        {
+          "ja": "中ノ町",
+          "zh": "中ノ町",
+          "en": "Nakanomachi"
+        },
+        {
+          "ja": "構口",
+          "zh": "構口",
+          "en": "Kamaeguchi"
+        },
+        {
+          "ja": "弘川高田",
+          "zh": "弘川高田",
+          "en": "Hirokawa-takada"
+        },
+        {
+          "ja": "今津北小学校前",
+          "zh": "今津北小学校前",
+          "en": "Imazu-kita-shogakko-mae (Imazu-kita Elementary School)"
         }
       ]
     }
@@ -488,6 +835,46 @@
           "ja": "阿智川橋",
           "en": "Achigawa Bridge",
           "zh": "阿智川橋"
+        },
+        {
+          "ja": "こまんば",
+          "zh": "こまんば",
+          "en": "Komanba"
+        },
+        {
+          "ja": "曽山入口",
+          "zh": "曽山入口",
+          "en": "Soyama Entrance"
+        },
+        {
+          "ja": "下平",
+          "zh": "下平",
+          "en": "Shimodaira"
+        },
+        {
+          "ja": "小野川",
+          "zh": "小野川",
+          "en": "Onogawa"
+        },
+        {
+          "ja": "藤の戸入口",
+          "zh": "藤の戸入口",
+          "en": "Fujinoto Entrance"
+        },
+        {
+          "ja": "豆腐屋前",
+          "zh": "豆腐屋前",
+          "en": "Tofu Shop"
+        },
+        {
+          "ja": "中野（阿智村）",
+          "zh": "中野（阿智村）",
+          "en": "Nakano (Achi)"
+        },
+        {
+          "ja": "伍和入口",
+          "zh": "伍和入口",
+          "en": "Goka Entrance"
         }
       ],
       "hiraya": [
@@ -500,6 +887,46 @@
           "ja": "道の駅信州平谷ひまわりの湯",
           "en": "Hiraya Himawari no Yu",
           "zh": "信州平谷向日葵之湯"
+        },
+        {
+          "ja": "こまんば",
+          "zh": "こまんば",
+          "en": "Komanba"
+        },
+        {
+          "ja": "曽山入口",
+          "zh": "曽山入口",
+          "en": "Soyama Entrance"
+        },
+        {
+          "ja": "下平",
+          "zh": "下平",
+          "en": "Shimodaira"
+        },
+        {
+          "ja": "小野川",
+          "zh": "小野川",
+          "en": "Onogawa"
+        },
+        {
+          "ja": "藤の戸入口",
+          "zh": "藤の戸入口",
+          "en": "Fujinoto Entrance"
+        },
+        {
+          "ja": "豆腐屋前",
+          "zh": "豆腐屋前",
+          "en": "Tofu Shop"
+        },
+        {
+          "ja": "中野（阿智村）",
+          "zh": "中野（阿智村）",
+          "en": "Nakano (Achi)"
+        },
+        {
+          "ja": "伍和入口",
+          "zh": "伍和入口",
+          "en": "Goka Entrance"
         }
       ]
     }
@@ -522,7 +949,46 @@
     },
     "directional_routes": [
       "hakusan_seymour"
-    ]
+    ],
+    "hotel_stops": {
+      "hakusan_seymour": [
+        {
+          "ja": "河内小学校前",
+          "zh": "河内小学校前",
+          "en": "Kawachi Elementary School"
+        },
+        {
+          "ja": "奥池",
+          "zh": "奥池",
+          "en": "Okuike"
+        },
+        {
+          "ja": "久保",
+          "zh": "久保",
+          "en": "Kubo"
+        },
+        {
+          "ja": "吹上",
+          "zh": "吹上",
+          "en": "Fukiage"
+        },
+        {
+          "ja": "板尾",
+          "zh": "板尾",
+          "en": "Itao"
+        },
+        {
+          "ja": "中金間",
+          "zh": "中金間",
+          "en": "Nakakanema"
+        },
+        {
+          "ja": "下折",
+          "zh": "下折",
+          "en": "Shimoori"
+        }
+      ]
+    }
   },
   "362": {
     "source": "https://api.gtfs-data.jp/v2/organizations/mie-kotsu/feeds/sancoyokkaichi/files/feed.zip",
@@ -648,6 +1114,60 @@
       "source": "https://www.abashiribus.com/open_data/gtfs_abashiribus_latest.zip",
       "pdf": "https://www.abashiribus.com/jikoku/mmbR09.1.05_2.pdf",
       "pdf_until": "2027-01-31"
+    },
+    "hotel_stops": {
+      "abashiri_lake_view": [
+        {
+          "ja": "モヨロ入口",
+          "zh": "モヨロ入口",
+          "en": "Moyoro Entrance"
+        },
+        {
+          "ja": "厚生病院前",
+          "zh": "厚生病院前",
+          "en": "Kosei Hospital"
+        },
+        {
+          "ja": "オホーツク合同庁舎前",
+          "zh": "オホーツク合同庁舎前",
+          "en": "Okhotsk Government Building"
+        },
+        {
+          "ja": "西７丁目",
+          "zh": "西７丁目",
+          "en": "Nishi 7-chome"
+        },
+        {
+          "ja": "網走駅前",
+          "en": "Abashiri Station",
+          "zh": "網走站前"
+        },
+        {
+          "ja": "西小学校前",
+          "zh": "西小学校前",
+          "en": "Nishi Elementary School"
+        },
+        {
+          "ja": "ハローワーク前",
+          "zh": "ハローワーク前",
+          "en": "Hello Work"
+        },
+        {
+          "ja": "刑務所前",
+          "zh": "刑務所前",
+          "en": "Prison"
+        },
+        {
+          "ja": "市営住宅前",
+          "zh": "市営住宅前",
+          "en": "Municipal Housing"
+        },
+        {
+          "ja": "天都山入口",
+          "zh": "天都山入口",
+          "en": "Tentozan Entrance"
+        }
+      ]
     }
   },
   "Owani": {
@@ -738,7 +1258,61 @@
       ]
     },
     "directional": true,
-    "through": "2027-05-31"
+    "through": "2027-05-31",
+    "hotel_stops": {
+      "consadole_niki": [
+        {
+          "ja": "長橋５丁目",
+          "zh": "長橋５丁目",
+          "en": "Nagahashi 5 Chome"
+        },
+        {
+          "ja": "塩谷",
+          "zh": "塩谷",
+          "en": "Shioya"
+        },
+        {
+          "ja": "蘭島",
+          "zh": "蘭島",
+          "en": "Ranshima"
+        },
+        {
+          "ja": "大浜中",
+          "zh": "大浜中",
+          "en": "Ohama Naka"
+        },
+        {
+          "ja": "旭中学校",
+          "zh": "旭中学校",
+          "en": "Asahi Junior High School"
+        },
+        {
+          "ja": "大川１２丁目",
+          "zh": "大川１２丁目",
+          "en": "Okawa 12 Chome"
+        },
+        {
+          "ja": "大川小学校",
+          "zh": "大川小学校",
+          "en": "Okawa Shogakko"
+        },
+        {
+          "ja": "大川６丁目",
+          "zh": "大川６丁目",
+          "en": "Okawa 6 Chome"
+        },
+        {
+          "ja": "大川十字街",
+          "zh": "大川十字街",
+          "en": "Okawa Jujigai"
+        },
+        {
+          "ja": "余市駅前十字街",
+          "en": "Yoichi Station Intersection",
+          "zh": "余市站前十字路口"
+        }
+      ]
+    }
   },
   "1057": {
     "source": "https://ckan.hoda.jp/dataset/24d1dd70-5395-4d6b-b41f-0d83e8eabdb9/resource/7f011237-1284-4063-8c55-ba4945031793/download/abiracho_com.zip",
@@ -749,6 +1323,25 @@
       ]
     },
     "directional": true,
-    "through": "2027-05-31"
+    "through": "2027-05-31",
+    "hotel_stops": {
+      "abira_anpeizan": [
+        {
+          "ja": "いぶき前",
+          "zh": "いぶき前",
+          "en": "Ibuki mae"
+        },
+        {
+          "ja": "追分クリニック前",
+          "zh": "追分クリニック前",
+          "en": "Oiwake Clinic mae"
+        },
+        {
+          "ja": "青葉入口",
+          "zh": "青葉入口",
+          "en": "Aoba Iriguchi"
+        }
+      ]
+    }
   }
 }

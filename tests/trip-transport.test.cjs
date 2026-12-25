@@ -856,10 +856,10 @@ test("Batch 12 uses actual stop pairs, booking restrictions and service calendar
   assert.equal(lookup("marunuma","","2027-03-22"),undefined);
 });
 
-test("STOP GEO 07 to 14 preserve distinct platform IDs and localized stop labels",()=>{
+test("STOP GEO 07 to 15 preserve distinct platform IDs and localized stop labels",()=>{
   const {feeds,labels}=require("../tools/winter-stop-labels.json");
   const stops=Object.values(feeds).flatMap(f=>Object.values(f.stops));
-  assert.equal(stops.length,908);
+  assert.equal(stops.length,1120);
   for (const {ja,pin} of stops) {
     assert.ok(labels[ja].zh);
     assert.match(labels[ja].en,/^[a-z0-9 ()-]+$/i);
@@ -1031,6 +1031,16 @@ test("Winter reference cards respect holidays and do not produce automatic trips
   assert.match(card("iwaki"),/預約/);
   assert.match(card("miyagi_zao_shiroishi","2027-03-02"),/延期.*08:50.*16:30/);
   assert.doesNotMatch(card("miyagi_zao_shiroishi","2027-02-02"),/08:50/);
+  for (let n=1;n<=25;n++) {
+    const d="2027-02-"+String(n).padStart(2,"0");
+    const view=card("sanlaiva",d);
+    if (n===1 || n===25) assert.doesNotMatch(view,/08:50/);
+    else if ([8,15,22].includes(n)) {
+      assert.match(view,/星期一停駛/);
+      assert.doesNotMatch(view,/08:50|15:10/);
+    } else assert.match(view,/預約.*08:50 → 09:10.*15:10 → 15:30/);
+    assert.equal(lookup("sanlaiva","",d),undefined);
+  }
   assert.match(card("sayama"),/西武球場前/);
   assert.match(card("karuizawa","2026-11-03"),/08:15.*17:00/);
   assert.match(card("karuizawa","2026-12-18"),/07:40.*17:20/);
@@ -1191,7 +1201,7 @@ test("Every alternative has a dated direct trip in each direction to the origina
       }
     }
   }
-  assert.equal(count,26);
+  assert.equal(count,141);
 });
 
 test("Batch 20 differentiates Kikonai weekdays and Sendai departure-only service",()=>{
@@ -1202,4 +1212,38 @@ test("Batch 20 differentiates Kikonai weekdays and Sendai departure-only service
   assert.deepEqual(lookup("shiriuchi","","2027-01-04")[4][0][0],["06:20","06:39"]);
   assert.equal(lookup("shiriuchi","","2027-04-01"),undefined);
   assert.equal(require("../data/bus-reminders.js").departures(date,"izumigatake",{},transport).manual,true);
+});
+
+test("Batch 21 Abashiri hotel routing respects the intermediate stop calendar and return label", t => {
+  const id = "abashiri_lake_view", transport = require("../data/trip-transport.js");
+  const feed = require("../data/winter-gtfs.js")[id];
+  const station = feed.alternatives.find(a => a.poles[0] === "71_2");
+  const raw = { mode:"transit", start:"09:00", end:"16:00" };
+  global.personal = {stays:[{confirmed:true, pin:station.pin, start:"2027-01-01", end:"2027-01-28"}]};
+  t.after(() => {delete global.personal});
+  for (const d of ["2027-01-04","2027-01-05","2027-01-19"]) {
+    const p = transport.preferences(d,id,raw);
+    assert.ok(p.near.fits);
+    const info = lookup(id,id,d,p.station);
+    assert.equal(info[2],"網走站前");
+    assert.equal(transport.returnStopName(id,info[2]),"網走站前");
+    assert.deepEqual(require("../data/bus-reminders.js").departures(d,id,p,transport),
+      {out:"08:05",back:"17:59",last:"19:54"});
+  }
+  assert.equal(transport.preferences("2027-01-20",id,raw).near,null);
+  assert.equal(lookup(id,id,"2027-01-20")[2],"網走巴士總站");
+});
+
+test("Hotel alternatives never duplicate boarding poles or expose malformed GTFS times",()=>{
+  for(const f of Object.values(require("../data/winter-gtfs.js"))){
+    const seen = new Set([f.poles?.[0]]);
+    for(const a of f.alternatives || []){
+      assert.ok(!seen.has(a.poles[0]));
+      seen.add(a.poles[0]);
+      for(const times of a.variants.flat(2)){
+        assert.ok(times[0] < times[1]);
+        for(const time of times) assert.match(time,/^([01]\d|2[0-3]):[0-5]\d$/);
+      }
+    }
+  }
 });

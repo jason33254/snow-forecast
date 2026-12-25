@@ -130,14 +130,6 @@ def build(folder):
                 rows[rid] = dict(row, operator=operator, home=home, source=source["source"])
                 if source.get("phone_booking"):
                     rows[rid]["phoneBooking"] = True
-                # Each hotel-area stop needs its own timetable, including skipped stops.
-                for origin in source.get("hotel_stops", {}).get(rid, []):
-                    pair = {rid: [origin, row["destination"]]}
-                    alt = dict(compile_feed(z, pair, agency_id, True, through, source.get("phone_booking")))[rid]
-                    if alt["poles"][1:3] != row["poles"][1:3]:
-                        raise ValueError(f"{rid}: hotel stop serves different resort platforms")
-                    del alt["destination"]
-                    rows[rid].setdefault("alternatives", []).append(alt)
                 if ext := source.get("extension"):
                     with zipfile.ZipFile(folder / (key + "-extension.zip")) as extra:
                         more = dict(compile_feed(extra, pairs, agency_id, True, date.fromisoformat(ext["until"])))[rid]
@@ -152,6 +144,38 @@ def build(folder):
                         rows[rid]["calendar"][day.isoformat()] = 0
                         day += timedelta(days=1)
                     rows[rid]["extension"] = dict(start=min(more["calendar"]), source=ext["source"], pdf=ext["pdf"])
+            # Scan the feed once for all hotel origins. Each has a separate
+            # calendar because even buses on the same line can skip stops.
+            hotel_pairs = {
+                (rid, i): [origin, rows[rid]["destination"]]
+                for rid, origins in source.get("hotel_stops", {}).items()
+                for i, origin in enumerate(origins)
+            }
+            if not hotel_pairs:
+                continue
+            extensions = {}
+            if ext := source.get("extension"):
+                with zipfile.ZipFile(folder / (key + "-extension.zip")) as extra:
+                    extensions = dict(compile_feed(extra, hotel_pairs, agency_id, True, date.fromisoformat(ext["until"])))
+            seen = set()
+            for (rid, index), alt in compile_feed(z, hotel_pairs, agency_id, True, through, source.get("phone_booking")):
+                row = rows[rid]
+                if alt["poles"][1:3] != row["poles"][1:3]:
+                    raise ValueError(f"{rid}: hotel stop serves different resort platforms")
+                key_pair = (rid, alt["poles"][0])
+                if key_pair in seen or alt["poles"][0] == row["poles"][0]:
+                    raise ValueError(f"{rid}: duplicate hotel boarding stop")
+                seen.add(key_pair)
+                if extensions:
+                    more = extensions[rid, index]
+                    # The PDF only verifies the terminal. Stop at the last GTFS day.
+                    if any(alt[k] != more[k] for k in alt if k != "calendar"):
+                        raise ValueError(f"{rid}: recheck alternative in updated feed")
+                    alt["calendar"].update(more["calendar"])
+                if not alt["calendar"].keys() <= row["calendar"].keys():
+                    raise ValueError(f"{rid}: hotel service outside reviewed season")
+                del alt["destination"]
+                row.setdefault("alternatives", []).append(alt)
     return rows
 
 

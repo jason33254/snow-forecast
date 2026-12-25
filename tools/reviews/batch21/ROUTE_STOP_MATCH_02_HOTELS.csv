@@ -1,0 +1,540 @@
+resort_id,operator,board,drop,dep,arr,result,sample_trip_matches,sampled_routes,sampled_directions,sample_days,submitted_pickup_reverse_candidates,actual_pickup,actual_return,active_days
+abashiri_lake_view,abashiri_bus,59_1,121_1,07:36,07:47,added,True,701,1,35,0,121_2,59_2,50
+abashiri_lake_view,abashiri_bus,60_1,121_1,07:37,07:47,added,True,701,1,35,0,121_2,60_2,50
+abashiri_lake_view,abashiri_bus,61_1,121_1,07:38,07:47,added,True,701,1,35,0,121_2,61_2,50
+abashiri_lake_view,abashiri_bus,68_1,121_1,07:39,07:47,added,True,701,1,35,0,121_2,68_2,50
+abashiri_lake_view,abashiri_bus,71_2,121_1,07:40,07:47,added,True,701,1,35,0,121_2,71_3,50
+abashiri_lake_view,abashiri_bus,72_1,121_1,07:41,07:47,added,True,701,1,35,0,121_2,72_2,50
+abashiri_lake_view,abashiri_bus,73_1,121_1,07:42,07:47,added,True,701,1,35,0,121_2,73_2,50
+abashiri_lake_view,abashiri_bus,74_1,121_1,07:43,07:47,added,True,701,1,35,0,121_2,74_2,50
+abashiri_lake_view,abashiri_bus,119_1,121_1,08:09,08:12,added,True,701,1,35,0,121_2,119_2,50
+abashiri_lake_view,abashiri_bus,120_1,121_1,09:40,09:42,added,True,701,1,35,0,121_2,120_2,50
+pippu,dohoku_bus,6840_02,0895_02,16:11,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6830_02,0895_02,16:12,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6820_02,0895_02,16:13,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6810_02,0895_02,16:14,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6790_02,0895_02,16:16,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6785_02,0895_02,16:18,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6780_02,0895_02,16:19,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6775_02,0895_02,16:20,17:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6770_01,0895_02,14:21,15:50,different service,True,0004,,103,1,,,
+pippu,dohoku_bus,6760_02,0895_02,11:02,12:30,different service,True,0004,,103,1,,,
+kurodake,dohoku_bus,0440_01,5390_01,07:00,08:54,kurodake: no same-day return,True,0081,,103,0,,,
+kurodake,dohoku_bus,0020_01,5390_01,07:01,08:54,kurodake: no same-day return,True,0081,,103,0,,,
+kurodake,dohoku_bus,0450_01,5390_01,07:03,08:54,kurodake: no same-day return,True,0081,,103,0,,,
+kurodake,dohoku_bus,0455_01,5390_01,07:04,08:54,kurodake: no same-day return,True,0081,,103,0,,,
+kurodake,dohoku_bus,0470_01,5390_01,07:06,08:54,added,True,0081,,103,1,5390_01,0470_02,103
+kurodake,dohoku_bus,0480_01,5390_01,07:08,08:54,added,True,0081,,103,1,5390_01,0480_02,103
+kurodake,dohoku_bus,0490_01,5390_01,07:09,08:54,added,True,0081,,103,1,5390_01,0490_02,103
+kurodake,dohoku_bus,0500_01,5390_01,07:10,08:54,added,True,0081,,103,1,5390_01,0500_02,103
+kurodake,dohoku_bus,5250_02,5390_01,10:52,11:20,ambiguous poles,True,0083,,103,2,,,
+kurodake,dohoku_bus,0510_01,5390_01,13:42,15:24,added,True,0081,,103,1,5390_01,0510_02,103
+wassamu_higashiyama,dohoku_bus,6840_02,6310_02,16:11,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6830_02,6310_02,16:12,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6820_02,6310_02,16:13,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6810_02,6310_02,16:14,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6790_02,6310_02,16:16,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6785_02,6310_02,16:18,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6780_02,6310_02,16:19,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6775_02,6310_02,16:20,17:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6770_01,6310_02,14:21,15:18,different service,True,0004,,103,0,,,
+wassamu_higashiyama,dohoku_bus,6760_02,6310_02,11:02,11:58,different service,True,0004,,103,0,,,
+kutchan_asahigaoka,dounan_bus,1723_11,1891_10,07:00,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1551_10,1891_10,07:06,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1731_12,1891_10,07:07,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1741_10,1891_10,07:09,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1742_10,1891_10,07:10,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1751_10,1891_10,07:12,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1752_10,1891_10,07:14,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1753_10,1891_10,07:15,08:00,different service,True,留寿都倶知安線_A,,97,1,,,
+kutchan_asahigaoka,dounan_bus,1754_10,1891_10,08:06,08:50,different service,True,留寿都倶知安線_A,,79,1,,,
+kutchan_asahigaoka,dounan_bus,1755_10,1891_10,09:46,10:30,different service,True,留寿都倶知安線_A,,97,1,,,
+nakayama_toge,dounan_bus,1482_10,2027_10,07:11,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1481_10,2027_10,07:12,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1501_10,2027_10,07:16,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1502_10,2027_10,07:19,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1511_10,2027_10,07:21,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1512_10,2027_10,07:23,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1451_10,2027_10,07:29,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1450_10,2027_10,07:29,08:25,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,2042_11,2027_10,07:43,09:03,different service,True,札幌洞爺湖線_A,,97,1,,,
+nakayama_toge,dounan_bus,1383_10,2027_10,09:40,11:14,different service,True,札幌洞爺湖線_A,,97,1,,,
+takino,hokkaido_chuo,S010200170800100,S010200173900100,08:46,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200170800200,99
+takino,hokkaido_chuo,S010200170900100,S010200173900100,08:48,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200170900200,99
+takino,hokkaido_chuo,S010200171000100,S010200173900100,08:49,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200171000200,99
+takino,hokkaido_chuo,S010200016100100,S010200173900100,08:50,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200016100200,99
+takino,hokkaido_chuo,S010200016200100,S010200173900100,08:51,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200016200200,99
+takino,hokkaido_chuo,S010200016300100,S010200173900100,08:52,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200016300200,99
+takino,hokkaido_chuo,S010200016400100,S010200173900100,08:53,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200016400200,99
+takino,hokkaido_chuo,S010200016500100,S010200173900100,08:54,09:13,added,True,R010200147,0,98,1,S010200173900100,S010200016500200,99
+takino,hokkaido_chuo,S010200016600100,S010200173900100,09:39,09:58,added,True,R010200147,0,99,1,S010200173900100,S010200016600200,99
+takino,hokkaido_chuo,S010200016700100,S010200173900100,09:55,10:13,added,True,R010200147,0,99,1,S010200173900100,S010200016700200,99
+otaru_tenguyama,hokkaido_chuo,S010200117400200,S010200117700100,08:32,08:50,added,True,R010200101,0,110,1,S010200117700100,S010200117400100,111
+otaru_tenguyama,hokkaido_chuo,S010200117300200,S010200117700100,08:33,08:50,added,True,R010200101,0,110,1,S010200117700100,S010200117300100,111
+otaru_tenguyama,hokkaido_chuo,S010200117200100,S010200117700100,08:34,08:50,otaru_tenguyama: no same-day return,True,R010200101,0,110,0,,,
+otaru_tenguyama,hokkaido_chuo,S010200025500200,S010200117700100,08:35,08:50,added,True,R010200101,0,110,1,S010200117700100,S010200025500300,111
+otaru_tenguyama,hokkaido_chuo,S010200011700100,S010200117700100,08:37,08:50,added,True,R010200101,0,110,1,S010200117700100,S010200011700300,111
+otaru_tenguyama,hokkaido_chuo,S010200045900100,S010200117700100,08:38,08:50,existing,True,R010200101,0,110,1,S010200117700100,S010200045900200,111
+otaru_tenguyama,hokkaido_chuo,S010200092200100,S010200117700100,08:38,08:50,added,True,R010200101,0,110,1,S010200117700100,S010200092200200,111
+otaru_tenguyama,hokkaido_chuo,S010200073800100,S010200117700100,08:39,08:50,existing,True,R010200101,0,110,1,S010200117700100,S010200073800200,111
+otaru_tenguyama,hokkaido_chuo,S010200073900100,S010200117700100,09:20,09:30,added,True,R010200101,0,111,1,S010200117700100,S010200073900200,111
+otaru_tenguyama,hokkaido_chuo,S010200074000100,S010200117700100,09:51,10:00,added,True,R010200101,0,111,1,S010200117700100,S010200074000200,111
+greenland_white_park,hokkaido_chuo,S010200000200100,S010200038600100,08:37,08:50,existing,True,R010200522,0,36,1,S010200038600100,S010200000200400,39
+greenland_white_park,hokkaido_chuo,S010200000300100,S010200038600100,08:38,08:50,added,True,R010200522,0,36,1,S010200038600100,S010200000300200,39
+greenland_white_park,hokkaido_chuo,S010200000400100,S010200038600100,08:39,08:50,added,True,R010200522,0,36,1,S010200038600100,S010200000400200,39
+greenland_white_park,hokkaido_chuo,S010200000500100,S010200038600100,08:40,08:50,added,True,R010200522,0,36,1,S010200038600100,S010200000500200,39
+greenland_white_park,hokkaido_chuo,S010200000600100,S010200038600100,08:41,08:50,added,True,R010200522,0,36,1,S010200038600100,S010200000600200,39
+greenland_white_park,hokkaido_chuo,S010200000700100,S010200038600100,08:42,08:50,existing,True,R010200522,0,36,1,S010200038600100,S010200000700200,39
+greenland_white_park,hokkaido_chuo,S010200000800300,S010200038600100,08:43,08:50,added,True,R010200522,0,36,1,S010200038600100,S010200000800200,39
+greenland_white_park,hokkaido_chuo,S010200029000100,S010200038600100,08:44,08:50,added,True,R010200522,0,36,1,S010200038600100,S010200029000200,39
+greenland_white_park,hokkaido_chuo,S010200259800100,S010200038600100,10:10,10:15,added,True,R010200522,0,36,1,S010200038600100,S010200259800200,39
+greenland_white_park,hokkaido_chuo,S010200029200100,S010200038600100,12:46,12:50,added,True,R010200522,0,39,1,S010200038600100,S010200029200200,39
+kamoidake,hokkaido_chuo,S010200137600200,S010200142300200,06:22,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200137600100,110
+kamoidake,hokkaido_chuo,S010200137700200,S010200142300200,06:24,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200137700100,110
+kamoidake,hokkaido_chuo,S010200137800200,S010200142300200,06:25,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200137800100,110
+kamoidake,hokkaido_chuo,S010200137900200,S010200142300200,06:26,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200137900100,110
+kamoidake,hokkaido_chuo,S010200138000200,S010200142300200,06:28,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200138000100,110
+kamoidake,hokkaido_chuo,S010200268600200,S010200142300200,06:29,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200268600100,110
+kamoidake,hokkaido_chuo,S010200138200200,S010200142300200,06:30,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200138200100,110
+kamoidake,hokkaido_chuo,S010200138300200,S010200142300200,06:31,07:16,added,True,R010200116,0,71,0,S010200142300100,S010200138300100,110
+kamoidake,hokkaido_chuo,S010200138400200,S010200142300200,07:32,08:16,added,True,R010200116,0,71,0,S010200142300100,S010200138400100,110
+kamoidake,hokkaido_chuo,S010200138500200,S010200142300200,08:03,08:46,added,True,R010200116,0,71,0,S010200142300100,S010200138500100,110
+fus_snow,joutetsu,S010800006800100,S010800005900100,06:41,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800006900100,S010800005900100,06:42,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800007000100,S010800005900100,06:43,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800006200100,S010800005900100,06:44,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800006300100,S010800005900100,06:45,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800006400100,S010800005900100,06:47,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800006500100,S010800005900100,06:48,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800006600100,S010800005900100,06:49,07:03,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800002300100,S010800005900100,07:21,07:33,different service,True,R010800007,0,62,0,,,
+fus_snow,joutetsu,S010800271000100,S010800005900100,08:03,08:15,different service,True,R010800007,0,62,0,,,
+niseko,kutchancho_com,0103_01,0201_01,17:51,18:25,different service,True,0350,,111,1,,,
+niseko,kutchancho_com,0305_01,0201_01,18:00,18:25,different service,True,0350,,111,1,,,
+niseko,kutchancho_com,0074_01,0201_01,18:13,18:25,different service,True,0350,,111,1,,,
+niseko,kutchancho_com,0221_01,0201_01,18:17,18:25,different service,True,0350,,111,1,,,
+niseko,kutchancho_com,0077_01,0201_01,18:20,18:25,different service,True,0350,,111,1,,,
+nayoro_piyashiri,meishi_bus,S013100015200100,S013100017200100,09:21,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100015300200,S013100017200100,09:22,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100006400300,S013100017200100,09:23,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100015400200,S013100017200100,09:24,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100015500200,S013100017200100,09:25,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100015600200,S013100017200100,09:26,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100015700200,S013100017200100,09:27,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100009800100,S013100017200100,09:28,10:00,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100000100100,S013100017200100,13:15,13:45,different service,True,R013100004,0,120,1,,,
+nayoro_piyashiri,meishi_bus,S013100000300200,S013100017200100,16:27,16:55,different service,True,R013100004,0,120,1,,,
+bifuka,meishi_bus,S013100006100100,S013100003500100,07:00,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100006000100,S013100003500100,07:01,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005900100,S013100003500100,07:01,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005800100,S013100003500100,07:02,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005700100,S013100003500100,07:02,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005600100,S013100003500100,07:03,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005500100,S013100003500100,07:03,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005400100,S013100003500100,07:04,07:20,different service,True,R013100001,1,82,0,,,
+bifuka,meishi_bus,S013100005300100,S013100003500100,08:24,08:40,different service,True,R013100001,1,121,0,,,
+bifuka,meishi_bus,S013100005200100,S013100003500100,10:20,10:35,different service,True,R013100001,1,121,0,,,
+jibuzaka,minamishinshu_seibu,1530_02,2022_02,07:57,08:22,added,True,13,1,81,0,2022_01,1530_01,117
+jibuzaka,minamishinshu_seibu,1535_02,2022_02,08:00,08:22,added,True,13,1,81,0,2022_01,1535_01,117
+jibuzaka,minamishinshu_seibu,2003_02,2022_02,08:03,08:22,existing,True,13,1,81,0,2022_01,2003_01,117
+jibuzaka,minamishinshu_seibu,2004_02,2022_02,08:04,08:22,added,True,13,1,81,0,2022_01,2004_01,117
+jibuzaka,minamishinshu_seibu,2005_02,2022_02,08:04,08:22,added,True,13,1,81,0,2022_01,2005_01,117
+jibuzaka,minamishinshu_seibu,2006_02,2022_02,08:05,08:22,added,True,13,1,81,0,2022_01,2006_01,117
+jibuzaka,minamishinshu_seibu,2007_02,2022_02,08:05,08:22,added,True,13,1,81,0,2022_01,2007_01,117
+jibuzaka,minamishinshu_seibu,2008_02,2022_02,08:06,08:22,added,True,13,1,81,0,2022_01,2008_01,117
+jibuzaka,minamishinshu_seibu,2002_02,2022_02,12:33,12:59,existing,True,13,1,117,0,,,
+jibuzaka,minamishinshu_seibu,1532_02,2022_02,17:38,18:04,added,True,13,1,81,0,2022_01,1532_01,117
+hiraya,minamishinshu_seibu,1530_02,2030_02,07:57,08:29,added,True,13,1,81,0,2030_01,1530_01,117
+hiraya,minamishinshu_seibu,1535_02,2030_02,08:00,08:29,added,True,13,1,81,0,2030_01,1535_01,117
+hiraya,minamishinshu_seibu,2003_02,2030_02,08:03,08:29,existing,True,13,1,81,0,2030_01,2003_01,117
+hiraya,minamishinshu_seibu,2004_02,2030_02,08:04,08:29,added,True,13,1,81,0,2030_01,2004_01,117
+hiraya,minamishinshu_seibu,2005_02,2030_02,08:04,08:29,added,True,13,1,81,0,2030_01,2005_01,117
+hiraya,minamishinshu_seibu,2006_02,2030_02,08:05,08:29,added,True,13,1,81,0,2030_01,2006_01,117
+hiraya,minamishinshu_seibu,2007_02,2030_02,08:05,08:29,added,True,13,1,81,0,2030_01,2007_01,117
+hiraya,minamishinshu_seibu,2008_02,2030_02,08:06,08:29,added,True,13,1,81,0,2030_01,2008_01,117
+hiraya,minamishinshu_seibu,2002_02,2030_02,12:33,13:04,existing,True,13,1,81,0,,,
+hiraya,minamishinshu_seibu,1532_02,2030_02,17:38,18:14,added,True,13,1,81,0,2030_01,1532_01,117
+shiga_okushiga,nagaden_exp,30_1,6_1,07:40,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,31_1,6_1,07:41,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,32_1,6_1,07:42,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,33_1,6_1,07:43,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,34_1,6_1,07:44,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,35_1,6_1,07:45,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,36_1,6_1,07:46,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,37_1,6_1,07:47,09:04,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,38_1,6_1,08:33,09:49,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_okushiga,nagaden_exp,39_1,6_1,09:29,10:44,different service,True,奥志賀高原線=6,0,117,1,,,
+shiga_yakebitaiyama,nagaden_exp,74_1,69_2,06:48,06:58,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_yakebitaiyama,nagaden_exp,73_2,69_2,06:51,06:58,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_yakebitaiyama,nagaden_exp,72_2,69_2,06:55,06:58,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_yakebitaiyama,nagaden_exp,71_2,69_2,06:56,06:58,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_yakebitaiyama,nagaden_exp,70_2,69_2,06:57,06:58,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,74_1,66_2,06:48,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,73_2,66_2,06:51,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,72_2,66_2,06:55,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,71_2,66_2,06:56,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,70_2,66_2,06:57,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,69_2,66_2,06:58,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,68_2,66_2,07:00,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_central,nagaden_exp,67_2,66_2,07:02,07:05,different service,True,奥志賀高原線=6,1,60,0,,,
+shiga_kumanoyu,nagaden_exp,30_1,55_1,07:10,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,31_1,55_1,07:11,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,32_1,55_1,07:12,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,33_1,55_1,07:13,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,34_1,55_1,07:14,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,35_1,55_1,07:15,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,36_1,55_1,07:16,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,37_1,55_1,07:17,08:03,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,45_2,55_1,08:25,08:51,different service,True,白根火山線=5,0,117,1,,,
+shiga_kumanoyu,nagaden_exp,44_2,55_1,09:13,09:38,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,45_2,56_1,08:25,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,44_2,56_1,08:26,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,43_1,56_1,08:33,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,44_1,56_1,08:34,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,7_1,56_1,08:35,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,47_1,56_1,08:38,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,48_1,56_1,08:39,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,49_1,56_1,08:43,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,51_1,56_1,10:26,10:41,different service,True,白根火山線=5,0,117,1,,,
+shiga_kogen,nagaden_exp,50_1,56_1,16:26,16:41,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,45_2,56_1,08:25,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,44_2,56_1,08:26,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,43_1,56_1,08:33,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,44_1,56_1,08:34,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,7_1,56_1,08:35,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,47_1,56_1,08:38,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,48_1,56_1,08:39,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,49_1,56_1,08:43,09:01,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,51_1,56_1,10:26,10:41,different service,True,白根火山線=5,0,117,1,,,
+shiga_shibutoge,nagaden_exp,50_1,56_1,16:26,16:41,different service,True,白根火山線=5,0,117,1,,,
+nozawa,nagaden_exp,104_1,101_1,14:50,15:15,different service,True,急行野沢温泉-ｽﾉｰﾓﾝｷｰﾊﾟｰｸ線,1,117,0,,,
+hakodateyama,takashimacity,26_01,199_01,08:16,08:33,added,True,14,1,121,1,199_01,26_02,121
+hakodateyama,takashimacity,162_01,199_01,08:16,08:33,added,True,14,1,121,1,199_01,162_01,121
+hakodateyama,takashimacity,92_02,199_01,08:17,08:33,added,True,14,1,121,1,199_01,92_01,121
+hakodateyama,takashimacity,213_01,199_01,08:18,08:33,added,True,14,1,121,1,199_01,213_01,121
+hakodateyama,takashimacity,212_01,199_01,08:19,08:33,added,True,14,1,121,1,199_01,212_01,121
+hakodateyama,takashimacity,21_01,199_01,08:20,08:33,added,True,14,1,121,1,199_01,21_01,121
+hakodateyama,takashimacity,182_01,199_01,08:21,08:33,added,True,14,1,121,1,199_01,182_01,121
+hakodateyama,takashimacity,64_01,199_01,08:22,08:33,added,True,14,1,121,1,199_01,64_01,121
+hakodateyama,takashimacity,214_01,199_01,09:20,09:32,added,True,14,0,121,1,199_01,214_01,121
+hakodateyama,takashimacity,25_01,199_01,10:22,10:37,added,True,14,1,121,1,199_01,25_01,121
+ohana_resort,takashimacity,181_01,99_01,08:18,09:01,added,True,12,1,121,1,99_01,181_01,121
+ohana_resort,takashimacity,236_01,99_01,08:20,09:01,added,True,12,1,121,1,99_01,236_01,121
+ohana_resort,takashimacity,156_01,99_01,08:21,09:01,added,True,12,1,121,1,99_01,156_01,121
+ohana_resort,takashimacity,155_02,99_01,08:22,09:01,added,True,12,1,121,1,99_01,155_01,121
+ohana_resort,takashimacity,113_02,99_01,08:23,09:01,added,True,12,1,121,1,99_01,113_01,121
+ohana_resort,takashimacity,121_01,99_01,08:24,09:01,added,True,12,1,121,1,99_01,121_01,121
+ohana_resort,takashimacity,120_01,99_01,08:25,09:01,added,True,12,1,121,1,99_01,120_01,121
+ohana_resort,takashimacity,123_01,99_01,08:25,09:01,added,True,12,1,121,1,99_01,123_02,121
+ohana_resort,takashimacity,233_01,99_01,10:08,10:41,added,True,12,1,121,1,99_01,233_02,121
+ohana_resort,takashimacity,211_01,99_01,16:35,17:21,added,True,12,1,121,1,99_01,211_01,121
+ichirino,hakusan_meguru,303_01,309_01,12:02,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,304_01,309_01,12:03,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,305_01,309_01,12:05,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,307_01,309_01,12:09,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,299_01,309_01,12:12,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,324_01,309_01,12:13,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,323_01,309_01,12:14,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,322_01,309_01,12:15,12:47,different service,True,めぐーる尾口ルート_A,,71,0,,,
+ichirino,hakusan_meguru,321_01,309_01,12:16,12:47,different service,False,めぐーる尾口ルート_A,,71,0,,,
+hakusan_seymour,hakusan_meguru,246_01,253_01,08:31,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,246_01,71
+hakusan_seymour,hakusan_meguru,247_01,253_01,08:33,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,247_01,71
+hakusan_seymour,hakusan_meguru,248_01,253_01,08:34,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,248_01,71
+hakusan_seymour,hakusan_meguru,249_01,253_01,08:35,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,249_01,71
+hakusan_seymour,hakusan_meguru,250_01,253_01,08:36,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,250_01,71
+hakusan_seymour,hakusan_meguru,251_01,253_01,08:39,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,251_01,71
+hakusan_seymour,hakusan_meguru,252_01,253_01,08:42,08:46,added,True,めぐーる河内ルート（千丈温泉）_A,,71,1,253_01,252_01,71
+hida_nagareha,hidacity,7_01,249_01,08:38,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,30_01,249_01,08:40,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,31_01,249_01,08:41,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,20_01,249_01,08:42,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,15_01,249_01,08:44,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,16_01,249_01,08:45,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,17_01,249_01,08:46,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,32_01,249_01,08:48,09:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,18_01,249_01,14:49,15:09,different service,True,17,1,81,0,,,
+hida_nagareha,hidacity,269_01,249_01,08:55,09:09,different service,True,17,1,81,0,,,
+hida_kawai,hidacity,432_01,435_01,06:57,06:58,different service,True,21,1,117,1,,,
+hida_kawai,hidacity,433_01,435_01,06:57,06:58,different service,True,21,1,117,1,,,
+abira_anpeizan,abiracho_com,S019800000200200,S019800661400100,07:35,07:43,added,True,R019800001,0,81,1,S019800661400100,S019800000200100,120
+abira_anpeizan,abiracho_com,S019800000300100,S019800661400100,07:36,07:43,existing,True,R019800001,0,81,1,,,
+abira_anpeizan,abiracho_com,S019800551100100,S019800661400100,07:39,07:43,added,True,R019800001,0,81,1,S019800661400100,S019800551100200,120
+abira_anpeizan,abiracho_com,S019800000500100,S019800661400100,07:41,07:43,added,True,R019800001,0,81,1,S019800661400100,S019800000500100,120
+akan_utara,akan_bus,i-636_01,i-624_01,08:35,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,i-635_01,i-624_01,08:40,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,i-634_01,i-624_01,08:45,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,i-632_01,i-624_01,08:48,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,i-638_01,i-624_01,10:20,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,i-639_01,i-624_01,13:35,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,821_01,i-624_01,15:20,16:35,sample mismatch,False,,,0,0,,,
+akan_utara,akan_bus,811_01,i-624_01,15:45,16:35,sample mismatch,False,,,0,0,,,
+akan_royal_valley,akan_bus,73_01,69_02,06:52,06:57,different service,True,阿寒本町線（山花経由）(020),,87,0,,,
+akan_royal_valley,akan_bus,72_01,69_02,06:52,06:57,different service,True,阿寒本町線（山花経由）(020),,87,0,,,
+akan_royal_valley,akan_bus,71_02,69_02,06:55,06:57,different service,True,阿寒本町線（山花経由）(020),,87,0,,,
+akan_royal_valley,akan_bus,70_02,69_02,06:56,06:57,different service,True,阿寒本町線（山花経由）(020),,87,0,,,
+akan_royal_valley,akan_bus,93_02,69_02,07:34,08:20,different service,True,阿寒線（夏）(018),,121,0,,,
+akan_royal_valley,akan_bus,92_02,69_02,07:36,08:20,different service,True,阿寒線（夏）(018),,121,0,,,
+akan_royal_valley,akan_bus,91_02,69_02,07:55,08:20,different service,True,阿寒線（夏）(018),,121,0,,,
+akan_royal_valley,akan_bus,90_02,69_02,07:56,08:20,different service,True,阿寒線（夏）(018),,121,0,,,
+asahidake,asahikawa_denki,01912,05741,07:07,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,01921,05741,07:07,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,01931,05741,07:09,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,01673,05741,07:15,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,04902,05741,07:22,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,07001,05741,07:35,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,09052,05741,08:00,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,04861,05741,08:12,09:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,06052,05741,10:13,11:03,sample mismatch,False,,,0,0,,,
+asahidake,asahikawa_denki,06042,05741,13:13,14:03,sample mismatch,False,,,0,0,,,
+minamifurano,furano_bus,1010_03,3071_01,14:06,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,9011_01,3071_01,14:08,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,3024_01,3071_01,14:10,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,3025_01,3071_01,14:11,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,3026_01,3071_01,14:12,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,9007_01,3071_01,14:13,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,3027_01,3071_01,14:13,15:10,different service,True,0003,,121,2,,,
+minamifurano,furano_bus,3028_01,3071_01,14:14,15:10,different service,True,0003,,121,1,,,
+minamifurano,furano_bus,3029_01,3071_01,18:54,19:50,different service,True,0003,,121,0,,,
+minamifurano,furano_bus,3030_01,3071_01,17:35,18:30,different service,True,0003,,121,1,,,
+kamifurano_hinode,furano_bus,9003_01,9013_02,06:32,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9004_01,9013_02,06:36,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9005_01,9013_02,06:37,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9006_01,9013_02,06:38,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9007_01,9013_02,06:40,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9008_01,9013_02,06:41,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9009_01,9013_02,06:46,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,1010_01,9013_02,06:50,07:12,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9011_01,9013_02,08:21,08:42,different service,True,0009,,121,1,,,
+kamifurano_hinode,furano_bus,9012_01,9013_02,09:37,09:47,different service,True,0009,,121,1,,,
+nakafurano_hokusei,furano_bus,9003_01,9012_01,06:32,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9004_01,9012_01,06:36,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9005_01,9012_01,06:37,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9006_01,9012_01,06:38,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9007_01,9012_01,06:40,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9008_01,9012_01,06:41,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9009_01,9012_01,06:46,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,1010_01,9012_01,06:50,07:02,different service,True,0009,,121,0,,,
+nakafurano_hokusei,furano_bus,9011_01,9012_01,08:21,08:32,different service,True,0009,,121,0,,,
+mount_racey,yutetsu_bus,S018100020300200,S018100020700200,06:48,06:50,different service,True,R018100807,0,121,0,,,
+mount_racey,yutetsu_bus,S018100275300200,S018100020700200,06:48,06:50,different service,True,R018100807,0,121,0,,,
+mount_racey,yutetsu_bus,S018100020500200,S018100020700200,06:49,06:50,different service,True,R018100807,0,121,0,,,
+tangram,shinanotown,27_02,33_01,16:13,16:24,sample mismatch,False,,,0,0,,,
+tangram,shinanotown,39_01,33_01,16:18,16:24,sample mismatch,False,,,0,0,,,
+tangram,shinanotown,38_01,33_01,16:19,16:24,sample mismatch,False,,,0,0,,,
+tangram,shinanotown,37_01,33_01,16:21,16:24,sample mismatch,False,,,0,0,,,
+tangram,shinanotown,36_01,33_01,16:23,16:24,sample mismatch,False,,,0,0,,,
+tangram,shinanotown,35_01,33_01,16:23,16:24,sample mismatch,False,,,0,0,,,
+oirase_onsen,toutetsu,6196_02,6195_02,08:55,08:56,different service,True,3,1,119,0,,,
+nyuto,ugokotsu_tazawako,030_02,027_02,07:13,07:20,different service,True,乳頭_B,0,79,0,,,
+nyuto,ugokotsu_tazawako,029_01,027_02,07:14,07:20,different service,True,乳頭_B,0,79,0,,,
+nyuto,ugokotsu_tazawako,028_01,027_02,07:15,07:20,different service,True,乳頭_B,0,121,0,,,
+nyuto,ugokotsu_tazawako,038_01,027_02,08:00,08:21,different service,True,乳頭_A,0,121,0,,,
+nyuto,ugokotsu_tazawako,037_01,027_02,08:00,08:21,different service,True,乳頭_A,0,121,0,,,
+nyuto,ugokotsu_tazawako,036_01,027_02,08:03,08:21,different service,True,乳頭_A,0,121,0,,,
+nyuto,ugokotsu_tazawako,035_01,027_02,08:04,08:21,different service,True,乳頭_A,0,121,0,,,
+nyuto,ugokotsu_tazawako,034_01,027_02,08:06,08:21,different service,True,乳頭_A,0,121,0,,,
+nyuto,ugokotsu_tazawako,033_01,027_02,09:09,09:21,different service,True,乳頭_A,0,121,0,,,
+santa_present_park,engan_bus,S012000302200200,S012000030300200,10:23,10:33,different service,True,R012000019,1,95,0,,,
+santa_present_park,engan_bus,S012000302100200,S012000030300200,10:25,10:33,different service,True,R012000019,1,95,0,,,
+santa_present_park,engan_bus,S012000302000200,S012000030300200,10:27,10:33,different service,True,R012000019,1,95,0,,,
+santa_present_park,engan_bus,S012000301900200,S012000030300200,10:28,10:33,different service,True,R012000019,1,95,0,,,
+santa_present_park,engan_bus,S012000301800200,S012000030300200,10:30,10:33,different service,True,R012000019,1,95,0,,,
+santa_present_park,engan_bus,S012000301700200,S012000030300200,10:32,10:33,different service,True,R012000019,1,95,0,,,
+toyotomi_onsen,engan_bus,S012000298200100,S012000018100100,07:20,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000298300100,S012000018100100,07:21,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000274000100,S012000018100100,07:21,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000298400100,S012000018100100,07:22,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000298500100,S012000018100100,07:23,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000298600100,S012000018100100,07:23,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000017500100,S012000018100100,07:24,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000017600100,S012000018100100,07:25,07:31,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000017700100,S012000018100100,11:36,11:41,different service,True,R012000016,0,95,0,,,
+toyotomi_onsen,engan_bus,S012000017800100,S012000018100100,15:07,15:11,different service,True,R012000016,0,94,0,,,
+hakuba_happo,hakubavalley,21_02,7_01,08:17,09:04,different service,True,20,0,103,1,,,
+hakuba_happo,hakubavalley,9_01,7_01,08:20,09:04,different service,True,20,0,103,1,,,
+hakuba_happo,hakubavalley,23_02,7_01,08:27,09:04,different service,True,20,0,103,1,,,
+hakuba_happo,hakubavalley,17_02,7_01,08:33,09:04,different service,True,20,0,103,1,,,
+hakuba_happo,hakubavalley,8_01,7_01,08:42,09:04,different service,True,20,0,103,1,,,
+hakuba_happo,hakubavalley,6_01,7_01,08:50,09:04,different service,True,20,0,103,1,,,
+hakuba_happo,hakubavalley,12_01,7_01,08:56,09:04,different service,True,20,0,103,1,,,
+hakuba_iwatake,hakubavalley,21_02,8_01,08:17,08:42,different service,True,20,0,103,1,,,
+hakuba_iwatake,hakubavalley,9_01,8_01,08:20,08:42,different service,True,20,0,103,1,,,
+hakuba_iwatake,hakubavalley,23_02,8_01,08:27,08:42,different service,True,20,0,103,1,,,
+hakuba_iwatake,hakubavalley,17_02,8_01,08:33,08:42,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,21_02,1_01,08:17,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,9_01,1_01,08:20,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,23_02,1_01,08:27,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,17_02,1_01,08:33,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,8_01,1_01,08:42,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,6_01,1_01,08:50,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,12_01,1_01,08:56,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,7_01,1_01,09:04,09:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,3_01,1_01,10:12,10:34,different service,True,20,0,103,1,,,
+hakuba_goryu,hakubavalley,4_01,1_01,10:57,11:04,different service,True,20,0,21,0,,,
+hakuba47,hakubavalley,21_02,4_01,08:17,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,9_01,4_01,08:20,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,23_02,4_01,08:27,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,17_02,4_01,08:33,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,8_01,4_01,08:42,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,6_01,4_01,08:50,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,12_01,4_01,08:56,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,7_01,4_01,09:04,09:27,different service,True,20,0,103,1,,,
+hakuba47,hakubavalley,3_01,4_01,10:12,10:27,different service,True,20,0,103,1,,,
+hakuba_sanosaka,hakubavalley,19_01,10_01,09:45,10:27,different service,True,10,1,79,0,,,
+hakuba_sanosaka,hakubavalley,20_01,10_01,09:47,10:27,different service,True,10,1,79,0,,,
+hakuba_sanosaka,hakubavalley,13_01,10_01,10:12,10:27,different service,True,10,1,79,0,,,
+hakuba_tsugaike,hakubavalley,7_01,23_01,07:45,08:21,different service,True,20,1,103,0,,,
+hakuba_tsugaike,hakubavalley,12_01,23_01,07:52,08:21,different service,True,20,1,103,0,,,
+hakuba_tsugaike,hakubavalley,6_01,23_01,07:58,08:21,different service,True,20,1,103,0,,,
+hakuba_tsugaike,hakubavalley,8_01,23_01,08:06,08:21,different service,True,20,1,103,0,,,
+hakuba_tsugaike,hakubavalley,17_01,23_01,08:15,08:21,different service,True,20,1,103,0,,,
+hakuba_norikura,hakubavalley,21_02,9_01,08:17,08:20,different service,True,20,0,103,1,,,
+hakuba_cortina,hakubavalley,3_01,5_01,08:17,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,7_01,5_01,08:25,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,12_01,5_01,08:32,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,6_01,5_01,08:38,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,8_01,5_01,08:46,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,17_01,5_01,08:55,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,23_01,5_01,09:01,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,9_01,5_01,09:08,09:18,different service,True,20,1,103,1,,,
+hakuba_cortina,hakubavalley,21_01,5_01,10:41,10:48,different service,True,20,1,103,1,,,
+kashimayari,hakubavalley,3_01,13_01,08:05,08:43,different service,True,10,0,79,1,,,
+kashimayari,hakubavalley,15_01,13_01,08:10,08:43,different service,True,10,0,79,1,,,
+kashimayari,hakubavalley,10_02,13_01,08:28,08:43,different service,True,10,0,79,1,,,
+kashimayari,hakubavalley,1_01,13_01,11:40,12:03,different service,True,10,0,79,1,,,
+jiigatake,hakubavalley,3_01,11_01,08:05,09:08,different service,True,10,0,79,1,,,
+jiigatake,hakubavalley,15_01,11_01,08:10,09:08,different service,True,10,0,79,1,,,
+jiigatake,hakubavalley,10_02,11_01,08:28,09:08,different service,True,10,0,79,1,,,
+jiigatake,hakubavalley,13_01,11_01,08:43,09:08,different service,True,10,0,79,1,,,
+jiigatake,hakubavalley,1_01,11_01,11:40,12:28,different service,True,10,0,79,1,,,
+mombetsu_oyama,hokumon_bus,S013000019500100,S013000020400100,07:25,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000019600100,S013000020400100,07:27,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000019700100,S013000020400100,07:28,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000019800100,S013000020400100,07:29,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000019900100,S013000020400100,07:29,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000020000100,S013000020400100,07:30,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000020100100,S013000020400100,07:31,07:35,different service,True,R013000007,0,82,0,,,
+mombetsu_oyama,hokumon_bus,S013000015100100,S013000020400100,07:32,07:35,different service,True,R013000007,0,82,1,,,
+mombetsu_oyama,hokumon_bus,S013000596200100,S013000020400100,09:12,09:15,different service,True,R013000007,0,121,1,,,
+mombetsu_oyama,hokumon_bus,S013000020200100,S013000020400100,09:57,09:59,different service,True,R013000007,0,121,1,,,
+niseko_village,niseko_bus,0037_01,5249_01,07:50,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0038_02,5249_01,07:51,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0039_01,5249_01,07:52,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0040_01,5249_01,07:56,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0041_01,5249_01,08:00,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,6002_01,5249_01,08:04,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0042_01,5249_01,08:12,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0002_02,5249_01,08:20,08:25,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,0003_02,5249_01,09:01,09:05,different service,True,1074,,121,1,,,
+niseko_village,niseko_bus,5256_01,5249_01,09:42,09:45,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0037_01,6006_01,07:50,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0038_02,6006_01,07:51,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0039_01,6006_01,07:52,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0040_01,6006_01,07:56,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0041_01,6006_01,08:00,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,6002_01,6006_01,08:04,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0042_01,6006_01,08:12,08:50,different service,True,1074,,121,1,,,
+niseko_annupuri,niseko_bus,0002_02,6006_01,08:20,08:50,different service,True,1074,,121,2,,,
+niseko_annupuri,niseko_bus,0003_02,6006_01,09:01,09:30,different service,True,1074,,121,2,,,
+niseko_annupuri,niseko_bus,5256_01,6006_01,09:42,10:10,different service,True,1074,,121,1,,,
+niseko_moiwa,niseko_bus,7001_01,7009_01,07:24,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,7002_01,7009_01,07:25,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,7003_01,7009_01,07:26,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,0078_01,7009_01,07:28,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,5258_01,7009_01,07:29,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,0076_02,7009_01,07:30,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,6003_02,7009_01,07:40,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,6004_02,7009_01,07:43,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,7005_01,7009_01,07:46,07:54,different service,True,1504,,121,0,,,
+niseko_moiwa,niseko_bus,7006_01,7009_01,07:47,07:54,different service,True,1504,,121,0,,,
+consadole_niki,niseko_bus,0107_02,0089_01,07:46,08:24,added,True,0503,,121,0,0089_02,0107_01,182
+consadole_niki,niseko_bus,0106_02,0089_01,07:52,08:24,added,True,0503,,121,0,0089_02,0106_01,182
+consadole_niki,niseko_bus,0105_02,0089_01,08:00,08:24,added,True,0503,,121,0,0089_02,0105_01,182
+consadole_niki,niseko_bus,0104_02,0089_01,08:04,08:24,added,True,0503,,121,0,0089_02,0104_01,182
+consadole_niki,niseko_bus,5259_02,0089_01,08:05,08:24,added,True,0503,,121,0,0089_02,5259_01,182
+consadole_niki,niseko_bus,0102_02,0089_01,08:06,08:24,added,True,0503,,121,0,0089_02,0102_01,182
+consadole_niki,niseko_bus,0101_02,0089_01,08:07,08:24,added,True,0503,,121,0,0089_02,0101_01,182
+consadole_niki,niseko_bus,0100_02,0089_01,08:08,08:24,added,True,0503,,121,0,0089_02,0100_01,182
+consadole_niki,niseko_bus,0099_01,0089_01,11:24,11:39,added,True,0503,,121,0,0089_02,0099_01,182
+consadole_niki,niseko_bus,0098_01,0089_01,18:26,18:39,added,True,0503,,121,0,0089_02,0098_02,182
+wakkanai_komadori,soya_bus,S011000005900200,S011000007100200,10:31,10:42,different service,False,R011000008,0,64,3,,,
+wakkanai_komadori,soya_bus,S011000006000200,S011000007100200,10:34,10:42,different service,False,R011000008,0,64,1,,,
+wakkanai_komadori,soya_bus,S011000007600200,S011000007100200,10:34,10:42,different service,False,R011000008,0,64,1,,,
+wakkanai_komadori,soya_bus,S011000007500200,S011000007100200,10:34,10:42,different service,False,R011000008,0,64,0,,,
+wakkanai_komadori,soya_bus,S011000007400200,S011000007100200,10:34,10:42,different service,False,R011000008,0,64,0,,,
+wakkanai_komadori,soya_bus,S011000007300100,S011000007100200,10:40,10:42,different service,False,R011000008,0,64,0,,,
+shari_unabetsu,syari_bus,S010300003200100,S010300002600100,07:11,07:40,different service,True,R010300001,1,80,0,,,
+shari_unabetsu,syari_bus,S010300003100100,S010300002600100,07:12,07:40,different service,True,R010300001,1,80,0,,,
+shari_unabetsu,syari_bus,S010300003000100,S010300002600100,07:12,07:40,different service,True,R010300001,1,80,0,,,
+shari_unabetsu,syari_bus,S010300002900100,S010300002600100,07:20,07:40,different service,True,R010300001,1,80,0,,,
+shari_unabetsu,syari_bus,S010300002800200,S010300002600100,07:34,07:40,different service,True,R010300001,1,80,0,,,
+shari_unabetsu,syari_bus,S010300002700100,S010300002600100,07:37,07:40,different service,True,R010300001,1,80,0,,,
+shari_unabetsu,syari_bus,S010300003600100,S010300002600100,10:42,11:30,different service,True,R010300001,1,66,0,,,
+shari_unabetsu,syari_bus,S010300003400200,S010300002600100,10:44,11:30,different service,True,R010300001,1,66,0,,,
+sapporo_bankei,bankei_bus,S011800000200100,S011800001300100,07:46,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800000300100,S011800001300100,07:47,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800000400100,S011800001300100,07:48,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800000500100,S011800001300100,07:49,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800000600100,S011800001300100,07:50,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800000700100,S011800001300100,07:51,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800000900100,S011800001300100,07:52,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800001000100,S011800001300100,07:53,07:58,different service,True,R011800001,0,119,1,,,
+sapporo_bankei,bankei_bus,S011800001100100,S011800001300100,08:49,08:53,different service,True,R011800001,0,121,1,,,
+sapporo_bankei,bankei_bus,S011800001200100,S011800001300100,09:51,09:53,different service,True,R011800001,0,121,1,,,
+sapporo_moiwa,bankei_bus,S011800002800200,S011800002600200,08:46,08:50,different service,True,R011800002,1,121,0,,,
+sapporo_moiwa,bankei_bus,S011800002700200,S011800002600200,08:48,08:50,different service,True,R011800002,1,121,0,,,
+sugadaira,ueda_bus,UBC102_01,UBC149_01,07:06,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC103_01,UBC149_01,07:07,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC104_01,UBC149_01,07:08,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC105_01,UBC149_01,07:10,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC106_01,UBC149_01,07:11,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC107_01,UBC149_01,07:13,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC108_01,UBC149_01,07:14,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC109_01,UBC149_01,07:15,08:20,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC110_01,UBC149_01,08:26,09:30,different service,True,菅平高原線_A,0,121,1,,,
+sugadaira,ueda_bus,UBC111_01,UBC149_01,09:07,10:10,different service,True,菅平高原線_A,0,104,1,,,
+zao,yamakobus,S060100012300100,S060100056800100,06:51,07:26,different service,True,R060100046000000,0,121,0,,,
+zao,yamakobus,S060100010500100,S060100056800100,06:53,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100010400100,S060100056800100,06:54,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100010300100,S060100056800100,06:54,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100010200100,S060100056800100,06:55,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100002800100,S060100056800100,06:56,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100002700100,S060100056800100,06:57,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100002600100,S060100056800100,06:59,07:26,different service,True,R060100046000000,0,121,1,,,
+zao,yamakobus,S060100002400100,S060100056800100,07:52,08:20,different service,True,R060100046000000,0,79,1,,,
+zao,yamakobus,S060100002300100,S060100056800100,08:52,09:17,different service,True,R060100046000000,0,121,1,,,
+tengendai,yamakobus,S060100077500200,S060100082700100,08:32,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100077500100,121
+tengendai,yamakobus,S060100077600100,S060100082700100,08:32,09:19,existing,True,R060100060010000,0,121,1,S060100082700100,S060100077600200,121
+tengendai,yamakobus,S060100077700100,S060100082700100,08:33,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100077700200,121
+tengendai,yamakobus,S060100077800200,S060100082700100,08:34,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100077800300,121
+tengendai,yamakobus,S060100077900100,S060100082700100,08:36,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100077900200,121
+tengendai,yamakobus,S060100079500100,S060100082700100,08:38,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100079500100,121
+tengendai,yamakobus,S060100079600100,S060100082700100,08:39,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100079600100,121
+tengendai,yamakobus,S060100079700200,S060100082700100,08:41,09:19,added,True,R060100060010000,0,121,1,S060100082700100,S060100079700100,121
+tengendai,yamakobus,S060100079800200,S060100082700100,09:52,10:29,added,True,R060100060010000,0,121,1,S060100082700100,S060100079800100,121
+tengendai,yamakobus,S060100079900100,S060100082700100,10:53,11:29,added,True,R060100060010000,0,121,1,S060100082700100,S060100079900100,121
+onogawa_onsen,yamakobus,S060100082600100,S060100081200100,07:01,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100082500100,S060100081200100,07:02,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100082400100,S060100081200100,07:03,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100082300100,S060100081200100,07:04,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100082200100,S060100081200100,07:05,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100082100100,S060100081200100,07:08,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100082000100,S060100081200100,07:10,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100081900100,S060100081200100,07:12,07:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100081800100,S060100081200100,08:13,08:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+onogawa_onsen,yamakobus,S060100081700100,S060100081200100,10:14,10:23,different service,True,"R060100060020000,R060100060030000",1,121,1,,,
+yokone_ski,yamakobus,S060100009000100,S000200159900100,08:04,09:47,different service,True,R000200201000000,0,121,0,,,
+yokone_ski,yamakobus,S060100010200100,S000200159900100,08:08,09:47,different service,True,R000200201000000,0,121,0,,,
+yokone_ski,yamakobus,S060100000100100,S000200159900100,08:35,09:47,different service,True,R000200201000000,0,121,0,,,
+yokone_ski,yamakobus,S000200159700100,S000200159900100,08:58,09:47,different service,True,R000200201000000,0,121,0,,,
+yokone_ski,yamakobus,S000200159800100,S000200159900100,09:18,09:47,different service,True,R000200201000000,0,121,0,,,
+yonezawa_ski,yonezawa,36_02,1_01,08:52,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,35_02,1_01,08:53,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,34_02,1_01,08:54,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,32_02,1_01,08:55,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,31_02,1_01,08:56,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,30_02,1_01,08:57,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,29_02,1_01,08:58,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,28_02,1_01,08:59,09:43,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,27_02,1_01,12:04,12:33,different service,True,10B,1,95,1,,,
+yonezawa_ski,yonezawa,26_01,1_01,14:46,15:19,different service,True,10B,1,95,1,,,

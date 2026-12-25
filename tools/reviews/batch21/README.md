@@ -1,0 +1,16 @@
+# Batch 21 winter transport review
+
+Baseline 40a5c45. The 122 resort IDs match the prior gap list and the output of `node tools/transport-coverage.cjs`. There are still 221 resorts with a scheduled round trip, including 215 with exact times. The classification column contains research leads only.
+
+120 submissions repeat Batch 20 exactly. Of 122 records, 59 are unconfirmed or lack a route, 44 have restrictions or pending openings, 18 give departures only and one provides headways. The Sendai Route 10 weekday departures match the [prior review](../batch20/README.md). Discard the submitted inferred arrivals. Unazuki's [resort news](https://www.unazuki-snowpark.com/) includes a Dec 24 postponement notice despite the submission summary claiming a Dec 25 opening. Do not infer operation or bus access. Keep Kamui Misaka on hold because the static timetable omits the ski stop.
+
+[Noboribetsu City](https://www.city.noboribetsu.lg.jp/article/2026120100039/) confirms both directions to Sanlaiva on 20 days, Feb 2–24 except Mondays. Free, limited capacity, reserve both legs separately by 15:00 the day before. Display as a reference without automatic reminders.
+
+## Coordinate and route evidence
+
+- STOP GEO 15. Matched 212 of 220 stops by ID, name, coordinates, stop times and active winter service. The eight Otaki stops have no active service in this window. Two separately unverified locations (牧場前, 佐見) remain unpinned. Catalogue labels may use transliteration or Japanese. A catalogue record alone never enables routing.
+- Route review. Keep IDs as text. Seven sets of four poles already match. Another 39 have sample times and some same-day service but still need endpoint or service review. Hold 26 with incomplete or conflicting evidence. 13 of the purported 23 resolutions from the prior review are in this hold group. Source URLs in the CSV replace generic landing pages. The first and last day columns are bounds only.
+- Hotel review. All 539 submitted stop/resort pairs were compared with trip sequences. The submitted pickup reverse count uses the proposed ski-side pole, which is sometimes incorrect. Actual pickup and return IDs come from the compiled timetable. 384 proposals use a different service or endpoint from the supported GTFS pair, 24 lack matching samples, 10 are duplicates, five lack a usable same-day return and one has ambiguous poles. The 115 additions cover 107 distinct operator/stop IDs across 14 resorts. The 141 total alternatives serve 20 resorts.
+- Normalize the ten malformed hotel samples and five malformed main-route pairs at Abashiri from official stop times. Use 121_2 for the return pickup, not the submitted 121_1. The [second feed](https://www.abashiribus.com/open_data/gtfs_abashiribus_latest.zip) confirms intermediate service through Jan 19. The terminal's PDF extension through Jan 31 does not extend intermediate stops.
+
+Run `python tools/build_winter_gtfs.py FEED_DIRECTORY` using the archives specified in tools/winter-stops.json. The compiler applies service exceptions, ordered calls, boarding restrictions, unique direction-specific poles and checks for same-day returns. It emits the active dates and times in data/winter-gtfs.js. HODA and GTFS-JP attribution and source links are retained in the catalogue and route data.

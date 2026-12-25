@@ -127,9 +127,12 @@ const tripTransport = (() => {
       if (distance > 1000) return [];
       const {go,ret} = match(runs, p.start, p.end);
       const fits = (!out || (go && go[1] <= p.start)) && (!back || (ret && ret[0] >= p.end));
-      return [{ i: -1 - index, m: distance, fits: !!fits, gtfs: true }];
+      // If no stop fits both targets, prefer a usable same-day return
+      // over a closer stop whose last bus has already left.
+      const usable = !back || (ret && (!out || (go && go[1] < ret[0])));
+      return [{ i: -1 - index, m: distance, fits: !!fits, usable: !!usable, gtfs: true }];
     });
-    return options.sort((a,b) => Number(b.fits) - Number(a.fits) || a.m - b.m)[0];
+    return options.sort((a,b) => Number(b.fits) - Number(a.fits) || Number(b.usable) - Number(a.usable) || a.m - b.m)[0];
   }
   function nearby(day, id, stay, back) {
     const n = nids.indexOf(id);
@@ -1453,6 +1456,17 @@ const tripTransport = (() => {
   const kumaDay = new Set(["12-29","12-30","01-02","01-03","01-09","01-10","01-11","01-16",
     "01-17","01-23","01-24","01-30","01-31","02-06","02-13","02-14","02-20","02-21","02-27","02-28"]);
   function referenceAccess(id, day, viaHub = false) {
+    if (id === "sanlaiva" && day >= "2027-02-02" && day <= "2027-02-24") {
+      const closed = new Date(day+"T00:00:00Z").getUTCDay() === 1;
+      return {
+        title:w("登別溫泉 ↔ Sanlaiva 滑雪場","Noboribetsu Onsen ↔ Sanlaiva","登別温泉 ↔ サンライバスキー場"),
+        note:closed ? w("星期一停駛。","No Monday service.","月曜運休。") :
+          w("免費，名額有限。去程及回程須分別於前一日 15:00 前預約。","Free, limited seats. Reserve each direction separately by 15:00 the previous day.","無料・定員制。前日15時までに往復それぞれ要予約。"),
+        out:closed ? "" : "08:50 → 09:10 · 09:50 → 10:10",
+        back:closed ? "" : "14:10 → 14:30 · 15:10 → 15:30",
+        url:"https://www.city.noboribetsu.lg.jp/article/2026120100039/"
+      };
+    }
     if (id==="sayama") return {
       title:w("由西武球場前站步行到雪場","Walk from Seibu-Kyujomae Station","西武球場前駅から徒歩"),
       url:"https://www.seibu-leisure.co.jp/ski_web/access/index.html"
@@ -1710,7 +1724,6 @@ const tripTransport = (() => {
   function returnStopName(id, from) {
     const stop = imported.get(id)?.returnStop;
     if (stop) return w(stop.zh, stop.en, stop.ja);
-    if (id === "abashiri_lake_view") return w("網走巴士總站","Abashiri Bus Terminal","網走バスターミナル");
     if (id === "nakayama_toge") return w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）");
     return from;
   }
