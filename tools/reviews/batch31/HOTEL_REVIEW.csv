@@ -1,0 +1,23 @@
+hotel_id,operator_sources,decision
+aya_niseko,https://www.ayaniseko.com/experience/winter/airport-transfers,Airport coaches and private transfers. No fixed hotel pickup times verified.
+ki_niseko,https://www.kiniseko.com/contact/access | https://www.kiniseko.com/shuttle,"Kutchan shared loop departures only. Free, not bookable. Welcome Center pickup needs arrival time and route number."
+sets_niseko,https://setsuniseko.com/en/kutchan-shuttle/ | https://setsuniseko.com/en/park-hyatt-shuttle/ | https://setsuniseko.com/en/ski-shuttle/,"Guest train shuttle, separate April table. No station arrival inferred. Night bus prohibits suitcases."
+skye_niseko,https://www.kiniseko.com/shuttle | https://www.skyeniseko.com/hotel/shuttle,Use shared Ki timetable for season and exact Skye calls. No synthetic loop times.
+the_vale_niseko,https://www.thevaleniseko.com/quickfacts | https://setsuniseko.com/en/park-hyatt-shuttle/,Free Welcome Center transfers on stay boundaries. Do not use Park Hyatt night bus for luggage.
+muwa_niseko,https://www.muwaniseko.com/about-us/access,No usable timetable in static page. Hold.
+chatrium_niseko,https://www.chatrium.com/chatriumniseko/facilities | https://www.chatrium.com/chatriumniseko/faq,Free local service hours only. Airport transfer separate.
+hinode_hills_niseko,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf,Winter PDF page 1 Curio row only. JR Niseko outbound only. No fare inferred.
+niseko_konbu_tsuruga,https://www.mokunosho.com/access/,JR inbound times are connecting train arrivals. Book by 19:00 two days before stay.
+niseko_moiwa_lodge,https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf,No train pickup. Coach arrivals need 24h notice and staffed hours. Ski shuttle not a station transfer.
+la_vista_furano_hills,https://dormy-hotels.com/dormyinn/hotels/furano/access/ | https://dormy-hotels.com/dormyinn/hotels/furano/faq/,Parking transfer only verified. Generic FAQ does not establish station pickup.
+fenix_furano,,Hold. Submitted location page contained unrelated gambling promotion. Link excluded.
+nozo_hotel_furano,https://nozohotel.com/access/ | https://nozohotel.com/wp-content/uploads/2026/12/2027-BUS-SCHEDULE.pdf,PDF labeled before Kitanomine opens. Do not use as season-wide timetable.
+hotel_munin_furano,https://www.hotelmunin.com/access/,Public transport directions only. No hotel service confirmed.
+hotel_edel_warme,https://www.edelwarme.jp/access/ | https://www.edelwarme.jp/activity/#ski,No fixed guest schedule verified.
+jr_tower_hotel_nikko_sapporo,https://www.jrhotels.co.jp/tower/access/,No hotel pickup confirmed.
+keio_plaza_hotel_sapporo,https://www.keioplaza-sapporo.co.jp/location/,Airport public bus information. No dedicated hotel pickup inferred.
+sapporo_grand_hotel,https://grand1934.com/faq/,FAQ explicitly denies hotel shuttle. Airport bus separate.
+jozankei_view_hotel,https://www.jozankeiview.com/access/,"Daily guest only. Free, phone reservation. Meet 13:45 for 14:00."
+hotel_appi_grand,https://www.appi.co.jp/access-winter/ | https://www.appi.co.jp/wp-content/uploads/2026/12/26-27冬エリアシャトルバス-1205-0328.pdf,"Split Holiday Inn buildings and Crowne Plaza. JR 21 loops Dec 5 to Mar 31. Crowne coach detailed table Dec 5 to Apr 4 differs from overview Dec 1 to Mar 31. Use detailed dates, confirm before booking. No bay pin."
+hachimantai_rising_sun,https://www.rising-sun-hotel.com/access/,Group enquiries only. No individual trip inferred.
+hotel_shion_tsunagi,https://www.hotel-shion.com/access/ | https://www.aishinkan.co.jp/access/,"Separate Shion and Aishinkan stops, phones and times. Bay 28 may change to 29. No pin. Book 3 days ahead by 17:00."

@@ -174,3 +174,47 @@ test("public hotel stops, seasonal exceptions and private pickups remain separat
   assert.match(boundary("白馬樅の木ホテル","2027-01-16"),/的士/);
   assert.match(boundary("メルキュール裏磐梯リゾート＆スパ","2027-01-16"),/路線巴士/);
 });
+
+test("Tsunagi is two hotels, with separate calls, deadlines and phones",()=>{
+  const shion=boundary("ホテル紫苑","2027-01-02");
+  assert.match(shion,/2026-12-30 17:00 JST.*019-689-2288.*28.*29.*15:00 → 15:25/);
+  assert.doesNotMatch(shion,/09:50|15:30|27 號/);
+  assert.match(boundary("Hotel Shion","2027-01-20",true),/09:50 → 10:15/);
+  assert.match(boundary("愛真館","2027-01-20",true),/019-689-2111.*09:45 → 10:15/);
+  assert.match(boundary("Aishinkan","2027-01-16"),/15:00 → 15:30/);
+  assert.equal(boundary("Hotel Shion / Aishinkan","2027-01-16"),"");
+});
+test("Appi coach, JR loop and airport calls respect building, direction and calendar",()=>{
+  const crown="ANA Crowne Plaza Resort Appi Kogen", hills="ANA Holiday Inn Resort Appi Kogen Hills";
+  const a=boundary(crown,"2027-01-16");
+  assert.match(a,/12:00 → 13:15.*2027-01-15 23:59 JST.*tablecheck.*08:27 → 08:43.*21:27 → 21:43.*09:30 → 10:50/);
+  assert.equal(a.match(/ → /g).length,28);
+  assert.match(boundary(hills,"2027-01-16"),/08:27 → 08:56.*21:27 → 21:56.*10:57/);
+  assert.match(boundary(hills,"2027-01-20",true),/08:00 → 08:27.*21:00 → 21:27.*15:47 → 17:20/);
+  assert.doesNotMatch(boundary("ANA Holiday Inn Resort Appi Kogen","2027-01-16"),/→|26 號/);
+  assert.match(boundary("ANA Holiday Inn Resort Appi Kogen Onsen","2026-12-19"),/11:05/);
+  assert.doesNotMatch(boundary(crown,"2027-03-23"),/10:50/);
+  assert.equal(boundary(hills,"2027-04-01"),"");
+  assert.doesNotMatch(boundary(crown,"2027-04-04"),/08:27/);
+  assert.equal(boundary(crown,"2027-04-05"),"");
+});
+test("Kutchan guest schedules separate departures, arrivals and seasonal changes",()=>{
+  const d="2027-01-16";
+  assert.match(boundary("Setsu Niseko",d),/20:30 → 20:50/);
+  assert.match(boundary("雪ニセコ","2027-04-01"),/09:30 → 09:50/);
+  assert.equal(boundary("Setsu Niseko","2027-04-16"),"");
+  assert.match(boundary("Ki Niseko",d,true),/16:00 17:30/);
+  assert.match(boundary("Skye Niseko",d,true),/16:03 17:33/);
+  assert.match(boundary("Skye Niseko",d),/16:45 18:15/);
+  assert.equal(boundary("Ki Niseko","2027-04-07"),"");
+  assert.match(boundary("Hinode Hills Niseko Village, Curio Collection by Hilton",d),/09:30 → 10:02/);
+  assert.match(boundary("Hinode Hills",d,true),/06:11 → 06:20/);
+  assert.match(boundary("Jozankei View Hotel",d),/13:45.*14:00 → 14:50/);
+  assert.match(boundary("杢の抄",d),/列車到站時間.*12:35/);
+  assert.match(guide.transfer("2027-01-20",stay("Moku no Sho",[42,140])),/2027-01-14 19:00 JST.*08:15 10:50/);
+  assert.match(boundary("Niseko Moiwa Lodge",d),/24 小時/);
+  assert.match(boundary("Chatrium Niseko Japan",d),/08:00–17:00/);
+  assert.match(boundary("Hachimantai Rising Sun Hotel",d),/團體/);
+  assert.match(boundary("The Vale Niseko",d),/Welcome Center/);
+  for(const name of ["Fenix Furano","Nozo Hotel","Hotel Munin Furano","JR Tower Hotel Nikko Sapporo"])assert.equal(boundary(name,d),"");
+});

@@ -101,6 +101,14 @@ const shuttleGuide = (() => {
     }
     return "";
   }
+  // Both JR directions use the same 21 loops, hourly to 14:00 then half-hourly.
+  function appiTimes(from,to){
+    const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+    return Array.from({length:21},(_,i)=>{
+      const base=480+Math.min(i,6)*60+Math.max(0,i-6)*30;
+      return clock(base+from)+(to==null?"":" → "+clock(base+to));
+    }).join(to==null?" ":" · ");
+  }
   function regional(day,id){
     const info=url=>link(url,w("官方資料","Official info","公式情報"));
     const panel=(title,body)=>'<details class="stay-shuttle"><summary>'+title+'</summary>'+body+'</details>';
@@ -140,16 +148,11 @@ const shuttleGuide = (() => {
         link("https://www.kiroro.co.jp/access-winter/",w("Club Med 住客交通","Club Med guest access","クラブメッド宿泊者の交通案内")));
     }
     if(id==="appi" && day>="2026-12-05" && day<="2027-03-31"){
-      // All 21 loops share the same minute offsets, including the change at 14:00.
-      const times=offset=>Array.from({length:21},(_,i)=>{
-        const m=480+Math.min(i,6)*60+Math.max(0,i-6)*30+offset;
-        return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-      }).join(" ");
       return panel(w("安比高原站 · 酒店區接駁","Appi Kogen Station · Hotel loop","安比高原駅・エリアシャトル"),
-        '<p>'+w("JR 安比高原站開出","JR Appi Kogen departures","JR安比高原駅発")+'<br>'+times(27)+'</p>'+
+        '<p>'+w("JR 安比高原站開出","JR Appi Kogen departures","JR安比高原駅発")+'<br>'+appiTimes(27)+'</p>'+
         '<p>'+w("經 ANA Crowne Plaza、Appi Plaza 前往 ANA Holiday Inn Hills。","Via ANA Crowne Plaza and Appi Plaza to ANA Holiday Inn Hills.","ANAクラウンプラザ・安比プラザ経由、ホリデイインヒルズ行き。")+'</p>'+
-        '<p>'+w("往車站 · ANA Holiday Inn Hills 開出","To station · ANA Holiday Inn Hills departures","駅行き・ホリデイインヒルズ発")+'<br>'+times(0)+'</p>'+
-        '<p>'+w("往車站 · ANA Crowne Plaza 開出","To station · ANA Crowne Plaza departures","駅行き・ANAクラウンプラザ発")+'<br>'+times(11)+'</p>'+
+        '<p>'+w("往車站 · ANA Holiday Inn Hills 開出","To station · ANA Holiday Inn Hills departures","駅行き・ホリデイインヒルズ発")+'<br>'+appiTimes(0)+'</p>'+
+        '<p>'+w("往車站 · ANA Crowne Plaza 開出","To station · ANA Crowne Plaza departures","駅行き・ANAクラウンプラザ発")+'<br>'+appiTimes(11)+'</p>'+
         info("https://www.appi.co.jp/access-winter/"));
     }
     if(id==="tomamu" && day>="2026-12-01" && day<="2027-03-31")
@@ -247,6 +250,81 @@ const shuttleGuide = (() => {
       return '<details class="stay-shuttle"><summary>'+title+' · '+kind+'</summary>'+
         '<p>'+day+' JST · '+terms+'</p>'+body+link(url,w("官方資料","Official info","公式情報"))+'</details>';
     }
+    // Batch 31. Only named hotels with an identified boarding point get a timetable.
+    const guests=w("住客限定","Guests only","宿泊者限定");
+    const dep=w("只有開車時間","Departures only","出発時刻のみ");
+    const kutchan=w("俱知安站","Kutchan Station","倶知安駅");
+    if(/^(ホテル紫苑|盛岡つなぎ温泉ホテル紫苑|hotelshion(tsunagi(onsen)?)?|紫苑酒店|愛真館|aishinkan)$/.test(name)){
+      const ai=/^(愛真館|aishinkan)$/.test(name);
+      const station=w("盛岡西口 2 樓 28 號（或改 29 號）","Morioka West 2F bay 28 (may change to 29)","盛岡駅西口2階28番（29番の場合あり）");
+      return card(ai?"Aishinkan":"Hotel Shion",ai?"https://www.aishinkan.co.jp/access/":"https://www.hotel-shion.com/access/",
+        guests+" · "+w("單程中學生起 ¥500、小學生 ¥250、學前免費","One way ¥500, elementary ¥250, preschool free","片道 中学生以上 ¥500、小学生 ¥250、未就学児無料")+
+        "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288"),
+        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15"));
+    }
+    const crown=/^(ana)?(crowneplaza(resort)?appikogen(resort)?|クラウンプラザリゾート安比高原)$/.test(name);
+    const hills=/^(ana)?(holidayinn(resort)?appikogenhills|ホリデイインリゾート安比高原ヒルズ)$/.test(name);
+    const onsen=/^(ana)?(holidayinn(resort)?appikogenonsen|ホリデイインリゾート安比高原温泉)$/.test(name);
+    const unspecified=/^(ana)?(holidayinn(resort)?appikogen|ホリデイインリゾート安比高原(\(旧安比グランドヴィラ\))?)$/.test(name);
+    if(unspecified)
+      return card("ANA Holiday Inn Appi","https://www.appi.co.jp/access-winter/",verify,
+        w("請先確認入住 Hills 或溫泉館，兩館車站不同。","Confirm Hills or Onsen before travelling. The stops differ.","ヒルズと温泉では停留所が異なります。宿泊棟をご確認ください。"));
+    if(crown||hills||onsen){
+      const title=crown?"ANA Crowne Plaza Appi":hills?"ANA Holiday Inn Hills":"ANA Holiday Inn Onsen";
+      const url="https://www.appi.co.jp/access-winter/";
+      let body="";
+      if(crown && within("2026-12-05","2027-04-04")){
+        body+=service(arriving?w("盛岡西口 26 號","Morioka West bay 26","盛岡駅西口26番"):w("盛岡西口","Morioka West","盛岡駅西口"),
+          "12:00 → 13:15 · 15:15 → 16:30 · 18:30 → 19:45","09:00 → 10:15 · 13:30 → 14:45 · 16:45 → 18:00")+
+          guests+" · 13+ ¥2,200 / 4–12 ¥1,100 / 0–3 ¥0<br>"+by(day,1,"23:59")+" · "+
+          w("提前 10 分鐘集合","Meet 10 minutes before departure","出発10分前集合")+" "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
+      }
+      if(!onsen && within("2026-12-05","2027-03-31")){
+        body+=service(w("JR 安比高原站","JR Appi Kogen","JR安比高原駅"),
+          appiTimes(27,crown?43:56),appiTimes(crown?11:0,27));
+      }
+      if(within("2026-12-19","2027-03-22")){
+        body+=service(w("花卷機場","Hanamaki Airport","花巻空港"),"09:30 → "+(crown?"10:50":hills?"10:57":"11:05"),
+          (crown?"16:00":hills?"15:47":"15:45")+" → 17:20")+noBook+" · ¥3,000 / "+w("小學生","Elementary","小学生")+" ¥1,500";
+      }
+      return body?card(title,url,verify,body):"";
+    }
+    if(/^(定山[渓溪]ビューホテル|jozankeiviewhotel|定山溪景觀酒店)$/.test(name))
+      return card("Jozankei View Hotel","https://www.jozankeiview.com/access/",guests+" · "+free+" · "+advance+" "+phone("011-598-3339"),
+        service(w("札幌站北口","Sapporo North","札幌駅北口"),w("13:45 集合","Meet 13:45","13:45 集合")+" · 14:00 → 14:50","10:00 → 10:50"));
+    if(/^(setsuniseko|雪ニセコ|雪二世古)$/.test(name)&&within("2026-12-01","2027-04-15")){
+      const april=day>="2027-04-01";
+      return card("Setsu Niseko","https://setsuniseko.com/en/kutchan-shuttle/",guests+" · "+free,
+        service(kutchan,april?"09:30 → 09:50 · 11:30 → 11:50 · 12:30 → 12:50":
+          "11:30 → 11:50 · 12:40 → 13:00 · 14:00 → 14:20 · 15:30 → 15:50 · 17:05 → 17:25 · 18:10 → 18:30 · 19:15 → 19:35 · 20:30 → 20:50",
+          dep+" · "+(april?"09:00 11:00 12:00":"11:00 12:10 13:25 15:00 16:35 17:40 18:45 20:00")));
+    }
+    if(/^(kiniseko|木ニセコ|skyeniseko|スカイニセコ)$/.test(name)&&within("2026-12-01","2027-04-06")){
+      const ki=/^(kiniseko|木ニセコ)$/.test(name);
+      const pickup=ki&&arriving?link("https://www.kiniseko.com/contact/access",w("比羅夫 Welcome Center 接送另需提供到達時間及巴士編號","For Hirafu Welcome Center pickup provide arrival time and bus number","ひらふウェルカムセンター送迎は到着時刻とバス便名を連絡"))+" ":"";
+      return card(ki?"Ki Niseko":"Skye Niseko","https://www.kiniseko.com/shuttle",free+" · "+w("不可預約","Not bookable","予約不可")+" · "+dep,
+        service(kutchan,"12:30 13:30 14:30 15:30 16:45 18:15 19:30 20:30 21:30",
+          ki?"12:00 13:00 14:00 15:00 16:00 17:30 19:00 20:00 21:00":"12:03 13:03 14:03 15:03 16:03 17:33 19:03 20:03 21:03")+pickup);
+    }
+    if(/^(hinodehills(nisekovillage)?(,?curiocollectionbyhilton)?|ヒノデヒルズ(ニセコビレッジ)?)$/.test(name)&&within("2026-12-01","2027-03-31"))
+      return card("Hinode Hills",sources.village,ask,
+        service(kutchan,"09:30 → 10:02 · 11:20 → 11:52 · 12:40 → 13:12 · 14:05 → 14:37 · 15:30 → 16:12 · 19:30 → 20:02 · 21:15 → 21:47",
+        "08:41 → 09:10 · 10:41 → 11:10 · 12:01 → 12:33 · 13:21 → 13:53 · 14:21 → 14:53 · 18:31 → 19:00 · 20:31 → 21:03")+
+        (leaving?service("JR Niseko","","06:11 → 06:20"):""));
+    if(/^(杢の抄|(ニセコ昆布温泉)?鶴雅別荘杢の抄|(nisekokonbuonsen)?(tsurugabesso)?mokunosho)$/.test(name))
+      return card("Moku no Sho","https://www.mokunosho.com/access/",guests+" · "+free+" · "+by(stay.start,2,"19:00")+" "+phone("0136-59-2323"),
+        service("JR Niseko",w("配合以下列車到站時間","Connecting train arrivals","接続列車の到着時刻")+" · 12:35 15:58 17:10 17:52 19:29",dep+" · 08:15 10:50"));
+    if(/^(thevaleniseko|ザヴェールニセコ)$/.test(name))
+      return card("The Vale Niseko","https://www.thevaleniseko.com/quickfacts",free,service("Hirafu Welcome Center",verify,verify));
+    if(/^(chatriumniseko(japan)?|チャトリウムニセコジャパン)$/.test(name))
+      return card("Chatrium Niseko","https://www.chatrium.com/chatriumniseko/facilities/shuttle-bus-service",free,
+        w("區內接駁服務時段 08:00–17:00，班次及上車點請向酒店確認。","Local service hours 08:00–17:00. Ask the hotel for departures and stops.","エリア内送迎 08:00～17:00。発車時刻と乗り場はホテルにご確認ください。"));
+    if(/^(hachimantairisingsunhotel|八幡平ライジングサンホテル)$/.test(name))
+      return card("Hachimantai Rising Sun","https://www.rising-sun-hotel.com/access/",ask,
+        w("團體接送請聯絡酒店","Contact hotel for group transfers","団体送迎のお問い合わせ")+" "+phone("0195-78-2170"));
+    if(arriving && /^((niseko)?moiwalodge|ニセコモイワロッジ)$/.test(name))
+      return card("Moiwa Lodge","https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf",ask,
+        service("Northern Resort Annupuri / Kanro no Mori",w("至少提前 24 小時通知。10:00–15:30 及 22:00 後不接送，車站不設接送。","Notify at least 24 hours ahead. No pickup 10:00–15:30 or after 22:00. No train station pickup.","24時間前までに連絡。10:00～15:30と22:00以降は送迎不可。駅送迎なし。"),""));
     const hakuba=w("白馬站或八方巴士總站","Hakuba Station or Happo Bus Terminal","白馬駅・八方バスターミナル");
     if(/^(休暇村(岩手)?網張[温溫]泉|kyukamura(iwate)?amiharionsen)$/.test(name)){
       const bus=amihari(day);
