@@ -1,0 +1,105 @@
+hotel_id,service_id,location,reported_direction,scope,source
+chatrium_niseko,chatrium_niseko_svc1,Chatrium Niseko Japan,both,reference_only,https://www.chatrium.com/chatriumniseko/facilities/shuttle-bus-service
+hinode_hills_niseko,hinode_hills_niseko_svc1,Curio (Hinode Hills) / キュリオ（ヒノデヒルズ）,both,reference_only,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf
+hinode_hills_niseko,hinode_hills_niseko_svc1,ヒラフウェルカムセンター前,both,reference_only,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf
+hinode_hills_niseko,hinode_hills_niseko_svc1,JR倶知安駅,both,reference_only,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf
+hinode_hills_niseko,hinode_hills_niseko_svc1,JRニセコ駅,outbound,reference_only,https://www.niseko-village.com/wp-content/uploads/2026/10/NV-Shuttle-Winter-26-27.pdf
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc1,JRニセコ駅,inbound,reference_only,https://www.mokunosho.com/access/
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc1,ニセコ昆布温泉 鶴雅別荘 杢の抄,outbound,reference_only,https://www.mokunosho.com/access/
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc2,ニセコ憩いの湯宿いろは,both,reference_only,https://www.mokunosho.com/access/
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc3,ひらふウェルカムセンター,both,reference_only,https://www.mokunosho.com/access/
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc3,ヒルトンニセコビレッジ,both,reference_only,https://www.mokunosho.com/access/
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc3,ヌック アンヌプリ（ニセコアンヌプリ国際スキー場）,both,reference_only,https://www.mokunosho.com/access/
+niseko_konbu_tsuruga,niseko_konbu_tsuruga_svc3,ニセコモイワスキーリゾート,both,reference_only,https://www.mokunosho.com/access/
+niseko_moiwa_lodge,niseko_moiwa_lodge_svc1,Moiwa Lodge,both,reference_only,https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf
+niseko_moiwa_lodge,niseko_moiwa_lodge_svc1,Nook Annupuri,both,reference_only,https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf
+niseko_moiwa_lodge,niseko_moiwa_lodge_svc2,ニセコ ノーザンリゾート・アンヌプリ,both,reference_only,https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf
+niseko_moiwa_lodge,niseko_moiwa_lodge_svc2,ホテル甘露の森,both,reference_only,https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf
+nozo_hotel_furano,nozo_hotel_furano_svc1,Nozo Hotel / LYRA,both,reference_only,https://nozohotel.com/wp-content/uploads/2026/12/2027-BUS-SCHEDULE.pdf
+nozo_hotel_furano,nozo_hotel_furano_svc1,Nozo 第2駐車場,both,reference_only,https://nozohotel.com/snow-report/
+nozo_hotel_furano,nozo_hotel_furano_svc1,富良野スキー場,both,reference_only,https://nozohotel.com/wp-content/uploads/2026/12/2027-BUS-SCHEDULE.pdf
+nozo_hotel_furano,nozo_hotel_furano_svc1,富良野駅,both,reference_only,https://nozohotel.com/wp-content/uploads/2026/12/2027-BUS-SCHEDULE.pdf
+nozo_hotel_furano,nozo_hotel_furano_svc1,フラノマルシェ,both,reference_only,https://nozohotel.com/snow-report/
+hotel_edel_warme,hotel_edel_warme_svc1,ホテルエーデルヴェルメ,both,reference_only,https://www.edelwarme.jp/activity/
+jozankei_view_hotel,jozankei_view_hotel_svc1,札幌駅北口（東側出入口・東側ロータリー）,both,pickup_guidance,https://www.jozankeiview.com/access/
+jozankei_view_hotel,jozankei_view_hotel_svc1,定山渓ビューホテル,outbound,reference_only,https://www.jozankeiview.com/access/
+hotel_appi_grand,hotel_appi_grand_svc1,盛岡駅西口 26番のりば,both,pickup_guidance,https://www.appi.co.jp/access-winter/
+hotel_appi_grand,hotel_appi_grand_svc1,ANAクラウンプラザ リゾート安比高原,both,reference_only,https://www.appi.co.jp/access-winter/
+hotel_appi_grand,hotel_appi_grand_svc2,いわて花巻空港,both,reference_only,https://www.appi.co.jp/access-winter/
+hotel_appi_grand,hotel_appi_grand_svc3,ホリデイインヒルズ（ANAホリデイ・イン リゾート安比高原）,both,reference_only,https://www.appi.co.jp/wp-content/uploads/2026/12/26-27%E5%86%AC%E3%82%A8%E3%83%AA%E3%82%A2%E3%82%B7%E3%83%A3%E3%83%88%E3%83%AB%E3%83%90%E3%82%B9-1205-0328.pdf
+hotel_appi_grand,hotel_appi_grand_svc3,安比高原駅,both,reference_only,https://www.appi.co.jp/wp-content/uploads/2026/12/26-27%E5%86%AC%E3%82%A8%E3%83%AA%E3%82%A2%E3%82%B7%E3%83%A3%E3%83%88%E3%83%AB%E3%83%90%E3%82%B9-1205-0328.pdf
+hotel_shion_tsunagi,hotel_shion_tsunagi_svc1,盛岡駅西口2Ｆバスターミナル28番,both,pickup_guidance,https://www.hotel-shion.com/access/
+hotel_shion_tsunagi,hotel_shion_tsunagi_svc1,ホテル紫苑,outbound,reference_only,https://www.hotel-shion.com/access/
+hotel_shion_tsunagi,hotel_shion_tsunagi_svc2,ホテル紫苑 ⇔ 愛真館,both,reference_only,https://www.aishinkan.co.jp/access/
+hotel_taikan_tsunagi,hotel_taikan_tsunagi_morioka_station_shuttle,盛岡駅西口28番乗り場,both,pickup_guidance,https://www.itoenhotel.com/taikan/access/
+hotel_taikan_tsunagi,hotel_taikan_tsunagi_morioka_station_shuttle,湯守ホテル大観,outbound,reference_only,https://www.itoenhotel.com/taikan/access/
+tazawako_rose_park_hotel,tazawako_rose_park_hotel_svc1,JR田沢湖駅,both,reference_only,https://tazawako-hotel.jp/access/
+tazawako_rose_park_hotel,tazawako_rose_park_hotel_svc1,田沢湖ローズパークホテル,outbound,reference_only,https://tazawako-hotel.jp/access/
+plaza_hotel_sanroku,plaza_hotel_sanroku_svc1,JR田沢湖駅 ロータリー（入口を出て左側）,both,pickup_guidance,https://kamenoi-hotels.com/tazawako/access/
+plaza_hotel_sanroku,plaza_hotel_sanroku_svc1,亀の井ホテル 田沢湖,outbound,reference_only,https://kamenoi-hotels.com/tazawako/access/
+plaza_hotel_sanroku,plaza_hotel_sanroku_svc2,たざわ湖スキー場,inbound,reference_only,https://kamenoi-hotels.com/tazawako/access/
+nyuto_onsen_tsurunoyu,nyuto_onsen_tsurunoyu_svc1,アルパこまくさ,both,pickup_guidance,https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html
+nyuto_onsen_tsurunoyu,nyuto_onsen_tsurunoyu_svc1,鶴の湯温泉（別館 山の宿経由）,outbound,reference_only,https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html
+zao_shiki_no_hotel,zao_shiki_no_hotel_svc1,JR山形駅西口（冬期間：霞城セントラル手前・右手の階段下）,both,pickup_guidance,https://www.zao-shikinohotel.jp/access/
+zao_shiki_no_hotel,zao_shiki_no_hotel_svc1,蔵王四季のホテル,outbound,reference_only,https://www.zao-shikinohotel.jp/access/
+zao_shiki_no_hotel,zao_shiki_no_hotel_svc2,蔵王温泉バスターミナル,both,reference_only,https://www.zao-shikinohotel.jp/access/
+hotel_lucent_takamiya,hotel_lucent_takamiya_svc1,蔵王温泉バスターミナル,both,reference_only,https://www.meito-lucent.com/access/
+wakamatsuya_zao,wakamatsuya_zao_svc1,蔵王温泉バスターミナル,both,reference_only,https://www.wakamatuya.co.jp/access/
+wakamatsuya_zao,wakamatsuya_zao_svc2,和歌（うた）の宿 わかまつや ⇔ 蔵王ロープウェイ（蔵王山麓駅）・中央ロープウェイ・スカイケーブル,both,reference_only,https://www.wakamatuya.co.jp/faq/
+meitoyu_so_takamiya,meitoyu_so_takamiya_svc1,蔵王温泉バスターミナル,both,reference_only,https://www.miyamaso-takamiya.com/access/
+inawashiro_kanko_hotel,inawashiro_kanko_hotel_svc2,JR猪苗代駅,both,resort_access,https://www.inawashiro-ski.com/access/
+inawashiro_kanko_hotel,inawashiro_kanko_hotel_svc2,絶景・猪苗代スキー場 センターハウスばんだい（中央ゲレンデ）,both,resort_access,https://www.inawashiro-ski.com/access/
+inawashiro_kanko_hotel,inawashiro_kanko_hotel_svc3,JR郡山駅西口 団体バス用停留所,both,resort_access,https://www.inawashiro-ski.com/access/
+inawashiro_kanko_hotel,inawashiro_kanko_hotel_svc3,絶景・猪苗代スキー場 センターハウスばんだい,outbound,resort_access,https://www.inawashiro-ski.com/access/
+hakuba_alps_hotel,hakuba_alps_hotel_svc1,長野駅,both,restricted_or_out_of_season,https://thealpshotelhakuba.com/access/
+hakuba_alps_hotel,hakuba_alps_hotel_svc1,白馬八方バスターミナル前,both,reference_only,https://thealpshotelhakuba.com/access/
+hakuba_alps_hotel,hakuba_alps_hotel_svc1,THE ALPS HOTEL HAKUBA,both,reference_only,https://thealpshotelhakuba.com/access/
+hakuba_sun_valley_hotel,hakuba_sun_valley_hotel_svc1,白馬エリア内のすべてのバス停・駅,both,restricted_or_out_of_season,https://hakuba-sunvalleyhotel.jp/facilities.html
+hakuba_sun_valley_hotel,hakuba_sun_valley_hotel_svc1,白馬サンバレーホテル,both,reference_only,https://hakuba-sunvalleyhotel.jp/facilities.html
+hotel_oak_forest_hakuba,hotel_oak_forest_hakuba_svc1,JR白馬駅,both,reference_only,https://www.oak-forest.jp/faq/
+hotel_oak_forest_hakuba,hotel_oak_forest_hakuba_svc1,八方バスターミナル,both,reference_only,https://www.oak-forest.jp/faq/
+hotel_oak_forest_hakuba,hotel_oak_forest_hakuba_svc1,ホテルオークフォレスト,both,reference_only,https://www.oak-forest.jp/faq/
+marillen_hotel_hakuba,marillen_hotel_hakuba_svc1,Hakuba Station,both,reference_only,https://www.hakubahospitalitygroup.com/winter/concierge-services/resort-and-restaurant-shuttles/
+marillen_hotel_hakuba,marillen_hotel_hakuba_svc1,Happo Bus Terminal,both,reference_only,https://www.hakubahospitalitygroup.com/winter/concierge-services/resort-and-restaurant-shuttles/
+marillen_hotel_hakuba,marillen_hotel_hakuba_svc1,The Marillen Hotel,both,reference_only,https://www.hakubahospitalitygroup.com/winter/concierge-services/resort-and-restaurant-shuttles/
+marillen_hotel_hakuba,marillen_hotel_hakuba_svc3,The Marillen Hotel (HHG Restaurant Shuttle),both,reference_only,https://www.hakubahospitalitygroup.com/winter/concierge-services/resort-and-restaurant-shuttles/
+hotel_goryukan_hakuba,hotel_goryukan_hakuba_svc1,白馬八方バスターミナル,both,reference_only,https://goryukan.jp/access/
+hotel_goryukan_hakuba,hotel_goryukan_hakuba_svc1,JR白馬駅,both,reference_only,https://goryukan.jp/access/
+hotel_goryukan_hakuba,hotel_goryukan_hakuba_svc1,Hakuba Base Camp,both,reference_only,https://goryukan.jp/access/
+hotel_goryukan_hakuba,hotel_goryukan_hakuba_svc1,ホテル五龍館,from_hotel,reference_only,https://goryukan.jp/access/
+shiga_palace_hotel,shiga_palace_hotel_svc1,湯田中駅,both,resort_access,https://yokoteyama2307.com/shuttle_bus/
+shiga_palace_hotel,shiga_palace_hotel_svc1,横手山・渋峠スキー場（レストランあかり前）,both,resort_access,https://yokoteyama2307.com/shuttle_bus/
+hotel_ichinose_shiga,hotel_ichinose_shiga_svc1,ホテル一乃瀬,both,restricted_or_out_of_season,https://www.shigakogen.jp/ichinose/blog/hotel/spring-ski-2025/
+lime_resort_myoko,lime_resort_myoko_svc1,妙高高原駅,both,reference_only,https://limeresorts.com/myoko/access/
+lime_resort_myoko,lime_resort_myoko_svc1,ライムリゾート妙高,from_hotel,reference_only,https://limeresorts.com/myoko/faq/
+lime_resort_myoko,lime_resort_myoko_svc2,ランドマーク妙高高原温泉カフェ・エビスヤ前バス停,both,reference_only,https://limeresorts.com/myoko/access/
+hotel_taiko_akakura,hotel_taiko_akakura_svc1,妙高高原駅,both,reference_only,https://h-taiko.net/access.html
+hotel_taiko_akakura,hotel_taiko_akakura_svc1,ホテル太閤,from_hotel,reference_only,https://h-taiko.net/qa_access.html
+hotel_taiko_akakura,hotel_taiko_akakura_svc2,近県指定場所（約10名以上のグループ・団体様）,both,restricted_or_out_of_season,https://h-taiko.net/access.html
+akakura_wakui_hotel,akakura_wakui_hotel_svc1,妙高高原駅,both,reference_only,https://www.akakura.gr.jp/wakui/
+akakura_wakui_hotel,akakura_wakui_hotel_svc1,赤倉わく井ホテル,from_hotel,reference_only,https://www.akakura.gr.jp/wakui/entry14.htm
+akakura_wakui_hotel,akakura_wakui_hotel_svc2,近隣市町村・長野駅・上越妙高駅（10名様以上・グリーンシーズンのみ）,both,restricted_or_out_of_season,https://www.akakura.gr.jp/wakui/entry14.htm
+kurohime_rising_sun,kurohime_rising_sun_svc1,黒姫駅（公式表記：JR黒姫駅）,both,reference_only,https://kurohimekogen-hotel.jp/access/
+kurohime_rising_sun,kurohime_rising_sun_svc1,黒姫高原ホテル（旧・黒姫ライジングサンホテル）,from_hotel,reference_only,https://kurohimekogen-hotel.jp/access/
+hotel_futaba_yuzawa,hotel_futaba_yuzawa_station_pickup,越後湯沢駅,to_hotel,reference_only,https://hotel-futaba.com/access/
+hotel_futaba_yuzawa,hotel_futaba_yuzawa_station_dropoff,ホテル双葉,from_hotel,reference_only,https://hotel-futaba.com/access/
+echigo_yuzawa_hatago_isen,echigo_yuzawa_hatago_isen_ryugon_shuttle,HATAGO井仙,both,sister_hotels,https://hatago-isen.jp/activity/
+echigo_yuzawa_hatago_isen,echigo_yuzawa_hatago_isen_ryugon_shuttle,ryugon,both,sister_hotels,https://hatago-isen.jp/activity/
+yuzawa_grand_hotel,yuzawa_grand_hotel_station_shuttle,越後湯沢駅西口タクシー乗り場,both,reference_only,https://yuzawagrandhotel.jp/faq/
+yuzawa_grand_hotel,yuzawa_grand_hotel_station_shuttle,湯沢グランドホテル,from_hotel,reference_only,https://yuzawagrandhotel.jp/access/
+yuzawa_grand_hotel,yuzawa_grand_hotel_niigata_group_shuttle,新潟県内指定場所（15名様以上団体送迎バス）,both,restricted_or_out_of_season,https://yuzawagrandhotel.jp/access/
+yuzawa_grand_hotel,yuzawa_grand_hotel_intl_lesson_rental_shuttle,湯沢グランドホテル（外国人宿泊者向けレッスン＆レンタル併用送迎）,both,restricted_or_out_of_season,https://yuzawagrandhotel.jp/en/winter/
+lodge_oka_naeba,lodge_oka_naeba_bus_stop_shuttle,苗場プリンスホテル／苗場スキー場／西武ヴィラ バス停,both,resort_access,https://naebaoka.sakura.ne.jp/Jaccess.html
+takaragawa_onsen_osenkaku,takaragawa_onsen_osenkaku_svc1,上毛高原駅,both,pickup_guidance,https://www.takaragawa.com/access/
+takaragawa_onsen_osenkaku,takaragawa_onsen_osenkaku_svc1,水上駅,both,pickup_guidance,https://www.takaragawa.com/access/
+takaragawa_onsen_osenkaku,takaragawa_onsen_osenkaku_svc1,宝川温泉 汪泉閣,from_hotel,reference_only,https://www.takaragawa.com/access/
+takaragawa_onsen_osenkaku,takaragawa_onsen_osenkaku_svc2,宝川入口バス停,to_hotel,pickup_guidance,https://www.takaragawa.com/access/
+karuizawa_marriott_hotel,karuizawa_marriott_hotel_svc1,軽井沢駅南口,both,pickup_guidance,https://www.karuizawa-marriott.com/access.html
+karuizawa_marriott_hotel,karuizawa_marriott_hotel_svc1,軽井沢プリンススキー場,both,reference_only,https://www.karuizawa-marriott.com/access/pdf/timetable_202612.pdf
+karuizawa_marriott_hotel,karuizawa_marriott_hotel_svc1,軽井沢マリオットホテル,both,reference_only,https://www.karuizawa-marriott.com/access/pdf/timetable_202612.pdf
+hoshinoya_karuizawa,hoshinoya_karuizawa_svc1,しなの鉄道「中軽井沢駅」南口,both,pickup_guidance,https://hoshinoresorts.com/ja/hotels/hoshinoyakaruizawa/access/
+hoshinoya_karuizawa,hoshinoya_karuizawa_svc1,星のや軽井沢,both,reference_only,https://hoshinoresorts.com/ja/hotels/hoshinoyakaruizawa/access/
+hotel_indigo_karuizawa,hotel_indigo_karuizawa_svc1,JR軽井沢駅南口（アウトレット側・階段下タクシー乗り場付近）,both,pickup_guidance,https://karuizawa.hotelindigo.com/access/
+hotel_indigo_karuizawa,hotel_indigo_karuizawa_svc1,ホテルインディゴ軽井沢,both,reference_only,https://karuizawa.hotelindigo.com/access/
+hotel_indigo_karuizawa,hotel_indigo_karuizawa_svc2,軽井沢プリンスホテルスキー場,both,reference_only,https://karuizawa.hotelindigo.com/access/
+hotel_indigo_karuizawa,hotel_indigo_karuizawa_svc2,軽井沢駅（プリンススキー場送迎バス経由地）,both,reference_only,https://karuizawa.hotelindigo.com/access/

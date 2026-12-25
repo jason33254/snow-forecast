@@ -131,6 +131,17 @@ const tripTransport = (() => {
     }
     return hotelOptions.get(id)?.[-station - 2 - (feeds[id]?.alternatives?.length || 0)];
   }
+  // Compare the original request, not the "next bus" cursor. Moving that
+  // cursor must never silently move the rider to another boarding point.
+  function stopFit(runs, p) {
+    const {go,ret} = match(runs, p.start, p.end, "", "", p);
+    const out = p.direction !== "back", back = p.direction !== "out";
+    const usable = (!out || !!go) && (!back || !!ret);
+    return {usable, fits:usable && (!out || go[1] <= p.start)};
+  }
+  function rankStops(a,b) {
+    return Number(b.fits) - Number(a.fits) || Number(b.usable) - Number(a.usable) || a.m - b.m;
+  }
   function hotelStop(day, id, stay, direction, p) {
     const base = feeds[id];
     if (!stay?.confirmed || !Array.isArray(stay.pin) ||
@@ -157,16 +168,11 @@ const tripTransport = (() => {
       const m = metres(stay.pin, out ? f.pin : f.returnPin);
       const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
       if (distance > 1000) return [];
-      const {go,ret} = match(runs, p.start, p.end, "", "", p);
-      const fits = (!out || (go && go[1] <= p.start)) && (!back || (ret && ret[0] >= p.end));
-      // If no stop fits both targets, prefer a usable same-day return
-      // over a closer stop whose last bus has already left.
-      const usable = !back || (ret && (!out || (go && go[1] < ret[0])));
-      return [{ i: -1 - index, m: distance, fits: !!fits, usable: !!usable, gtfs: true }];
+      return [{ i: -1 - index, m: distance, ...stopFit(runs,p), gtfs: true }];
     });
-    return options.sort((a,b) => Number(b.fits) - Number(a.fits) || Number(b.usable) - Number(a.usable) || a.m - b.m)[0];
+    return options.sort(rankStops)[0];
   }
-  function nearby(day, id, stay, back) {
+  function nearby(day, id, stay, p) {
     const n = nids.indexOf(id);
     if (
       n < 0 ||
@@ -181,12 +187,21 @@ const tripTransport = (() => {
       day <= "2027-03-22" &&
       metres(stay.pin, hotelPin) <= 100 &&
       /甘露の森|kanro\s*no\s*mori/i.test(stay.name || "");
-    const choices = points
-      .map((pt, i) => pt && ({ i, m: metres(stay.pin, platform(i,n,back)) }))
-      .filter((x) => x && compatible(x.i, n))
-      .sort((a, b) => a.m - b.m);
-    if (guest) choices.unshift({ i: hotel, m: metres(stay.pin, hotelPin) });
-    return choices[0].m <= 10000 ? choices[0] : null;
+    if (guest) return { i: hotel, m: metres(stay.pin, hotelPin) };
+    const choices = points.flatMap((pt,i) => {
+      if (!pt || !compatible(i,n)) return [];
+      const out = p.direction !== "back", back = p.direction !== "out";
+      const m = Math.max(out ? metres(stay.pin,platform(i,n,false)) : 0,
+                         back ? metres(stay.pin,platform(i,n,true)) : 0);
+      if (m > 10000) return [];
+      const free = chooseFree(day,id,{...p,station:i,miss:["",""]});
+      const [min,max,,,runs] = lookup(id,id,day,i,free);
+      if (day < min || day > max) return [];
+      return [{i,m,...stopFit(runs,p)}];
+    });
+    // Never promote a distant transfer ahead of a local stop.
+    const local = choices.filter(x => x.m <= 1000);
+    return local.length ? local.sort(rankStops)[0] : choices.sort((a,b)=>a.m-b.m)[0] || null;
   }
   // Hotel timetable distinguishes the main entrance and Ski Centre.
   function guestRuns(n, united) {
@@ -1434,7 +1449,6 @@ const tripTransport = (() => {
   }
   function leg(day, id, raw, stay, direction, arrival) {
     const selected = direction === "back" ? raw.returnStation : raw.station;
-    const near = nearby(day, id, stay, direction === "back");
     const manual =
       Number.isInteger(selected) &&
       points[selected] &&
@@ -1446,16 +1460,17 @@ const tripTransport = (() => {
       mode: raw.mode === "transit" ? "transit" : "driving",
       start: time(raw.start, "09:00"),
       end: time(raw.end, "16:00"),
-      station: manual >= 0 ? manual : (near?.i ?? -1),
-      near,
+      station: manual,
       direction, arrival,
-      unavailable: direction === "back" && nids.includes(id) && !near && manual < 0,
       manual,
       miss: [time(raw.miss?.[0], ""), time(raw.miss?.[1], "")],
       manualOut: time(raw.manualOut, ""),
       manualBack: time(raw.manualBack, ""),
       manualLast: time(raw.manualLast, ""),
     };
+    p.near = nearby(day,id,stay,p);
+    if (manual < 0) p.station = p.near?.i ?? -1;
+    p.unavailable = direction === "back" && nids.includes(id) && !p.near && manual < 0;
     if (p.mode === "transit" && (feeds[id] || hotelOptions.has(id))) {
       p.near = hotelStop(day, id, stay, direction, p) || null;
       p.station = p.near?.i ?? -1;
@@ -2029,7 +2044,7 @@ const tripTransport = (() => {
         hint = "<p><b>" + (i === hotel
           ? w("酒店接駁站", "Hotel shuttle", "ホテル送迎")
           : p.manual >= 0 ? w("已選車站", "Selected stop", "選択した停留所")
-          : w("離住宿最近的已收錄站", "Nearest listed stop to lodging", "宿に最も近い収録停留所")) +
+          : w("建議車站", "Suggested stop", "おすすめの停留所")) +
           " · " + name + "</b></p>";
         if (i !== hotel && !p.free) {
           hint += walkHint(stay.pin, platform(i,n,!outbound), !outbound, true);

@@ -314,3 +314,10 @@ test("On-demand, public and restricted services stay distinct",()=>{
   assert.match(boundary("ホテル双葉",d,true),/08:00–12:00/);
   for(const name of ["Yuzawa New Otani","Hotel Family Oze","HATAGO","Kurohime Rising Sun","Akakura Wakui Hotel"])assert.equal(boundary(name,d),"");
 });
+
+test("Pickup landmarks and alternative phone transfers only appear on arrival",()=>{
+  for (const [name,detail] of [["亀の井ホテル 田沢湖",/左邊迴旋處/],["宝川温泉 汪泉閣",/水上温泉.*宝川入口.*電話預約/]]) {
+    assert.match(boundary(name,"2027-01-17"),detail);
+    assert.doesNotMatch(boundary(name,"2027-01-17",true),detail);
+  }
+});

@@ -446,7 +446,10 @@ const shuttleGuide = (() => {
       const jomo=w("上毛高原站","Jomo-Kogen Station","上毛高原駅"),mina=w("水上站","Minakami Station","水上駅");
       const depart=within("2026-12-01","2027-03-31")?"09:15":"09:30";
       return card("Takaragawa Onsen Osenkaku","https://www.takaragawa.com/access/",guests+" · "+free+" · "+advance+" "+phone("0278-75-2611")+" · "+verify,
-        arriving?service(jomo,"13:00 → 13:45 · 15:00 → 15:45","")+service(mina,"15:15 → 15:40",""):
+        arriving?service(jomo,"13:00 → 13:45 · 15:00 → 15:45","")+service(mina,"15:15 → 15:40","")+
+          "<p>"+w("請到水上站，勿在「水上温泉」落車。如改由「宝川入口」巴士站接送，只接受電話預約。",
+            "Use Minakami Station, not the Minakami Onsen bus stop. Pickup at Takaragawa Iriguchi (宝川入口) requires a phone reservation.",
+            "「水上温泉」ではなく水上駅へ。「宝川入口」バス停からの送迎は電話予約のみ。")+"</p>":
         '<p>'+hotel+" "+depart+" → "+mina+" ≈10:00 → "+jomo+" ≈10:30</p>");
     }
     if(!within("2026-12-01","2027-04-04"))return "";
@@ -513,7 +516,7 @@ const shuttleGuide = (() => {
     }
     if(isKamenoi(name))
       return card("Kamenoi Tazawako",sources.kamenoi,free+" · "+dep+" · "+reference,
-        service(tazawa+" · "+w("站前迴旋處，無固定站號","Station rotary, no fixed bay","駅前ロータリー・番号指定なし"),"15:30 16:30 17:30","08:00 09:00 10:00")+
+        service(tazawa+(arriving?" · "+w("出站後左邊迴旋處，無固定站號","Station rotary on the left as you exit, no fixed bay","駅を出て左側のロータリー・番号指定なし"):""),"15:30 16:30 17:30","08:00 09:00 10:00")+
         by(day,1,"17:00")+" "+phone("0187-46-2131"));
     if(arriving && /^(乳頭温泉郷)?鶴の湯(温泉)?$|^(nyutoonsen(kyo)?)?tsurunoyu(onsen)?$/.test(name))
       return card("Tsurunoyu","https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html",ask,

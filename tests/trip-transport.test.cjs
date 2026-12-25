@@ -1444,3 +1444,26 @@ test("Batch 25 uses the actual Aokiya loop calls and filters off days",()=>{
   ]);
   assert.equal(lookup(id,id,"2027-01-10",-2-i),undefined);
 });
+
+test("Niseko suggestions check both poles, active service and the confirmed lodging leg", t => {
+  const {preferences} = require("../data/trip-transport.js");
+  const day="2027-01-17", id="niseko_hanazono";
+  const stay={confirmed:true,pin:[42.86407545,140.7194188],start:"2027-01-16",end:"2027-05-01"};
+  global.personal={stays:[stay]};
+  t.after(()=>delete global.personal);
+  const plan=(date=day,extra={})=>preferences(date,id,{mode:"transit",start:"09:13",...extra});
+  const round=plan();
+  assert.equal(round.station,5);
+  assert.ok(round.near.m>20 && round.near.m<30);
+  assert.equal(round.near.fits,true);
+  assert.equal(plan(day,{start:"09:12"}).near.fits,false);
+  assert.deepEqual(plan(day,{miss:["08:57","20:00"]}).near,round.near);
+  assert.equal(plan("2027-04-12").near,null);
+  stay.pin=[42.86254558,140.6987636];
+  assert.equal(plan("2027-04-06").free,true);
+  stay.pin=[42.8642664,140.7193146];
+  stay.end=day;
+  assert.equal(plan().near.m,0);
+  stay.confirmed=false;
+  assert.equal(plan().near,null);
+});
