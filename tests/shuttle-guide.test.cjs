@@ -362,3 +362,54 @@ test("Niseko Village station columns stay distinct from Hirafu and expire after 
   }
   assert.match(boundary("Hinode Hills","2027-01-17"),/15:30 → 16:02/);
 });
+
+test("Skye main entrance and Ki candidate remain distinct from shuttle boarding",async()=>{
+  const lookup=require("../data/stay-location.js").findPlaces;
+  for(const [q,pin,label] of [
+    ["Skye Niseko",[42.863265,140.6981981],/12672506712.*酒店正門/],
+    ["Ki Niseko",[42.8632418,140.7012474],/11749206200.*入口候選位置/]
+  ]){
+    const [hit]=await lookup(q,new Set(["北海道"]),true,null,()=>assert.fail());
+    assert.deepEqual(hit.pin,pin);
+    const from=stay(hit.name,pin);
+    assert.match(guide.transfer(from.start,from),label);
+    assert.match(guide.render("2027-01-17","niseko",{from}),label);
+  }
+});
+test("Setsu splits Kutchan, night skiing, and Park Hyatt overnight loops",()=>{
+  const from=stay("雪ニセコ",[42.8614308,140.7069788],"2026-11-28","2027-04-16");
+  const ski=d=>guide.render(d,"niseko",{from,to:from});
+  for(const d of ["2026-12-12","2027-03-22"])assert.match(ski(d),/17:20.*19:40/);
+  for(const d of ["2026-12-11","2027-03-23","2027-04-15"]){
+    assert.match(ski(d),/08:00–10:00.*10:00–17:00/);
+    assert.doesNotMatch(ski(d),/19:40/);
+  }
+  assert.doesNotMatch(ski("2027-04-16"),/Ski Lockers/);
+  assert.match(boundary("雪ニセコ","2027-03-31"),/20:30 → 20:50/);
+  assert.doesNotMatch(boundary("雪ニセコ","2027-04-01"),/20:30/);
+  assert.match(boundary("雪ニセコ","2027-04-01",true),/09:00 11:00 12:00/);
+  assert.match(guide.render("2027-04-11","niseko_hanazono",{from,to:from}),/23:50 → 翌日 00:20.*23:10 → 23:50/);
+});
+test("Moku no Sho skipped stops, separate deadlines and directional Moiwa Lodge transfers",()=>{
+  const from=stay("杢の抄",[42.8394239,140.6223305]);
+  const to=stay("Moiwa Lodge",[42.8481922,140.6273611],"2027-01-20","2027-01-22");
+  const day=to.start;
+  const move=guide.render(day,"niseko_annupuri",{from,to});
+  assert.match(move,/2027-01-15 19:00 JST.*08:15 → 08:25.*16:45 → 16:55/);
+  assert.doesNotMatch(move,/07:45 → 07:52|16:30 → 16:40/);
+  const h=guide.render("2027-01-17","niseko_moiwa",{from,to:from});
+  assert.match(h,/08:15 → 08:20.*12:15 → 12:20.*13:35 → 13:40/);
+  assert.doesNotMatch(h,/10:30|16:00/);
+  assert.match(guide.transfer(day,from),/2027-01-14 19:00 JST.*09:45/);
+  assert.match(guide.transfer(to.end,to),/10:00–15:30/);
+});
+test("MUWA pickup requires 24 hours, Hinode ski returns exclude JR-only columns",()=>{
+  const s=stay("MUWA NISEKO",[42.8633915,140.6997041]);
+  assert.match(guide.transfer(s.start,s),/免費.*24 小時.*tel:\+81136230955.*mailto:/);
+  assert.doesNotMatch(guide.transfer(s.end,s),/24 小時/);
+  assert.equal(guide.transfer(s.start,{...s,confirmed:false}),"");
+  const from=stay("ヒノデヒルズ・ニセコビレッジ",[42.8445251,140.6756747]);
+  const html=guide.render("2027-01-17","niseko",{from,to:from});
+  assert.match(html,/12:01 → 12:13.*11:40 → 11:52.*翌日 00:00 → 00:12/);
+  assert.doesNotMatch(html,/08:41|18:31/);
+});

@@ -15,13 +15,15 @@ const find = async (name,stays=[]) => (await findPlaces(name,new Set(),true,null
 const day="2027-01-17";
 const stay = item => ({...item,confirmed:true,start:"2027-01-16",end:"2027-01-18"});
 
-test("All property candidates resolve offline without asserting entrance precision",async()=>{
+test("Recovery 02 properties resolve offline with the verified Skye entrance update",async()=>{
   assert.equal(hotels.length,68);
   assert.equal(new Set(hotels.map(r=>r[0])).size,68);
   for (const [,name,a,b,,url] of hotels) {
     const item=await find(name);
     assert.equal(item.source,"property");
-    assert.deepEqual(item.pin,[+a,+b],name);
+    // Recovery 05B supersedes the historic Skye building centre only.
+    const expected=name==="スカイニセコ"?[42.863265,140.6981981]:[+a,+b];
+    assert.deepEqual(item.pin,expected,name);
     assert.ok(!item.confirmed);
     assert.match(url,/^https:\/\/[^?@#]+$/);
   }

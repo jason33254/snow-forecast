@@ -45,11 +45,35 @@ const shuttleGuide = (() => {
     // City bounds disambiguate aliases only. Never use these as navigation pins.
     if(lat>43.04&&lat<43.08&&lon>141.32&&lon<141.37&&/^(札幌プリンス(ホテル)?|sapporoprince(hotel)?|札幌王子(大飯店|飯店|酒店))$/.test(name))return "sapporo";
     if(lat>43.17&&lat<43.20&&lon>141.01&&lon<141.04&&/^(グランドパク小樽|grandparkotaru|otarugrandpark|小樽豪景酒店|小樽君樂酒店|小樽格蘭公園酒店)$/.test(name))return "park";
+    if(near(42.858039,140.703462)&&/^(thevaleniseko|ザヴェルニセコ)$/.test(name))return "vale";
+    if(near(42.861431,140.706979)&&/^(setsuniseko|雪ニセコ|雪二世古)$/.test(name))return "setsu";
+    if(near(42.863265,140.698198)&&/^(skyeniseko|スカイニセコ)$/.test(name))return "skye";
+    if(near(42.863242,140.701247)&&/^(kiniseko|木ニセコ)$/.test(name))return "ki";
+    if(near(42.848192,140.627361)&&/^((niseko)?moiwalodge|ニセコモイワロッジ)$/.test(name))return "moiwa";
+    if(near(42.839424,140.622331)&&/杢の抄|mokunosho/.test(name))return "moku";
+    if(near(42.844525,140.675675)&&/hinodehills|ヒノデヒルズ/.test(name))return "hinode";
+    if(near(42.863392,140.699704)&&/^muwa(niseko)?$/.test(name))return "muwa";
     // Test Green Leaf first: its full name includes "by Hilton".
     if(near(42.846718,140.676115)&&/greenleaf|グリンリフ/.test(name))return "green";
     if(near(42.847167,140.684874)&&/hilton|ヒルトン|希爾頓/.test(name))return "hilton";
   }
-  function hotel(key,id,day,out,back){
+  const moiwaPDF="https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf";
+  const mokuURL="https://www.mokunosho.com/access/";
+  // Hotel endpoints only. A skipped stop is omitted in that direction.
+  const mokuTrips={
+    niseko:["Hirafu Welcome Center","08:15 → 08:55 · 10:30 → 11:10 · 12:15 → 12:55","11:15 → 11:55 · 13:00 → 13:40 · 16:00 → 16:40"],
+    niseko_village:["Hilton Niseko Village","08:15 → 08:40 · 10:30 → 10:55 · 12:15 → 12:40","11:30 → 11:55 · 13:15 → 13:40 · 16:15 → 16:40"],
+    niseko_annupuri:["Nook Annupuri","08:15 → 08:25 · 10:30 → 10:40 · 12:15 → 12:25","11:45 → 11:55 · 13:30 → 13:40 · 16:30 → 16:40"],
+    niseko_moiwa:["Niseko Moiwa","08:15 → 08:20 · 12:15 → 12:20","11:50 → 11:55 · 13:35 → 13:40"]
+  };
+  function door(ki){
+    const node=ki?"11749206200#map=19/42.8634894/140.7011782":"12672506712#map=19/42.863265/140.6981981";
+    return "<p>"+link("https://www.openstreetmap.org/node/"+node,ki?
+      w("入口候選位置，未確認為正門","Possible entrance, main door unconfirmed","入口候補・正面玄関は未確認"):
+      w("酒店正門","Hotel main entrance","ホテル正面玄関"))+" · © OpenStreetMap<br>"+
+      w("上車點請參閱官方路線圖。","See the official route map for boarding.","乗り場は公式路線図でご確認ください。")+"</p>";
+  }
+  function hotel(key,id,day,out,back,stay){
     if(!key)return "";
     const direction=out&&back?w("來回","Both ways","往復"):out?w("去程","Outbound","往路"):w("回程","Return","復路");
     let title,note,more="",url=sources[key];
@@ -83,12 +107,56 @@ const shuttleGuide = (() => {
         if(out)more+=w("去程","Outbound","往路")+" · Hotel 07:51 / 10:15 · Ski Centre 08:30 / 09:15 / 11:15 / 12:45<br>";
         if(back)more+=w("回程","Return","復路")+" · 14:10 / 14:55 / 15:40";
       }else if(id!=="niseko_annupuri")note+=w("經安努普利轉車。"," Change at Annupuri.","アンヌプリで乗換。");
-    }else if((key==="green"||key==="hilton") && id==="niseko" && day>="2026-12-01" && day<="2027-03-31"){
+    }else if((key==="setsu"||key==="vale")&&id==="niseko_hanazono"&&day>="2026-11-28"&&day<="2027-04-11"){
+      const setsu=key==="setsu";
+      title=(setsu?"Setsu":"The Vale")+" · Park Hyatt";
+      url="https://setsuniseko.com/en/park-hyatt-shuttle/";
+      note=w("晚間循環線，先到先得。請勿穿雪靴或帶大型行李。","Evening loop, first come first served. No ski boots or large luggage.","夜間循環便・先着順。スキーブーツ・大型荷物不可。");
+      if(out)more+="→ Park Hyatt · "+(setsu?"17:50 → 18:20 · 19:20 → 19:50 · 20:50 → 21:20 · 22:20 → 22:50 · 23:50":"17:40 → 18:20 · 19:10 → 19:50 · 20:40 → 21:20 · 22:10 → 22:50 · 23:40")+" → "+w("翌日","Next day","翌日")+" 00:20<br>";
+      if(back)more+="HANAZONO 308 → "+(setsu?"Setsu · 17:10 → 17:50 · 18:40 → 19:20 · 20:10 → 20:50 · 21:40 → 22:20 · 23:10 → 23:50":"The Vale · 17:10 → 17:40 · 18:40 → 19:10 · 20:10 → 20:40 · 21:40 → 22:10 · 23:10 → 23:40");
+    }else if(key==="setsu" && id==="niseko" && day>="2026-12-01" && day<="2027-04-15"){
+      title="Setsu Niseko · Hirafu";
+      url="https://setsuniseko.com/en/ski-shuttle/";
+      note="Ski Lockers → Mountain Centre → Hirafu Welcome Centre → Setsu";
+      if(out){
+        more+=w("雪具櫃入口開出","From ski lockers","スキーロッカー発")+" · 08:00–10:00 "+
+          w("循環行駛","continuous loop","随時運行")+" · 10:00–17:00 "+w("每 20 分鐘","every 20 min","20分間隔")+"<br>";
+        if(day>="2026-12-12"&&day<="2027-03-22")
+          more+=w("只限夜滑日","Night skiing only","ナイター営業日のみ")+" · 17:20 17:40 18:00 18:20 18:40 19:00 19:20 19:40<br>";
+      }
+      if(back)more+=w("回程在 Mountain Centre 或 Welcome Centre 上車，未公布各站開車時間。",
+        "Return from Mountain Centre or Welcome Centre. Stop times unpublished.",
+        "復路はマウンテンセンターまたはウェルカムセンターから。各停留所の発時刻は非公表。");
+    }else if((key==="ki"||key==="skye")&&id==="niseko"&&day>="2026-12-01"&&day<="2027-04-06"){
+      const ki=key==="ki";
+      title=(ki?"Ki Niseko":"Skye Niseko")+" · Hirafu";
+      url=ki?"https://www.kiniseko.com/shuttle":"https://www.skyeniseko.com/hotel/shuttle";
+      note=ki?"Ki → Hirafu 188 → Hirafu Koban → Welcome Center → Skye → Ki":
+        "Skye → Hirafu 188 → Hirafu Koban → Ki → King Gondola → Skye";
+      more=w("酒店開出，每 20 分鐘","Hotel departures every 20 min","ホテル発・20分間隔")+
+        (ki?" · 11:40–21:40":" · 11:50–21:50")+door(ki);
+      if(!ki&&out)more+="Gondola Express · 08:30–10:00 · "+w("GoSnow 兒童團體班報到及未能滑到纜車站的新手適用","For GoSnow kids group check-in and first-timers unable to ski to the gondola","GoSnowキッズグループ受付・ゴンドラまで滑れない初心者向け");
+    }else if(key==="moiwa"&&id==="niseko_annupuri"&&day>="2026-12-01"&&day<="2027-03-31"){
+      title="Moiwa Lodge · Nook Annupuri";
+      url=moiwaPDF;
+      note=w("免費，先到先得。季初季末請確認班次。","Free, first come first served. Confirm early/late season service.","無料・先着順。シーズン初期と終盤は要確認。");
+      if(out)more+="Moiwa Lodge → Annupuri · 07:45 → 07:52 · 08:30 → 08:37 · 09:45 → 09:52 · 16:35 → 16:45<br>";
+      if(back)more+="Annupuri → Moiwa Lodge · 07:52 → 08:00 · 08:37 → 08:45 · 09:52 → 10:00 · 16:45 → 16:55<br>"+
+        w("尾班車不等候延誤轉車。","Last shuttle does not wait for connections.","最終便は接続待ちなし。");
+    }else if(key==="moku"&&Object.hasOwn(mokuTrips,id)&&day>="2026-11-28"&&day<="2027-04-16"){
+      const [stop,go,ret]=mokuTrips[id];
+      title="杢の抄 · "+stop;
+      url=mokuURL;
+      note=w("免費，僅限雪場營業期間，請電話確認。","Free during ski area operation only. Call to confirm.","無料・スキー場営業期間のみ。電話で要確認。")+" "+
+        by(stay.start,1,"19:00")+" "+phone("0136-59-2323");
+      if(out)more+="杢の抄 → "+stop+" · "+go+"<br>";
+      if(back)more+=stop+" → 杢の抄 · "+ret;
+    }else if((key==="green"||key==="hilton"||key==="hinode") && id==="niseko" && day>="2026-12-01" && day<="2027-03-31"){
       url=sources.village;
-      title=(key==="green"?"Green Leaf":"Hilton")+" · "+w("免費專車，住客優先","Free shuttle, guests first","無料バス・宿泊者優先");
+      title=(key==="green"?"Green Leaf":key==="hinode"?"Hinode Hills":"Hilton")+" · "+w("免費專車，住客優先","Free shuttle, guests first","無料バス・宿泊者優先");
       note=w("比羅夫 Welcome Center，與 Niseko United 公共巴士分開。","Hirafu Welcome Center. Separate from Niseko United buses.","ひらふウェルカムセンター。ニセコユナイテッドバスとは別便。");
-      if(out)more+=w("酒店 → 比羅夫","Hotel → Hirafu","ホテル → ひらふ")+" · "+pairs(villageOut,key==="green"?1:0,2)+"<br>";
-      if(back)more+=w("比羅夫 → 酒店","Hirafu → Hotel","ひらふ → ホテル")+" · "+pairs(villageBack,0,key==="green"?1:2);
+      if(out)more+=w("酒店 → 比羅夫","Hotel → Hirafu","ホテル → ひらふ")+" · "+pairs(villageOut,key==="hinode"?2:key==="green"?1:0,3)+"<br>";
+      if(back)more+=w("比羅夫 → 酒店","Hirafu → Hotel","ひらふ → ホテル")+" · "+pairs(villageBack,0,key==="hinode"?1:key==="green"?2:3);
     }else return "";
     return '<details class="stay-shuttle"'+(key==="yukotan"?" open":"")+'><summary>'+title+' · '+direction+'</summary><p>'+note+'</p>'+more+' '+link(url,w("官方資料","Official info","公式情報"))+'</details>';
   }
@@ -242,29 +310,29 @@ const shuttleGuide = (() => {
   }
   function render(day,id,{from,to},publicDay){
     const a=identify(from),b=identify(to);
-    const cards=a===b?hotel(a,id,day,true,true):hotel(a,id,day,true,false)+hotel(b,id,day,false,true);
+    const cards=a===b?hotel(a,id,day,true,true,from):hotel(a,id,day,true,false,from)+hotel(b,id,day,false,true,to);
     const action=booking(day,id,publicDay);
 
     return cards+liner(day,id,a,b)+regional(day,id)+(action?'<div class="shuttle-booking">'+action+'</div>':"");
   }
   // Niseko Village winter PDF, direct Hirafu runs only. Columns are in travel order.
-  // Hilton → Green Leaf → Hirafu; Hirafu → Green Leaf → Hilton.
+  // Hilton → Green Leaf → Hinode → Hirafu; reverse on return.
   const villageOut = [
-    "11:50 11:58 12:13","13:10 13:18 13:33","14:10 14:18 14:33",
-    "15:30 15:38 15:53","16:00 16:08 16:23","16:30 16:38 16:52",
-    "17:00 17:08 17:23","17:30 17:38 17:53","18:10 18:18 18:33",
-    "18:40 18:48 19:03","19:10 19:18 19:33","20:00 20:08 20:23",
-    "20:20 20:28 20:43","20:30 20:38 20:53","21:30 21:38 21:53",
-    "22:00 22:08 22:23","22:30 22:38 22:53","23:30 23:38 23:53"
+    "11:50 11:58 12:01 12:13","13:10 13:18 13:21 13:33","14:10 14:18 14:21 14:33",
+    "15:30 15:38 15:41 15:53","16:00 16:08 16:11 16:23","16:30 16:38 16:41 16:52",
+    "17:00 17:08 17:11 17:23","17:30 17:38 17:41 17:53","18:10 18:18 18:21 18:33",
+    "18:40 18:48 18:51 19:03","19:10 19:18 19:21 19:33","20:00 20:08 20:11 20:23",
+    "20:20 20:28 20:31 20:43","20:30 20:38 20:41 20:53","21:30 21:38 21:41 21:53",
+    "22:00 22:08 22:11 22:23","22:30 22:38 22:41 22:53","23:30 23:38 23:41 23:53"
   ];
   const villageBack = [
-    "11:40 11:55 12:03","13:00 13:15 13:23","14:25 14:40 14:48",
-    "15:50 16:05 16:13","16:00 16:15 16:23","16:40 16:55 17:03",
-    "17:10 17:25 17:33","17:40 17:55 18:03","18:10 18:25 18:33",
-    "18:40 18:55 19:03","19:10 19:25 19:33","19:40 19:55 20:03",
-    "19:50 20:05 20:13","20:30 20:45 20:53","21:00 21:15 21:23",
-    "21:35 21:50 21:58","22:00 22:15 22:23","22:30 22:45 22:53",
-    "23:00 23:15 23:23","00:00 00:15 00:23"
+    "11:40 11:52 11:55 12:03","13:00 13:12 13:15 13:23","14:25 14:37 14:40 14:48",
+    "15:50 16:02 16:05 16:13","16:00 16:12 16:15 16:23","16:40 16:52 16:55 17:03",
+    "17:10 17:22 17:25 17:33","17:40 17:52 17:55 18:03","18:10 18:22 18:25 18:33",
+    "18:40 18:52 18:55 19:03","19:10 19:22 19:25 19:33","19:40 19:52 19:55 20:03",
+    "19:50 20:02 20:05 20:13","20:30 20:42 20:45 20:53","21:00 21:12 21:15 21:23",
+    "21:35 21:47 21:50 21:58","22:00 22:12 22:15 22:23","22:30 22:42 22:45 22:53",
+    "23:00 23:12 23:15 23:23","00:00 00:12 00:15 00:23"
   ];
   function pairs(rows,start,end){
     return rows.map(row=>{
@@ -308,6 +376,14 @@ const shuttleGuide = (() => {
     const dep=w("只有開車時間","Departures only","出発時刻のみ");
     const kutchan=w("俱知安站","Kutchan Station","倶知安駅");
     const property=identify(stay);
+    if(property==="muwa"){
+      const pickup=w("抵達前至少 24 小時向酒店預約，名額有限，車程約 15 分鐘。",
+        "Book with Guest Service at least 24 hours before arrival. Limited seats, about 15 min.",
+        "到着の24時間前までに要予約。定員あり、約15分。");
+      return card("MUWA Niseko","https://www.muwaniseko.com/about-us/access",free+" · "+guests,
+        service("JR "+kutchan,pickup,w("請向酒店確認送站時間及預約期限。","Confirm drop-off time and booking deadline with Guest Service.","駅への送りの時間と予約期限はホテルへご確認ください。"))+
+        phone("0136-23-0955")+' · <a href="mailto:contact_niseko@muwa.com">contact_niseko@muwa.com</a><br>');
+    }
     if(property==="yukotan"){
       const station=w("JR 雫石站北口","JR Shizukuishi North Exit","JR雫石駅北口");
       return card(w("ゆこたんの森","Yukotan no Mori","ゆこたんの森"),sources.yukotan,guests+" · "+advance,
@@ -377,7 +453,7 @@ const shuttleGuide = (() => {
       const ki=/^(kiniseko|木ニセコ)$/.test(name);
       const pickup=ki&&arriving?link("https://www.kiniseko.com/contact/access",w("比羅夫 Welcome Center 接送另需提供到達時間及巴士編號","For Hirafu Welcome Center pickup provide arrival time and bus number","ひらふウェルカムセンター送迎は到着時刻とバス便名を連絡"))+" ":"";
       return card(ki?"Ki Niseko":"Skye Niseko","https://www.kiniseko.com/shuttle",free+" · "+w("不可預約","Not bookable","予約不可")+" · "+dep,
-        service(kutchan,"12:30 13:30 14:30 15:30 16:45 18:15 19:30 20:30 21:30",
+        door(ki)+service(kutchan,"12:30 13:30 14:30 15:30 16:45 18:15 19:30 20:30 21:30",
           ki?"12:00 13:00 14:00 15:00 16:00 17:30 19:00 20:00 21:00":"12:03 13:03 14:03 15:03 16:03 17:33 19:03 20:03 21:03")+pickup);
     }
     if(/^(hinodehills(nisekovillage)?(,?curiocollectionbyhilton)?|ヒノデヒルズ(ニセコビレッジ)?)$/.test(name)&&within("2026-12-01","2027-03-31"))
@@ -386,8 +462,9 @@ const shuttleGuide = (() => {
         "08:41 → 09:10 · 10:41 → 11:10 · 12:01 → 12:33 · 13:21 → 13:53 · 14:21 → 14:53 · 18:31 → 19:00 · 20:31 → 21:03")+
         (leaving?service("JR Niseko","","06:11 → 06:20"):""));
     if(/^(杢の抄|(ニセコ昆布温泉)?鶴雅別荘杢の抄|(nisekokonbuonsen)?(tsurugabesso)?mokunosho)$/.test(name))
-      return card("Moku no Sho","https://www.mokunosho.com/access/",guests+" · "+free+" · "+by(stay.start,2,"19:00")+" "+phone("0136-59-2323"),
-        service("JR Niseko",w("配合以下列車到站時間","Connecting train arrivals","接続列車の到着時刻")+" · 12:35 15:58 17:10 17:52 19:29",dep+" · 08:15 10:50"));
+      return card("Moku no Sho",mokuURL,guests+" · "+free+" · "+by(stay.start,2,"19:00")+" "+phone("0136-59-2323"),
+        service("JR Niseko",w("配合以下列車到站時間","Connecting train arrivals","接続列車の到着時刻")+" · 12:35 15:58 17:10 17:52 19:29",dep+" · 08:15 10:50")+
+        (within("2026-12-01","2027-03-31")?service("ニセコいこいの湯宿いろは",w("配合中央巴士到站","Connecting Chuo bus arrivals","中央バス到着接続")+" · 13:44 16:44",dep+" · 09:45"):""));
     if(/^(thevaleniseko|ザヴェールニセコ)$/.test(name))
       return card("The Vale Niseko","https://www.thevaleniseko.com/quickfacts",free,service("Hirafu Welcome Center",verify,verify));
     if(/^(chatriumniseko(japan)?|チャトリウムニセコジャパン)$/.test(name))
@@ -396,9 +473,10 @@ const shuttleGuide = (() => {
     if(/^(hachimantairisingsunhotel|八幡平ライジングサンホテル)$/.test(name))
       return card("Hachimantai Rising Sun","https://www.rising-sun-hotel.com/access/",ask,
         w("團體接送請聯絡酒店","Contact hotel for group transfers","団体送迎のお問い合わせ")+" "+phone("0195-78-2170"));
-    if(arriving && /^((niseko)?moiwalodge|ニセコモイワロッジ)$/.test(name))
-      return card("Moiwa Lodge","https://moiwalodge.com/assets/MoiwaLodgeInformationPack.pdf",ask,
-        service("Northern Resort Annupuri / Kanro no Mori",w("至少提前 24 小時通知。10:00–15:30 及 22:00 後不接送，車站不設接送。","Notify at least 24 hours ahead. No pickup 10:00–15:30 or after 22:00. No train station pickup.","24時間前までに連絡。10:00～15:30と22:00以降は送迎不可。駅送迎なし。"),""));
+    if(/^((niseko)?moiwalodge|ニセコモイワロッジ)$/.test(name))
+      return card("Moiwa Lodge",moiwaPDF,ask,
+        service("Northern Resort Annupuri / Kanro no Mori",w("至少提前 24 小時通知。10:00–15:30 及 22:00 後不接送，車站不設接送。","Notify at least 24 hours ahead. No pickup 10:00–15:30 or after 22:00. No train station pickup.","24時間前までに連絡。10:00～15:30と22:00以降は送迎不可。駅送迎なし。"),
+          w("向酒店確認送車。10:00–15:30 及 22:00 後不送車，不送往火車站。","Confirm drop-off with the lodge. No service 10:00–15:30 or after 22:00. No train station transfers.","送りは宿へ確認。10:00～15:30と22時以降は送迎不可。駅送迎なし。")));
     const hakuba=w("白馬站或八方巴士總站","Hakuba Station or Happo Bus Terminal","白馬駅・八方バスターミナル");
     if(/^(休暇村(岩手)?網張[温溫]泉|kyukamura(iwate)?amiharionsen)$/.test(name)){
       const bus=amihari(day);
