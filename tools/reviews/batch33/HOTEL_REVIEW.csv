@@ -1,0 +1,23 @@
+hotel_id,operator_sources,decision
+hotel_ichinose_shiga,https://www.shigakogen.jp/ichinose/blog/hotel/spring-ski-2025/ | https://www.shigakogen.jp/ichinose/access/,Prior spring offer and summer group charter excluded. Use public Ichinose stop.
+nozawa_view_hotel_shimataya,https://www.viewhotelshimataya.com/contact | https://www.viewhotelshimataya.com/concierge,Nagaden and Nozawa Liner use different terminals. No private transfer inferred.
+ryokan_sakaya_nozawa,https://www.ryokan-sakaya.co.jp/access.html | https://www.ryokan-sakaya.co.jp/en/access.html,"Nozawa Liner terminus, three minute walk."
+address_nozawa,https://nozawahospitality.com/the-village/transportation,"Village transport only, no confirmed hotel call."
+hotel_haus_st_anton,https://st-anton.jp/location/,No confirmed hotel shuttle timetable.
+lime_resort_myoko,https://limeresorts.com/myoko/access/,"Free Myoko-Kogen pickup, previous day booking. Not Joetsu-Myoko."
+hotel_taiko_akakura,https://h-taiko.net/access.html,Free on request 09:00 to 18:00. Not fixed times.
+akakura_wakui_hotel,https://www.akakura.gr.jp/wakui/ | https://www.akakura.gr.jp/wakui/entry14.htm,Station request terms near seasonal group service. Hold winter eligibility.
+active_life_madarao,https://beactive.life/faqs/ | https://beactive.life/transport/,FAQ explicitly rules out guest transfers and ski shuttle.
+kurohime_rising_sun,https://kurohimekogen-hotel.jp/access/,"JR Kurohime by advance arrangement, groups of ten or more. No inference about Rising Sun alias."
+hotel_futaba_yuzawa,https://hotel-futaba.com/access/,"Pickup 08:00 to 21:00 by request, return 08:00 to noon via reception. Fare unclear."
+echigo_yuzawa_hatago_isen,https://hatago-isen.jp/activity/ | https://hatago-isen.jp/access/,Station opposite. Two free ryugon hotel calls only. Book by previous day 18:00.
+yuzawa_grand_hotel,https://yuzawagrandhotel.jp/access/ | https://yuzawagrandhotel.jp/en/winter/ | https://yuzawagrandhotel.jp/winter/,Phone on arrival. Exclude ski offers tied to lessons and rentals.
+kagura_white_horse_inn,https://www.whitehorse-inn.com/access/,Public bus to Mitsumata. No guest transfer from station.
+lodge_oka_naeba,https://naebaoka.sakura.ne.jp/Eaccess.html | https://naebaoka.sakura.ne.jp/Jaccess.html,Walk from Prince Building 4. Do not treat terminal shuttle as door pickup.
+takaragawa_onsen_osenkaku,https://www.takaragawa.com/access/,"Free reserved guest transfer. One return via Minakami to Jomo-Kogen, 09:15 Dec-Mar otherwise 09:30. Approximate arrivals."
+karuizawa_marriott_hotel,https://www.karuizawa-marriott.com/access.html | https://www.karuizawa-marriott.com/access/pdf/timetable_202612.pdf,Free Dec 1 to Mar 31 timetable. No fixed bay. Morning station is drop-off only. Ski pickup 16:45. Booking not established.
+hoshinoya_karuizawa,https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/,Free Naka-Karuizawa South. Reserve ahead for stay boundaries only. Do not copy signed image URLs.
+hotel_indigo_karuizawa,https://karuizawa.hotelindigo.com/access/,"Station winter image without year. No booking for station. Prince ski schedule Dec 1 to Mar 31. 16:40 is station pass, not hotel arrival. Fare unclear."
+yuzawa_new_otani,https://www.livemax-resort.com/niigata/echigoyuzawa/access/,Do not map former New Otani to NASPA or assume ownership continuity from alternate page.
+shosenkaku_kagetsu,https://www.shousenkaku-kagetsu.com/access/,Walk from station. No verified guest timetable.
+hotel_family_oze,https://www.jre-hotels.jp/,Generic directory does not resolve property identity. Hold.

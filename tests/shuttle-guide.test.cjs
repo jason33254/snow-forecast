@@ -269,3 +269,48 @@ test("Long-form booking names and Shiga public stop remain distinct",()=>{
   assert.match(s,/ほたる温泉/);
   assert.doesNotMatch(s,/09:00|16:00/);
 });
+
+test("Karuizawa station stops never turn morning drop-offs into pickups",()=>{
+  const d="2027-01-17", m="軽井沢マリオットホテル", i="Hotel Indigo Karuizawa";
+  for(const date of ["2026-12-01","2027-03-31"]){
+    assert.match(boundary(m,date),/14:30 15:30 17:00 18:00 19:00/);
+    assert.doesNotMatch(boundary(m,date),/09:00|10:00|16:45/);
+    assert.match(boundary(i,date),/14:50 15:40 16:40 17:30 18:20 19:00/);
+  }
+  assert.match(boundary(m,d,true),/09:00 10:00 11:00 12:00 14:00 15:00 16:00 17:30 18:30/);
+  assert.match(boundary(i,d,true),/09:00 10:00 11:00 12:00 17:10 18:00/);
+  assert.match(boundary("星のや軽井沢",d),/中輕井澤站南口/);
+  for(const date of ["2026-11-30","2027-04-01"])for(const name of [m,i])assert.equal(boundary(name,date),"");
+});
+test("hotel change uses only the relevant ski legs and does not create reminder departures",()=>{
+  const d="2027-01-17",m=stay("Karuizawa Marriott Hotel",[36.34,138.57]),i=stay("ホテルインディゴ軽井沢",[36.32,138.62]);
+  const out=guide.render(d,"karuizawa",{from:m,to:i});
+  assert.match(out,/Marriott.*09:00 10:00.*Indigo.*16:25/);
+  assert.doesNotMatch(out,/16:45|16:40/);
+  assert.match(guide.render(d,"karuizawa",{from:i,to:m}),/Indigo.*10:00.*Marriott.*16:45/);
+  assert.equal(guide.render(d,"karuizawa",{from:{...m,confirmed:false},to:{...i,pin:null}}),guide.render(d,"karuizawa",{}));
+  assert.doesNotMatch(guide.render("2027-04-01","karuizawa",{from:m,to:i}),/Marriott|Indigo/);
+  const reminders=require("../data/bus-reminders.js");
+  const deps=reminders.departures(d,"karuizawa",{start:"09:00",end:"16:00"},tr);
+  assert.ok(!Object.values(deps).some(x=>["16:25","16:45"].includes(x)));
+});
+test("Takaragawa uses a single seasonal return and Isen is a sister property shuttle",()=>{
+  const name="宝川温泉 汪泉閣";
+  assert.match(boundary(name,"2027-01-17"),/13:00 → 13:45.*15:00 → 15:45.*15:15 → 15:40/);
+  for(const [date,time] of [["2026-11-30","09:30"],["2026-12-01","09:15"],["2027-03-31","09:15"],["2027-04-01","09:30"]]){
+    const x=boundary(name,date,true);
+    assert.equal(x.split(time).length,2);
+    assert.match(x,/水上站 ≈10:00 → 上毛高原站 ≈10:30/);
+  }
+  assert.match(boundary("越後湯澤 HATAGO井仙","2027-01-01"),/步行 1 分鐘.*2026-12-31 18:00.*15:15 → ryugon 15:45.*11:00 → HATAGO 11:30/);
+});
+test("On-demand, public and restricted services stay distinct",()=>{
+  const d="2027-01-17";
+  for(const [name,part] of [["Hotel Futaba Yuzawa","08:00–21:00"],["湯沢グランドホテル","025-785-5050"],["LIME RESORT MYOKO","2027-01-16"],["赤倉温泉 ホテル太閤","09:00–18:00"],["黒姫高原ホテル","10 人"],["Kagura White Horse Inn","100 米"],["ホテル一乃瀬","一の瀬"],["旅館さかや","3 分鐘"],["View Hotel Shimataya","4 分鐘"],["Lodge Oka Naeba","250 米"]]){
+    const x=boundary(name,d);
+    assert.ok(x.includes(part),name);
+    assert.doesNotMatch(x,/http:\/\//);
+  }
+  assert.match(boundary("ホテル双葉",d,true),/08:00–12:00/);
+  for(const name of ["Yuzawa New Otani","Hotel Family Oze","HATAGO","Kurohime Rising Sun","Akakura Wakui Hotel"])assert.equal(boundary(name,d),"");
+});

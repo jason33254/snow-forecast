@@ -3,7 +3,15 @@
 const shuttleGuide = (() => {
   const w = (zh,en,ja) => typeof wording==="function" ? wording(zh,en,ja) : zh;
   const isKamenoi=name=>/^(田澤湖龜之井飯店|亀の井ホテル田沢湖(\(旧プラザホテル山麓荘\))?|プラザホテル山麓荘|kamenoihoteltazawako(\(formerlyplazahotelsanrokuso\))?|plazahotelsanrokuso)$/.test(name);
+  const marriottPDF="https://www.karuizawa-marriott.com/access/pdf/timetable_202612.pdf";
+  const karuizawaWinter=day=>day>="2026-12-01"&&day<="2027-03-31";
+  function karuizawaHotel(name){
+    if(/^(軽井沢マリオットホテル|karuizawamarriott(hotel)?|輕井澤萬豪酒店)$/.test(name))return "marriott";
+    if(/^(ホテルインディゴ軽井沢|(hotel)?indigokaruizawa|輕井澤英迪格酒店)$/.test(name))return "indigo";
+  }
   const sources = {
+    marriott:"https://www.karuizawa-marriott.com/access.html",
+    indigo:"https://karuizawa.hotelindigo.com/access/",
     kamenoi:"https://kamenoi-hotels.com/tazawako/access/",
     route:"https://www.route-inn.co.jp/hotel_list/iwate/index_hotel_id_239/",
     yukotan:"https://www.yu-kotan.jp/q_a/index.html",
@@ -17,6 +25,8 @@ const shuttleGuide = (() => {
     const [lat,lon]=stay.pin;
     const near=(a,b)=>111195*Math.hypot(lat-a,(lon-b)*Math.cos(a*Math.PI/180))<=220;
     const name=String(stay.name||"").normalize("NFKC").replace(/[\s・.ー\-]/g,"").toLowerCase();
+    const skiHotel=karuizawaHotel(name);
+    if(skiHotel)return skiHotel;
     if(isKamenoi(name))return "kamenoi";
     if(near(39.70069,141.1385)&&/routeinn|ルトイン/.test(name)&&/盛岡|morioka/.test(name))return "route";
     if(near(39.794563,140.951055)&&/ゆこたんの森|yukotannomori/.test(name))return "yukotan";
@@ -32,7 +42,15 @@ const shuttleGuide = (() => {
     if(!key)return "";
     const direction=out&&back?w("來回","Both ways","往復"):out?w("去程","Outbound","往路"):w("回程","Return","復路");
     let title,note,more="",url=sources[key];
-    if(key==="kamenoi" && id==="nyuto" && day>="2026-12-01" && day<="2027-03-31"){
+    if((key==="marriott"||key==="indigo") && id==="karuizawa" && karuizawaWinter(day)){
+      const m=key==="marriott";
+      title=(m?"Marriott":"Indigo")+" · "+w("輕井澤王子滑雪場","Karuizawa Prince Ski Resort","軽井沢プリンスホテルスキー場");
+      note=m?w("免費，車站早上只落客。","Free. Morning station calls are drop-off only.","無料。午前の駅停車は降車のみ。"):
+        w("經輕井澤站，請向酒店確認車費及預約。","Via Karuizawa Station. Confirm fare and booking with hotel.","軽井沢駅経由。料金と予約はホテルに確認。");
+      if(out)more+=w("酒店開出","From hotel","ホテル発")+(m?" · 09:00 10:00":" · 10:00")+"<br>";
+      if(back)more+=w("雪場開出","From ski area","スキー場発")+(m?" · 16:45":" · 16:25")+"<br>";
+      if(m)url=marriottPDF;
+    }else if(key==="kamenoi" && id==="nyuto" && day>="2026-12-01" && day<="2027-03-31"){
       title="Kamenoi · "+w("田澤湖滑雪場","Tazawako Ski Resort","たざわ湖スキー場");
       note=w("冬季免費接送，只有開車時間。請電話確認運行日及預約。","Free winter shuttle, departures only. Call to confirm dates and book.","冬季無料送迎、発車時刻のみ。運行日は電話確認・要予約。");
       if(out)more+=w("酒店開出","From hotel","ホテル発")+" · 08:00 09:00<br>";
@@ -424,6 +442,13 @@ const shuttleGuide = (() => {
         (day<="2027-03-28"?service(station+" · "+w("急行","Express","急行")+" ¥800","08:35 → 09:05 · 11:20 → 11:50 · 13:15 → 13:45 · 16:30 → 17:00","09:15 → 09:40 · 13:55 → 14:25 · 14:30 → 15:00 · 17:20 → 17:50"):"")+
         (day>="2026-12-19"?service(station+" · Tangram ¥800","10:05 → 10:27 · 12:45 → 13:07 · 15:15 → 15:37","11:20 → 11:45 · 13:10 → 13:35 · 16:25 → 16:50"):""),publicBus);
     }
+    if(/^((宝川温泉)?汪泉閣|(takaragawaonsen)?osenkaku|寶川溫泉汪泉閣)$/.test(name)){
+      const jomo=w("上毛高原站","Jomo-Kogen Station","上毛高原駅"),mina=w("水上站","Minakami Station","水上駅");
+      const depart=within("2026-12-01","2027-03-31")?"09:15":"09:30";
+      return card("Takaragawa Onsen Osenkaku","https://www.takaragawa.com/access/",guests+" · "+free+" · "+advance+" "+phone("0278-75-2611")+" · "+verify,
+        arriving?service(jomo,"13:00 → 13:45 · 15:00 → 15:45","")+service(mina,"15:15 → 15:40",""):
+        '<p>'+hotel+" "+depart+" → "+mina+" ≈10:00 → "+jomo+" ≈10:30</p>");
+    }
     if(!within("2026-12-01","2027-04-04"))return "";
     if(/^(斑尾東急渡假村tangram飯店|hoteltangram\(tangrammadarao\)|ホテルタングラム(\(タングラム斑尾\))?|hoteltangram(madarao)?|tangrammadaraotokyuhotel)$/.test(name)&&within("2026-12-12","2027-03-31"))
       return card("Tangram","https://www.tangram.jp/ski/access/train.php",free+" · "+by(day,1,"17:00"),
@@ -534,6 +559,61 @@ const shuttleGuide = (() => {
           "Nagaden buses stop at Hotaru Onsen outside the hotel. The Yudanaka–Yokoteyama ski shuttle makes no intermediate stops.",
           "ホテル正面は長電バス「ほたる温泉」。湯田中駅直通の横手山シャトルは途中乗降不可。")+" "+
         link("https://yokoteyama2307.com/shuttle_bus/",w("雪場班表","Ski shuttle","スキー場シャトル"))+" ",publicBus);
+    // Batch 33. A station drop-off is not a boarding opportunity.
+    const stationHotel=karuizawaHotel(name);
+    if(stationHotel && karuizawaWinter(day)){
+      const marriott=stationHotel==="marriott";
+      const station=w("輕井澤站南口","Karuizawa Station South","軽井沢駅南口");
+      const terms=marriott?free+" · "+w("黑色巴士，無固定月台。繁忙期請確認車站。","Black bus, no fixed bay. Confirm station at peak times.","黒いバス。乗り場は固定せず、繁忙期は駅を要確認。"):
+        noBook+" · "+ask+" · "+(arriving?w("樓梯下的士站附近搵酒店職員","Meet staff near the taxi rank below the stairs","階段下のタクシー乗り場付近で係員へ"):w("請向前台登記","Ask reception","フロントで受付"));
+      const times=marriott?
+        service(station,"14:30 15:30 17:00 18:00 19:00","09:00 10:00 11:00 12:00 14:00 15:00 16:00 17:30 18:30"):
+        service(station,"14:50 15:40 16:40 17:30 18:20 19:00","09:00 10:00 11:00 12:00 17:10 18:00");
+      return card(marriott?"Karuizawa Marriott":"Hotel Indigo Karuizawa",sources[stationHotel],dep+" · "+terms,times+
+        (marriott?link(marriottPDF,w("冬季班表","Winter timetable","冬季時刻表"))+" ":verify+" "));
+    }
+    if(/^(星のや軽井沢|hoshinoyakaruizawa|星野輕井澤)$/.test(name))
+      return card("HOSHINOYA Karuizawa","https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/",
+        free+" · "+advance,service(w("中輕井澤站南口","Naka-Karuizawa Station South","中軽井沢駅南口"),verify,verify));
+    const yuzawa=w("越後湯澤站","Echigo-Yuzawa Station","越後湯沢駅");
+    if(/^((越後湯沢温泉)?ホテル双葉|hotelfutaba(yuzawa)?|雙葉酒店)$/.test(name))
+      return card("Hotel Futaba","https://hotel-futaba.com/access/",ask+" · "+phone("025-784-3357"),
+        service(yuzawa,w("接送時段 08:00–21:00，可即日安排","Pickup window 08:00–21:00, same-day requests accepted","迎え 08:00～21:00、当日手配可"),
+        w("送站時段 08:00–12:00，請向前台預約","Drop-off window 08:00–12:00. Ask reception","送り 08:00～12:00、フロントで申込")));
+    if(arriving && /^(湯沢グランドホテル|yuzawagrandhotel)$/.test(name))
+      return card("Yuzawa Grand Hotel","https://yuzawagrandhotel.jp/access/",ask,service(yuzawa,call+" "+phone("025-785-5050"),""));
+    if(/^(越後湯[澤沢]|echigoyuzawa)?hatago(井仙|isen)$/.test(name))
+      return card("HATAGO Isen","https://hatago-isen.jp/access/",w("越後湯澤站西口對面，步行 1 分鐘","One minute on foot opposite Echigo-Yuzawa West","越後湯沢駅西口正面、徒歩1分"),
+        "<p>"+w("另有免費姊妹酒店接駁","Separate free sister-hotel shuttle","姉妹宿間の無料送迎")+" · "+by(day,1,"18:00")+
+        "<br>HATAGO 15:15 → ryugon 15:45<br>ryugon 11:00 → HATAGO 11:30</p>"+link("https://hatago-isen.jp/activity/","ryugon")+" ");
+    const myoko=w("妙高高原站","Myoko-Kogen Station","妙高高原駅");
+    if(arriving && /^(ライムリゾート妙高|limeresortmyoko)$/.test(name))
+      return card("Lime Resort Myoko","https://limeresorts.com/myoko/access/",free,service(myoko,by(day,1)+" "+phone("0255-75-5115"),""));
+    if(arriving && /^((赤倉温泉)?ホテル太閤|hoteltaiko(akakura)?)$/.test(name))
+      return card("Hotel Taiko","https://h-taiko.net/access.html",free+" · "+advance,
+        service(myoko,w("接送時段","Pickup window","迎え対応時間")+" 09:00–18:00 "+phone("0255-70-4195"),""));
+    if(/^(黒姫高原ホテル|kurohimekogenhotel)$/.test(name))
+      return card("Kurohime Kogen Hotel","https://kurohimekogen-hotel.jp/access/",ask,
+        w("JR 黑姬站，限 10 人或以上團體，須預約","JR Kurohime, groups of 10+ only. Book ahead","JR黒姫駅、10名以上の団体のみ・要予約")+" "+phone("026-255-3211"));
+    if(arriving && /^(かぐらホワイトホースイン|kagurawhitehorseinn)$/.test(name))
+      return card("Kagura White Horse Inn","https://www.whitehorse-inn.com/access/",publicBus,
+        w("越後湯澤站東口 1 號乘車，かぐら三俣スキー場前落車後順行車方向步行 100 米。","Echigo-Yuzawa East stop 1. Get off at Kagura Mitsumata Ski Area and walk 100 m in the bus direction.","越後湯沢駅東口1番からかぐら三俣スキー場前下車、進行方向へ100m。"));
+    if(arriving && /^(ホテル一乃瀬|hotelichinose)$/.test(name))
+      return card("Hotel Ichinose","https://www.shigakogen.jp/ichinose/access/",publicBus,
+        w("湯田中站乘往奧志賀高原巴士，一の瀬站落車。","From Yudanaka take the Okushiga Kogen bus to Ichinose.","湯田中駅から奥志賀高原行き、一の瀬下車。"));
+    if(arriving && /^(野沢ビューホテル嶋田屋|(nozawa)?viewhotelshimataya)$/.test(name))
+      return card("View Hotel Shimataya","https://www.viewhotelshimataya.com/contact",publicBus,
+        w("飯山站乘長電巴士到野澤 Grand Hotel，旅館喺站對面。乘 Nozawa Liner 到中央總站後須上坡步行 4 分鐘。",
+          "From Iiyama take Nagaden to Nozawa Grand Hotel, opposite Shimataya. The Nozawa Liner stops at Chuo Terminal, a four-minute uphill walk.",
+          "飯山駅から長電バスで野沢グランドホテル下車、宿は向かい側。野沢温泉ライナーは中央ターミナルから上り坂を徒歩4分。"));
+    if(arriving && /^(旅館さかや|ryokansakaya(nozawa)?)$/.test(name))
+      return card("Ryokan Sakaya","https://www.ryokan-sakaya.co.jp/access.html",publicBus,
+        w("飯山站乘 Nozawa Liner，野澤溫泉總站落車後步行 3 分鐘。","From Iiyama take the Nozawa Liner to the last stop, Nozawa Onsen. Walk three minutes.","飯山駅から野沢温泉ライナー終点「野沢温泉」下車、徒歩3分。"));
+    if(arriving && /^(ロッ[ヂジ]丘|lodgeoka(naeba)?)$/.test(name))
+      return card("Lodge Oka","https://naebaoka.sakura.ne.jp/Jaccess.html",publicBus,
+        w("越後湯澤站東口乘苗場方向巴士到苗場王子酒店，從 4 號館出口步行約 250 米。",
+          "Take the Naeba bus from Echigo-Yuzawa East to Naeba Prince Hotel. Walk about 250 m from Building 4.",
+          "越後湯沢駅東口から苗場行きで苗場プリンスホテル下車。4号館出口から約250m。"));
     if(/^(水上聚樂飯店|みなかみホテルジュラク|みなかみホテル聚楽|minakamihoteljuraku)$/.test(name))
       return card("Minakami Juraku","https://www.hotel-juraku.co.jp/minakami/access/",verify,
         service(w("水上站","Minakami Station","水上駅")+" · "+noBook,w("抵達後致電酒店，車費請查詢","Call hotel on arrival and confirm fare","到着後に電話、料金要確認"), "08:00 08:30 09:20 10:20")+
