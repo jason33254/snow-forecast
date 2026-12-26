@@ -47,6 +47,38 @@ def minutes(value):
     return int(value[:2])*60 + int(value[3:])
 
 
+def deadline_specified(value):
+    """Look for a cutoff relative to a date, not just contact hours."""
+    return bool(isinstance(value, str) and re.search(
+        r"\b(?:days? prior|days? before|hours? before|days? in advance|previous day|same day|day of|by check[- ]?in)\b"
+        r"|前日|当日|日前|小時前|時間前|\d{4}-\d{2}-\d{2}", value, re.I))
+
+
+def inventory_checks(inventory, visual, target):
+    errors, review = [], []
+    seen = set()
+    logged = {(r["hotel_id"], r["document_url"]) for r in visual}
+    if len(logged) != len(visual):
+        errors.append("duplicate visual record")
+    for i, r in enumerate(inventory, 2):
+        key = r["hotel_id"], r["resource_url"]
+        if key in seen or key[0] not in target or not key[1].startswith("https://"):
+            errors.append(f"inventory row {i}")
+        seen.add(key)
+        media = r["resource_type"].upper() in {
+            "PDF", "JPG", "JPEG", "GIF", "WEBP", "PNG", "SVG", "IMAGE", "AVIF"}
+        if r["inspection_status"] == "COMPLETE":
+            if media and key not in logged:
+                errors.append(f"missing visual row for inventory {i}")
+        else:
+            if key in logged or not r["notes"].strip():
+                errors.append(f"inconsistent inspection row {i}")
+            review.append(f"uninspected resource row {i}")
+    if logged - seen:
+        errors.append("visual record absent from inventory")
+    return errors, review
+
+
 def service_errors(s):
     errors = []
     start, end = s["operating_start_date"], s["operating_end_date"]
@@ -107,12 +139,19 @@ def audit(folder, batch, first, expected=None):
     for f in folder.glob(batch+"_*"):
         if f.suffix in (".json", ".csv", ".md", ".py") and SECRET.search(f.read_text(encoding="utf-8-sig")):
             errors.append("possible credential in "+f.name)
+    inventory = folder/(batch+"_SOURCE_INVENTORY.csv")
+    if inventory.is_file():
+        issues, pending = inventory_checks(rows(inventory), visual, target)
+        errors.extend(issues)
+        review.extend(pending)
+    elif batch >= "RECOVERY_05D":
+        errors.append("missing source inventory")
     docs = {}
     for i, r in enumerate(visual, 2):
         url = r["document_url"]
         if r["hotel_id"] not in target or not url.startswith("https://") or not visual_ok(r):
             errors.append("visual row "+str(i))
-        docs[url] = int(r["total_pages"])
+        docs[r["hotel_id"], url] = int(r["total_pages"])
     sources = set()
     for i, r in enumerate(evidence, 2):
         url = r["source_url"]
@@ -121,7 +160,7 @@ def audit(folder, batch, first, expected=None):
         if r["verification_status"] == "VERIFIED":
             if not all(r[k].strip() for k in ("source_title","date_accessed","supporting_excerpt_or_visual_description")):
                 errors.append("empty evidence row "+str(i))
-            if re.search(r"\.(pdf|png|jpe?g|webp|gif)(?:\?|$)",url,re.I) and url not in docs:
+            if re.search(r"\.(pdf|png|jpe?g|webp|gif)(?:\?|$)",url,re.I) and (r["hotel_id"],url) not in docs:
                 errors.append("unlogged document row "+str(i))
             sources.add((r["hotel_id"],url))
     count = [0,0]
@@ -138,11 +177,13 @@ def audit(folder, batch, first, expected=None):
             pins.add(pin)
         for s in h["services"]:
             label = s["service_id"]
+            if s["reservation_required"] and not deadline_specified(s.get("reservation_deadline")):
+                review.append(label+" no clear booking cutoff")
             errors.extend(label+" "+m for m in service_errors(s))
             url = s["source_url"]
             if s["hotel_id"] != key or (s["verification_status"] == "VERIFIED" and (key,url) not in sources):
                 errors.append(label+" source")
-            if url and ".pdf" in url.lower() and not (1 <= int(s["source_page"] or 0) <= docs.get(url,0)):
+            if url and ".pdf" in url.lower() and not (1 <= int(s["source_page"] or 0) <= docs.get((key,url),0)):
                 errors.append(label+" PDF page")
             for i,d in enumerate(("outbound_trips","return_trips")):
                 count[i] += len(s[d])

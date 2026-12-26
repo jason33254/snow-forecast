@@ -448,3 +448,25 @@ test("Jozankei arrival map, return times and JR Tower walking photos follow stay
   assert.match(guide.transfer(t.end,t),/7 至 1/);
   assert.equal(guide.transfer(t.start,{...t,confirmed:false}),"");
 });
+
+test("Morioka indoor route and nearby station walks stay specific to the property",t=>{
+  const day="2027-01-16";
+  t.mock.method(Date,"now",()=>Date.parse(day+"T22:40:00+09:00"));
+  const hotel="ホテルメトロポリタン盛岡";
+  assert.match(boundary(hotel,day),/07:00–22:40.*10:00–20:30.*現時.*map2.gif/);
+  assert.doesNotMatch(boundary(hotel,"2027-01-17"),/現時/);
+  assert.equal(boundary(hotel+" NEW WING",day),"");
+  assert.match(boundary("Richmond Hotel Morioka Ekimae",day),/北口.*3 分鐘/);
+  assert.match(boundary("天然温泉 さんさの湯 ドーミーイン盛岡",day),/南口.*12 分鐘/);
+  assert.match(boundary("コンフォートホテル北上",day),/北上站旁/);
+});
+
+test("Separate public alternative, arrival maps and winter ski detours",()=>{
+  const day="2027-01-16";
+  assert.match(boundary("Hotel Shion",day),/access04.png.*東口 10/);
+  assert.doesNotMatch(boundary("Hotel Shion",day,true),/access04.png/);
+  assert.match(boundary("Hotel Taikan",day),/無預約當日停駛/);
+  assert.doesNotMatch(boundary("Hotel Taikan",day),/29 號|access04/);
+  assert.match(boundary("Kamenoi Hotel Tazawako",day),/free-bus_sp.png/);
+  assert.match(boundary("Kamenoi Hotel Tazawako",day,true),/只有 08:00、09:00 途經/);
+});

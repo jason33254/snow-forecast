@@ -468,13 +468,42 @@ const shuttleGuide = (() => {
         service(kutchan,pairs(toHotel,0,green?1:2),pairs(toStation,green?1:0,2))+
         (leaving?service("JR Niseko","",green?"06:08 → 06:20":"06:00 → 06:20"):""));
     }
+    const walk=w("步行指引","On foot","徒歩案内");
+    const snow=w("積雪時請預留時間，未確認除雪情況。","Allow extra time in snow. Snow clearance unconfirmed.","積雪時は余裕を持ってください。除雪状況は未確認です。");
+    if(/^(ホテルメトロポリタン盛岡(本館)?|hotelmetropolitanmorioka(mainbuilding)?|盛岡大都會酒店)$/.test(name)){
+      const base="https://morioka.metropolitan.jp/";
+      const jst=new Date(Date.now()+9*3600000).toISOString();
+      const time=jst.slice(11,16);
+      const outside=jst.startsWith(day)&& (time<"07:00"||time>="22:40");
+      const hint=outside?"<p>"+time+" JST · "+w("現時兩條通道已過開放時段，請向酒店查詢其他入口。","Both passages are outside listed hours. Ask the hotel for another entrance.","両通路の利用時間外です。別の入口はホテルにご確認ください。")+"</p>":"";
+      return card("Hotel Metropolitan Morioka",base+"access/",
+        w("只適用本館，NEW WING 在街對面。","Main building only. NEW WING is across the street.","本館のみ。NEW WINGは道路の向かいです。"),
+        service(w("盛岡站 2 樓北改札口","Morioka Station 2F North Gate","盛岡駅2階北改札口"),
+          w("落到 1 樓，經 FESAN 前往本館。","Descend to 1F and follow FESAN to the hotel.","1階へ降り、フェザン経由で本館へ。"),
+          w("經 FESAN 1 樓，再上 2 樓。","Through FESAN 1F, then up to 2F.","フェザン1階経由で2階へ。"))+
+        w("藍線","Blue","青")+" 07:00–22:40 · "+w("紅線","Red","赤")+" 10:00–20:30 JST<br>"+hint+
+        link(base+"common/img/access/map2.gif",w("室內路線圖","Indoor map","館内経路図"))+" "+
+        link(base+"common/img/access/map1.jpg",w("本館位置","Main building map","本館の位置"))+"<br>",walk);
+    }
+    const walkingHotels=[
+      [/^(リッチモンドホテル盛岡駅前|richmondhotelmorioka(ekimae)?)$/,"Richmond Hotel Morioka","https://richmondhotel.jp/morioka/access/",
+        w("盛岡站北口，迴旋處對面，約 3 分鐘","Morioka North Exit, across the rotary, about 3 min","盛岡駅北口・ロータリー向かい、約3分")],
+      [/^((天然温泉さんさの湯)?ドーミーイン盛岡|dormyinnmorioka(\(naturalhotspringsansanoyu\))?)$/,"Dormy Inn Morioka","https://dormy-hotels.com/dormyinn/hotels/morioka/access/",
+        w("盛岡站南口，約 12 分鐘","Morioka South Exit, about 12 min","盛岡駅南口、約12分")],
+      [/^(コンフォートホテル北上|comforthotelkitakami)$/,"Comfort Hotel Kitakami","https://www.choice-hotels.jp/hotel/kitakami/access/",
+        w("北上站旁","Beside Kitakami Station","北上駅すぐ")]
+    ];
+    for(const [match,title,url,station] of walkingHotels)
+      if(match.test(name))return card(title,url,snow,service(station,walk,walk),walk);
     if(/^(ホテル紫苑|盛岡つなぎ温泉ホテル紫苑|hotelshion(tsunagi(onsen)?)?|紫苑酒店|愛真館|aishinkan)$/.test(name)){
       const ai=/^(愛真館|aishinkan)$/.test(name);
       const station=w("盛岡西口 2 樓 28 號（或改 29 號）","Morioka West 2F bay 28 (may change to 29)","盛岡駅西口2階28番（29番の場合あり）");
       return card(ai?"Aishinkan":"Hotel Shion",ai?"https://www.aishinkan.co.jp/access/":"https://www.hotel-shion.com/access/",
         guests+" · "+w("單程中學生起 ¥500、小學生 ¥250、學前免費","One way ¥500, elementary ¥250, preschool free","片道 中学生以上 ¥500、小学生 ¥250、未就学児無料")+
         "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288"),
-        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28)+bayMap(29));
+        service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28)+bayMap(29)+
+        (!ai&&arriving?"<p>"+publicBus+" · "+link("https://www.hotel-shion.com/img/access/access04.png",
+          w("盛岡東口 10 號 → 繫溫泉約 30 分鐘，再步行約 10 分鐘","Morioka East bay 10 → Tsunagi Onsen about 30 min, then walk about 10 min","盛岡駅東口10番 → つなぎ温泉約30分、徒歩約10分"))+"<br>"+snow+"</p>":""));
     }
     const building=appiBuilding(name);
     const crown=building==="crown", hills=building==="hills", onsen=building==="onsen";
@@ -700,17 +729,20 @@ const shuttleGuide = (() => {
     if(/^((湯守)?ホテル大[観觀]|(盛岡繫溫泉)?大觀酒店|(yumori)?hoteltaikan(\(moriokatsunagionsen\))?)$/.test(name))
       return card("Hotel Taikan","https://www.itoenhotel.com/taikan/access/",guests+" · "+free+" · "+dep+" · "+reference,
         service(w("盛岡西口 28 號","Morioka West bay 28","盛岡駅西口28番"),"14:10 16:10","09:10 10:30")+
-        bayMap(28)+by(stay.start,3)+' <a href="tel:0570072780">0570-072-780</a><br>'+
+        bayMap(28)+w("車程約 25 分鐘，無預約當日停駛。","About 25 min. No service on days without bookings.","約25分。予約のない日は運休。")+"<br>"+by(stay.start,3)+' <a href="tel:0570072780">0570-072-780</a><br>'+
         w("入住前 3 日或之前電話預約，開車前 10 分鐘集合。","Call at least three days before check-in. Meet 10 minutes before departure.","宿泊日の3日前までに電話予約。出発10分前集合。"));
     if(/^(田[沢澤]湖ローズパークホテル|tazawakoroseparkhotel|田澤湖玫瑰公園酒店)$/.test(name)){
       const returnTime=day<="2027-03-30"?"09:10 → 10:00 · "+w("經滑雪場，官網只列至 3/30，年份未註明","Via ski area. Listed through Mar 30, year unspecified","スキー場経由、3/30まで（年の記載なし）"):verify;
       return card("Tazawako Rose Park", "https://tazawako-hotel.jp/access/",guests+" · "+free+" · "+reference,
-        service(tazawa,dep+" · 16:20 17:20",returnTime)+by(day,1)+" "+phone("0187-47-2211"));
+        service(tazawa,dep+" · 16:20 17:20",returnTime)+advance+" · "+by(day,1)+" "+phone("0187-47-2211"));
     }
     if(isKamenoi(name))
       return card("Kamenoi Tazawako",sources.kamenoi,free+" · "+dep+" · "+reference,
         service(tazawa+(arriving?" · "+w("出站後左邊迴旋處，無固定站號","Station rotary on the left as you exit, no fixed bay","駅を出て左側のロータリー・番号指定なし"):""),"15:30 16:30 17:30","08:00 09:00 10:00")+
-        by(day,1,"17:00")+" "+phone("0187-46-2131"));
+        (arriving?link("https://kamenoi-hotels.com/tazawako/access/img/route/free-bus_sp.png",
+          w("車站集合位置（紅星）","Station pickup (red star)","駅乗り場（赤い星）"))+"<br>":
+          w("冬季只有 08:00、09:00 途經雪場，請先確認運行日。","Only 08:00 and 09:00 call at the ski resort in winter. Confirm dates.","冬季のスキー場経由は8時・9時便のみ。運行日は要確認。")+"<br>")+
+        advance+" · "+by(day,1,"17:00")+" "+phone("0187-46-2131"));
     if(arriving && /^(乳頭温泉郷)?鶴の湯(温泉)?$|^(nyutoonsen(kyo)?)?tsurunoyu(onsen)?$/.test(name))
       return card("Tsurunoyu","https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html",ask,
         w("到田澤湖站先致電酒店告知乘搭邊班乳頭溫泉巴士。酒店車只喺 Alpa Komakusa 站接人。",

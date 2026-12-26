@@ -37,3 +37,23 @@ class RecoveryChecks(unittest.TestCase):
     def test_signed_url(self):
         self.assertIsNotNone(SECRET.search("https://example.org/path?X-Amz-Signature=test"))
         self.assertIsNone(SECRET.search("https://example.org/path"))
+
+    def test_contact_hours_are_not_cutoffs(self):
+        from tools.validate_recovery import deadline_specified
+        for text in ("Prior consultation required (groups only)", "09:00–19:00", None):
+            self.assertFalse(deadline_specified(text))
+        for text in ("By day prior", "17:00 three days prior", "前日17時まで"):
+            self.assertTrue(deadline_specified(text))
+
+    def test_media_inventory_reconciliation(self):
+        from tools.validate_recovery import inventory_checks
+        url = "https://example.org/map.gif"
+        row = dict(hotel_id="a", resource_url=url, resource_type="GIF",
+                   inspection_status="COMPLETE", notes="map")
+        visual = [dict(hotel_id="a", document_url=url)]
+        self.assertEqual(inventory_checks([row], visual, {"a"}), ([], []))
+        self.assertTrue(inventory_checks([], visual, {"a"})[0])
+        self.assertTrue(inventory_checks([row], [], {"a"})[0])
+        row["inspection_status"] = "BLOCKED"
+        self.assertTrue(inventory_checks([row], visual, {"a"})[0])
+        self.assertTrue(inventory_checks([row], [], {"a"})[1])
