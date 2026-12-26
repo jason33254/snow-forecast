@@ -312,5 +312,9 @@ const dashboardMountain = (() => {
 })();
 
 function onElevationLoaded(){
-  dashboardMountain.render();
+  renderDetailPanels();
+  if(comparison.open)renderComparison();
+  if(planner.open)journeys.refreshPicks();
+  if(state.view==="poster")renderPosterCard();
+  personalDashboard.render();
 }

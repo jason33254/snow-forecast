@@ -1,7 +1,7 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlparse
@@ -51,8 +51,13 @@ class ForecastAccuracy(unittest.TestCase):
             fetch_metno_all=lambda *a: [[3]*7], sync_embedded_html=lambda *a: False
         ):
             (Path(tmp)/"data").mkdir()
+            self.detail["hourly"]["snow_depth"] = [None]*408
             weather.main()
             row = json.loads((Path(tmp)/"snow_data.json").read_text())["resorts"][0]
+            self.assertIsNone(row["depth_gain_cm"])
+            self.assertIsNone(row["base_depth_cm"])
+            self.assertIsNone(row["all_daily_depth_cm"][3])
+            self.assertIsNone(row["all_precip_prob"][3])
             self.assertEqual(row["all_freezing_level_m"][3:5], [None, 0])
             self.assertEqual(row["models"]["metno"][:4], [None, None, None, 3])
             self.assertEqual(row["models"]["consensus"][3], 2)
@@ -74,8 +79,23 @@ class ForecastAccuracy(unittest.TestCase):
         dates = ["2026-12-31", "2027-01-01", "2027-01-02"]
         def totals():
             return weather.parse_metno_daily({"properties": {"timeseries": series}}, dates)
-        self.assertEqual(totals(), [5.9, 0, None])
-        series.pop()
-        self.assertEqual(totals(), [7.5, 7.5, None])
-        series[0]["data"]["next_6_hours"]["details"]["precipitation_amount"] = None
         self.assertEqual(totals(), [None, None, None])
+        start = datetime.fromisoformat("2026-12-30T15:00:00+00:00")
+        series.pop()
+        for h in range(48):
+            if 21 <= h < 27:
+                continue
+            item = sample((start+timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ"), 6 if h>=27 else -6, 0)
+            item["data"]["next_1_hours"] = item["data"].pop("next_6_hours")
+            series.append(item)
+        series.sort(key=lambda x:x["time"])
+        self.assertEqual(totals(), [5.9, 0, None])
+        series.pop(22)
+        self.assertEqual(totals(), [7.5, None, None])
+        series[21]["data"]["next_6_hours"]["details"]["precipitation_amount"] = None
+        self.assertEqual(totals(), [None, None, None])
+
+    def test_negative_snow_is_missing_and_counted(self):
+        rejected = {}
+        self.assertEqual(weather.parse_optional_series([-0.1, 0, None], 3, rejected, "jma"), [None, 0, None])
+        self.assertEqual(rejected, {"jma": 1})

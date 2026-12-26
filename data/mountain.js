@@ -627,7 +627,7 @@
         title.textContent=picker.selectedOptions[0].textContent;
         msg.textContent=copy.estimate+" "+range(along("snow"),fmtSnowfall)+"\n"+
           (frames===hours?t("snowTemp"):t("planTemp"))+" "+temps.join(" / ")+" · "+
-          wording("風速","Wind","風速")+" "+range(along("speed"),speed=>state.unit==="imperial"?Math.round(speed/1.609344)+" mph":Math.round(speed)+" km/h")+"\n";
+          wording("風速","Wind","風速")+" "+range(along("speed"),fmtWind)+"\n";
       }
       let following=true;
       const update=()=>{
@@ -662,8 +662,9 @@
           phase.textContent=(risk&&view.field!=="speed"?'⚠︎ ':'')+third;
           phase.setAttribute("aria-label",phase.textContent);
         });
-        const lift=liftWind.assess(f.values.map(v=>hourly?v.speed:v.maximum?.speed),f.values[0].gust,
-          f.values.reduce((mask,v,k)=>mask | ((hourly?v.surfaceFallback:v.partial)?1<<k:0),0));
+        const lift=hourly ? liftWind.assess(f.values.map(v=>v.speed),f.values[0].gust,
+          f.values.reduce((mask,v,k)=>mask | (v.surfaceFallback?1<<k:0),0))
+          : liftDetails(resort,state.allDates.indexOf(f.date),f);
         view.lifts?.forecast(lift,levels,stamp+" JST"+(hourly?"":" · "+wording("每日最高","Daily peaks","日最大")));
         $(".mt-lift-risk").innerHTML=`<strong>${t("liftRisk")} · ${hourly?stamp:wording("每日最高","Daily peaks","日最大")}</strong>
           ${liftBreakdown(lift,levels)}`;

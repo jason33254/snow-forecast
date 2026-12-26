@@ -43,16 +43,18 @@ const skiForecast = (() => {
       const peak=Math.max(...samples.map(v=>v.speed));
       const temps=mid.map(v=>v.high);
       const min=Math.min(...temps), max=Math.max(...temps);
-      const vis=mid.filter(v=>finite(v.visibility)).map(v=>v.visibility);
-      const visibility=vis.length===mid.length?Math.min(...vis):null;
-      const gust=Math.max(0,...samples.map(v=>finite(v.gust)?v.gust:0));
+      const vis=samples.filter(v=>finite(v.visibility)&&v.visibility>=0).map(v=>v.visibility);
+      const visibility=vis.length===samples.length?Math.min(...vis):null;
+      const gusts=samples.map(v=>v.gust).filter(v=>finite(v)&&v>=0);
+      const gust=gusts.length?Math.max(...gusts):null;
+      const gustIncomplete=gusts.length!==samples.length;
       if(peak>=50 || gust>=65 || vis.some(v=>v<500) || samples.some(v=>v.high<=-25 ||
           [56,57,66,67,95,96,99].includes(v.code)) ||
           precipitation.some(v=>v.snow>=3||v.rain))continue;
       const snow=mid.slice(1).reduce((sum,v)=>sum+v.snow,0);
-      const penalty=peak + (gust>=45?15:0) + Math.max(0,-12-min)*2 + Math.max(0,max)*3 +
+      const penalty=peak + (gustIncomplete?10:0) + (gust>=45?15:0) + Math.max(0,-12-min)*2 + Math.max(0,max)*3 +
         snow*2 + (visibility===null?10:Math.max(0,3000-visibility)/150);
-      if(!choice||penalty<choice.penalty)choice={start,peak,gust,min,max,visibility,snow,penalty};
+      if(!choice||penalty<choice.penalty)choice={start,peak,gust,gustIncomplete,min,max,visibility,snow,penalty};
     }
     return choice || {reason:!future?"passed":incomplete?"missing":"weather"};
   }
@@ -122,9 +124,9 @@ function skiDaySummary(day,resort,now,hours){
     suspended:wording("目前暫停營業","Currently suspended","現在営業見合わせ")
   };
   const reason=caution[status]||caution[choice.reason];
-  const wind=v=>state.unit==="imperial"?Math.round(v/1.609344)+" mph":Math.round(v)+" km/h";
+  const wind=fmtWind;
   const visibility=choice.visibility==null?wording("能見度未知","Visibility unknown","視程不明"):
-    wording("能見度","Visibility","視程")+" "+(state.unit==="imperial"?(choice.visibility/1609).toFixed(1)+" mi":(choice.visibility/1000).toFixed(1)+" km");
+    wording("三層最低能見度","Lowest visibility across 3 levels","3地点の最低視程")+" "+(state.unit==="imperial"?(choice.visibility/1609).toFixed(1)+" mi":(choice.visibility/1000).toFixed(1)+" km");
   const note=status==="unknown"?wording("開放狀態未確認","Opening unconfirmed","営業状況未確認"):
     status==="partial"?wording("部分開放","Partially open","一部営業"):"";
   const start=day.hours[choice.start]?.date;
@@ -134,7 +136,7 @@ function skiDaySummary(day,resort,now,hours){
     <div><span>${wording("建議滑雪時段","Suggested ski window","おすすめ時間帯")}</span>
       ${link?`<button type="button" data-ski-time="${start}">${label} ›</button>`:`<strong>${label}</strong>`}</div>
     ${reason?"":`<small>${choice.peak>=30||choice.gust>=45?"⚠ "+windAlertText('watch')+" · ":""}${wording("最大風速","Peak wind","最大風速")} ${wind(choice.peak)}${choice.gust>=45?" · "+gustLabel()+" "+wind(choice.gust):""}
-      · ${wording("山腰","Mid","中腹")} ${fmtTemp(choice.min)} – ${fmtTemp(choice.max)} · ${visibility}</small>`}
+      · ${wording("山腰","Mid","中腹")} ${fmtTemp(choice.min)} – ${fmtTemp(choice.max)} · ${visibility}${choice.gustIncomplete?" · ⚠ "+wording("陣風資料不足","Incomplete gust data","突風データ不足"):""}</small>`}
     <small>${note?note+" · ":""}${wording("僅按天氣估算，請確認纜車及雪道公告。","Weather estimate only. Check lift and trail reports.","気象予測のみ。リフト・コースの公式情報をご確認ください。")}</small>
   </div>`;
 }

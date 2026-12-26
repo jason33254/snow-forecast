@@ -24,6 +24,12 @@ class NorthernReports(unittest.TestCase):
         page = '2026年12月25日10:00更新<tr><th>第１ペアリフトＡ（12/26～予定）</th><td>〇 8：30～16：00</td></tr>'
         self.assertEqual(parse("amihari_onsen", page, TIME)[0]["rows"][0][:2], ["第1ペアリフトA", "未確認"])
 
+    def test_amihari_operation_timestamp(self):
+        page = '2026年12月25日07:30更新<h3 class="st_movement_info">運行</h3><tr><th>第１ペアリフトＡ</th><td>〇</td></tr>'
+        self.assertIsNone(parse("amihari_onsen", page, TIME)[0]["updated"])
+        page += '<p class="txt_update">2026年12月25日13:00更新</p>'
+        self.assertEqual(parse("amihari_onsen", page, TIME)[0]["updated"], "2026-12-25T13:00:00+09:00")
+
     def test_appi(self):
         page = '''12月25日 10:00 更新 安比ゴンドラは遊覧
         <ul class="lift-list"><li><div>安比ゴンドラ</div><div>10:00〜14:00</div>

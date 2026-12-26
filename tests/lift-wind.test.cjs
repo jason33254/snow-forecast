@@ -5,8 +5,8 @@ const vm = require("node:vm");
 const src = ["weather","pressure-wind","elevation","lift-wind-snapshot"].map(n =>
   fs.readFileSync("data/"+n+".js","utf8")).join("\n");
 const html = fs.readFileSync("index.html","utf8");
-const api = vm.runInNewContext(src+"\n"+html.slice(html.indexOf("const WIND_WATCH ="),html.indexOf("function riskBadge"))+
-  "\n({liftWind,liftRisk,liftDetails,parseElevationForecast,liftWindSnapshot})",
+const api = vm.runInNewContext(src+"\n"+html.slice(html.indexOf("function fmtWind("),html.indexOf("function riskBadge"))+
+  "\n({elevationCache,fmtWind,liftWind,liftRisk,liftDetails,parseElevationForecast,liftWindSnapshot})",
   {skiForecast:{enrich:days=>days},state:{pastDays:1,allDates:["past","today","next"]}});
 const {liftWind:w,liftWindSnapshot:s} = api;
 
@@ -66,4 +66,15 @@ test("Hourly gusts use exact JST stamps and daily gust peak is independent of wi
   assert.equal(day.values[2].partial,true);
   data.hourly_units.wind_gusts_10m="m/s";
   assert.equal(w.gusts(data).size,0);
+});
+
+test("Daily Appi risk follows fresh summit maximum, expires and preserves thresholds",()=>{
+  const r={id:"appi-test"}, entry={status:"ready",started:Date.now(),days:[{date:"today",
+    values:[20,30,50.97].map(speed=>({maximum:{speed},gust:20}))}]};
+  api.elevationCache.set(r.id,entry);
+  assert.equal(api.liftDetails(r,1).risk,2);
+  entry.started-=31*60000;
+  assert.equal(api.liftDetails(r,1).risk,-1);
+  assert.equal(api.fmtWind(49.9),"<50 km/h");
+  assert.equal(api.fmtWind(50),"50 km/h");
 });

@@ -57,3 +57,13 @@ test("gusts exclude high-risk windows and prefer a calmer slot",()=>{
   day.hours[9].values[2].gust=45;
   assert.equal(best(day,at("07")).start,10);
 });
+
+test("Summit whiteout vetoes a clear mid station and missing gusts differ from calm",()=>{
+  const day=forecast({gust:0});
+  const calm=best(day,at("07")), missing=best(forecast(),at("07"));
+  assert.equal(calm.gust,0);
+  assert.equal(missing.gust,null);
+  assert.ok(missing.gustIncomplete && missing.penalty>calm.penalty);
+  for(const h of day.hours)h.values[2].visibility=400;
+  assert.equal(best(day,at("07")).reason,"weather");
+});

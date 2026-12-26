@@ -159,7 +159,17 @@ def parse(key, page, checked):
         "okunakayama": r"(\d{4})/(\d+)/(\d+)\s+(\d+)時(\d+)分\s*現在",
         "iwate_kogen": r"UPDATE:\s*(\d{4})/(\d+)/(\d+)\s+(\d+):(\d+)",
     }.get(key, r"(\d{4})年(\d+)月(\d+)日\s*(\d+):(\d+)\s*更新")
-    stamp = datetime(*map(int, re.search(pattern, page).groups()), tzinfo=JST).isoformat()
+    if key == "amihari_onsen":
+        # Snow conditions have a separate, earlier update. Only trust the
+        # operation board footer and never inherit a timestamp from the page.
+        section = re.search(r'<h3[^>]*st_movement_info[^>]*>.*?(?=<!-- /\.con_movement_info|<h[23]\b|$)', page, re.S)
+        footer = re.search(r'<p[^>]*txt_update[^>]*>(.*?)</p>', section[0], re.S) if section else None
+        match = re.search(pattern, text(footer[1])) if footer else None
+        if section:
+            page = section[0]
+    else:
+        match = re.search(pattern, page)
+    stamp = datetime(*map(int, match.groups()), tzinfo=JST).isoformat() if match else None
     records = []
     for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, re.S | re.I):
         cells = [text(c) for c in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row, re.S | re.I)]

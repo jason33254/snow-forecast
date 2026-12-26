@@ -15,8 +15,7 @@ function windText(value) {
   if (!speed) return wording('靜風','Calm','静穏');
   const names=wording(['北','東北','東','東南','南','西南','西','西北'],
     ['N','NE','E','SE','S','SW','W','NW'],['北','北東','東','南東','南','南西','西','北西']);
-  return names[Math.round(bearing/45)%8]+' '+(state.unit==='imperial'
-    ? Math.round(speed/1.609344)+' mph' : Math.round(speed)+' km/h');
+  return names[Math.round(bearing/45)%8]+' '+fmtWind(speed);
 }
 
 function condition(v) {

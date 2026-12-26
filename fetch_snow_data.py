@@ -600,7 +600,7 @@ import http.client
 
 def parse_metno_daily(data, forecast_dates):
     daily_cm = {d: 0.0 for d in forecast_dates}
-    covered_days = set()
+    coverage = {d: set() for d in forecast_dates}
     covered_until = None
 
     series = data.get("properties", {}).get("timeseries", [])
@@ -610,7 +610,7 @@ def parse_metno_daily(data, forecast_dates):
         for step in series
         if step.get("data", {}).get("instant", {}).get("details", {}).get("air_temperature") is not None
     }
-    for step in series:
+    for step in sorted(series, key=lambda step: step["time"]):
         t_utc = datetime.fromisoformat(step["time"].replace("Z", "+00:00"))
         if covered_until is not None and t_utc < covered_until:
             continue
@@ -630,7 +630,7 @@ def parse_metno_daily(data, forecast_dates):
             continue
 
         covered_until = t_utc + dur
-        if temp is None:
+        if temp is None or precip < 0:
             continue
         # MET gives a block total. Spread it uniformly, estimating temperature
         # at each hourly midpoint when a six-hour endpoint is available.
@@ -641,12 +641,12 @@ def parse_metno_daily(data, forecast_dates):
             day = mid.astimezone(JST).date().isoformat()
             if day not in daily_cm:
                 continue
-            covered_days.add(day)
+            coverage[day].add(mid.astimezone(JST).hour)
             c = temp + (end_temp - temp) * (hour + 0.5) / hours
             slr = 1.25 if c <= -6 else 1.05 if c <= -2 else 0.85 if c <= 0 else 0.35 if c <= 0.8 else 0
             daily_cm[day] += max(0, precip) / hours * slr
 
-    return [round(daily_cm[d], 1) if d in covered_days else None for d in forecast_dates]
+    return [round(daily_cm[d], 1) if len(coverage[d]) == 24 else None for d in forecast_dates]
 
 
 def fetch_metno_all(resorts, forecast_dates):
@@ -727,11 +727,15 @@ def clean_series(arr, length, fallback=None):
     return out
 
 
-def parse_optional_series(arr, length):
+def parse_optional_series(arr, length, rejected=None, source=None):
     """Preserve None for missing/unavailable model days instead of coercing to 0.0."""
     out = []
     for i in range(length):
         v = arr[i] if (arr and i < len(arr)) else None
+        if v is not None and float(v) < 0:
+            if rejected is not None:
+                rejected[source] = rejected.get(source, 0) + 1
+            v = None
         out.append(round(float(v), 1) if v is not None else None)
     return out
 
@@ -863,15 +867,16 @@ def main():
     print(f"    JMA official bulletins fetched for {len(jma_bulletins)}/{len(JMA_PREF_CONFIG)} prefectures")
 
     results = []
+    rejected_snow = {}
     for resort, m_item, d_item, metno_7d in zip(RESORTS, raw_multi, raw_detail, metno_fcsts):
         md = m_item["daily"]
         dd = d_item["daily"]
         dh = d_item["hourly"]
 
-        best_snow = parse_optional_series(md.get("snowfall_sum_best_match"), n_days)
-        jma_snow = parse_optional_series(md.get("snowfall_sum_jma_seamless"), n_days)
-        ecmwf_snow = parse_optional_series(md.get("snowfall_sum_ecmwf_ifs025"), n_days)
-        gfs_snow = parse_optional_series(md.get("snowfall_sum_gfs_seamless"), n_days)
+        best_snow = parse_optional_series(md.get("snowfall_sum_best_match"), n_days, rejected_snow, "best_match")
+        jma_snow = parse_optional_series(md.get("snowfall_sum_jma_seamless"), n_days, rejected_snow, "jma_seamless")
+        ecmwf_snow = parse_optional_series(md.get("snowfall_sum_ecmwf_ifs025"), n_days, rejected_snow, "ecmwf_ifs025")
+        gfs_snow = parse_optional_series(md.get("snowfall_sum_gfs_seamless"), n_days, rejected_snow, "gfs_seamless")
 
         # Do not report Best Match history as MET Norway observations.
         metno_snow = [None] * past_days + parse_optional_series(metno_7d, n_days - past_days)
@@ -890,16 +895,13 @@ def main():
         all_tmin = [round(float(x), 1) if x is not None else None for x in md.get("temperature_2m_min_best_match", [None] * n_days)]
         all_wind = [round(float(x), 1) if x is not None else None for x in dd.get("wind_speed_10m_max", [None] * n_days)]
         all_wcode = [int(x) if x is not None else None for x in dd.get("weather_code", [None] * n_days)]
-        all_precip = [int(x) if x is not None else 0 for x in dd.get("precipitation_probability_max", [0] * n_days)]
+        all_precip = [int(x) if x is not None else None for x in (dd.get("precipitation_probability_max") or [None] * n_days)]
 
         hourly_depth = dh.get("snow_depth", [])
         hourly_flh = dh.get("freezing_level_height", [])
-        today_hour_idx = min(past_days * 24, max(0, len(hourly_depth) - 1))
-        base_depth_cm = (
-            round(float(hourly_depth[today_hour_idx] or 0.0) * 100.0, 1)
-            if hourly_depth
-            else 0.0
-        )
+        today_hour_idx = past_days * 24
+        depth = hourly_depth[today_hour_idx] if today_hour_idx < len(hourly_depth) else None
+        base_depth_cm = round(float(depth) * 100, 1) if depth is not None else None
 
         all_depth_cm = []
         all_flh_m = []
@@ -908,7 +910,7 @@ def main():
             e = s + 24
             slice_d = [float(x) for x in hourly_depth[s:e] if x is not None]
             slice_f = [float(x) for x in hourly_flh[s:e] if x is not None]
-            all_depth_cm.append(round(max(slice_d) * 100.0, 1) if slice_d else 0.0)
+            all_depth_cm.append(round(max(slice_d) * 100.0, 1) if slice_d else None)
             all_flh_m.append(round(sum(slice_f) / len(slice_f)) if slice_f else None)
 
         fcst_7_end = min(n_days, past_days + 7)
@@ -916,7 +918,7 @@ def main():
         fcst_snow_7d = consensus_snow[past_days:fcst_7_end]
         fcst_snow_14d = consensus_snow[past_days:]
         fcst_depth = all_depth_cm[past_days:fcst_7_end]
-        depth_7d_max = max([base_depth_cm] + fcst_depth) if fcst_depth else base_depth_cm
+        depth_7d_max = max(fcst_depth) if len(fcst_depth) == 7 and None not in fcst_depth else None
 
         totals_by_model = {
             "consensus": sum_optional(fcst_snow_7d),
@@ -950,7 +952,7 @@ def main():
             "base_depth_cm": base_depth_cm,
             "all_daily_depth_cm": all_depth_cm,
             "depth_7d_max_cm": depth_7d_max,
-            "depth_gain_cm": round(depth_7d_max - base_depth_cm, 1),
+            "depth_gain_cm": round(depth_7d_max - base_depth_cm, 1) if None not in (depth_7d_max, base_depth_cm) else None,
             "all_tmax_c": all_tmax,
             "all_tmin_c": all_tmin,
             "all_wind_kmh": all_wind,
@@ -960,6 +962,7 @@ def main():
         })
 
     payload = {
+        "rejected_negative_snow": rejected_snow,
         "generated_at_jst": now_jst.strftime("%Y-%m-%d %H:%M JST"),
         "sources": [
             {"id": "consensus", "name": "Multi-Source Consensus", "name_ja": "統合モデル (4ソース平均)", "provider": "JMA + ECMWF + GFS + MET Norway"},

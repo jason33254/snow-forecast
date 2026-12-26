@@ -226,3 +226,25 @@ test("region ranking groups the entire eligible list before truncating, excludin
   assert.equal(d.getPosterData().scope.peak,"Fuji");
   assert.equal(d.getPosterData().scope.national,true);
 });
+
+test("JST rollover keeps dated forecasts, leaves gaps, then expires stale readings",()=>{
+  const d=dashboard(), s=d.state, notice={};
+  d.document={getElementById:()=>notice};
+  d.wording=(_,en)=>en;
+  let today=5;
+  d.japanDate=(delta=0,anchor=Date.UTC(2027,0,today))=>new Date(anchor+32400000+delta*86400000).toISOString().slice(0,10);
+  for(const name of ["alignMetnoDates","hydrateResort","alignForecastWindow"])
+    vm.runInContext(html.match(new RegExp("function "+name+"\\([\\s\\S]*?\\n    }"))[0],d);
+  s.forecastOrigin=s.allDates[3];
+  const r={models:{consensus:Array.from({length:17},(_,i)=>i)}};
+  s.allResorts=[r];
+  d.alignForecastWindow();
+  assert.equal(s.allDates[3],"2027-01-05");
+  assert.equal(r.models.consensus[2],null);
+  assert.equal(r.models.consensus[3],4);
+  assert.equal(r.models.consensus[16],null);
+  today=24;
+  d.alignForecastWindow();
+  assert.ok(s.forecastExpired && !notice.hidden);
+  assert.ok(r.models.consensus.every(x=>x===null));
+});
