@@ -78,7 +78,7 @@ const journeys=(()=>{
       if(value.getUTCFullYear()<1||value.getUTCFullYear()>9999)continue;
       const iso=value.toISOString().slice(0,10),btn=document.createElement("button");
       btn.type="button";
-      btn.setAttribute("aria-label",iso+" "+fmt.format(value));
+      btn.setAttribute("aria-label",fmt.format(value)+" "+value.getUTCDate()+" · "+iso);
       btn.setAttribute("aria-pressed",String(!delta));
       btn.innerHTML=`<small>${fmt.format(value)}</small><b>${value.getUTCDate()}</b>`;
       if(personal.trips.some(v=>v.date===iso))btn.className="planned-day";

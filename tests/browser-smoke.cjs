@@ -142,10 +142,10 @@ const leaflet =
         )
           throw Error("Missing fortnight forecast");
         for (const r of state.allResorts) {
-          const peak = Math.max(
-            r.base_depth_cm,
-            ...r.all_daily_depth_cm.slice(state.pastDays, state.pastDays + 14),
-          );
+          // After JST rollover, the final day may not be covered by the snapshot.
+          const readings = r.all_daily_depth_cm.slice(state.pastDays, state.pastDays + 14);
+          const peak = readings.length === 14 && readings.every(Number.isFinite)
+            ? Math.max(...readings) : null;
           if (windowDepth(r) !== peak) throw Error("Depth mismatch " + r.id);
         }
       }
@@ -227,6 +227,10 @@ const leaflet =
     });
     await p.locator("#trip-entry").click();
     assert.equal(await p.evaluate(()=>calendarDay===japanDate(59)),true);
+    const days = p.locator("#trip-days button");
+    assert.equal(await days.count(),21);
+    assert.ok(await days.evaluateAll(buttons=>buttons.every(b=>
+      b.getAttribute("aria-label").startsWith(Array.from(b.children,c=>c.textContent).join(" ")))));
     await p.locator("#trip-days [aria-pressed=true] + button").click();
     assert.equal(await p.evaluate(()=>calendarDay===japanDate(60)),true);
     await p.locator("#trip-month-toggle").click();
@@ -287,6 +291,16 @@ const leaflet =
       selectResort("sapporo_kokusai",false);
       await mediaRequest;
     });
+    assert.equal(await p.locator("#region-tabs").getAttribute("role"),"group");
+    assert.ok(await p.locator("#region-tabs button").evaluateAll(buttons=>
+      buttons.length>0 && buttons.every(b=>b.getAttribute("aria-pressed")===String(b.classList.contains("active")))));
+    assert.equal(await p.evaluate(()=>Object.keys(GERENDE_MAPS).length),343);
+    for(const [id,match] of [["hakuba_cortina","hakunori_gelande"],["hakuba_tsugaike","course-map.pdf"],
+        ["katashina_kogen",".jpeg"],["oze_hinoemata","oze-info.jp/news/"],["sahoro","/ski/course-info"]]){
+      await p.evaluate(k=>selectResort(k,false),id);
+      assert.ok((await p.locator("#btn-gerende-map").getAttribute("href")).includes(match),id);
+    }
+    await p.evaluate(()=>selectResort("sapporo_kokusai",false));
     for(const [lang,path] of [["zh","/tw/slopes/"],["ja","/slopes/"],["en","/en/slopes/"]]){
       await p.evaluate(l=>applyLanguage(l),lang);
       assert.equal(await p.locator("#btn-gerende-map").evaluate(e=>e.pathname),path);

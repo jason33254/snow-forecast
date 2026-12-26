@@ -81,9 +81,9 @@
       --border-strong: rgba(15, 38, 66, 0.22);
       --text: #0c192c;
       --text-secondary: #2d4360;
-      --text-muted: #5a718f;
+      --text-muted: #47607d;
 
-      --accent: #036eae;
+      --accent: #005f99;
       --accent-strong: #0369a1;
       --accent-contrast: #ffffff;
       --accent-soft: rgba(2, 132, 199, 0.11);
@@ -2340,9 +2340,10 @@
     }
     .site-footer a {
       color: var(--accent);
-      text-decoration: none;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
-    .site-footer a:hover { text-decoration: underline; }
+    .site-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
     /* Multi-Source Weather Switcher & Model Comparison */
     .model-picker { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); }
@@ -3576,7 +3577,7 @@
 
           <label><span id="matrix-display-label"></span> <select class="pref-select" id="matrix-display"></select></label>
           <!-- Region Tabs -->
-          <div id="region-tabs" class="pill-strip thin-scroll" role="tablist" aria-label="Filter by region"></div>
+          <div id="region-tabs" class="pill-strip thin-scroll" role="group" aria-label="Filter by region"></div>
 
           <!-- Window Sub-Pills + Search + Sort -->
           <div class="controls-row" style="padding-top:8px; border-top:1px solid var(--border);">
@@ -10737,14 +10738,16 @@
       }
 
       // Region tabs share the map scope.
-      document.getElementById("region-tabs").innerHTML = REGIONS.map(reg => {
+      const regionGroup=document.getElementById("region-tabs");
+      regionGroup.setAttribute("aria-label",wording("按地區篩選","Filter by region","地域で絞り込む"));
+      regionGroup.innerHTML = REGIONS.map(reg => {
         const active = state.selectedPref
           ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
           : (state.region === reg.id);
         const primaryReg = getRegionDisplayLabel(reg);
         const secondaryReg = state.lang === "en" ? "" : `<span style="opacity:0.72;">${reg.label}</span>`;
         return `
-          <button type="button" data-region="${reg.id}" class="filter-pill ${active ? "active" : ""}">
+          <button type="button" data-region="${reg.id}" aria-pressed="${active}" class="filter-pill ${active ? "active" : ""}">
             <span>${primaryReg}</span>
             ${secondaryReg}
             <span class="num" style="opacity:0.72;">${state.resorts.filter(r => inRegion(r, reg.id)).length}</span>

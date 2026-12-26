@@ -45,3 +45,24 @@ test("do not inherit language from URLs or present past editions as current",()=
   assert.equal(selected.primaryUrl,"now");
   assert.match(selected.alternatives[0].label,/舊版 2020-2021/);
 });
+
+test("Round 4 official links reject unrelated maps, covers and transient previews",()=>{
+  assert.match(zh("hakuba_cortina").primaryUrl,/hakunori_gelande/);
+  assert.equal(zh("hakuba_cortina").primaryUrl,zh("hakuba_norikura").primaryUrl);
+  assert.equal(zh("oze_hinoemata").primaryUrl,resorts.oze_hinoemata.sourcePage);
+  assert.equal(zh("oze_hinoemata").alternatives.length,0);
+  assert.match(zh("katashina_kogen").primaryUrl,/jpeg$/);
+  assert.match(zh("hakuba_tsugaike").primaryUrl,/course-map\.pdf$/);
+  assert.match(zh("sahoro").primaryUrl,/course-info$/);
+  assert.equal(zh("kagura").badge,"English");
+  assert.equal(stats.dated,Object.values(resorts).filter(r=>r.maps?.some(m=>m.season)).length);
+  assert.equal(stats.current,Object.values(resorts).filter(r=>r.maps?.some(m=>m.season===season)).length);
+});
+
+test("Past Zao editions and bilingual legends do not imply a translated or current map",()=>{
+  assert.equal(zh("zao").badge,"日本語");
+  assert.match(zh("zao").notice,/雪季未核實/);
+  assert.equal(zh("zao").alternatives.length,2);
+  for(const item of zh("zao").alternatives)assert.match(item.label,/舊版 2025-2026/);
+  assert.equal(zh("nayoro_piyashiri").badge,"日本語 · 圖例 日本語 / English");
+});

@@ -16,7 +16,8 @@ const courseMap=(()=>{
     const pageUrl=entry.sourcePage;
     if(!current&&!pageUrl)return null;
     const word=(zh,en,ja)=>lang==="zh"?zh:lang==="ja"?ja:en;
-    const name=m=>m.languages.map(l=>tags[l]).join(" / ");
+    const name=m=>m.languages.map(l=>tags[l]).join(" / ")+(m.legendLanguages?.length
+      ? " · "+word("圖例","Legend","凡例")+" "+m.legendLanguages.map(l=>tags[l]).join(" / ") : "");
     const seasonText=m=>!m.season?word("雪季未核實","Season unverified","年度未確認"):
       (old(m)?word("舊版 ","Past season ","旧版 "):"")+m.season;
     const title=current?word("官方雪道圖","Official trail map","公式ゲレンデマップ"):word("雪場相關網站","Resort information","スキー場情報");

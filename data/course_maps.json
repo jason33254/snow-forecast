@@ -1,13 +1,13 @@
 {
   "season": "2026-2027",
-  "updated_at": "2026-12-26",
-  "notes": "Target season only. Each map has its own legend language(s) and edition. Null means unverified. See tools/reviews/course-maps-2026.csv for the source audit.",
+  "updated_at": "2026-12-27",
+  "notes": "Target season only. Null means unverified. Languages describe map labels. Separate legendLanguages describe the key when it differs. See tools/reviews/course-maps-2026.csv.",
   "stats": {
     "total_resorts": 343,
-    "mapped": 206,
-    "dated": 39,
-    "current": 28,
-    "alternatives": 28
+    "mapped": 210,
+    "dated": 43,
+    "current": 31,
+    "alternatives": 29
   },
   "resorts": {
     "niseko": {
@@ -235,7 +235,7 @@
       "sourcePage": "https://onze.jp/course/",
       "maps": [
         {
-          "url": "http://onze.jp/wp-content/uploads/2026/11/ゲレンデマップ英語併記.png",
+          "url": "http://onze.jp/wp-content/uploads/2026/11/%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%83%9E%E3%83%83%E3%83%97%E8%8B%B1%E8%AA%9E%E4%BD%B5%E8%A8%98.png",
           "languages": [
             "ja",
             "en"
@@ -452,7 +452,11 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": null,
+          "legendLanguages": [
+            "ja",
+            "en"
+          ]
         }
       ]
     },
@@ -551,6 +555,14 @@
     "sahoro": {
       "sourcePage": "https://sahoro-resort.com/winter/ski/course-info",
       "maps": [
+        {
+          "url": "https://sahoro-resort.com/winter/ski/course-info",
+          "languages": [
+            "ja"
+          ],
+          "season": null,
+          "interactive": true
+        },
         {
           "url": "https://sahoro-resort.com/download/g_map.pdf",
           "languages": [
@@ -1020,14 +1032,14 @@
           "languages": [
             "zh-Hant"
           ],
-          "season": null
+          "season": "2025-2026"
         },
         {
           "url": "https://zaomountainresort.com/wp-content/uploads/2025/12/9d45f970480a76533d890b93e6826edf-scaled.jpg",
           "languages": [
             "en"
           ],
-          "season": null
+          "season": "2025-2026"
         },
         {
           "url": "https://zaomountainresort.com/wp-content/uploads/2025/12/ed53c4ff5e3d9f4e6125d52781bc7b50-scaled.jpg",
@@ -1038,9 +1050,29 @@
         }
       ]
     },
-    "zao_liza": {},
+    "zao_liza": {
+      "sourcePage": "https://www.zaoliza.co.jp/wntr/slope/",
+      "maps": [
+        {
+          "url": "https://www.zaoliza.co.jp/wntr/f1950505ecd426f06ad6f18c40195237e9f4a8dc.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
+    },
     "zao_sarukura": {
-      "sourcePage": "https://www.zao-sarukura.co.jp/gelande/index.html"
+      "sourcePage": "https://www.zao-sarukura.co.jp/gelande/index.html",
+      "maps": [
+        {
+          "url": "https://www.zao-sarukura.co.jp/gelande/img/course.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "jungle_jungle": {
       "sourcePage": "https://jxj.co.jp/gelande/",
@@ -1380,19 +1412,19 @@
       "sourcePage": "https://www.tadami-net.com/meguru/270/"
     },
     "oze_hinoemata": {
-      "sourcePage": "https://www.oze-info.jp/news/2026-ski-hinoemata/",
+      "sourcePage": "https://www.oze-info.jp/news/2026-ski-hinoemata/"
+    },
+    "sannokura": {
+      "sourcePage": "https://www.city.kitakata.fukushima.jp/soshiki/sangyo-a/59284.html",
       "maps": [
         {
-          "url": "https://www.oze-info.jp/wp-content/themes/ozehinoemata2024/pdf/generalguide_2025.pdf",
+          "url": "https://www.city.kitakata.fukushima.jp/uploaded/attachment/59092.jpg",
           "languages": [
             "ja"
           ],
           "season": null
         }
       ]
-    },
-    "sannokura": {
-      "sourcePage": "https://www.city.kitakata.fukushima.jp/soshiki/sangyo-a/59284.html"
     },
     "kaneyama": {
       "sourcePage": "https://www.town.kaneyama.fukushima.jp/site/kanko/1222skiii.html"
@@ -1488,13 +1520,6 @@
           "url": "https://www.princehotels.com/en/ski/kagura/mountain_map.pdf",
           "languages": [
             "en"
-          ],
-          "season": null
-        },
-        {
-          "url": "https://www.princehotels.co.jp/file.jsp?id=527839",
-          "languages": [
-            "ja"
           ],
           "season": null
         }
@@ -1630,7 +1655,16 @@
       ]
     },
     "muica": {
-      "sourcePage": "https://www.muikamachi.com/ski/course.php"
+      "sourcePage": "https://www.muikamachi.com/ski/course.php",
+      "maps": [
+        {
+          "url": "https://www.muikamachi.com/cms/wp-content/themes/muica2022/images/course_img01-2027_01.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": "2026-2027"
+        }
+      ]
     },
     "chateau_shiozawa": {
       "sourcePage": "https://chateau-shiozawa.jp/gelande-map/",
@@ -1751,14 +1785,18 @@
       ]
     },
     "hakuba_tsugaike": {
-      "sourcePage": "https://www.tsugaike.gr.jp/snow/gelande",
+      "sourcePage": "https://www.tsugaike.gr.jp/snow/slopes/",
       "maps": [
         {
-          "url": "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2026/12/course-map-preview-17463-1798252043.jpg",
+          "url": "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2026/12/course-map.pdf",
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": null,
+          "legendLanguages": [
+            "ja",
+            "en"
+          ]
         }
       ]
     },
@@ -1782,12 +1820,19 @@
       ]
     },
     "hakuba_cortina": {
-      "sourcePage": "https://www.hakubavalley.com/en/ski_resort_info_en/",
+      "sourcePage": "https://www.hgp.co.jp/cortina/ski/",
       "maps": [
         {
-          "url": "https://www.hakubavalley.com/cms/wp-content/uploads/2025/11/2025-2026ゲレンデマップen-QR無し.pdf",
+          "url": "https://www.hakunori.com/cms/wp-content/themes/hakunori/img/hakunori_gelande_map2025_en.pdf",
           "languages": [
             "en"
+          ],
+          "season": null
+        },
+        {
+          "url": "https://www.hakubavalley.com/cms/wp-content/uploads/2026/01/25-26_NORIKURA_JA.pdf",
+          "languages": [
+            "ja"
           ],
           "season": "2025-2026"
         }
@@ -1963,7 +2008,17 @@
       ]
     },
     "madarao": {
-      "sourcePage": "https://www.madarao.jp/ski/course"
+      "sourcePage": "https://www.madarao.jp/ski/course",
+      "maps": [
+        {
+          "url": "https://www.madarao.jp/system/wp-content/uploads/2025/09/map2026_2027_sizeB4_20261008.pdf",
+          "languages": [
+            "ja",
+            "en"
+          ],
+          "season": "2026-2027"
+        }
+      ]
     },
     "tangram": {
       "sourcePage": "https://www.tangram.jp/ski/ski/map.php",
@@ -2039,7 +2094,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -2845,10 +2900,10 @@
       ]
     },
     "katashina_kogen": {
-      "sourcePage": "https://katashinakogen.co.jp/",
+      "sourcePage": "https://katashinakogen.co.jp/facility/",
       "maps": [
         {
-          "url": "https://katashinakogen.co.jp/2018site/wp-content/uploads/2018/10/header_gerende_m.png",
+          "url": "https://katashinakogen.co.jp/2018site/wp-content/uploads/2026/08/8d2e23c31ab90288a018d08b747548ad-980x980.jpeg",
           "languages": [
             "ja"
           ],
@@ -3072,7 +3127,7 @@
       "sourcePage": "https://osaski.co.jp/",
       "maps": [
         {
-          "url": "http://osaski.co.jp/wp-content/uploads/2025/11/ゲレンデガイド.jpg",
+          "url": "http://osaski.co.jp/wp-content/uploads/2025/11/%E3%82%B2%E3%83%AC%E3%83%B3%E3%83%87%E3%82%AC%E3%82%A4%E3%83%89.jpg",
           "languages": [
             "ja"
           ],
