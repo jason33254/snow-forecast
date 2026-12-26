@@ -236,6 +236,15 @@ const leaflet =
     await p.locator("#journey-choices .pick-settings summary").click();
     await p.locator('#journey-choices [data-daily="radius"]').selectOption("10");
     await p.locator('#journey-choices [data-daily="mode"]').selectOption("transit");
+    await p.locator("[data-apply-mode]").click();
+    assert.ok(await p.evaluate(()=>personal.flexTravel[japanDate(61)].mode==="transit"));
+    await p.locator("#trip-days [aria-pressed=true] + button").click();
+    assert.equal(await p.locator('[data-daily="mode"]').inputValue(),"transit");
+    await p.locator('[data-daily="mode"]').selectOption("driving");
+    await p.locator('#trip-days [aria-pressed=true]').evaluate(e=>e.previousElementSibling.click());
+    assert.equal(await p.locator('[data-daily="mode"]').inputValue(),"transit");
+    await p.locator("[data-nearby]").click();
+    assert.ok(await p.locator(".route-tier").count());
     const candidates=p.locator(".flex-resort");
     assert.ok(await candidates.count()>1);
     assert.ok(await p.evaluate(()=>planner.scrollWidth<=planner.clientWidth+1));

@@ -302,9 +302,44 @@ const shuttleGuide = (() => {
       return result;
     }).join("\r\n");
   }
+  function bookingSummary(root){
+    const box=root.querySelector("#trip-alerts");
+    if(!box)return;
+    const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+    const items=[...root.querySelectorAll("#stay-summary .booking-clock")].map(el=>{
+      const {date,time,tripDay,route}=el.dataset;
+      const title=el.closest(".stay-shuttle")?.querySelector("summary")?.textContent.trim()||route||w("接駁車","Transfer","送迎");
+      const due=Date.parse(date+"T"+(time?time+":00":"23:59:59")+"+09:00");
+      return {el,tripDay,title,date,time,due};
+    }).filter(x=>x.tripDay>=today).sort((a,b)=>a.due-b.due);
+    const urgent=items.filter(x=>x.due<=Date.now()+86400000);
+    const visible=urgent.length?urgent:items.slice(0,1);
+    const key=JSON.stringify(visible.map(({title,date,time,tripDay,due})=>[title,date,time,tripDay,due<=Date.now(),document.documentElement.lang]));
+    if(box.dataset.key===key&&box._first===items[0]?.el)return;
+    box.dataset.key=key;
+    box._first=items[0]?.el;
+    box.replaceChildren();
+    for(const {el,title,tripDay,date,time,due} of visible){
+      const button=document.createElement("button");
+      button.type="button";
+      button.className=urgent.length?"urgent":"";
+      const label=due<=Date.now()?w("已截止，請核對預約","Closed · check booking","締切済み・予約確認"):w("預約截止","Book by","予約期限");
+      const line=document.createElement("strong");
+      line.textContent=(urgent.length?"⚠ ":"")+label+" · "+date.slice(5)+(time?" "+time:"")+" JST ›";
+      button.append(line,tripDay.slice(5)+" · "+title);
+      button.onclick=()=>{
+        for(let node=el.parentElement;node&&node!==root;node=node.parentElement)
+          if(node.tagName==="DETAILS")node.open=true;
+        el.tabIndex=-1;
+        el.focus({preventScroll:true});
+        el.scrollIntoView({block:"center"});
+      };
+      box.append(button);
+    }
+  }
   function installBookingAlerts(root){
     const refresh=()=>{
-      if(!document.hidden)root.querySelectorAll(".booking-clock").forEach(updateBooking);
+      if(!document.hidden){root.querySelectorAll(".booking-clock").forEach(updateBooking);bookingSummary(root);}
     };
     // Update only newly rendered clocks, without replacing or reopening cards.
     new MutationObserver(changes=>{
@@ -313,6 +348,7 @@ const shuttleGuide = (() => {
         if(node.matches(".booking-clock"))updateBooking(node);
         node.querySelectorAll(".booking-clock").forEach(updateBooking);
       }
+      if(changes.some(c=>c.target.id==="stay-summary"||c.target.closest?.("#stay-summary")))bookingSummary(root);
     }).observe(root,{childList:true,subtree:true});
     refresh();
     setInterval(refresh,30000);

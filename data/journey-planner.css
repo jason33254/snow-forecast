@@ -112,3 +112,16 @@
 .map-choices small {font-size:12px;color:var(--text-secondary)}
 .map-choices a {display:inline-flex;align-items:center;min-height:36px;font-size:13px;text-decoration:underline;color:var(--accent)}
 #map-language-options:empty {display:none}
+
+#trip-alerts:not(:empty) {display:grid;gap:6px;margin-top:8px}
+#trip-alerts button,.drive-adjust {padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--accent-soft);color:var(--text);text-align:start;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#trip-alerts button.urgent,.drive-adjust {border-inline-start:4px solid #d48716}
+#trip-alerts strong,.drive-adjust button {display:block}
+.drive-adjust button {margin-top:6px}
+#journey-choices .apply-mode {width:100%;padding:6px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:10px;min-height:44px;font-size:13px}
+#journey-choices :is(.pick-details,.decision-help,.more-resorts)>summary {color:var(--accent);min-height:44px;line-height:1.5;padding:11px 0;cursor:pointer}
+#journey-choices .route-tier {display:inline-block;padding:3px 7px;border-radius:6px;font-weight:650;background:var(--bg-subtle);border-inline-start:3px solid var(--border-strong)}
+#journey-choices .tier-0 {border-color:#159678}
+#journey-choices .tier-1 {border-color:#d48716}
+#journey-choices .apply-mode span {white-space:nowrap}
+.ski-decisions button[data-nearby] {display:block;color:var(--accent);font-weight:600;min-height:44px}

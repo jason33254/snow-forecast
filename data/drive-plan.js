@@ -89,6 +89,22 @@ const drivePlan=(()=>{
     else if(hazards.includes("pass")&&!(out?.manual&&back?.manual))reason="pass";
     return {out,back,showArrival:!!(ready||now),earliest,leave,reason,hazards,total:out&&back?out.minutes+back.minutes:null};
   }
+  // Suggest a feasible ski window without relaxing rental or flight limits.
+  function adjustment(ctx,rows,now=0){
+    const start=clock(ctx.s.start),end=clock(ctx.s.end);
+    if(start>=end||ctx.due<=ctx.ready)return null;
+    const options=[];
+    for(const {drive:d} of rows){
+      if(d?.total==null||!["late","early"].includes(d.reason))continue;
+      const a=Math.max(start,Math.ceil(d.earliest/30)*30);
+      const b=Math.min(end,d.leave==null?end:Math.floor(d.leave/30)*30);
+      if(Math.min(960,b-15)-Math.max(540,a+15)<60)continue;
+      const s={...ctx.s,start:fmt(a),end:fmt(b)};
+      const count=rows.filter(({r,drive})=>drive?.total!=null&&!evaluate({...ctx,s},r,-1,now).reason).length;
+      if(count)options.push({start:s.start,end:s.end,count,change:a-start+end-b});
+    }
+    return options.sort((a,b)=>b.count-a.count||a.change-b.change)[0]||null;
+  }
   function forDate(date,i){
     const ctx=context(personal.driveDays?.[date],lodging.legs(personal.stays||[],date));
     const now=personal.driveDays?.[date]&&date===japanDate()?clock(new Date(Date.now()+32400000).toISOString().slice(11,16)):0;
@@ -97,7 +113,7 @@ const drivePlan=(()=>{
       if(!cache.has(r.id))cache.set(r.id,evaluate(ctx,r,i>=state.pastDays?i:-1,now));
       return cache.get(r.id);
     };
-    return {ctx,get};
+    return {ctx,get,now};
   }
   const w=(...args)=>wording(...args);
   function locations(){
@@ -171,6 +187,6 @@ const drivePlan=(()=>{
       <small>${w("按地圖填分鐘，留空用估算。缺少住宿請先選起終點。開啟 Maps 會傳送兩端位置。","Minutes from Maps. Blank restores estimates. Set missing endpoints above. Maps receives both locations on opening.","分単位。空欄で推定値に戻ります。地点未設定時は上で選択。Mapsに両地点を送信します。")}</small>
       <div class="daily-controls">${fields}</div><button type="button" class="icon-btn" data-car-time="${r.id}">${w("儲存車程","Save times","時間を保存")}</button></details></div>`;
   }
-  return {settings,waypoint,context,evaluate,forDate,controls,notes,timing,duration,card};
+  return {adjustment,settings,waypoint,context,evaluate,forDate,controls,notes,timing,duration,card};
 })();
 if(typeof module!=="undefined")module.exports=drivePlan;

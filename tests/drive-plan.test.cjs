@@ -63,3 +63,23 @@ test("confirmed itinerary uses rental destination only in driving mode",()=>{
     for(const key of ["drivePlan","personal","wording","tripTransport"])delete global[key];
   }
 });
+
+test("relax only ski hours for a Morioka pickup or a CTS departure",()=>{
+  const context=drive.context({origin:"morioka",pickup:"09:00"},lodging.legs(stays,"2027-01-17"));
+  const rows=(ctx,...ids)=>ids.map(id=>({r:{id},drive:drive.evaluate(ctx,{id},-1)}));
+  const suggestion=drive.adjustment(context,rows(context,"amihari_onsen","shizukuishi","appi","unknown"));
+  assert.deepEqual([suggestion.start,suggestion.end,suggestion.count],["10:30","16:00",3]);
+  assert.equal(context.s.start,"09:00");
+  const airport=drive.context({destination:"cts",flight:"17:15"},lodging.legs(stays,"2027-02-23"));
+  assert.equal(drive.adjustment(airport,rows(airport,"sahoro")).end,"11:30");
+  assert.equal(drive.adjustment(airport,rows(airport,"unknown")),null);
+  assert.equal(airport.due,855);
+});
+
+test("linked hotel stays do not mix the Iwate and Hokkaido trips",()=>{
+  const list=[...stays].reverse();
+  assert.deepEqual(lodging.segment("2027-01-18",list),["2027-01-17","2027-01-23"]);
+  assert.deepEqual(lodging.segment("2027-02-23",list),["2027-02-19","2027-02-23"]);
+  assert.deepEqual(lodging.segment("2027-02-01",list),["2027-02-01","2027-02-01"]);
+  assert.deepEqual(lodging.segment("2027-01-18",list,{days:["2027-01-18","2027-01-19"]}),["2027-01-18","2027-01-19"]);
+});

@@ -153,3 +153,11 @@ test("real Niseko timetable qualifies for a round trip when both stops match",t=
   assert.equal(ride.check,false);
   assert.ok(picks.windowFor(ride).minutes>0);
 });
+
+test("only paired services without connection warnings get the round trip label",()=>{
+  assert.equal(picks.tier({service:{legs:[{out:true},{out:false}]}}),0);
+  assert.equal(picks.tier({service:{legs:[{out:true}]}}),1);
+  assert.equal(picks.tier({service:{check:true,legs:[{},{}]}}),1);
+  for(const reason of ["guests","departures","late","early"])assert.equal(picks.tier({reason}),1);
+  for(const reason of ["missing","season","missed"])assert.equal(picks.tier({reason}),2);
+});

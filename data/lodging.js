@@ -20,9 +20,9 @@ const lodging = (() => {
   function pending(date,s){
     return `<button type="button" class="stay-pending" data-check-stay="${escape(s.id)}" data-check-day="${date}">⚠ ${escape(s.name)} · ${wording("確認位置後才能導航","Confirm location to get directions","経路には位置の確認が必要です")} ›</button>`;
   }
-  function routes(date,r,list=stays(),plannerView=false){
+  function routes(date,r,list=stays(),plannerView=false,travel){
     let {from,to}=legs(list,date);
-    const {mode,start,end}=tripTransport.preferences(date,r.id);
+    const {mode,start,end}=travel||tripTransport.preferences(date,r.id);
     const transit=mode==="transit";
     const car=!transit && typeof drivePlan!=="undefined" && typeof personal!=="undefined" && personal.driveDays?.[date];
     const config=car && drivePlan.settings(car);
@@ -61,7 +61,18 @@ const lodging = (() => {
 
   // Show both ends of a stay before a resort is chosen, including deadlines
   // that fall before the trip. Keep the selected day's transfers visible.
-  function accessPanel(date,list,today){
+  // Unplanned hotel stays form a trip only when the nights touch.
+  function segment(day,list,journey){
+    if(journey)return [journey.days[0],journey.days.at(-1)];
+    let first=day,last=day;
+    const sorted=[...list].sort((a,b)=>a.start.localeCompare(b.start));
+    for(const s of sorted)if(s.start<=last&&s.end>last)last=s.end;
+    for(const s of sorted.reverse())if(s.end>=first&&s.start<first)first=s.start;
+    return [first,last];
+  }
+  function accessPanel(date,list,today,journey){
+    const [first,last]=segment(date,list,journey);
+    list=list.filter(s=>s.start<=last&&s.end>=first);
     const entries=[];
     for(const stay of list){
       if(!place(stay))continue;
@@ -90,7 +101,7 @@ const lodging = (() => {
     box.innerHTML=`<button id="manage-stays" type="button"><strong>${hotelLabel()}</strong>
       <span>${active.map(s=>escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
       ${active.filter(place).map(s=>transfers.stayAdvice(date,s)).join("")}
-      ${accessPanel(date,stays(),japanDate())}
+      ${accessPanel(date,stays(),japanDate(),journeys.forDay(date))}
       ${!visits.length?active.filter(s=>!place(s)).map(s=>pending(date,s)).join(""):""}
       ${visits.map(r=>tripTransport.card(date,r)).join("")}`;
     tripTransport.bind(box,date,visits);
@@ -216,6 +227,6 @@ const lodging = (() => {
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
   }
-  return {accessPanel,legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
+  return {segment,accessPanel,legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
 })();
 if(typeof module!=="undefined")module.exports=lodging;

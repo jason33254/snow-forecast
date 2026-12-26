@@ -7,6 +7,11 @@ const dailyPicks = (() => {
       start:time(raw?.start,"09:00"), end:time(raw?.end,"16:00")};
   }
 
+  function tier(info){
+    if(info.service&&!info.service.check&&info.service.legs.length===2)return 0;
+    return info.service||["check","guests","reference","departures","late","early","window"].includes(info.reason)?1:2;
+  }
+
   function toggleCandidate(data,date,id){
     const lists=data.shortlists??={};
     const ids=lists[date]||[];
@@ -144,6 +149,6 @@ const dailyPicks = (() => {
     }
     return reasons;
   }
-  return {texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;
