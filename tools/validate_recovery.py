@@ -84,9 +84,12 @@ def service_errors(s):
     start, end = s["operating_start_date"], s["operating_end_date"]
     if bool(start) != bool(end) or (start and date.fromisoformat(start) > date.fromisoformat(end)):
         errors.append("calendar")
-    if s["reservation_required"] and not (s.get("reservation_deadline") and s.get("reservation_deadline_reference")):
+    unpublished = (s.get("reservation_deadline_status") == "NOT_PUBLISHED"
+                   and not s.get("reservation_deadline") and not s.get("reservation_deadline_reference")
+                   and bool(s.get("source_url")))
+    if s["reservation_required"] and not unpublished and not (s.get("reservation_deadline") and s.get("reservation_deadline_reference")):
         errors.append("reservation")
-    if s["reservation_required"] and s.get("reservation_deadline_reference") not in (
+    if s["reservation_required"] and not unpublished and s.get("reservation_deadline_reference") not in (
             "travel_date", "check_in_date", "check_out_date", "departure_date", "arrival_date", "usage_date"):
         errors.append("invalid booking reference date")
     if s["direction"] == "two_way" and not s["return_trips"]:
@@ -165,6 +168,71 @@ def walking_checks(w):
     return errors
 
 
+# Requirements confirmed separately against hotel booking pages.
+def booking_checks(key, services):
+    rules = {
+        "marillen_hotel_hakuba": r"24\s*(?:hours?|h|時間)",
+        "hotel_goryukan_hakuba": r"(?:2|two)\s*(?:days?|日)",
+        "lime_resort_myoko": r"previous day|day (?:before|prior)|前日|1 day prior",
+        "hotel_taiko_akakura": None,
+    }
+    if key not in rules:
+        return []
+    required = [s for s in services if s.get("reservation_required") is True
+                and s.get("operational_status") in ("ACTIVE", "SEASONAL")]
+    if not required:
+        return [key+" mandatory reservation missing"]
+    pattern = rules[key]
+    if pattern and not any(re.search(pattern, s.get("reservation_deadline") or "", re.I)
+                           for s in required):
+        return [key+" check existing advance booking deadline"]
+    return []
+
+
+def delivery_checks(folder, batch, data):
+    errors = []
+    expected = {h["hotel_id"]:h for h in data["hotels"]}
+    def check_ids(records, label):
+        if len(records) != len(expected) or {r["hotel_id"] for r in records} != set(expected):
+            errors.append(label+" IDs")
+
+    for suffix in ("HANDOFF.md", "VALIDATION.md", "ENTRANCE_CANDIDATES.json",
+                   "BASELINE_COMPARISON.csv", "OMISSION_AUDIT.csv"):
+        file = folder/(batch+"_"+suffix)
+        if not file.is_file() or not file.read_text(encoding="utf-8-sig").strip():
+            errors.append("missing or empty "+suffix)
+            continue
+        if suffix.endswith(".md"):
+            continue
+        if suffix.endswith(".json"):
+            candidates = json.loads(file.read_text(encoding="utf-8-sig"))
+            if candidates["batch"] != batch or candidates["github_sha"] != data["github_sha"]:
+                errors.append("candidate baseline")
+            check_ids(candidates["hotels"], suffix)
+            for item in candidates["hotels"]:
+                if not isinstance(item["candidates"], list):
+                    errors.append(item["hotel_id"]+" invalid candidate list")
+            continue
+        records = rows(file)
+        check_ids(records, suffix)
+        for r in records:
+            key = r["hotel_id"]
+            if key not in expected:
+                continue
+            hotel = expected[key]
+            if suffix.startswith("BASELINE"):
+                if int(r["new_service_count"]) != len(hotel["services"]):
+                    errors.append(key+" service count mismatch")
+                if int(r["original_service_count"]) > int(r["new_service_count"]):
+                    errors.append(key+" service reduction needs review")
+            elif r["walking_destinations_identified"].strip().upper() == "YES":
+                if any(not (w.get("destination_stop_id") or w.get("stop_id") or "").strip()
+                       or (w.get("destination_stop_id") or w.get("stop_id")).upper().startswith("UNRESOLVED")
+                       for w in hotel["winter_walking_routes"]):
+                    errors.append(key+" unresolved destination marked identified")
+    return errors
+
+
 def audit(folder, batch, first, expected=None):
     if not re.fullmatch(r"RECOVERY_[0-9]{2}[A-Z]", batch) or first < 1:
         raise ValueError("invalid range")
@@ -177,6 +245,8 @@ def audit(folder, batch, first, expected=None):
     baseline = rows(ROOT/"tools/reviews/recovery02/HOTELS.csv")[first-1:first+9]
     target = {r["hotel_id"] for r in baseline}
     errors, review = [], []
+    if batch >= "RECOVERY_05F":
+        errors.extend(delivery_checks(folder,batch,data))
     if not target or data["hotel_count"] != len(target):
         errors.append("baseline size")
     for label, ids in (("results", [h["hotel_id"] for h in hotels]),
@@ -239,6 +309,7 @@ def audit(folder, batch, first, expected=None):
                     or not h["supporting_evidence"] or (key,h["entrance_source_url"]) not in sources):
                 errors.append(key+" entrance")
             pins.add(pin)
+        errors.extend(booking_checks(key,h["services"]))
         errors.extend(schedule_checks(key,h["services"]))
         if len({s["service_id"] for s in h["services"]}) != len(h["services"]):
             errors.append(key+" duplicate service ID")

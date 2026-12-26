@@ -86,3 +86,29 @@ class RecoveryChecks(unittest.TestCase):
         self.assertIn("invalid booking reference date", service_errors(s))
         s["reservation_deadline_reference"]="travel_date"
         self.assertFalse(service_errors(s))
+
+    def test_booking_regression_and_unpublished_deadline(self):
+        from tools.validate_recovery import booking_checks
+        service = dict(operating_start_date=None, operating_end_date=None, direction="two_way",
+                       operational_status="ACTIVE", reservation_required=False,
+                       reservation_deadline_status="NOT_PUBLISHED", source_url="https://example.org",
+                       outbound_trips=[], return_trips=[], return_status="NOT_PUBLISHED")
+        self.assertTrue(booking_checks("hotel_taiko_akakura", [service]))
+        service["reservation_required"] = True
+        self.assertFalse(booking_checks("hotel_taiko_akakura", [service]))
+        self.assertFalse(service_errors(service))
+        self.assertTrue(booking_checks("hotel_goryukan_hakuba", [service]))
+        service.update(reservation_deadline="2 days before arrival")
+        self.assertFalse(booking_checks("hotel_goryukan_hakuba", [service]))
+
+    def test_delivery_manifest_and_false_destination_claim(self):
+        import tempfile
+        from pathlib import Path
+        from tools.validate_recovery import delivery_checks
+        hotel = dict(hotel_id="a", services=[], winter_walking_routes=[dict(destination_stop_id="UNRESOLVED_STOP_a")])
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            (p/"RECOVERY_05F_OMISSION_AUDIT.csv").write_text("hotel_id,walking_destinations_identified\na,YES\n")
+            issues = delivery_checks(p, "RECOVERY_05F", dict(hotels=[hotel]))
+            self.assertIn("missing or empty ENTRANCE_CANDIDATES.json", issues)
+            self.assertIn("a unresolved destination marked identified", issues)

@@ -492,3 +492,21 @@ test("Stay safety guidance persists between transfer days, without speculative r
   assert.match(boundary("Nyuto Onsenkyo Tsurunoyu Onsen",d,true),/確認送站安排.*2139/);
   assert.match(boundary("乳頭温泉郷 妙乃湯",d,true),/回程站牌.*2740/);
 });
+
+test("05F station pickups keep direction-specific booking terms separate",()=>{
+  const day="2027-01-16";
+  for(const leaving of [true,false])
+    assert.match(boundary("Marillen Hotel Hakuba",day,leaving),/07:00–22:00.*24 小時/);
+  assert.match(boundary("白馬八方温泉 ホテル五龍館",day),/抵達前兩日.*2027-01-14 JST/);
+  assert.doesNotMatch(boundary("Hotel Goryukan",day,true),/抵達前兩日/);
+  assert.match(boundary("Lime Resort Myoko",day),/09:00–18:00.*8 分鐘.*2027-01-15.*transfer.png.*Landmark/);
+  assert.match(boundary("Hotel Taiko",day),/必須預約.*09:00–18:00/);
+  assert.doesNotMatch(boundary("Hotel Taiko",day),/2027-01-15|Landmark/);
+});
+test("05F resort and walking guidance remains separate from hotel shuttles",()=>{
+  const d="2027-01-18";
+  assert.match(boundary("Hotel Ichinose",d),/一の瀬.*15 人.*高速公路費/);
+  assert.match(guide.stayAdvice(d,stay("志賀パレスホテル",[36,138])),/澀峠.*免費接駁/);
+  assert.match(guide.stayAdvice(d,stay("Address Nozawa",[36,138])),/總站 2.*遊路 5.*長坂纜車 9.*日影纜車 10/);
+  assert.match(boundary("Haus St.Anton Hotel & Jam Factory",d),/img_01.png.*2 分鐘/);
+});

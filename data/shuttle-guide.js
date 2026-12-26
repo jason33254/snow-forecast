@@ -416,6 +416,16 @@ const shuttleGuide = (() => {
     if(!stay?.confirmed||day<stay.start||day>stay.end||day<"2026-11-28"||day>"2027-04-16")return "";
     const name=String(stay.name||"").normalize("NFKC").toLowerCase().replace(/[\s・.\-]/g,"");
     const notice=(url,message)=>'<p class="bus-info">'+link(url,message)+'</p>';
+    if(/^(志賀パレスホテル|shigapalacehotel)$/.test(name))
+      return notice("https://shigapalace.co.jp/faq/",w(
+        "橫手山・澀峠雪場有免費接駁，班次、回程同預約請問前台。",
+        "Free shuttle to Yokoteyama & Shibutoge. Ask reception about times, return and booking.",
+        "横手山・渋峠スキー場へ無料送迎あり。時刻・帰り・予約はフロントへ。"));
+    if(/^(アドレス野沢|addressnozawa)$/.test(name))
+      return notice("https://nozawahospitality.com/accommodations/address-nozawa",w(
+        "酒店估計步行時間（分鐘）｜中央巴士總站 2、遊路 5、長坂纜車 9、日影纜車 10。冬季路況請先確認。",
+        "Hotel walking estimates in minutes · Chuo terminal 2, Yu Road 5, Nagasaka gondola 9, Hikage gondola 10. Check winter conditions.",
+        "宿の徒歩目安（分）・中央ターミナル2、遊ロード5、長坂ゴンドラ9、日影ゴンドラ10。冬の通行状況は要確認。"));
     if(oakName.test(name))return notice("https://www.oak-forest.jp/",w(
       "Oak Forest 往跳台及八方尾根嘅後方小路冬季封閉。請向酒店確認替代路線。",
       "Oak Forest’s shortcut to the ski jumping stadium and Happo-One is closed in winter. Ask the hotel for an alternative.",
@@ -811,10 +821,18 @@ const shuttleGuide = (() => {
         service(w("JR 白馬站","JR Hakuba","JR白馬駅"),"16:10 → 16:25 · 17:10 → 17:25","09:00 → 09:15 · 10:00 → 10:15")+
         service(w("八方巴士總站","Happo Bus Terminal","八方バスターミナル"),"16:17 → 16:25 · 17:17 → 17:25","09:00 → 09:07 · 10:00 → 10:07")+
         w("請喺候車室等候。","Wait in the waiting room.","待合室でお待ちください。"));
+    if(/^(マリレンホテル|marillenhotel(hakuba)?)$/.test(name)){
+      const window=w("接送時段","Transfer window","送迎時間")+" 07:00–22:00";
+      return card("Marillen Hotel","https://www.hakubahospitalitygroup.com/winter/concierge-services/resort-and-restaurant-shuttles/",
+        guests+" · "+free,service(hakuba,window,window)+
+        w("最少提前 24 小時預約，提供火車或巴士抵達／開出時間及人數。",
+          "Book at least 24 hours ahead with train or bus arrival/departure time and party size.",
+          "24時間前までに要予約。列車・バスの到着または出発時刻と人数をお伝えください。"));
+    }
     if(/^((白馬八方温泉)?(ホテル)?五龍館|(hotel)?goryukan(hakuba)?)$/.test(name)&&within("2026-12-01","2027-03-31"))
       return card("Hotel Goryukan","https://goryukan.jp/access/",guests+" · "+free+" · "+verify,
         service(hakuba+" / Hakuba Base Camp",
-          w("接送時段 12:00–21:00，乘 11:40 到站嘅梓號可提早接。官網填表","Pickup window 12:00–21:00. Earlier pickup for the 11:40 Azusa only. Use the official form","迎え 12:00～21:00（11:40着あずさのみ早迎え可）。公式フォームから予約")+" · "+by(stay.start,2),
+          w("接送時段 12:00–21:00，乘 11:40 到站嘅梓號可提早接。抵達前兩日或之前網上申請","Pickup window 12:00–21:00. Earlier pickup for the 11:40 Azusa only. Apply online two days before arrival","迎え 12:00～21:00（11:40着あずさのみ早迎え可）。到着2日前までに公式フォームから予約")+" · "+by(stay.start,2),
           w("送站時段 08:00–10:00，入住後向前台預約","Drop-off window 08:00–10:00. Book at reception after check-in","送り 08:00～10:00、チェックイン後フロントで予約")));
     if(/^(志賀パレスホテル|shigapalacehotel)$/.test(name))
       return card("Shiga Palace","https://shigapalace.co.jp/faq/",verify,
@@ -851,9 +869,12 @@ const shuttleGuide = (() => {
         "<br>HATAGO 15:15 → ryugon 15:45<br>ryugon 11:00 → HATAGO 11:30</p>"+link("https://hatago-isen.jp/activity/","ryugon")+" ");
     const myoko=w("妙高高原站","Myoko-Kogen Station","妙高高原駅");
     if(arriving && /^(ライムリゾート妙高|limeresortmyoko)$/.test(name))
-      return card("Lime Resort Myoko","https://limeresorts.com/myoko/access/",free,service(myoko,by(day,1)+" "+phone("0255-75-5115"),""));
+      return card("Lime Resort Myoko","https://limeresorts.com/myoko/access/",free,service(myoko,"09:00–18:00 · "+w("約 8 分鐘","About 8 min","約8分")+" · "+by(day,1)+" "+phone("0255-75-5115"),"")+
+        link("https://limeresorts.com/myoko/wp-content/themes/myoko/img/pages/access/transfer.png",
+          w("冬季滑雪巴士轉車點・Landmark 妙高高原溫泉 Café（約 2 分鐘）","Winter ski bus pickup · Landmark Myoko Kogen Onsen Cafe (about 2 min)","冬季スキーバス・ランドマーク妙高高原温泉かふぇ（約2分）"))+
+        "<p>"+w("此接送點嘅預約安排同回程請另向酒店確認。","Confirm booking for this pickup and return arrangements with the hotel.","こちらの予約方法と帰りの送迎は宿へご確認ください。")+"</p>");
     if(arriving && /^((赤倉温泉)?ホテル太閤|hoteltaiko(akakura)?)$/.test(name))
-      return card("Hotel Taiko","https://h-taiko.net/access.html",free+" · "+advance,
+      return card("Hotel Taiko","https://h-taiko.net/access.html",free+" · "+w("必須預約，截止時間請向酒店確認","Advance booking required. Ask the hotel for the cutoff.","要事前予約。締切は宿に確認。"),
         service(myoko,w("接送時段","Pickup window","迎え対応時間")+" 09:00–18:00 "+phone("0255-70-4195"),""));
     if(/^(黒姫高原ホテル|kurohimekogenhotel)$/.test(name))
       return card("Kurohime Kogen Hotel","https://kurohimekogen-hotel.jp/access/",ask,
@@ -863,12 +884,19 @@ const shuttleGuide = (() => {
         w("越後湯澤站東口 1 號乘車，かぐら三俣スキー場前落車後順行車方向步行 100 米。","Echigo-Yuzawa East stop 1. Get off at Kagura Mitsumata Ski Area and walk 100 m in the bus direction.","越後湯沢駅東口1番からかぐら三俣スキー場前下車、進行方向へ100m。"));
     if(arriving && /^(ホテル一乃瀬|hotelichinose)$/.test(name))
       return card("Hotel Ichinose","https://www.shigakogen.jp/ichinose/access/",publicBus,
-        w("湯田中站乘往奧志賀高原巴士，一の瀬站落車。","From Yudanaka take the Okushiga Kogen bus to Ichinose.","湯田中駅から奥志賀高原行き、一の瀬下車。"));
+        w("湯田中站乘往奧志賀高原巴士，一の瀬站落車。","From Yudanaka take the Okushiga Kogen bus to Ichinose.","湯田中駅から奥志賀高原行き、一の瀬下車。")+"<p>"+
+          w("另有付費團體包車，一般 15 人起，少於 15 人可查詢。須預約，高速公路費另計。",
+            "Paid group charter by reservation, normally 15+ people. Ask for smaller groups. Tolls extra.",
+            "有料貸切送迎は原則15名から。少人数は応相談。要予約・高速料金別途。")+"</p>");
     if(arriving && /^(野沢ビューホテル嶋田屋|(nozawa)?viewhotelshimataya)$/.test(name))
       return card("View Hotel Shimataya","https://www.viewhotelshimataya.com/contact",publicBus,
         w("飯山站乘長電巴士到野澤 Grand Hotel，旅館喺站對面。乘 Nozawa Liner 到中央總站後須上坡步行 4 分鐘。",
           "From Iiyama take Nagaden to Nozawa Grand Hotel, opposite Shimataya. The Nozawa Liner stops at Chuo Terminal, a four-minute uphill walk.",
           "飯山駅から長電バスで野沢グランドホテル下車、宿は向かい側。野沢温泉ライナーは中央ターミナルから上り坂を徒歩4分。"));
+    if(/^(ハウスサンアントン|hausstanton(hotel(&jamfactory)?)?)$/.test(name))
+      return card("Haus St. Anton","https://st-anton.jp/location/",snow,
+        service(w("野澤溫泉巴士站","Nozawa Onsen bus stop","野沢温泉バス停"),walk,walk)+
+        link("https://st-anton.jp/img/access/img_01.png",w("步行約 2 分鐘","About 2 minutes on foot","徒歩約2分")),walk);
     if(arriving && /^(旅館さかや|ryokansakaya(nozawa)?)$/.test(name))
       return card("Ryokan Sakaya","https://www.ryokan-sakaya.co.jp/access.html",publicBus,
         w("飯山站乘 Nozawa Liner，野澤溫泉總站落車後步行 3 分鐘。","From Iiyama take the Nozawa Liner to the last stop, Nozawa Onsen. Walk three minutes.","飯山駅から野沢温泉ライナー終点「野沢温泉」下車、徒歩3分。"));
