@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="data/mountain.css?v=11" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css?v=2" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=3" />
   <link rel="stylesheet" href="data/lodging.css?v=8" />
   <style>
     /* =========================================================================
@@ -3809,9 +3809,10 @@
   <script src="data/shuttle-guide.js?v=21"></script>
   <script src="data/hotel-walks.js?v=1"></script>
   <script src="data/trip-transport.js?v=32"></script>
-  <script src="data/lodging.js?v=7"></script>
-  <script src="data/daily-picks.js?v=2"></script>
-  <script src="data/journey-planner.js?v=4"></script>
+  <script src="data/lodging.js?v=8"></script>
+  <script src="data/drive-plan.js?v=1"></script>
+  <script src="data/daily-picks.js?v=3"></script>
+  <script src="data/journey-planner.js?v=5"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=10"></script>
@@ -12192,6 +12193,10 @@
       clean("saved", v => typeof v === "string");
       clean("trips", v => date(v?.date) && typeof v.resort === "string");
       clean("lockedDays", date);
+      if ("driveDays" in data && (!data.driveDays || typeof data.driveDays!=="object" || Array.isArray(data.driveDays))){
+        delete data.driveDays;
+        damaged=true;
+      }
       if ("shortlists" in data) {
         const lists=data.shortlists;
         if(!lists || typeof lists!=="object" || Array.isArray(lists)){

@@ -53,9 +53,9 @@ const dailyPicks = (() => {
   function rank(rows, radius) {
     return rows.filter(v=>Number.isFinite(v.score) && v.risk>=0 && v.risk<2 &&
       ["open","partial"].includes(v.status) && (v.km==null || v.km<=radius) &&
-      (!v.transit || v.service))
+      (!v.transit || v.service) && !v.drive?.reason)
       .map(v=>({...v,rank:v.score + (v.saved?3:0)
-        - (v.service ? Math.min(18,v.service.duration/12) : v.km==null?0:12*v.km/radius)
+        - (v.service ? Math.min(18,v.service.duration/12) : v.drive?.total!=null ? Math.min(18,v.drive.total/8) : v.km==null?0:12*v.km/radius)
         - (v.status==="partial"?4:0) - (v.risk===1?10:0)}))
       .sort((a,b)=>Number(!!a.service?.check)-Number(!!b.service?.check) ||
         b.rank-a.rank || a.r.id.localeCompare(b.r.id));
@@ -70,20 +70,21 @@ const dailyPicks = (() => {
   function hotelDistance(pin,r,radius) {
     return nearbyResorts.distance({lat:pin[0],lon:pin[1],pref:r.pref},r,radius);
   }
-  function compare(pool,date,travel,anchor) {
+  function compare(pool,date,travel,anchor,drives) {
     const i=state.allDates.indexOf(date), today=japanDate();
     if (i<state.pastDays || date<today) return [];
     const now=date===today ? new Date(Date.now()+9*3600000).toISOString().slice(11,16) : "";
     const pin=base(date)?.pin;
     const radius=prefs().radius;
     const transit=travel.mode==="transit";
+    if(!transit && !drives && typeof drivePlan!=="undefined") drives=drivePlan.forDate(date,i);
     const rows=[];
     for(const r of pool){
       if(needsCheck(r.id)) continue;
       const km=pin ? hotelDistance(pin,r,radius) : anchor ? nearbyResorts.distance(anchor,r,radius) : null;
       if((pin||anchor) && km===null) continue;
       const plan=transit && tripTransport.preferences(date,r.id,personal.transport?.[date+"/"+r.id]||travel);
-      rows.push({r,km,fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
+      rows.push({r,km,drive:drives?.get(r),fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
         status:openingStatus(r.id),saved:personal.saved.includes(r.id),transit,
         service:transit ? service(tripTransport,date,r,plan,now) : null});
     }
