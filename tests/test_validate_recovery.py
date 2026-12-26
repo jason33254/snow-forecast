@@ -154,3 +154,31 @@ class SplitChecks(unittest.TestCase):
             errors = audit_split(p,"RECOVERY_05H",61)
             self.assertIn("missing B_BUILDINGS",errors)
             self.assertTrue(any("sensitive" in e for e in errors))
+
+
+class RecoveryWinterChecks(unittest.TestCase):
+    def test_empty_schedules_fail_even_when_no_service_rows(self):
+        from tools.validate_recovery import WINTER_DEPARTURES, schedule_checks
+        for key in WINTER_DEPARTURES:
+            self.assertEqual(len(schedule_checks(key, [])), 2)
+        self.assertEqual(schedule_checks("metropolitan_new_wing", []), [])
+
+    def test_distinct_charters_can_share_one_departure_time(self):
+        from tools.validate_recovery import WINTER_DEPARTURES, schedule_checks
+        out, back = WINTER_DEPARTURES["appi_crown"]
+        self.assertEqual((len(out),len(back)),(28,28))
+        service = dict(outbound_trips=[dict(departure_time=t) for t in out],
+                       return_trips=[dict(departure_time=t) for t in back])
+        self.assertEqual(schedule_checks("appi_crown", [service]), [])
+        service["return_trips"].remove(dict(departure_time="13:30"))
+        self.assertIn("13:30", schedule_checks("appi_crown", [service])[0])
+
+    def test_gsi_requires_the_actual_building_tile(self):
+        from tools.validate_recovery import aerial_checks, ROOT, rows
+        baseline = rows(ROOT/"tools/reviews/recovery02/HOTELS.csv")
+        for key, wrong, correct in [
+            ("akakura_wakui_hotel","231689/102134","231688/102129"),
+            ("kurohime_rising_sun","231671/102191","231681/102191")]:
+            url = "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/"
+            self.assertTrue(aerial_checks(baseline,[dict(hotel_id=key,image_source_url=url+wrong+".jpg")]))
+            self.assertFalse(aerial_checks(baseline,[dict(hotel_id=key,source_url=url+correct+".jpg")]))

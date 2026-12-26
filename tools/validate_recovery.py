@@ -4,6 +4,8 @@ python3 tools/validate_recovery.py DIR RECOVERY_05D 21 [--expected-sha SHA]
 python3 tools/validate_recovery.py DIR RECOVERY_05H 61 --split [--expected-sha SHA]
 An exit code of zero only means internal consistency, not official verification.
 """
+import math
+from collections import Counter
 import argparse
 import csv
 from datetime import date
@@ -130,8 +132,122 @@ PROTECTED = {
 }
 
 
+# Local winter departure times. Keep station, ski, charter and public calls,
+# including duplicate clock times for different services, in the same direction.
+def appi_departures(offset):
+    starts = [*range(480, 840, 60), *range(840, 1261, 30)]
+    return [f"{(m+offset)//60:02d}:{(m+offset)%60:02d}" for m in starts]
+
+
+WINTER_DEPARTURES = {
+    "takaragawa_onsen_osenkaku": (["13:00", "15:00", "15:15"], ["09:15"]),
+    "karuizawa_marriott_hotel": (
+        "14:30 15:30 17:00 18:00 19:00 16:45".split(),
+        "09:00 10:00 11:00 12:00 14:00 15:00 16:00 17:30 18:30".split()),
+    "hotel_indigo_karuizawa": (
+        "14:50 15:40 16:40 17:30 18:20 19:00 16:25".split(),
+        "09:00 10:00 11:00 12:00 17:10 18:00".split()),
+    "aishinkan": (["15:00"], ["09:45"]),
+    "appi_crown": (
+        appi_departures(27) + "12:00 15:15 18:30 13:45 16:30 18:45 09:30".split(),
+        appi_departures(11) + "09:00 13:30 16:45 11:30 13:30 15:45 16:00".split()),
+    "appi_onsen": (["09:30"], ["15:45"]),
+}
+
+
+def gsi_tile(lat, lon, zoom=18):
+    """XYZ tile containing a building reference point, never an entrance pin."""
+    scale = 2**zoom
+    return (int((lon+180)/360*scale),
+            int((1-math.asinh(math.tan(math.radians(lat)))/math.pi)*scale/2))
+
+
+def aerial_checks(baseline, evidence):
+    errors = []
+    pins = {r["hotel_id"]: (float(r["latitude"]), float(r["longitude"])) for r in baseline}
+    for row in evidence:
+        key = row["hotel_id"]
+        url = row.get("image_source_url") or row.get("source_url") or row.get("document_url") or ""
+        if "seamlessphoto" not in url and "GSI_AERIAL" not in (row.get("media_type") or row.get("image_type","")):
+            continue
+        match = re.fullmatch(r"https://cyberjapandata\.gsi\.go\.jp/xyz/seamlessphoto/18/(\d+)/(\d+)\.jpg", url)
+        if key not in pins or not match:
+            errors.append(key+" unknown hotel or invalid GSI tile")
+            continue
+        expected = gsi_tile(*pins[key])
+        if tuple(map(int, match.groups())) != expected:
+            errors.append(f"{key} imagery misses building, expected 18/{expected[0]}/{expected[1]}")
+    return errors
+
+
+def audit_visual(folder, batch, first, expected=None):
+    """Review the separate C package against the original hotel coordinates."""
+    if not re.fullmatch(r"RECOVERY_[0-9]{2}[A-Z]_C", batch) or first < 1:
+        raise ValueError("batch")
+    baseline = rows(ROOT/"tools/reviews/recovery02/HOTELS.csv")[first-1:first+9]
+    ids = {r["hotel_id"] for r in baseline}
+    if not ids:
+        raise ValueError("empty range")
+    files = {p.name[len(batch)+1:]:p for p in folder.glob(batch+"_*")}
+    errors = []
+    for name in ("HANDOFF.md","OSM_INVESTIGATION.csv","SOURCE_INVENTORY.csv",
+                 "REJECTED_CANDIDATES.csv","RESEARCH_LOG.csv","VISUAL_EVIDENCE.csv"):
+        if name not in files:
+            errors.append("missing "+name)
+    if errors:
+        return errors
+    for name, path in files.items():
+        if SECRET.search(path.read_text(encoding="utf-8-sig")):
+            errors.append("sensitive data in "+name)
+    evidence = rows(files["VISUAL_EVIDENCE.csv"])
+    errors.extend(aerial_checks(baseline, evidence))
+    observed = {r["hotel_id"] for r in evidence if r["visual_observation"].strip()
+                and r["image_source_url"].startswith("https://")}
+    for key in sorted(ids-observed):
+        errors.append(key+" missing visual evidence")
+    log = rows(files["RESEARCH_LOG.csv"])
+    if sorted(r["hotel_id"] for r in log) != sorted(ids):
+        errors.append("incomplete or duplicate visual research log")
+    for r in log:
+        if (r["visual_inspected"].upper() == "YES") != (r["hotel_id"] in observed):
+            errors.append(r["hotel_id"]+" visual log mismatch")
+    commits = set()
+    for name, prefix in (("ENTRANCES","entrance_"), ("ENTRANCE_CANDIDATES",""),
+                         ("SHUTTLE_PICKUP_POINTS",""), ("WALKING_ROUTES",None)):
+        obj = json.loads(files[name+".json"].read_text(encoding="utf-8-sig"))
+        commits.add(obj["github_sha"])
+        if obj["batch"] != batch:
+            errors.append(name+" batch mismatch")
+        if prefix is None:
+            for route in obj["routes"]:
+                key = route["hotel_id"]
+                if key not in ids or not route.get("routing_source") or not route.get("walking_distance_m") or (
+                        route["winter_access_status"] == "A" and not route.get("winter_evidence_url")):
+                    errors.append(key+" missing walking evidence")
+                errors.extend(key+" "+err for err in walking_checks(route))
+            continue
+        records = {r["hotel_id"]:r for r in obj["hotels"]}
+        if set(records) != ids or len(obj["hotels"]) != len(ids):
+            errors.append(name+" missing or duplicate hotel")
+            continue
+        for b in baseline:
+            key = b["hotel_id"]
+            original = (float(b["latitude"]), float(b["longitude"]))
+            label = "entrance" if prefix else name.lower()
+            errors.extend(split_geo(key, original, [(label, records[key], prefix)]))
+    if len(commits) != 1 or not valid_commit(next(iter(commits)), expected):
+        errors.append("inconsistent or invalid baseline")
+    return errors
+
+
 def schedule_checks(key, services):
     errors = []
+    if key in WINTER_DEPARTURES:
+        for direction, required in zip(("outbound","return"), WINTER_DEPARTURES[key]):
+            actual = Counter(t["departure_time"] for s in services for t in s[direction+"_trips"])
+            missing = Counter(required) - actual
+            if missing:
+                errors.append(f"{key} missing {direction} departures {sorted(missing.elements())}")
     if key in PROTECTED:
         for direction, expected in zip(("outbound", "return"), PROTECTED[key]):
             times = {t["departure_time"] for s in services for t in s[direction+"_trips"]}
@@ -461,6 +577,7 @@ def audit_split(folder, batch, first, expected=None):
     for r in data["A_VISUAL_AUDIT"]:
         if not visual_ok(r):
             errors.append(r["hotel_id"]+" incomplete document inspection")
+    errors.extend(aerial_checks(baseline, data["B_VISUAL_EVIDENCE"] + data["A_VISUAL_AUDIT"]))
     evidence = {r["hotel_id"] for r in data["B_VISUAL_EVIDENCE"]
                 if r["source_url"].startswith("https://") and r["visual_observation"].strip()}
     if evidence != target:
@@ -513,10 +630,13 @@ if __name__ == "__main__":
     p.add_argument("batch")
     p.add_argument("first",type=int)
     p.add_argument("--expected-sha")
-    p.add_argument("--split", action="store_true", help="check A and B together using the shared batch prefix")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--visual-recovery",action="store_true",help="check a separate C package")
+    mode.add_argument("--split", action="store_true", help="check A and B together using the shared batch prefix")
     args = p.parse_args()
     try:
-        issues = (audit_split if args.split else audit)(args.folder,args.batch,args.first,args.expected_sha)
+        check = audit_visual if args.visual_recovery else audit_split if args.split else audit
+        issues = check(args.folder,args.batch,args.first,args.expected_sha)
     except (ValueError,TypeError,KeyError,OSError,csv.Error,AttributeError) as exc:
         raise SystemExit("Invalid input: "+type(exc).__name__)
     for item in issues:

@@ -503,6 +503,12 @@ const shuttleGuide = (() => {
     }
     const walk=w("步行指引","On foot","徒歩案内");
     const snow=w("積雪時請預留時間，未確認除雪情況。","Allow extra time in snow. Snow clearance unconfirmed.","積雪時は余裕を持ってください。除雪状況は未確認です。");
+    if(/^(ホテルメトロポリタン盛岡(ニューウイング|ニューウィング|newwing)|(hotel)?metropolitan(morioka)?newwing|盛岡大都會酒店新翼)$/.test(name))
+      return card("Hotel Metropolitan Morioka NEW WING","https://morioka.metropolitan.jp/access/",snow,
+        "<p>"+w("盛岡站步行約 3 分鐘，需過馬路。FESAN 專用通道只通往本館。",
+          "About 3 min on foot from Morioka Station. Cross the road to NEW WING. The FESAN passage serves the main building only.",
+          "盛岡駅から徒歩約3分。道路を渡ってニューウイングへ。フェザンの専用通路は本館用です。")+"</p>"+
+        link("https://morioka.metropolitan.jp/common/img/access/map1.jpg",w("新翼位置","NEW WING map","ニューウイングの地図"))+" ",walk);
     if(/^(ホテルメトロポリタン盛岡(本館)?|hotelmetropolitanmorioka(mainbuilding)?|盛岡大都會酒店)$/.test(name)){
       const base="https://morioka.metropolitan.jp/";
       const jst=new Date(Date.now()+9*3600000).toISOString();
@@ -533,7 +539,8 @@ const shuttleGuide = (() => {
       const station=w("盛岡西口 2 樓 28 號（或改 29 號）","Morioka West 2F bay 28 (may change to 29)","盛岡駅西口2階28番（29番の場合あり）");
       return card(ai?"Aishinkan":"Hotel Shion",ai?"https://www.aishinkan.co.jp/access/":"https://www.hotel-shion.com/access/",
         guests+" · "+w("單程中學生起 ¥500、小學生 ¥250、學前免費","One way ¥500, elementary ¥250, preschool free","片道 中学生以上 ¥500、小学生 ¥250、未就学児無料")+
-        "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288"),
+        "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288")+
+        (ai?"<br>"+w("額滿即止，當日於前台付款。","Subject to capacity. Pay at reception on the day.","満席の場合は乗車不可。当日フロントで精算。"):""),
         service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28)+bayMap(29)+
         (!ai&&arriving?"<p>"+publicBus+" · "+link("https://www.hotel-shion.com/img/access/access04.png",
           w("盛岡東口 10 號 → 繫溫泉約 30 分鐘，再步行約 10 分鐘","Morioka East bay 10 → Tsunagi Onsen about 30 min, then walk about 10 min","盛岡駅東口10番 → つなぎ温泉約30分、徒歩約10分"))+"<br>"+snow+"</p>":""));
@@ -567,6 +574,18 @@ const shuttleGuide = (() => {
       if(within("2026-12-19","2027-03-22")){
         body+=service(w("花卷機場","Hanamaki Airport","花巻空港"),"09:30 → "+(crown?"10:50":hills?"10:57":"11:05"),
           (crown?"16:00":hills?"15:47":"15:45")+" → 17:20")+noBook+" · ¥3,000 / "+w("小學生","Elementary","小学生")+" ¥1,500";
+      }
+      if(within("2026-12-05","2027-03-31")){
+        body+="<p>"+(onsen?w("區內循環巴士停白樺之湯，未列溫泉館正門。請向酒店確認上車點。",
+          "The loop lists Shirakaba-no-Yu. Confirm the stop with the hotel before leaving the Onsen building.",
+          "エリアシャトルの停留所は白樺の湯です。温泉館玄関からの乗車はホテルにご確認ください。"):
+          w("Crowne Plaza 站設於 Tower 館入口前。","The Crowne Plaza stop is in front of the Tower entrance.","クラウンプラザの乗り場はタワー館玄関前です。"))+" "+
+          link("https://www.appi.co.jp/wp-content/uploads/2026/12/26-27冬エリアシャトルバス-1205-0328.pdf",w("循環巴士班表","Loop timetable","エリア時刻表"))+"</p>";
+      }
+      if(within("2026-12-18","2027-03-22")){
+        body+="<p>"+publicBus+" · "+w("盛岡西口 26 號，毋須預約。單程 ¥1,650，兒童 ¥830。部分星期五晚班另計，請核對當日班表。",
+          "Morioka West bay 26. No booking. One way ¥1,650, child ¥830. Check dates and special Friday evening fares.",
+          "盛岡駅西口26番・予約不要。片道1,650円、こども830円。金曜夜の特別便は別料金。運行日をご確認ください。")+"</p>";
       }
       return body?card(title,url,verify,body):"";
     }
@@ -700,7 +719,9 @@ const shuttleGuide = (() => {
     if(/^((宝川温泉)?汪泉閣|(takaragawaonsen)?osenkaku|寶川溫泉汪泉閣)$/.test(name)){
       const jomo=w("上毛高原站","Jomo-Kogen Station","上毛高原駅"),mina=w("水上站","Minakami Station","水上駅");
       const depart=within("2026-12-01","2027-03-31")?"09:15":"09:30";
-      return card("Takaragawa Onsen Osenkaku","https://www.takaragawa.com/access/",guests+" · "+free+" · "+advance+" "+phone("0278-75-2611")+" · "+verify,
+      return card("Takaragawa Onsen Osenkaku","https://www.takaragawa.com/access/",guests+" · "+free+" · "+advance+" "+phone("0278-75-2611")+" "+
+        w("電話受理","Phone hours","電話受付")+" 10:00–16:00 JST · "+verify+
+        (arriving?"<br>"+w("車站接送額滿即止","Station pickup subject to capacity","駅送迎は定員制")+" "+book("https://www.takaragawa.com/reservationform"):""),
         arriving?service(jomo,"13:00 → 13:45 · 15:00 → 15:45","")+service(mina,"15:15 → 15:40","")+
           "<p>"+w("請到水上站，勿在「水上温泉」落車。如改由「宝川入口」巴士站接送，只接受電話預約。",
             "Use Minakami Station, not the Minakami Onsen bus stop. Pickup at Takaragawa Iriguchi (宝川入口) requires a phone reservation.",
@@ -845,7 +866,7 @@ const shuttleGuide = (() => {
     if(stationHotel && karuizawaWinter(day)){
       const marriott=stationHotel==="marriott";
       const station=w("輕井澤站南口","Karuizawa Station South","軽井沢駅南口");
-      const terms=marriott?free+" · "+w("黑色巴士，無固定月台。繁忙期請確認車站。","Black bus, no fixed bay. Confirm station at peak times.","黒いバス。乗り場は固定せず、繁忙期は駅を要確認。"):
+      const terms=marriott?free+" · "+w("黑色巴士，無固定月台。繁忙期可能改到中輕井澤站南口，座位有限。","Black bus, no fixed bay. Limited seats. At peak times confirm whether to use Naka-Karuizawa South instead.","黒いバス。乗り場は固定せず、繁忙期は中軽井沢駅南口に変更の場合あり。定員制。"):
         noBook+" · "+ask+" · "+(arriving?w("樓梯下的士站附近搵酒店職員","Meet staff near the taxi rank below the stairs","階段下のタクシー乗り場付近で係員へ"):w("請向前台登記","Ask reception","フロントで受付"));
       const times=marriott?
         service(station,"14:30 15:30 17:00 18:00 19:00","09:00 10:00 11:00 12:00 14:00 15:00 16:00 17:30 18:30"):
@@ -855,7 +876,9 @@ const shuttleGuide = (() => {
     }
     if(/^(星のや軽井沢|hoshinoyakaruizawa|星野輕井澤)$/.test(name))
       return card("HOSHINOYA Karuizawa","https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/",
-        free+" · "+advance,service(w("中輕井澤站南口","Naka-Karuizawa Station South","中軽井沢駅南口"),verify,verify));
+        free+" · "+advance+" · "+w("只限入住及退房，班次隨季節調整。","Check-in and checkout only. Times vary by season.","チェックイン・アウト時限定。季節により時刻変更あり。"),
+        service(w("中輕井澤站南口","Naka-Karuizawa Station South","中軽井沢駅南口"),verify,verify)+
+        link("https://hoshinoresorts.com/reservations/#/"+w("JA","EN","JA")+"/hotels/0000000001",w("預約接駁","Reserve shuttle","シャトル予約"))+" ");
     const yuzawa=w("越後湯澤站","Echigo-Yuzawa Station","越後湯沢駅");
     // Recovery 05G. Access notes do not establish a winter route or a pickup pin.
     const winterWalk=w("積雪時請先確認路況","Check snow conditions before walking","積雪時は路面状況をご確認ください");

@@ -455,7 +455,7 @@ test("Morioka indoor route and nearby station walks stay specific to the propert
   const hotel="ホテルメトロポリタン盛岡";
   assert.match(boundary(hotel,day),/07:00–22:40.*10:00–20:30.*現時.*map2.gif/);
   assert.doesNotMatch(boundary(hotel,"2027-01-17"),/現時/);
-  assert.equal(boundary(hotel+" NEW WING",day),"");
+  assert.match(boundary(hotel+" NEW WING",day),/3 分鐘.*過馬路.*map1.jpg/);
   assert.match(boundary("Richmond Hotel Morioka Ekimae",day),/北口.*3 分鐘/);
   assert.match(boundary("天然温泉 さんさの湯 ドーミーイン盛岡",day),/南口.*12 分鐘/);
   assert.match(boundary("コンフォートホテル北上",day),/北上站旁/);
@@ -523,4 +523,21 @@ test("05G access notes distinguish unconfirmed, unavailable and scheduled transf
   assert.doesNotMatch(boundary("Yuzawa Grand Hotel",d,true),/025-785/);
   for(const leaving of [false,true])
     assert.match(boundary("HATAGO Isen",d,leaving),/來回均須預約.*2027-01-15 18:00.*15:15.*15:45.*11:00.*11:30/);
+});
+
+test("05H station reservations and winter guidance stay hotel-specific",()=>{
+  const d="2027-01-16";
+  assert.match(boundary("宝川温泉 汪泉閣",d),/10:00–16:00.*reservationform.*15:15/);
+  assert.doesNotMatch(boundary("宝川温泉 汪泉閣",d,true),/reservationform/);
+  assert.match(boundary("軽井沢マリオットホテル",d),/中輕井澤.*14:30 15:30 17:00 18:00 19:00/);
+  assert.match(boundary("Hotel Indigo Karuizawa",d,true),/09:00 10:00 11:00 12:00 17:10 18:00/);
+  assert.match(boundary("星のや軽井沢",d),/入住及退房.*中輕井澤.*reservations/);
+  assert.match(boundary("愛真館",d),/2027-01-13 17:00.*前台付款/);
+  assert.match(boundary("ANA Crowne Plaza Resort Appi Kogen",d),/Tower.*0328.pdf.*公共巴士/);
+  const onsen=boundary("ANA Holiday Inn Resort Appi Kogen Onsen",d,true);
+  assert.match(onsen,/15:45 → 17:20.*白樺.*公共巴士/);
+  assert.doesNotMatch(onsen,/08:27|tablecheck/);
+  const wing=boundary("ホテルメトロポリタン盛岡 ニューウイング",d);
+  assert.match(wing,/NEW WING.*3 分鐘/);
+  assert.doesNotMatch(wing,/07:00|22:40/);
 });
