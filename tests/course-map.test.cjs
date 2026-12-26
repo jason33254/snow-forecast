@@ -52,7 +52,8 @@ test("Round 4 official links reject unrelated maps, covers and transient preview
   assert.equal(zh("oze_hinoemata").primaryUrl,resorts.oze_hinoemata.sourcePage);
   assert.equal(zh("oze_hinoemata").alternatives.length,0);
   assert.match(zh("katashina_kogen").primaryUrl,/jpeg$/);
-  assert.match(zh("hakuba_tsugaike").primaryUrl,/course-map\.pdf$/);
+  assert.equal(zh("hakuba_tsugaike").primaryUrl,resorts.hakuba_tsugaike.sourcePage);
+  assert.match(zh("hakuba_tsugaike").alternatives[0].url,/course-map\.pdf$/);
   assert.match(zh("sahoro").primaryUrl,/course-info$/);
   assert.equal(zh("kagura").badge,"English");
   assert.equal(stats.dated,Object.values(resorts).filter(r=>r.maps?.some(m=>m.season)).length);
@@ -83,4 +84,24 @@ test("verified editions and resort-specific fallbacks",()=>{
   assert.match(zh("kita_naganuma").primaryUrl,/maoi-net\.jp\/.*northski/);
   assert.match(zh("manza_onsen").primaryUrl,/\/ski\/manza\//);
   assert.match(zh("sapporo_moiwa").primaryUrl,/#lift-status$/);
+});
+
+test("archived PDF editions remain accessible without being promoted as current",()=>{
+  for(const [id,edition] of [["niseko_moiwa","2023-2024"],["hakuba_tsugaike","2024-2025"]]){
+    for(const lang of ["zh","en","ja"]){
+      const info=select(resorts[id],lang,season);
+      assert.equal(info.primaryUrl,resorts[id].sourcePage);
+      assert.ok(info.alternatives.some(a=>a.label.includes(edition)));
+    }
+  }
+});
+
+test("dated course brochures take priority over undated images",()=>{
+  assert.match(zh("hodaigi").primaryUrl,/FIX26-27.*pdf#page=2$/);
+  assert.match(zh("hodaigi").alternatives[0].label,/雪季未核實/);
+  assert.match(zh("myoko_suginohara").primaryUrl,/26-27_myoko_map\.pdf$/);
+  assert.match(zh("kawaba").primaryUrl,/gelande\/#course$/);
+  assert.match(zh("tateshina_tokyu").notice,/雪季未核實/);
+  assert.equal(zh("kuju_forest").badge,"圖示及路線標記");
+  assert.equal(zh("takanbo").badge,"未核實");
 });

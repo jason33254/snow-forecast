@@ -4,10 +4,10 @@
   "notes": "Target season only. Null means unverified. Languages describe map labels. Separate legendLanguages describe the key when it differs. See tools/reviews/course-maps-2026.csv. zxx denotes routes marked with symbols or letters only.",
   "stats": {
     "total_resorts": 343,
-    "mapped": 232,
-    "dated": 46,
-    "current": 34,
-    "alternatives": 30
+    "mapped": 248,
+    "dated": 59,
+    "current": 45,
+    "alternatives": 31
   },
   "resorts": {
     "niseko": {
@@ -95,7 +95,7 @@
             "ja",
             "en"
           ],
-          "season": null
+          "season": "2023-2024"
         }
       ]
     },
@@ -304,7 +304,16 @@
       "sourcePage": "https://h-sakudo.jp/facility/031/"
     },
     "mount_racey": {
-      "sourcePage": "https://www.city.yubari.lg.jp/site/kanko/1172.html"
+      "sourcePage": "https://yubari-resort.co.jp/gm_c_guide/",
+      "maps": [
+        {
+          "url": "https://yubari-resort.co.jp/wp-content/uploads/2025/10/racey_ski_slope_map_2025-scaled.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "haginoyama": {
       "sourcePage": "https://haginoyama.com/mountain.html",
@@ -684,7 +693,16 @@
       "sourcePage": "https://www.hokkaidodo.jp/ski/abashiri-lake-view-ski-area/"
     },
     "engaru_rock_valley": {
-      "sourcePage": "https://engaru-mori-no-okhotsk.jp/skiing/"
+      "sourcePage": "https://engaru-mori-no-okhotsk.jp/skiing/%e3%80%90snow%e3%82%b7%e3%83%bc%e3%82%ba%e3%83%b3%e3%80%91%e3%82%b2%e3%83%ac%e3%83%b3%e3%83%87%e3%83%9e%e3%83%83%e3%83%97%e3%83%bb%e6%a6%82%e8%a6%81-2/",
+      "maps": [
+        {
+          "url": "https://engaru-mori-no-okhotsk.jp/uploads/2022/11/b7e9c02e2fa0620c8819f49974fb22d0-1024x953.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "mombetsu_oyama": {
       "sourcePage": "https://www.montaikyo.com/ski/"
@@ -700,14 +718,14 @@
           "languages": [
             "en"
           ],
-          "season": null
+          "season": "2026-2027"
         },
         {
           "url": "https://hakodate-nanae.jp/img/2027/top/gelande_map.jpg",
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -783,7 +801,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -1042,7 +1060,16 @@
       ]
     },
     "nyuto": {
-      "sourcePage": "https://www.tazawako-ski.com/cou/"
+      "sourcePage": "https://www.tazawako-ski.com/ger/",
+      "maps": [
+        {
+          "url": "https://www.tazawako-ski.com/site/wp-content/themes/tazaski/img/ger/ph01.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "akita_hachimantai": {
       "sourcePage": "https://www.akihachi.jp/",
@@ -1183,7 +1210,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -1511,7 +1538,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -1541,12 +1568,21 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
     "kaneyama": {
-      "sourcePage": "https://www.town.kaneyama.fukushima.jp/site/kanko/1222skiii.html"
+      "sourcePage": "http://www.aizukaneyama.co.jp/ski/skimap.html",
+      "maps": [
+        {
+          "url": "http://www.aizukaneyama.co.jp/ski/map_trm_ed.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "adatara": {
       "sourcePage": "https://www.adatara-resort.com/ski/",
@@ -1564,7 +1600,16 @@
       "sourcePage": "https://www.city.nihonmatsu.lg.jp/kankou/midokoro/kankou_guidemap/honcyo/page000498.html"
     },
     "myoko_suginohara": {
-      "sourcePage": "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/"
+      "sourcePage": "https://www.princehotels.co.jp/ski/myoko/winter/coursemap/",
+      "maps": [
+        {
+          "url": "https://www.princehotels.co.jp/ski/myoko/files/26-27_myoko_map.pdf",
+          "languages": [
+            "ja"
+          ],
+          "season": "2026-2027"
+        }
+      ]
     },
     "ikenotaira": {
       "sourcePage": "https://alpenblick-resort.com/ski",
@@ -1598,7 +1643,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -1628,7 +1673,16 @@
       ]
     },
     "kyukamura_myoko": {
-      "sourcePage": "https://myokotourism.com/ski-resorts/"
+      "sourcePage": "https://www.qkamura.or.jp/myoukou/ski/",
+      "maps": [
+        {
+          "url": "https://www.qkamura.or.jp/cms/cash/680_20241203151342.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "charmant_hiuchi": {
       "sourcePage": "https://charmant-hiuchi.jp/gelande/",
@@ -1691,7 +1745,17 @@
       ]
     },
     "kandatsu": {
-      "sourcePage": "https://www.kandatsu.com/course-guide/"
+      "sourcePage": "https://www.kandatsu.com/course-guide/",
+      "maps": [
+        {
+          "url": "https://www.kandatsu.com/course-guide/",
+          "languages": [
+            "ja"
+          ],
+          "season": null,
+          "interactive": true
+        }
+      ]
     },
     "iwappara": {
       "sourcePage": "https://iwa-ppara.com/gelande/",
@@ -1930,7 +1994,7 @@
           "languages": [
             "ja"
           ],
-          "season": null,
+          "season": "2024-2025",
           "legendLanguages": [
             "ja",
             "en"
@@ -2141,7 +2205,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -2231,7 +2295,16 @@
       ]
     },
     "sakae_club": {
-      "sourcePage": "https://sakaeclub.jp/"
+      "sourcePage": "https://sakaeclub.jp/%E3%82%B3%E3%83%BC%E3%82%B9%E6%A1%88%E5%86%85/",
+      "maps": [
+        {
+          "url": "https://sakaeclub.jp/wp-content/uploads/2025/11/%E7%94%BB%E5%83%8F1.png",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "ryuoo": {
       "sourcePage": "https://ryuoo.com/winter/gelande/",
@@ -2354,7 +2427,16 @@
       ]
     },
     "saku_parada": {
-      "sourcePage": "https://www.saku-parada.jp/"
+      "sourcePage": "https://www.saku-parada.jp/ski/",
+      "maps": [
+        {
+          "url": "https://www.saku-parada.jp/ski/top/images/map.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "yachiho": {
       "sourcePage": "https://yachiho-kogen.com/ski/gerende.html",
@@ -2406,7 +2488,16 @@
     },
     "pilatus_tateshina": {},
     "tateshina_tokyu": {
-      "sourcePage": "https://www.tateshinatokyuhotel.com/ski/"
+      "sourcePage": "https://www.tateshina-tokyu.com/ski/coursemap/",
+      "maps": [
+        {
+          "url": "https://www.tateshina-tokyu.com/ski/wp-content/themes/ski/assets/img/coursemap/course-map2026.png",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "shirakaba_kokusai": {
       "sourcePage": "https://whitebirch.co.jp/winter-season/kokusai/"
@@ -2422,7 +2513,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -2595,7 +2686,17 @@
       ]
     },
     "kawaba": {
-      "sourcePage": "https://www.kawaba.co.jp/gelande/course/"
+      "sourcePage": "https://www.kawaba.co.jp/gelande/#course",
+      "maps": [
+        {
+          "url": "https://www.kawaba.co.jp/gelande/#course",
+          "languages": [
+            "ja"
+          ],
+          "season": null,
+          "interactive": true
+        }
+      ]
     },
     "marunuma": {
       "sourcePage": "https://www.marunuma.jp/winter/course-map/",
@@ -2797,7 +2898,16 @@
     },
     "kazawa": {},
     "rokko": {
-      "sourcePage": "https://www.rokkosan.com/"
+      "sourcePage": "https://www.rokkosan.com/ski/",
+      "maps": [
+        {
+          "url": "https://www.rokkosan.com/wp-content/themes/snowpark2023/assets/pdf/rokko_snowpark_map.pdf",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "tambara": {
       "sourcePage": "https://www.tambara.co.jp/winter/course/",
@@ -2933,7 +3043,9 @@
         }
       ]
     },
-    "takanbo": {},
+    "takanbo": {
+      "sourcePage": "https://gokayama-kankou.com/"
+    },
     "taira_toyama": {},
     "ushidake": {
       "sourcePage": "https://ushidake.com/ski/",
@@ -3049,6 +3161,13 @@
             "ja"
           ],
           "season": null
+        },
+        {
+          "url": "https://hodaigi.jp/wp-content/uploads/2026/10/FIX26-27%E3%83%91%E3%83%B3%E3%83%95%E3%83%AC%E3%83%83%E3%83%88%E3%83%9E%E3%83%83%E3%83%97OL.pdf#page=2",
+          "languages": [
+            "ja"
+          ],
+          "season": "2026-2027"
         }
       ]
     },
@@ -3116,7 +3235,16 @@
       ]
     },
     "nikko_yumoto": {
-      "sourcePage": "https://nikkoyumoto-ski.com/"
+      "sourcePage": "https://nikkoyumoto-ski.com/guide.html",
+      "maps": [
+        {
+          "url": "https://nikkoyumoto-ski.com/images/guide/img-guide3.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "gozaisho": {
       "sourcePage": "https://www.gozaisho.co.jp/ski/",
@@ -3181,7 +3309,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },
@@ -3258,7 +3386,16 @@
       ]
     },
     "wakasugi_oya": {
-      "sourcePage": "https://ooyaski.com/"
+      "sourcePage": "https://ooyaski.com/ski/courses/",
+      "maps": [
+        {
+          "url": "https://ooyaski.com/wp-content/uploads/2026/11/6af2a1603613a6b3bf10e9dac2f05934.png",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "wakasa_hyonosen": {
       "sourcePage": "https://www.hyounosen.co.jp/contents/gelande.html",
@@ -3346,7 +3483,16 @@
       ]
     },
     "dogoyama": {
-      "sourcePage": "https://www.dogoyamakogen.com/"
+      "sourcePage": "https://www.dogoyamakogen.com/",
+      "maps": [
+        {
+          "url": "https://static.wixstatic.com/media/5df992_8ce5ecd256474055b52057945f9945eb~mv2.png/v1/fill/w_975,h_625,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/PC.png",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "ishizuchi": {
       "sourcePage": "https://www.ishizuchi.com/"
@@ -3368,7 +3514,16 @@
     },
     "ikawa_kaina": {},
     "kuju_forest": {
-      "sourcePage": "https://www.kujyuski.co.jp/"
+      "sourcePage": "https://www.kujyuski.co.jp/",
+      "maps": [
+        {
+          "url": "https://www.kujyuski.co.jp/assets/kujyuski-service/img/top/map/map-bg-sp.png",
+          "languages": [
+            "zxx"
+          ],
+          "season": null
+        }
+      ]
     }
   }
 }
