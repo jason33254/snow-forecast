@@ -174,3 +174,22 @@ test("shortlist suppresses incomplete, identical or single-resort comparisons",(
     assert.deepEqual(picks.leaders(values),[]);
   }
 });
+
+test("lift reminders respect explicit terrain choices without assuming powder means expert",()=>{
+  assert.equal(picks.liftFocus("auto","family"),"green");
+  assert.equal(picks.liftFocus(undefined,"beginner"),"green");
+  assert.equal(picks.liftFocus("summit","beginner"),"summit");
+  assert.equal(picks.liftFocus("auto","powder"),"");
+  assert.equal(picks.liftPlan("shizukuishi",date,"green").name,"初級ロマンスリフト");
+  assert.equal(picks.liftPlan("shizukuishi",date,"summit"),null);
+  assert.equal(picks.liftPlan("sahoro",date,"green"),null);
+});
+test("Appi daytime hours change in February and do not leak outside published dates",()=>{
+  const hours=d=>picks.liftPlan("appi",d,"summit").hours;
+  assert.equal(hours("2026-12-11"),null);
+  assert.deepEqual(hours("2026-12-12"),["08:30","15:00"]);
+  assert.deepEqual(hours("2027-01-31"),["08:30","15:00"]);
+  assert.deepEqual(hours("2027-02-01"),["08:30","15:30"]);
+  assert.deepEqual(hours("2027-03-28"),["08:30","15:30"]);
+  assert.equal(hours("2027-03-29"),null);
+});

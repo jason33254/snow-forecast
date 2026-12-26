@@ -156,6 +156,20 @@ const dailyPicks = (() => {
     if(values.every(v=>v===best))return [];
     return values.flatMap((v,index)=>v===best?[index]:[]);
   }
-  return {leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  function liftFocus(choice,mode){
+    if(choice==="summit"||choice==="green")return choice;
+    return mode==="beginner"||mode==="family"?"green":"";
+  }
+  // https://www.appi.co.jp/snow-mountain-resort/course/ — daytime operation only.
+  // The summit also serves the Yamabato beginner course. End time is not last boarding.
+  function liftPlan(id,date,focus){
+    if(id==="appi"){
+      const end=date<"2026-12-12"||date>"2027-03-28"?null:date<"2027-02-01"?"15:00":"15:30";
+      return {name:"安比ゴンドラ",hours:end?["08:30",end]:null};
+    }
+    if(focus==="green"&&id==="shizukuishi")return {name:"初級ロマンスリフト"};
+    return null;
+  }
+  return {liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

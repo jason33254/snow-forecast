@@ -160,3 +160,20 @@ test("zoom, pause and official status gate vehicles independently of forecast ri
   assert.equal(render(),0);
   assert.equal(view.liftHits.length,0);
 });
+
+test("trip lift reminders only use fresh reports for the matching resort and lift",async()=>{
+  const checked="2027-01-18T09:00:00+09:00",name="安比ゴンドラ";
+  let now=Date.parse(checked);
+  const api=vm.runInNewContext(code+"\ngoryuLifts",{
+    Date:class extends Date{static now(){return now}},AbortController,setTimeout,clearTimeout,
+    japanDate:(_,n)=>new Date(n+9*3600000).toISOString().slice(0,10),
+    northLiftRoutes:{appi:[[name,"way/261598058"]]},
+    fetch:async()=>({ok:true,json:async()=>({checked,areas:[{id:"appi",updated:checked,
+      hours:{[name]:["08:30","15:00"]},rows:[[name,"運行中","遊覧運行"]]}]})})
+  });
+  assert.equal((await api.northernReading("appi",name)).kind,"restricted");
+  assert.equal(await api.northernReading("appi","other"),null);
+  assert.equal(await api.northernReading("sahoro",name),null);
+  now+=46*60000;
+  assert.equal(await api.northernReading("appi",name),null);
+});

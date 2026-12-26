@@ -417,5 +417,14 @@ const goryuLifts = (() => {
       view.lifts=null;
     };
   }
-  return {fresh,status,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
+  async function northernReading(id,name){
+    if(!northern(id))return null;
+    const route=northLiftRoutes[id].find(r=>r[0]===name);
+    if(!route)return null;
+    const report=await north();
+    const now=Date.now(),info=reading(report,route,now,id);
+    const day=ms=>new Date(ms+540*minute).toISOString().slice(0,10);
+    return info.updated&&day(Date.parse(info.updated))===day(now)?info:null;
+  }
+  return {fresh,status,northernReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
 })();

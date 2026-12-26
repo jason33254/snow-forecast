@@ -147,3 +147,8 @@
 
 .day-compare .metric-leader {background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}
 .day-compare .leader-label {display:block;font-size:12px;color:var(--accent);font-weight:700;margin-top:2px}
+.lift-hint {margin:6px 0;line-height:1.5;overflow-wrap:anywhere}
+.lift-hint small,.lift-hint [data-lift-report] {display:block}
+.lift-hint a {color:var(--accent);text-decoration:underline}
+.ski-decisions .lift-short {grid-column:1/-1}
+.pick-settings label:has([data-daily="liftFocus"]) {grid-column:1/-1}
