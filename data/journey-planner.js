@@ -452,8 +452,9 @@ const journeys=(()=>{
     function liftHint(r,compact=false){
       const plan=dailyPicks.liftPlan(r.id,date,focus);
       const scheduled=liftHours.schedule(r.id,date);
+      const context=liftHours.context(r.id,date);
       const current=[];
-      if(date===japanDate()){
+      if(context||date===japanDate()){
         if(r.id==="sahoro")current.push(...liftHours.sahoro);
         else if(northLiftSources[r.id]||r.id.startsWith("niseko")){
           for(const row of northLiftRoutes[r.id]||[])current.push(row[0]);
@@ -464,7 +465,7 @@ const journeys=(()=>{
       for(const key of current){
         if(!lines.has(key)){
           const item=dailyPicks.liftLine(r.id,date,key);
-          if(item.live)lines.set(key,item);
+          if(item.live||context)lines.set(key,item);
         }
       }
       if(!focus&&!plan&&!lines.size&&r.id!=="sahoro"&&!current.length)return "";
@@ -476,7 +477,10 @@ const journeys=(()=>{
         return route?goryuLifts.displayName(route):name;
       }
       const name=plan?nameOf(plan.name):target;
-      const run=green&&r.id==="sahoro"?w("南路（舊圖，須核對）","South Road (verify old map)","サウスロード（旧図・要確認）")+" · ":
+      const run=green&&r.id==="niseko_hanazono"?w("中途站落車 → Juicy Fruit","Exit at mid-station → Juicy Fruit","中間駅下車 → Juicy Fruit")+" · ":
+        green&&r.id==="niseko_village"?"Banzai · ":
+        green&&r.id==="niseko_annupuri"?"Junior · ":
+        green&&r.id==="sahoro"?w("南路（舊圖，須核對）","South Road (verify old map)","サウスロード（旧図・要確認）")+" · ":
         green&&r.id==="appi"?w("ヤマバト初級長線","Yamabato beginner run","ヤマバト初級コース")+" · ":"";
       const hours=plan?lineText(plan):w("只計交通","Travel only","移動のみ");
       if(compact)return plan||focus?`<small class="lift-short">${run}${name} · ${hours}</small>`:"";
@@ -484,15 +488,29 @@ const journeys=(()=>{
       const url=r.id==="shizukuishi"?source:routes?goryuLifts.official(r.id):source;
       const map=!url&&getGerendeMapInfo(r.id);
       const link=url||map?.primaryUrl;
+      const season=r.id==="sahoro"?"https://sahoro-resort.com/winter/ski":source;
+      const area=context?.area?w("全場營業","Resort hours","全体の営業時間")+" "+context.area+" JST · "+w("個別纜車可能提早收車","Lifts may close earlier","リフトごとに終了時刻が異なります"):"";
+      const night=context?.night||context?.nightEnd&&w("至 ","until ","終了 ")+context.nightEnd;
+      const nightLabel=w("夜滑","Night skiing","ナイター");
+      const nightInfo=night?nightLabel+" "+night+" JST · "+w("不計入日間時數","Excluded from daytime estimates","日中の試算対象外"):"";
+      function detail(line){
+        const extra=context?.lifts?.includes(line.name)?" · "+nightLabel+" "+night:"";
+        const ref=!line.live&&!line.hours&&context?.reference?.[line.name];
+        if(ref)return '<small><b>'+nameOf(line.name)+'</b> · '+ref+' '+w("參考","reference","参考")+'</small>';
+        return '<small><b>'+nameOf(line.name)+'</b> · '+lineText(line)+extra+'</small>';
+      }
       const limit=r.id==="shizukuishi"?w("最遲日落前收車","Closes by sunset","日没まで")+" · ":"";
       const note=green?w("確認初級線開放及末班","Check green run and last ride","初級コース・最終乗車を確認"):
         focus?w("確認山頂末班及回程","Check summit and return rides","山頂の最終・帰りを確認"):
         w("請確認末班","Check last boarding","最終乗車を確認");
       return `<div class="lift-hint" data-lift-id="${r.id}"><b>${run}${name}</b> · ${hours}
         <small>${limit}${note} ${link?`<a href="${link}" target="_blank" rel="noopener noreferrer">${url?w("官方資訊","Official info","公式情報"):t("gerendeMapShort")} ↗</a>`:""}
-        ${source&&source!==url?`<a href="${source}" target="_blank" rel="noopener noreferrer">${w("季節班表","Schedule","運行時間")} ↗</a>`:""}</small>
+        ${season&&season!==url?`<a href="${season}" target="_blank" rel="noopener noreferrer">${w("雪季資訊","Season info","シーズン情報")} ↗</a>`:""}</small>
+        ${area?`<small>${area}</small>`:""}
+        ${nightInfo?`<small>${nightInfo}</small>`:""}
         ${lines.size?`<details><summary>${w("逐條纜車時間","Hours by lift","リフト別時間")} (${lines.size})</summary>
-          ${Array.from(lines.values(),line=>`<small><b>${nameOf(line.name)}</b> · ${lineText(line)}</small>`).join("")}</details>`:""}</div>`;
+          ${context?.reference?`<small>${w("參考時間來自 2026/12/26 公告板，未確認所選日期，計算時不採用。","Reference hours from the 2026/12/26 board are unconfirmed for this date and excluded from estimates.","参考は2026/12/26掲示分。選択日は未確認のため試算対象外。")}</small>`:""}
+          ${Array.from(lines.values(),detail).join("")}</details>`:""}</div>`;
     }
     function timeSummary(r){
       const {service}=transitInfo(r);

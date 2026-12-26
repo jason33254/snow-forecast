@@ -1,6 +1,6 @@
 # Iwate and Hokkaido lift hours · 2026–27
 
-The site lists 16 Iwate and 74 Hokkaido resorts. Dated schedules cover 47 distinct lines at nine resorts. This counts lines with at least one published interval, including some without a verified terrain assignment. It does not establish that every line runs on a given day. See `data/lift-hours.js` for individual source URLs and date rules.
+The site lists 16 Iwate and 74 Hokkaido resorts. Dated daytime schedules cover 49 distinct lines at eleven resorts, including two opening-day bulletins only. This counts lines with at least one published interval, including some without a verified terrain assignment. It does not establish that every line runs on a given day. See `data/lift-hours.js` for individual source URLs and date rules.
 
 | Resort | Lines | Evidence and limits |
 |---|---:|---|
@@ -21,3 +21,12 @@ The north report collection returned 61 lift records at 11 resorts, including 45
 [Sahoro](https://sahoro-resort.com/winter/ski/course-info) embeds a public Yukiyama board. Eight lift identities matched, seven with times. Match ID and name, retain individual timestamps, exclude the discontinued lift and escalator. The [old trail map](https://sahoro-resort.com/download/g_map.pdf) suggests No. 1 for South Road. Both names remain listed, but check the connection locally. No February timetable inferred. The [resort brochure](https://sahoro-resort.com/wp-content/uploads/2026/05/digital_guide.pdf) only gives general hours.
 
 The four Niseko United areas, both Hachimantai areas and Amihari have day-specific boards. Iwate Kogen and Okunakayama returned statuses without reliable per-line hours. For remaining resorts, retain travel-only estimates until dated operator evidence and terrain links are available. Ticket sales, resort opening times and website check times cannot establish last boarding.
+
+## Additional winter context in My Trips
+
+Only confirmed daytime intervals enter the lift calculation. Night hours, resort hours, opening dates and reference entries stay separate. The expanded list includes lines with unconfirmed hours. A listing does not establish service.
+
+- [Panorama](https://www.hachimantai.co.jp/winter/panorama/status/) announced Center Quad only on December 27 with final boarding at 15:30. [Shimokura](https://www.hachimantai.co.jp/winter/shimokura/status/) awaited snow. Subsequent resort hours are planned only. The [Panorama](https://www.hachimantai.co.jp/winter/panorama/lift/) and [Shimokura](https://www.hachimantai.co.jp/winter/shimokura/lift/) planned-time columns on December 26 had no operating status. Their seven reference ranges have no date guarantee.
+- [Amihari](https://www.qkamura.or.jp/iwate/ski/) announced only 1A on December 26. Standby rows do not confirm future hours. [Iwate Kogen](https://iwatekogen.jp/gelande/) lists separate day and night hours for the area.
+- [Sahoro](https://sahoro-resort.com/winter/ski) lists weekend and Japanese holiday extensions from December 19 through March 22. No individual line inherits the extension.
+- The [Niseko United map](https://www.niseko.ne.jp/ja/map/) pairs Dream with Junior, Banzai with the green Banzai trail and Symphony **mid-station** with [Juicy Fruit](https://hanazononiseko.com/en/winter/resort/courses). [Hanazono](https://hanazononiseko.com/en/winter/resort/lift-tickets) lists the gondola night cutoff, not last boarding for the upper chair. [Grand Hirafu](https://www.grand-hirafu.jp/snow/maps/) ends King Gondola night operations March 7 and the other three March 22. [Annupuri](https://annupuri.info/gelande/) and [Village](https://www.niseko-village.com/ja/white/lift-passes/) list area windows.

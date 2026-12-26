@@ -62,3 +62,37 @@ test("Sahoro report affects today's selected lift only, even if a drive time is 
   }
   assert.equal(api.rank([{score:95,risk:0,status:"open",liftBlocked:true,window:null}],50).length,0);
 });
+
+test("Iwate opening bulletins and undated lift references are separate",()=>{
+  assert.equal(calendar.schedule("hachimantai","2026-12-27")[0].last,"15:30");
+  assert.equal(picks.liftPlan("hachimantai","2026-12-27","green").blocked,true);
+  assert.equal(calendar.schedule("amihari_onsen","2026-12-26")[0].name,"第1ペアリフトA");
+  assert.equal(calendar.context("iwate_kogen","2027-01-18").night,"17:00–21:00");
+  for(const [id,focus,n] of [["hachimantai","green",4],["hachimantai_shimokura","summit",3]]){
+    assert.equal(Object.keys(calendar.context(id,"2027-01-21").reference).length,n);
+    const plan=picks.liftPlan(id,"2027-01-21",focus);
+    assert.equal(plan.hours,null);
+    assert.equal(plan.blocked,false);
+  }
+});
+test("Sahoro weekend and Emperor's Birthday extensions never promise summit hours",()=>{
+  for(const [day,end] of [[19,16],[20,18],[21,18],[22,16],[23,18]]){
+    const date="2027-02-"+day;
+    assert.equal(calendar.context("sahoro",date).area,"09:00–"+end+":00");
+    for(const focus of ["green","summit"])assert.equal(picks.liftPlan("sahoro",date,focus).hours,null);
+  }
+  assert.equal(calendar.context("sahoro","2027-03-27").area,"09:00–16:00");
+  assert.equal(calendar.context("sahoro","2027-04-05"),null);
+});
+test("Niseko night operations do not imply a daytime or summit schedule",()=>{
+  assert.equal(calendar.context("niseko","2027-03-07").lifts.length,4);
+  assert.equal(calendar.context("niseko","2027-03-08").lifts.length,3);
+  assert.equal(calendar.context("niseko","2027-03-23"),null);
+  assert.equal(calendar.context("niseko_hanazono","2027-02-21").nightEnd,"19:00");
+  for(const id of ["niseko","niseko_hanazono","niseko_village","niseko_annupuri"]){
+    const day="2027-02-21",green=picks.liftPlan(id,day,"green"),summit=picks.liftPlan(id,day,"summit");
+    assert.notEqual(green.name,summit.name);
+    assert.equal(green.hours,null);
+    assert.equal(summit.blocked,false);
+  }
+});

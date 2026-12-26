@@ -11,6 +11,14 @@ const liftHours=(()=>{
     tomamu:"https://www.snowtomamu.jp/winter/ski/ski-slope/",
     kiroro:"https://www.kiroro.co.jp/ja/operating_hours/",
     teine:"https://sapporo-teine.com/snow/lift-time",
+    hachimantai:"https://www.hachimantai.co.jp/winter/panorama/status/",
+    hachimantai_shimokura:"https://www.hachimantai.co.jp/winter/shimokura/status/",
+    amihari_onsen:"https://www.qkamura.or.jp/iwate/ski/",
+    iwate_kogen:"https://iwatekogen.jp/gelande/",
+    niseko:"https://www.grand-hirafu.jp/snow/maps/",
+    niseko_annupuri:"https://annupuri.info/gelande/",
+    niseko_village:"https://www.niseko-village.com/ja/white/lift-passes/",
+    niseko_hanazono:"https://hanazononiseko.com/en/winter/resort/lift-tickets",
     sahoro:"https://sahoro-resort.com/winter/ski/course-info"
   };
   const sahoro=["サホロゴンドラ","サホロエクスプレス","第1高速リフト","第2高速リフト","第6リフト","第6ペアリフト","第7リフト","第8高速リフト"];
@@ -34,14 +42,47 @@ const liftHours=(()=>{
     amihari_onsen:{summit:"第3ペアリフト"},
     iwate_kogen:{summit:"ゴンドラ"},
     niseko:{green:"エースファミリークワッド",summit:"キング第４シングル"},
-    niseko_annupuri:{summit:"ジャンボ第4ペア"},
-    niseko_hanazono:{summit:"花園第3クワッド フード付"},
-    niseko_village:{summit:"ワンダーランドチェアA・B"}
+    niseko_annupuri:{green:"ドリーム第1クワッド",summit:"ジャンボ第4ペア"},
+    niseko_hanazono:{green:"HANAZONOシンフォニーゴンドラ",summit:"花園第3クワッド フード付"},
+    niseko_village:{green:"バンザイチェア",summit:"ワンダーランドチェアA・B"}
   };
+  // General operating windows are context only. Never feed these or the
+  // night-only intervals into the selected lift's daytime ski estimate.
+  function context(id,date){
+    const within=(a,b)=>date>=a&&date<=b;
+    const night=within("2026-12-12","2027-03-22");
+    if(id==="sahoro"&&within("2026-12-01","2027-04-04")){
+      const extended=within("2026-12-19","2027-03-22")&&
+        ([0,6].includes(new Date(date).getUTCDay())||
+        ["2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22"].includes(date));
+      return {area:extended?"09:00–18:00":"09:00–16:00"};
+    }
+    if(id==="iwate_kogen"&&within("2026-12-12","2027-03-31"))
+      return {area:"08:30–17:00",night:within("2026-12-26","2027-03-07")?"17:00–21:00":null};
+    if(id==="amihari_onsen"&&within("2026-12-26","2027-03-28"))return {};
+    if(["hachimantai","hachimantai_shimokura"].includes(id)&&within("2026-12-28","2027-03-22"))
+      return {area:"08:40–16:00",reference:id==="hachimantai"?
+        {"センタークワッド":"08:40–16:00","ファミリーリフト":"08:40–16:00","第2ペアリフト":"09:00–15:30","第1ペアリフト":"10:00–15:00"}:
+        {"第1トリプルリフト":"08:40–16:00","第2ペアリフト":"08:40–16:00","第3ペアリフト":"08:40–16:00"}};
+    if(id==="niseko_village"&&within("2026-11-28","2027-04-04"))
+      return {area:"08:30–16:00",night:night?"16:00–19:00":null};
+    if(id==="niseko_annupuri"&&within("2026-11-28","2027-05-05"))
+      return {area:night?"08:30–19:30":date<"2026-12-12"?"08:30–16:00":date<"2027-04-05"?"08:30–16:30":"09:00–16:00"};
+    if(id==="niseko"&&night){
+      const lifts=["エースゴンドラ(10人乗り)","エースファミリークワッド","キングホリデーペア"];
+      if(date<="2027-03-07")lifts.push("キングゴンドラ(8人乗り)");
+      return {night:"16:00–19:00",lifts};
+    }
+    if(id==="niseko_hanazono"&&night)return {nightEnd:"19:00",lifts:["HANAZONOシンフォニーゴンドラ"]};
+    return null;
+  }
   function schedule(id,date){
     const rows=[];
     const between=(a,b)=>date>=a&&date<=b;
     const add=(name,start,end,last)=>rows.push({name,hours:[start,end],last});
+    if(id==="amihari_onsen"&&date==="2026-12-26")add("第1ペアリフトA","08:30","16:00");
+    // Opening-day bulletin supersedes the regular rotation.
+    if(id==="hachimantai"&&date==="2026-12-27")add("センタークワッド","08:40","15:30","15:30");
     // https://niseko-moiwa.jp/ja/lift-pass/ and /wp-content/themes/moiwa-ja/images/slopemap.pdf
     if(id==="niseko_moiwa"&&between("2026-11-28","2027-04-04")){
       add("第1ペアリフト","08:30","15:30");
@@ -131,6 +172,6 @@ const liftHours=(()=>{
     }
     return rows;
   }
-  return {schedule,targets,sources,sahoro};
+  return {context,schedule,targets,sources,sahoro};
 })();
 if(typeof module!=="undefined")module.exports=liftHours;
