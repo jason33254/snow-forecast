@@ -237,7 +237,12 @@ const personalDashboard = (() => {
     if(openOnly!==state.openOnly)setOpeningFilter(openOnly);
   }
 
-  function focusTrip(id,date){
+  let previewing=false;
+  function focusTrip(id,date,preview=false){
+    // A planner preview is not necessarily a saved visit. Do not let the
+    // dashboard's first (or empty) visit take over the map during refresh.
+    previewing=preview;
+    if(preview) return;
     section="trip";
     selectedVisit=followedVisit=date+"/"+id;
     autoResort=id;
@@ -246,7 +251,7 @@ const personalDashboard = (() => {
 
   function followVisit(visit){
     const key=visit?visitKey(visit):"";
-    if(key!==selectedVisit||state.view!=="explorer")return;
+    if(previewing || key!==selectedVisit||state.view!=="explorer")return;
     const resort=visit?.r;
     if(key!==followedVisit){
       defaultOpening(visit?.date);
@@ -372,6 +377,7 @@ const personalDashboard = (() => {
       savedDay=Number(btn.dataset.briefDay);
       selector=`[data-brief-day="${savedDay}"]`;
     }else return;
+    if(btn.dataset.next || btn.hasAttribute("data-stop") || btn.dataset.brief==="trip") previewing=false;
     try {localStorage.setItem(foldKey,folded?"1":"0");} catch {}
     render();
     root.querySelector(selector)?.focus({preventScroll:true});

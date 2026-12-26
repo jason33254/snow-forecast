@@ -73,3 +73,51 @@ test("flexible days use the departure hotel until checkout and skip unconfirmed 
   assert.equal(picks.base(stay.end),null);
   assert.equal(picks.base("2027-01-25"),null);
 });
+
+test("five candidates per day without creating visits or changing favourites",()=>{
+  const data={saved:["appi"],trips:[]};
+  for(const id of ["a","b","c","d","e"]) assert.ok(picks.toggleCandidate(data,date,id));
+  assert.equal(picks.toggleCandidate(data,date,"f"),false);
+  picks.toggleCandidate(data,"2027-02-20","sahoro");
+  picks.toggleCandidate(data,date,"a");
+  assert.deepEqual(data.shortlists[date],["b","c","d","e"]);
+  assert.deepEqual(data.shortlists["2027-02-20"],["sahoro"]);
+  picks.toggleCandidate(data,"2027-02-20","sahoro");
+  assert.equal(data.shortlists["2027-02-20"],undefined);
+  assert.deepEqual(data.saved,["appi"]);
+  assert.deepEqual(data.trips,[]);
+});
+
+test("explain shuttle exclusions without promoting guest or distant services",t=>{
+  global.personal={stays:[stay]};
+  t.after(()=>delete global.personal);
+  const explain=(id,raw=travel,now="")=>picks.assess(transport,date,{id},transport.preferences(date,id,raw),now);
+  assert.equal(explain("sahoro").reason,"guests");
+  assert.equal(explain("unlisted").reason,"missing");
+  assert.deepEqual(explain("niseko_hanazono"),{reason:"late",time:"10:13"});
+  assert.equal(explain("niseko_annupuri",{...travel,end:"20:38"}).reason,"early");
+  assert.equal(explain("niseko_annupuri",{...travel,end:"08:00"}).reason,"window");
+  assert.equal(explain("niseko_annupuri").reason,"");
+  personal.stays=[];
+  assert.equal(explain("takasu").reason,"check");
+});
+
+test("a bus that has not yet departed may already be unreachable on foot",()=>{
+  const plan={...travel,direction:"out",miss:["",""],manual:-1,near:{m:600,leave:465}};
+  const mock={match:transport.match,lookup:()=>[date,date,"A","B",[[["08:10","08:50"]],[]]]};
+  const check=now=>picks.assess(mock,date,{id:"r"},plan,now);
+  assert.ok(check("07:45").service);
+  assert.equal(check("07:46").reason,"walk");
+  assert.equal(check("08:11").reason,"missed");
+});
+
+test("Amihari's partial schedule is visible but cannot qualify as an on-time ride",t=>{
+  global.personal={stays:[]};
+  t.after(()=>delete global.personal);
+  const id="amihari_onsen";
+  const result=picks.assess(transport,date,{id},transport.preferences(date,id,travel));
+  assert.equal(result.reason,"departures");
+  assert.equal(result.time,"15:45");
+  assert.match(result.html,/09:30/);
+  assert.equal(result.service,undefined);
+});

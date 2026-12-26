@@ -7,29 +7,47 @@ const dailyPicks = (() => {
       start:time(raw?.start,"09:00"), end:time(raw?.end,"16:00")};
   }
 
-  function service(transport, date, r, plan, now="") {
-    if (transport.guestsOnly?.(r.id)) return null;
+  function toggleCandidate(data,date,id){
+    const lists=data.shortlists??={};
+    const ids=lists[date]||[];
+    if(ids.includes(id)){
+      lists[date]=ids.filter(v=>v!==id);
+      if(!lists[date].length) delete lists[date];
+    }else if(ids.length<5) lists[date]=[...ids,id];
+    else return false;
+    return true;
+  }
+  function service(...args){ return assess(...args).service || null; }
+  function assess(transport, date, r, plan, now="") {
+    if (transport.guestsOnly?.(r.id)) return {reason:"guests"};
+    if ((plan.direction==="both" || plan.returnPlan) && plan.start>=plan.end) return {reason:"window"};
     const title = typeof getResortTitle==="function" ? getResortTitle(r) : r.name_ja || r.id;
     const legs = [];
     for (const direction of ["out","back"]) {
       const out = direction==="out";
       const p = out ? plan : plan.returnPlan || plan;
       if (p.direction!=="both" && p.direction!==direction) continue;
-      if (p.unavailable) return null;
+      if (p.unavailable) return {reason:"stop"};
       const info = transport.lookup(r.id,title,date,p.station,p.free);
-      if (!info || date<info[0] || date>info[1]) return null;
+      if (!info) return transport.referenceOnly?.(r.id,date,plan) || {reason:"missing"};
+      if(date<info[0] || date>info[1]) return {reason:"season"};
       const [,,from,to,runs,src,note,,approx] = info;
       const available = runs.map(list=>list.filter(([dep])=>dep>=now));
-      const {go,ret,last} = transport.match(available,p.start,p.end,...p.miss);
+      const {go,ret,last} = transport.match(available,p.start,p.end,...p.miss,p);
       const ride = out ? go : ret;
-      if (!ride || (out && ride[1]>p.start)) return null;
+      if(!runs[out?0:1].length) return {reason:out?"noOut":"noBack"};
+      if (!ride) return {reason:out?"missed":"early",time:out?"":runs[1].at(-1)?.[0]};
+      if (out && ride[1]>p.start) return {reason:"late",time:ride[1]};
+      if (out && now && p.near?.leave!=null && p.near.leave < Number(now.slice(0,2))*60+Number(now.slice(3)) && p.manual<0)
+        return {reason:"walk"};
       legs.push({out,ride,from,to,src,note,approx,last,
         check:p.manual<0 && (!p.near || p.near.m>1000)});
     }
-    if (!legs.length || (legs.length===2 && plan.start>=plan.end)) return null;
+    if (!legs.length) return {reason:"missing"};
     const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
     const duration=legs.reduce((sum,{ride})=>sum+minutes(ride[1])-minutes(ride[0]),0);
-    return {legs,duration,check:legs.some(l=>l.check)};
+    const check=legs.some(l=>l.check);
+    return {service:{legs,duration,check},reason:check?"check":""};
   }
 
   function rank(rows, radius) {
@@ -90,6 +108,6 @@ const dailyPicks = (() => {
     }
     return reasons;
   }
-  return {settings,service,rank,compare,highlights,base,hotelDistance};
+  return {settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

@@ -232,6 +232,16 @@ const leaflet =
     assert.ok(await p.evaluate(()=>planner.scrollWidth<=planner.clientWidth+1));
     const candidate=candidates.first();
     const id=await candidate.locator("[data-pick]").getAttribute("data-pick");
+    for(const item of [candidate,candidates.nth(1)]) await item.locator("[data-shortlist]").click();
+    assert.equal(await p.locator(".day-compare [data-visit]").count(),2);
+    assert.ok(await p.evaluate(()=>planner.scrollWidth<=planner.clientWidth+1));
+    const previewDay=await p.evaluate(()=>calendarDay);
+    await p.locator(".day-compare [data-visit]").first().click();
+    await p.evaluate(()=>personalDashboard.render());
+    assert.deepEqual(await p.evaluate(()=>[state.selectedId,state.tripDate,readPlans().trips.length]),[id,previewDay,0]);
+    await p.evaluate(()=>openPlanner("trip"));
+    assert.equal(await p.evaluate(()=>calendarDay),previewDay);
+    assert.equal(await p.locator(".day-compare [data-visit]").count(),2);
     await candidate.locator("[data-heart]").click();
     assert.deepEqual(await p.evaluate(()=>readPlans().saved),[id]);
     await candidate.locator("[data-pick]").click();

@@ -46,3 +46,10 @@ test("recover invalid pins, dates, duplicate ids and orphaned transport without 
   assert.equal(JSON.stringify(read()),JSON.stringify(next));
   assert.equal(db.size,2);
 });
+
+test("recover malformed daily shortlists without losing valid dates",()=>{
+  const {read}=load(JSON.stringify({saved:[],trips:[],shortlists:{
+    "2027-01-20":["appi"],"2027-02-30":["x"],bad:[], "2027-02-19":["a","a"],"2027-02-20":[null]
+  }}));
+  assert.equal(JSON.stringify(read().shortlists),'{"2027-01-20":["appi"]}');
+});

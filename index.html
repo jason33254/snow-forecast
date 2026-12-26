@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="data/mountain.css?v=11" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=2" />
   <link rel="stylesheet" href="data/lodging.css?v=7" />
   <style>
     /* =========================================================================
@@ -3808,13 +3808,13 @@
   <script src="data/hotel-gtfs.js?v=4"></script>
   <script src="data/shuttle-guide.js?v=20"></script>
   <script src="data/hotel-walks.js?v=1"></script>
-  <script src="data/trip-transport.js?v=30"></script>
+  <script src="data/trip-transport.js?v=31"></script>
   <script src="data/lodging.js?v=6"></script>
-  <script src="data/daily-picks.js"></script>
-  <script src="data/journey-planner.js?v=3"></script>
+  <script src="data/daily-picks.js?v=2"></script>
+  <script src="data/journey-planner.js?v=4"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=9"></script>
+  <script src="data/personal-dashboard.js?v=10"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -12192,6 +12192,19 @@
       clean("saved", v => typeof v === "string");
       clean("trips", v => date(v?.date) && typeof v.resort === "string");
       clean("lockedDays", date);
+      if ("shortlists" in data) {
+        const lists=data.shortlists;
+        if(!lists || typeof lists!=="object" || Array.isArray(lists)){
+          delete data.shortlists;
+          damaged=true;
+        }else for(const [day,ids] of Object.entries(lists)){
+          if(!date(day) || !Array.isArray(ids) || ids.length>5 || new Set(ids).size!==ids.length ||
+             !ids.every(id=>typeof id==="string" && id.length>0 && id.length<=120)){
+            delete lists[day];
+            damaged=true;
+          }
+        }
+      }
       clean("stays", v => date(v?.start) && date(v.end) && v.start<v.end);
       for (const field of ["trips","stays","journeys"]) {
         const ids=new Set();
@@ -13103,7 +13116,11 @@
       planner.scrollTop = 0;
     }
 
+    let tripReturn = null;
     function openPlanner(mode, id = "", date) {
+      const resume = mode==="trip" && !id && !date && tripReturn;
+      if(mode==="trip") tripReturn=null;
+      if(resume) date=resume.day;
       panel = mode;
       document.getElementById("plan-title").textContent = t(mode === "trip" ? "navTrip" : "navSaved");
       calendarEditing = !!id;
@@ -13113,7 +13130,14 @@
       fillPlan(id, null, calendarDay);
       renderPlans();
       if (!planner.open) planner.showModal();
-      planner.scrollTop = 0;
+      planner.scrollTop = resume ? resume.scroll : 0;
+      if(resume){
+        const table=planner.querySelector(".day-compare>div");
+        if(table) table.scrollLeft=resume.left;
+        const link=[...planner.querySelectorAll("[data-visit]")].find(b=>b.dataset.visit===resume.id &&
+          !!b.closest(".day-compare")===resume.comparing && b.getClientRects().length);
+        link?.focus({preventScroll:true});
+      }
       if (id) { planDate.focus(); planForm.scrollIntoView({block:"nearest"}); }
     }
 
@@ -13214,11 +13238,15 @@
           }
         }
       } else if (visit) {
+        const preview=planner.open && panel==="trip" && planner.contains(button) && !!button.dataset.tripDate;
+        if(preview) tripReturn={day:calendarDay,scroll:planner.scrollTop,id:visit,
+          comparing:!!button.closest(".day-compare"),left:planner.querySelector(".day-compare>div")?.scrollLeft||0};
+        else if(button.dataset.tripDate) tripReturn=null;
         planner.close();
         quickSearch.value = "";
         renderQuickSearch();
         if (button.dataset.tripDate) {
-          personalDashboard.focusTrip(visit,button.dataset.tripDate);
+          personalDashboard.focusTrip(visit,button.dataset.tripDate,preview);
         }
         if (state.openOnly && !state.openIds.has(visit)) setOpeningFilter(false);
         state.view = "explorer";

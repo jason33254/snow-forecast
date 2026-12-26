@@ -48,3 +48,23 @@
 .flex-resort button {min-height:44px}
 .flex-resort .icon-btn {margin-top:6px}
 .flex-resort summary {color:var(--accent);padding-block:8px;cursor:pointer}
+.area-row{display:flex;align-items:center;gap:6px}
+.area-row .journey-pick{flex:1;min-width:0;overflow-wrap:anywhere}
+#journey-choices [data-shortlist]{min-height:44px;white-space:normal}
+#journey-choices [data-shortlist][aria-pressed=true],.flex-resort .route-reason{color:var(--accent)}
+#journey-choices [data-shortlist]:disabled{opacity:.55}
+.day-compare{margin:14px 0;line-height:1.5}
+.day-compare small{display:block;color:var(--text-secondary);margin-bottom:6px}
+.day-compare>div{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.day-compare table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:0}
+.day-compare :is(th,td){padding:7px;text-align:start;border-bottom:1px solid var(--border);white-space:normal;min-width:118px;overflow-wrap:anywhere;vertical-align:top}
+.day-compare th:first-child{min-width:64px;position:sticky;left:0;background:var(--bg-subtle);z-index:1}
+.day-compare button{min-height:44px;white-space:normal;color:var(--accent);font-weight:650}
+.day-compare td button{display:block;width:100%;margin:4px 0}
+.day-compare{scroll-margin-top:76px}
+@media(max-width:480px){
+  .day-compare :is(th,td){min-width:clamp(85px,calc(44vw - 55px),126px);padding:4px;font-size:12px}
+  .day-compare th:first-child{min-width:52px}
+  .day-compare td button{padding-inline:3px;font-size:12px}
+  .day-compare th button{padding:0}
+}

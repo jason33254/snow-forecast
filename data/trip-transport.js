@@ -1976,6 +1976,17 @@ const tripTransport = (() => {
     if (id === "nakayama_toge") return w("札幌站前（北2西3）","Sapporo Station (Kita 2 Nishi 3)","札幌駅前（北2西3）");
     return from;
   }
+  // Show partial timetables even before a ski day is committed. Never
+  // fabricate arrival times to make these eligible for ranking.
+  function referenceOnly(id,day,p){
+    const access=referenceAccess(id,day);
+    if(access) return {reason:"reference",html:accessCard(access,p)};
+    const row=departureTable(id,day);
+    if(!row) return;
+    const back=p.direction!=="out" || !!p.returnPlan;
+    return {reason:"departures",time:back?row.back.split(" ").at(-1):"",
+      html:departuresOnly(row,p.direction!=="back",back)};
+  }
   function timetable(date, r, p, miss = p.miss) {
     const reference=referenceAccess(r.id,date);
     if(reference)return accessCard(reference,p) +
@@ -2479,6 +2490,6 @@ const tripTransport = (() => {
   }
   // A lodging pin cannot establish guest eligibility or a confirmed booking.
   const guestsOnly = id => id==="greenpia_onuma" || id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
-  return { approach, leaveHint, rankStops, guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
+  return { referenceOnly, approach, leaveHint, rankStops, guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;
