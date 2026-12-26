@@ -12,6 +12,8 @@ import urllib.request
 
 JST = timezone(timedelta(hours=9))
 URLS = {
+    # Public board embedded by https://sahoro-resort.com/winter/ski/course-info
+    "sahoro": "https://web-api.yukiyama.biz/web-api/latest-facility/backward?skiareaId=381&facilityType=lift",
     "niseko": "https://www.grand-hirafu.jp/snow/status/",
     "appi": "https://www.appi.co.jp/snow-mountain-resort/info/",
     "hachimantai": "https://www.hachimantai.co.jp/winter/panorama/lift/",
@@ -89,6 +91,31 @@ def board(key, stamp, records, checked=False):
 
 
 def parse(key, page, checked):
+    if key == "sahoro":
+        names = {355: "サホロゴンドラ", 356: "第1高速リフト", 357: "第2高速リフト",
+                 359: "第6リフト", 360: "第6ペアリフト", 361: "第7リフト",
+                 362: "第8高速リフト", 394: "サホロエクスプレス"}
+        states = {"OPERATING": "運行中", "OPERATION_SLOWED": "減速運転", "STANDBY": "準備中",
+                  "OPERATION_TEMPORARILY_SUSPENDED": "一時運休", "SUSPENDED": "運休",
+                  "TODAY_CLOSED": "営業終了"}
+        records, stamps = [], {}
+        for row in json.loads(page)["results"]:
+            name = names.get(row.get("id"))
+            if not name or row.get("name") != name:
+                continue
+            try:
+                when = datetime.fromisoformat(row["updateDate"].replace("Z", "+00:00"))
+            except (KeyError, ValueError, AttributeError):
+                continue
+            if not when.tzinfo:
+                continue
+            stamp = when.astimezone(JST).isoformat(timespec="seconds")
+            stamps[name] = min(stamp, stamps.get(name, stamp))
+            span = f"{row.get('start_time')}~{row.get('end_time')}"
+            records.append((name, states.get(row.get("status")), span, ""))
+        result = board(key, checked, records, True)
+        result["timestamps"] = stamps
+        return [result]
     if key == "niseko":
         # Hirafu appears twice. Match by operator name even after reordering.
         records = []
@@ -157,7 +184,7 @@ def collect(key):
             raw = gzip.decompress(raw)
         now = datetime.now(JST)
         # No lift-specific publication clock on these pages. Respect HTTP cache age.
-        if key in ("niseko", "shizukuishi"):
+        if key in ("niseko", "shizukuishi", "sahoro"):
             now -= timedelta(seconds=max(0, int(response.headers.get("Age", 0))))
             if response.headers.get("Date"):
                 now = min(now, parsedate_to_datetime(response.headers["Date"]).astimezone(JST))

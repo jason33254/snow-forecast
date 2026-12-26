@@ -181,8 +181,8 @@ test("lift reminders respect explicit terrain choices without assuming powder me
   assert.equal(picks.liftFocus("summit","beginner"),"summit");
   assert.equal(picks.liftFocus("auto","powder"),"");
   assert.equal(picks.liftPlan("shizukuishi",date,"green").name,"初級ロマンスリフト");
-  assert.equal(picks.liftPlan("shizukuishi",date,"summit"),null);
-  assert.equal(picks.liftPlan("sahoro",date,"green"),null);
+  assert.equal(picks.liftPlan("shizukuishi",date,"summit").name,"サンシャインリフト");
+  assert.equal(picks.liftPlan("sahoro",date,"green").hours,null);
 });
 test("Appi daytime hours change in February and do not leak outside published dates",()=>{
   const hours=d=>picks.liftPlan("appi",d,"summit").hours;

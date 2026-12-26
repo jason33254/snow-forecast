@@ -46,3 +46,14 @@ class NorthernReports(unittest.TestCase):
         area = collect("shizukuishi")[0]
         self.assertTrue(area["asOfCheck"])
         self.assertEqual(area["rows"][0][1], "運行中")
+
+class SahoroReports(unittest.TestCase):
+    def test_source_identity_and_individual_update_times(self):
+        import json
+        row = dict(id=355, name="サホロゴンドラ", status="OPERATION_TEMPORARILY_SUSPENDED",
+                   start_time="9:00", end_time="15:30", updateDate="2027-02-20T23:30:00Z")
+        data = json.dumps(dict(results=[row, dict(row, id=358), dict(row, name="wrong")]))
+        area = parse("sahoro", data, "2027-02-21T10:00:00+09:00")[0]
+        self.assertEqual(area["rows"], [["サホロゴンドラ", "一時運休", ""]])
+        self.assertEqual(area["timestamps"][row["name"]], "2027-02-21T08:30:00+09:00")
+        self.assertEqual(area["hours"][row["name"]], ["09:00", "15:30"])

@@ -69,7 +69,7 @@ const dailyPicks = (() => {
 
   // Potential time on snow within an estimated 09:00–16:00 day, JST.
   // Leave 15 minutes for equipment and transfers at each end.
-  function windowFor(service,drive,settings,now=""){
+  function windowFor(service,drive,settings,now="",plan=null){
     const min=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t)?Number(t.slice(0,2))*60+Number(t.slice(3)):null;
     let arrival,departure;
     if(service){
@@ -80,14 +80,16 @@ const dailyPicks = (() => {
       departure=Math.min(drive.leave??1440,min(settings.end));
     }
     if(arrival==null||departure==null)return null;
-    const start=Math.max(540,arrival+15),end=Math.min(960,departure-15);
+    const start=Math.max(540,arrival+15,min(plan?.hours?.[0])??0);
+    const cutoff=Math.min(min(plan?.hours?.[1])??1440,min(plan?.last)??1440);
+    const end=plan?.blocked?start:Math.min(960,departure-15,cutoff);
     return {start,end,minutes:Math.max(0,end-start)};
   }
 
   function rank(rows, radius) {
     return rows.filter(v=>Number.isFinite(v.score) && v.risk>=0 && v.risk<2 &&
       ["open","partial"].includes(v.status) && (v.km==null || v.km<=radius) &&
-      (!v.transit || v.service) && !v.drive?.reason && v.window?.minutes!==0)
+      (!v.transit || v.service) && !v.drive?.reason && !v.liftBlocked && v.window?.minutes!==0)
       .map(v=>({...v,rank:v.score
         + ({dry:6,fresh:3,wet:-5}[v.texture]||0)
         - (v.window ? (420-v.window.minutes)/20 : 0)
@@ -115,6 +117,7 @@ const dailyPicks = (() => {
     const radius=prefs().radius;
     const transit=travel.mode==="transit";
     if(!transit && !drives && typeof drivePlan!=="undefined") drives=drivePlan.forDate(date,i);
+    const focus=liftFocus(personal.liftFocus,prefs().mode);
     const rows=[];
     for(const r of pool){
       if(needsCheck(r.id)) continue;
@@ -123,7 +126,9 @@ const dailyPicks = (() => {
       const plan=transit && tripTransport.preferences(date,r.id,personal.transport?.[date+"/"+r.id]||travel);
       const drive=drives?.get(r);
       const ride=transit ? service(tripTransport,date,r,plan,now) : null;
-      rows.push({r,km,drive,texture:texture(r,i),window:windowFor(ride,drive,drives?.ctx.s,now),fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
+      const lift=liftPlan(r.id,date,focus);
+      rows.push({r,km,drive,texture:texture(r,i),liftBlocked:!!lift?.blocked,
+        window:windowFor(ride,drive,drives?.ctx.s,now,lift),fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
         status:openingStatus(r.id),saved:personal.saved.includes(r.id),transit,
         service:ride});
     }
@@ -160,16 +165,28 @@ const dailyPicks = (() => {
     if(choice==="summit"||choice==="green")return choice;
     return mode==="beginner"||mode==="family"?"green":"";
   }
-  // https://www.appi.co.jp/snow-mountain-resort/course/ — daytime operation only.
-  // The summit also serves the Yamabato beginner course. End time is not last boarding.
-  function liftPlan(id,date,focus){
-    if(id==="appi"){
-      const end=date<"2026-12-12"||date>"2027-03-28"?null:date<"2027-02-01"?"15:00":"15:30";
-      return {name:"安比ゴンドラ",hours:end?["08:30",end]:null};
-    }
-    if(focus==="green"&&id==="shizukuishi")return {name:"初級ロマンスリフト"};
-    return null;
+  const calendar=typeof liftHours==="undefined"?require("./lift-hours.js"):liftHours;
+  let report=null;
+  function setReport(next){
+    if(!next||report===next)return false;
+    report=next;
+    return true;
   }
-  return {liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  function liftLine(id,date,name,row){
+    const info=report&&date===japanDate()?goryuLifts.reading(report,[name],Date.now(),id):null;
+    const live=info?.updated?info:null;
+    return {name,hours:live?.hours||row?.hours||null,last:row?.last,live,
+      blocked:["restricted","stopped","waiting"].includes(live?.kind)};
+  }
+  function liftPlan(id,date,focus){
+    const name=calendar.targets[id]?.[focus]||(id==="appi"?"安比ゴンドラ":"");
+    if(!name)return null;
+    const rows=calendar.schedule(id,date);
+    const line=liftLine(id,date,name,rows.find(row=>row.name===name));
+    // An explicitly omitted service during a published season is not a usable lift.
+    if(!line.hours&&rows.length&&!line.live)line.blocked=true;
+    return line;
+  }
+  return {liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

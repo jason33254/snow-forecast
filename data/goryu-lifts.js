@@ -26,7 +26,7 @@ const goryuLifts = (() => {
   const valley=loader(feed.replace("goryu.json","hakuba.json"),areas=>
     areas.length>0 && areas.every(a=>a?.id) && new Set(areas.map(a=>a.id)).size===areas.length);
   const north=loader(feed.replace("goryu.json","north.json"),areas=>
-    areas.length>0 && areas.every(a=>northern(a?.id)) && new Set(areas.map(a=>a.id)).size===areas.length);
+    areas.length>0 && areas.every(a=>a?.id==="sahoro"||northern(a?.id)) && new Set(areas.map(a=>a.id)).size===areas.length);
   const northern=id=>typeof northLiftRoutes!=="undefined"&&Object.hasOwn(northLiftRoutes,id);
   function official(id){
     if(northern(id))return northLiftSources[id.startsWith("niseko")?"niseko":id]||"";
@@ -98,8 +98,9 @@ const goryuLifts = (() => {
         if(area?.id!==id)continue;
       }else if(area?.id && area.id!==(/いいもり|ミルキー|コスモ/.test(name)?"iimori":"toomi"))continue;
       if(!Array.isArray(area?.rows))continue;
-      const updated=area.updated;
-      if(!fresh(updated,area.asOfCheck?45:360,now))continue;
+      const updated=id==="sahoro"?area.timestamps?.[name]:area.updated;
+      if(id==="sahoro"&&!fresh(area.updated,45,now))continue;
+      if(!fresh(updated,area.asOfCheck&&id!=="sahoro"?45:360,now))continue;
       const matching=area.rows.filter(row=>Array.isArray(row)&&row[0]===name);
       if(matching.length!==1||matching[0].length!==3||!matching[0].every(v=>typeof v==="string"))continue;
       const found=matching[0];
@@ -426,5 +427,5 @@ const goryuLifts = (() => {
     const day=ms=>new Date(ms+540*minute).toISOString().slice(0,10);
     return info.updated&&day(Date.parse(info.updated))===day(now)?info:null;
   }
-  return {fresh,status,northernReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
+  return {fresh,status,north,northernReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
 })();

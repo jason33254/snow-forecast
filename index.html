@@ -3797,7 +3797,7 @@
   <script src="data/pressure-wind.js?v=2"></script>
   <script src="data/north-lifts.js?v=1"></script>
   <script src="data/hakuba-lifts.js?v=1"></script>
-  <script src="data/goryu-lifts.js?v=7"></script>
+  <script src="data/goryu-lifts.js?v=8"></script>
   <script src="data/lift-wind-snapshot.js"></script>
   <script src="data/ski-forecast.js?v=7"></script>
   <script src="data/elevation.js?v=7"></script>
@@ -3821,8 +3821,9 @@
   <script src="data/lodging.js?v=10"></script>
   <script src="data/course-map.js?v=1"></script>
   <script src="data/drive-plan.js?v=2"></script>
-  <script src="data/daily-picks.js?v=7"></script>
-  <script src="data/journey-planner.js?v=13"></script>
+  <script src="data/lift-hours.js?v=1"></script>
+  <script src="data/daily-picks.js?v=8"></script>
+  <script src="data/journey-planner.js?v=14"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=11"></script>
@@ -12266,6 +12267,13 @@
         lines.add(text);
         if(warn)warning=true;
       }
+      const focus=dailyPicks.liftFocus(personal.liftFocus,prefs().mode);
+      const lift=dailyPicks.liftPlan(r.id,date,focus);
+      if(lift?.blocked)add(lift.name+" · "+w("目前未能搭乘，請核對營運狀態","Unavailable, check lift status","運行状況を確認"));
+      else if(lift?.hours){
+        const label=lift.last?w("最後上車","Last boarding","最終乗車"):w("預定收車","Scheduled end","運行終了予定");
+        add(lift.name+" · "+label+" "+(lift.last||lift.hours[1])+" JST",false);
+      }else if(focus)add(w("纜車時間未確認，只按交通估算","Lift hours unknown. Travel estimate only.","リフト時間未確認・移動のみの目安"));
       for(const stay of stays)if(!stayLocation.confirmed(stay))
         add(w("住宿位置待確認","Confirm stay location","宿の位置を確認")+" · "+stay.name);
       if(transit){

@@ -177,3 +177,13 @@ test("trip lift reminders only use fresh reports for the matching resort and lif
   now+=46*60000;
   assert.equal(await api.northernReading("appi",name),null);
 });
+
+test("a new Sahoro fetch cannot revive an old lift or imply operating from hours alone",()=>{
+  const stamp="2027-02-21T10:00:00+09:00",now=Date.parse(stamp),name="サホロゴンドラ";
+  const area={id:"sahoro",updated:stamp,asOfCheck:true,timestamps:{[name]:stamp},
+    rows:[[name,"一時運休",""]],hours:{[name]:["09:00","15:30"]}};
+  const read=()=>reading({checked:stamp,areas:[area]},[name],now,"sahoro");
+  assert.equal(read().kind,"stopped");
+  area.timestamps[name]="2027-02-20T10:00:00+09:00";
+  assert.equal(read().hours,undefined);
+});

@@ -437,26 +437,62 @@ const journeys=(()=>{
       summit:w("高手 · 山頂","Advanced · summit","上級・山頂")};
     const liftSelect=`<label>${liftTitle}<select data-daily="liftFocus">${Object.entries(focusLabels).map(([k,label])=>
       `<option value="${k}" ${personal.liftFocus===k?"selected":""}>${label}</option>`).join("")}</select></label>`;
+    const limitedLabel=w("預計可滑（計及纜車）","Ski time with lift","リフト考慮の目安");
+    function lineText(line){
+      const parts=[];
+      if(line.hours)parts.push((line.live?.hours?w("當日 ","Today ","当日 "):w("預定 ","Scheduled ","予定 "))+line.hours.join("–")+" JST");
+      if(line.last)parts.push(w("最後上車 ","Last boarding ","最終乗車 ")+line.last);
+      if(line.live){
+        const status={restricted:w("運行受限","Restricted","運行制限"),waiting:w("準備中","Preparing","準備中"),
+          running:w("運行中","Running","運行中"),stopped:w("停駛","Stopped","運休"),unknown:w("狀態待確認","Check status","状況未確認")};
+        parts.push(status[line.live.kind]+" "+new Date(Date.parse(line.live.updated)+32400000).toISOString().slice(11,16)+" JST");
+      }else if(line.blocked)parts.push(w("當日未排班","Not scheduled","運行予定なし"));
+      return parts.join(" · ")||w("時間待確認","Hours unconfirmed","時間未確認");
+    }
     function liftHint(r,compact=false){
       const plan=dailyPicks.liftPlan(r.id,date,focus);
-      if(!focus&&!plan)return "";
+      const scheduled=liftHours.schedule(r.id,date);
+      const current=[];
+      if(date===japanDate()){
+        if(r.id==="sahoro")current.push(...liftHours.sahoro);
+        else if(northLiftSources[r.id]||r.id.startsWith("niseko")){
+          for(const row of northLiftRoutes[r.id]||[])current.push(row[0]);
+          for(const row of northLiftExtra[r.id]||[])current.push(row[0]);
+        }
+      }
+      const lines=new Map(scheduled.map(row=>[row.name,dailyPicks.liftLine(r.id,date,row.name,row)]));
+      for(const key of current){
+        if(!lines.has(key)){
+          const item=dailyPicks.liftLine(r.id,date,key);
+          if(item.live)lines.set(key,item);
+        }
+      }
+      if(!focus&&!plan&&!lines.size&&r.id!=="sahoro"&&!current.length)return "";
       const green=focus==="green";
-      const target=green?w("綠線纜車","Green-run lift","初級リフト"):w("山頂纜車","Summit lift","山頂リフト");
-      const route=plan&&goryuLifts.routesFor(r.id)?.find(row=>row[0]===plan.name);
-      const name=route?goryuLifts.displayName(route):target;
-      const run=green&&r.id==="appi"?w("ヤマバト初級長線","Yamabato beginner run","ヤマバト初級コース")+" · ":"";
-      const hours=plan?.hours?w("日間預定 ","Day schedule ","日中予定 ")+plan.hours.join("–")+" JST":w("時間待確認","Hours unconfirmed","時間未確認");
-      if(compact)return `<small class="lift-short">${run}${name} · ${hours}</small>`;
-      const url=r.id==="sahoro"?"https://sahoro-resort.com/winter/ski/course-info":
-        goryuLifts.routesFor(r.id)?goryuLifts.official(r.id):"";
+      const target=green?w("綠線纜車","Green-run lift","初級リフト"):focus?w("山頂纜車","Summit lift","山頂リフト"):liftTitle;
+      const routes=goryuLifts.routesFor(r.id);
+      function nameOf(name){
+        const route=routes?.find(row=>row[0]===name);
+        return route?goryuLifts.displayName(route):name;
+      }
+      const name=plan?nameOf(plan.name):target;
+      const run=green&&r.id==="sahoro"?w("南路（舊圖，須核對）","South Road (verify old map)","サウスロード（旧図・要確認）")+" · ":
+        green&&r.id==="appi"?w("ヤマバト初級長線","Yamabato beginner run","ヤマバト初級コース")+" · ":"";
+      const hours=plan?lineText(plan):w("只計交通","Travel only","移動のみ");
+      if(compact)return plan||focus?`<small class="lift-short">${run}${name} · ${hours}</small>`:"";
+      const source=liftHours.sources[r.id];
+      const url=r.id==="shizukuishi"?source:routes?goryuLifts.official(r.id):source;
       const map=!url&&getGerendeMapInfo(r.id);
       const link=url||map?.primaryUrl;
-      const note=green?w("請確認初級線開放及最後上車時間","Check beginner run opening and last boarding","初級コースの開放・最終乗車を確認"):
-        w("請確認山頂末班及回程接駁","Check last summit ride and return connections","山頂行き最終・帰りの乗継を確認");
-      return `<div class="lift-hint"><b>${run}${name}</b> · ${hours}
-        ${plan&&date===japanDate()?`<span data-lift-report="${r.id}"></span>`:""}
-        <small>${note} ${link?`<a href="${link}" target="_blank" rel="noopener noreferrer">${url?w("官方運行資訊","Lift report","運行情報"):t("gerendeMapShort")} ↗</a>`:""}
-        ${plan?.hours?`<a href="https://www.appi.co.jp/snow-mountain-resort/course/" target="_blank" rel="noopener noreferrer">${w("季節班表","Schedule","運行時間")} ↗</a>`:""}</small></div>`;
+      const limit=r.id==="shizukuishi"?w("最遲日落前收車","Closes by sunset","日没まで")+" · ":"";
+      const note=green?w("確認初級線開放及末班","Check green run and last ride","初級コース・最終乗車を確認"):
+        focus?w("確認山頂末班及回程","Check summit and return rides","山頂の最終・帰りを確認"):
+        w("請確認末班","Check last boarding","最終乗車を確認");
+      return `<div class="lift-hint" data-lift-id="${r.id}"><b>${run}${name}</b> · ${hours}
+        <small>${limit}${note} ${link?`<a href="${link}" target="_blank" rel="noopener noreferrer">${url?w("官方資訊","Official info","公式情報"):t("gerendeMapShort")} ↗</a>`:""}
+        ${source&&source!==url?`<a href="${source}" target="_blank" rel="noopener noreferrer">${w("季節班表","Schedule","運行時間")} ↗</a>`:""}</small>
+        ${lines.size?`<details><summary>${w("逐條纜車時間","Hours by lift","リフト別時間")} (${lines.size})</summary>
+          ${Array.from(lines.values(),line=>`<small><b>${nameOf(line.name)}</b> · ${lineText(line)}</small>`).join("")}</details>`:""}</div>`;
     }
     function timeSummary(r){
       const {service}=transitInfo(r);
@@ -464,18 +500,20 @@ const journeys=(()=>{
       const both=service?.legs.some(l=>l.out)&&service.legs.some(l=>!l.out);
       const minutes=transit?(both?service.duration:null):drive?.total;
       // A timetable alone cannot establish a ski window without a usable connection.
+      const plan=dailyPicks.liftPlan(r.id,date,focus);
       const slot=service?.check||drive?.reason||!Number.isFinite(minutes)?null:
-        dailyPicks.windowFor(service,drive,drives?.ctx.s,now);
+        dailyPicks.windowFor(service,drive,drives?.ctx.s,now,plan);
       return {
         rideMinutes:service?.check||drive?.reason?null:minutes,
-        skiMinutes:slot?.minutes,
+        limited:!!(plan?.hours||plan?.blocked),
+        skiMinutes:focus&&!plan?.hours?null:slot?.minutes,
         ride:Number.isFinite(minutes)?minutes+w(" 分鐘"," min","分"):pendingTime,
         ski:slot?hours(slot):pendingTime,
         range:slot?.minutes?clock(slot.start)+"–"+clock(slot.end)+" JST":""
       };
     }
     function metrics(r){
-      const {ride,ski,range}=timeSummary(r);
+      const {ride,ski,range,limited}=timeSummary(r);
       const field=(label,value,hint="")=>`<div><dt>${label}</dt><dd>${value}</dd>${hint?`<dd class="metric-note">${hint}</dd>`:""}</div>`;
       const snow=r.models.consensus[i],wind=r.all_wind_kmh[i];
       return `<dl class="candidate-metrics">
@@ -485,7 +523,7 @@ const journeys=(()=>{
           field(w("停駛風險","Lift risk","運休リスク"),riskBadge(liftRisk(r,i)),Number.isFinite(wind)?fmtWind(wind):""):
           `<div class="forecast-gap"><dt>${t("planOutside")}</dt><dd></dd></div>`}
         ${field(rideLabel,ride)}
-        ${field(skiLabel,ski,range)}
+        ${field(limited?limitedLabel:skiLabel,ski,range)}
       </dl>${liftHint(r)}`;
     }
     const tomorrow=new Date(Date.parse(japanDate())+86400000).toISOString().slice(0,10);
@@ -502,7 +540,7 @@ const journeys=(()=>{
             <b>${n+1}　${getResortTitle(r)} ›</b>
             <span>${fmtSnow(r.models.consensus[i])} · ${textures[texture]}</span>
             <span>${w("纜車停駛風險","Lift risk","運休リスク")} ${riskBadge(risk)}</span>
-            <span>${skiLabel} <b>${hours(slot)}</b><small>${clock(slot.start)}–${clock(slot.end)}</small></span>
+            <span>${timeSummary(r).limited?limitedLabel:skiLabel} <b>${hours(slot)}</b><small>${clock(slot.start)}–${clock(slot.end)}</small></span>
             <span>${transit?w("來回乘車","Both rides","往復乗車"):w("來回自駕","Round trip","往復運転")}<br>${service?.duration??drive.total} ${w("分鐘","min","分")}</span>
             ${liftHint(r,true)}
           </button>`).join("")}
@@ -513,7 +551,7 @@ const journeys=(()=>{
             <small>${fmtSnow(r.models.consensus[i])} · ${textures[texture]} · ${w("停駛風險","Lift risk","運休リスク")} ${riskBadge(risk)}</small>
             <small>${explanation(r)}</small></div>`).join("")}`:""}
         ${windy.length?`<small>⚠ ${w("強風停駛風險高","High wind suspension risk","強風運休リスク高")} · ${windy.map(v=>getResortTitle(v.r)).join(" / ")}</small>`:""}
-        <details class="decision-help"><summary>${w("推薦條件及計算方法","How picks work","選定条件")}</summary><small>${w("高停駛風險不列入推薦。雪質按當日預報估算。可滑時間以 09:00–16:00 為限，到場及離場各預留 15 分鐘，請核對實際纜車時間。","High lift risk excluded. Snow quality is estimated. Ski time assumes 09:00–16:00 with 15 min at each end of your visit. Check lift hours.","運休高リスクは除外。雪質は予報による推定。滑走は9〜16時の範囲で到着・出発時に各15分確保。運行時間を要確認。")}</small></details>
+        <details class="decision-help"><summary>${w("推薦條件及計算方法","How picks work","選定条件")}</summary><small>${w("高停駛風險不列入推薦。雪質按當日預報估算。可滑時間以 09:00–16:00 為限，到場及離場各預留 15 分鐘，按所選纜車末班或預定收車時間取較早者。未核實時只計交通。","High lift risk excluded. Snow quality is estimated. Ski time assumes 09:00–16:00 with 15 min at each end of your visit. The selected lift’s last boarding or scheduled close caps the estimate. Missing hours use travel only.","運休高リスクは除外。雪質は予報による推定。滑走は9〜16時の範囲で到着・出発時に各15分確保。対象リフトの最終乗車または運行終了まで。未確認時は移動のみ。")}</small></details>
       </section>`;
     }
     function comparison(){
@@ -552,8 +590,8 @@ const journeys=(()=>{
           cell(t("planWind"),r=>fmtWind(r.all_wind_kmh[i]))+
           cell(w("停駛風險","Lift risk","運休リスク"),r=>riskBadge(liftRisk(r,i)),r=>liftRisk(r,i),w("最低","Lowest risk","最低"),true):""}
         ${cell(rideLabel,r=>times.get(r).ride,r=>times.get(r).rideMinutes,w("最短","Shortest","最短"),true)}
-        ${cell(skiLabel,r=>times.get(r).ski,r=>times.get(r).skiMinutes,w("最長","Longest","最長"))}
-        ${focus||shortlist.some(r=>r.id==="appi")?cell(liftTitle,r=>liftHint(r)||"—"):""}
+        ${cell(w("預計可滑","Ski time","滑走目安"),r=>times.get(r).ski+(times.get(r).limited?"":`<small>${w("只計交通","Travel only","移動のみ")}</small>`),r=>times.get(r).skiMinutes,w("最長","Longest","最長"))}
+        ${focus||shortlist.some(r=>liftHours.sources[r.id])?cell(liftTitle,r=>liftHint(r)||"—"):""}
         ${transit?cell(w("去程","Out","往路"),r=>ride(r,true))+cell(w("回程","Back","復路"),r=>ride(r,false)):""}
         ${drives?cell(w("去程","Out","往路"),r=>drivePlan.duration(drives.get(r).out))+
           cell(w("回程","Return","復路"),r=>drivePlan.duration(drives.get(r).back))+
@@ -625,13 +663,17 @@ const journeys=(()=>{
       ${check.length?`<details ${!top.length?"open":""}><summary>${w("需自行核對住宿至車站交通","Check travel between lodging and stop","宿と停留所間の移動を要確認")} (${check.length})</summary>${check.map(show).join("")}</details>`:""}`}
       ${nearby}
       ${rows?`<details><summary>${w("瀏覽區內所有雪場","Browse all resorts in these areas","エリア内の全スキー場")} (${pool.length})</summary>${rows}</details>`:""}`;
-    for(const node of choices.querySelectorAll("[data-lift-report]")){
-      const id=node.dataset.liftReport;
-      goryuLifts.northernReading(id,dailyPicks.liftPlan(id,date,focus).name).then(info=>{
-        if(!node.isConnected||date!==japanDate()||!info)return;
-        const stamp=new Date(Date.parse(info.updated)+9*3600000).toISOString().slice(11,16);
-        const status=info.kind==="restricted"?wording("運行受限","Restricted","運行制限"):goryuLifts.status(info.raw||"未確認");
-        node.textContent=[stamp+" JST",status,info.hours?.join("–"),info.note].filter(Boolean).join(" · ");
+    if(date===japanDate()&&[...choices.querySelectorAll("[data-lift-id]")].some(node=>node.dataset.liftId==="sahoro"||northLiftRoutes[node.dataset.liftId])){
+      const first=choices.firstChild;
+      goryuLifts.north().then(report=>{
+        if(date!==calendarDay||date!==japanDate()||choices.firstChild!==first||!dailyPicks.setReport(report))return;
+        // Do not discard unsaved driving edits while the public board loads.
+        if(choices.querySelector(".car-controls[open],.car-trip details[open],.travel-times[open]"))return;
+        const expanded=[...choices.querySelectorAll("details[open]")].map(d=>d.closest("[data-lift-id]")?.dataset.liftId).filter(Boolean);
+        refreshPicks();
+        for(const details of choices.querySelectorAll("[data-lift-id] details")){
+          if(expanded.includes(details.parentElement.dataset.liftId))details.open=true;
+        }
       });
     }
     const caption=choices.querySelector("[data-base]");
