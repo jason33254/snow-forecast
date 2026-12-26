@@ -60,6 +60,7 @@ const lodging = (() => {
     const visits=personal.trips.filter(v=>v.date===date).map(v=>state.allResorts.find(r=>r.id===v.resort)).filter(Boolean);
     box.innerHTML=`<button id="manage-stays" type="button"><strong>${hotelLabel()}</strong>
       <span>${active.map(s=>escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
+      ${active.filter(place).map(s=>transfers.stayAdvice(date,s)).join("")}
       ${active.filter(place).map(s=>transfers.transfer(date,s)).filter(Boolean).map(html=>`<div class="bus-info">${html}</div>`).join("")}
       ${!visits.length?active.filter(s=>!place(s)).map(s=>pending(date,s)).join(""):""}
       ${visits.map(r=>tripTransport.card(date,r)).join("")}`;

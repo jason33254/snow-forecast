@@ -57,3 +57,32 @@ class RecoveryChecks(unittest.TestCase):
         row["inspection_status"] = "BLOCKED"
         self.assertTrue(inventory_checks([row], visual, {"a"})[0])
         self.assertTrue(inventory_checks([row], [], {"a"})[1])
+
+    def test_protected_schedules_and_walking_endpoints(self):
+        from tools.validate_recovery import schedule_checks, walking_checks
+        key = "zao_shiki_no_hotel"
+        self.assertEqual(len(schedule_checks(key, [])), 2)
+        service = dict(outbound_trips=[dict(departure_time=t) for t in ("10:30","14:00")],
+                       return_trips=[dict(departure_time=t) for t in ("09:30","13:00")])
+        self.assertFalse(schedule_checks(key, [service]))
+        service["return_trips"].pop()
+        self.assertIn("13:00", schedule_checks(key, [service])[0])
+        walk = dict(stop_id="", walking_distance_m=100)
+        self.assertEqual(len(walking_checks(walk)), 2)
+        walk.update(stop_id="platform-A", straight_distance_m=80,
+                    start_snap_distance_m=0, end_snap_distance_m=2)
+        self.assertFalse(walking_checks(walk))
+
+    def test_wrong_building_or_booking_reference(self):
+        from tools.validate_recovery import entrance_checks
+        key = "meitoyu_so_takamiya"
+        entry = dict(hotel_id=key, entrance_classification="U", osm_building_ids="705939798")
+        self.assertTrue(entrance_checks([entry], {key}))
+        entry["osm_building_ids"] = "relation/9817659"
+        self.assertFalse(entrance_checks([entry], {key}))
+        s = dict(operating_start_date=None, operating_end_date=None, reservation_required=True,
+                 reservation_deadline="3 days prior", reservation_deadline_reference="official_access_page",
+                 direction="two_way", outbound_trips=[], return_trips=[], return_status="NOT_PUBLISHED")
+        self.assertIn("invalid booking reference date", service_errors(s))
+        s["reservation_deadline_reference"]="travel_date"
+        self.assertFalse(service_errors(s))

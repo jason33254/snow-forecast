@@ -86,6 +86,9 @@ def service_errors(s):
         errors.append("calendar")
     if s["reservation_required"] and not (s.get("reservation_deadline") and s.get("reservation_deadline_reference")):
         errors.append("reservation")
+    if s["reservation_required"] and s.get("reservation_deadline_reference") not in (
+            "travel_date", "check_in_date", "check_out_date", "departure_date", "arrival_date", "usage_date"):
+        errors.append("invalid booking reference date")
     if s["direction"] == "two_way" and not s["return_trips"]:
         if s["return_status"] != "NOT_PUBLISHED" and not re.fullmatch("IN_REPO_GTFS_FEED_[0-9]+", s["return_status"] or ""):
             errors.append("missing return")
@@ -110,6 +113,55 @@ def service_errors(s):
                 duration = minutes(t["arrival_time"]) + 1440*offset - dep
                 if not 0 < duration < 1440:
                     errors.append("arrival offset")
+    return errors
+
+
+# Independently reviewed winter journeys (hotel-bound, then hotel departure).
+# Oak Forest times use JR Hakuba as the off-site endpoint, not the intermediate BT.
+PROTECTED = {
+    "zao_shiki_no_hotel": ({"10:30", "14:00"}, {"09:30", "13:00"}),
+    "hotel_oak_forest_hakuba": ({"16:10", "17:10"}, {"09:00", "10:00"}),
+    "hotel_taikan_tsunagi": ({"14:10", "16:10"}, {"09:10", "10:30"}),
+    "hotel_shion_tsunagi": ({"15:00"}, {"09:50"}),
+}
+
+
+def schedule_checks(key, services):
+    errors = []
+    if key in PROTECTED:
+        for direction, expected in zip(("outbound", "return"), PROTECTED[key]):
+            times = {t["departure_time"] for s in services for t in s[direction+"_trips"]}
+            if expected - times:
+                errors.append(f"{key} missing existing {direction} departures {sorted(expected-times)}")
+    if key in {"hotel_goryukan_hakuba", "lime_resort_myoko", "hotel_taiko_akakura"} and not services:
+        errors.append(key+" missing existing transfer service")
+    return errors
+
+
+def entrance_checks(investigation, target):
+    errors = []
+    if len(investigation) != len(target) or {r["hotel_id"] for r in investigation} != target:
+        errors.append("entrance inventory IDs")
+    for r in investigation:
+        key = r["hotel_id"]
+        if r["entrance_classification"] in ("A", "B") and r["ownership_verified"].upper() not in ("YES","TRUE","VERIFIED"):
+            errors.append(key+" entrance ownership")
+        # Relation 9817659 has two outer ways. Adjacent inns are not its members.
+        if key == "meitoyu_so_takamiya":
+            ids = set(re.findall(r"\d+", r["osm_building_ids"]))
+            if ids & {"705939798","705945868"} or not ("9817659" in ids or {"705939796","705939797"} <= ids):
+                errors.append(key+" check OSM relation 9817659 and exclude neighbouring inns")
+    return errors
+
+
+def walking_checks(w):
+    if w.get("walking_distance_m") is None and w.get("walking_duration_seconds") is None:
+        return []
+    errors = []
+    if not any(str(w.get(f) or "").strip() for f in ("destination_stop_id","stop_id","stop_name")):
+        errors.append("missing destination")
+    if any(w.get(f) is None for f in ("straight_distance_m","start_snap_distance_m","end_snap_distance_m")):
+        errors.append("missing geometry")
     return errors
 
 
@@ -146,12 +198,24 @@ def audit(folder, batch, first, expected=None):
         review.extend(pending)
     elif batch >= "RECOVERY_05D":
         errors.append("missing source inventory")
+    if batch >= "RECOVERY_05E":
+        investigation = rows(folder/(batch+"_ENTRANCE_INVESTIGATION.csv"))
+        errors.extend(entrance_checks(investigation, target))
+        classes = {r["hotel_id"]:r["entrance_classification"] for r in investigation}
+        for h in hotels:
+            if classes.get(h["hotel_id"]) != h["entrance_classification"]:
+                errors.append(h["hotel_id"]+" entrance classification mismatch")
     docs = {}
     for i, r in enumerate(visual, 2):
         url = r["document_url"]
         if r["hotel_id"] not in target or not url.startswith("https://") or not visual_ok(r):
             errors.append("visual row "+str(i))
         docs[r["hotel_id"], url] = int(r["total_pages"])
+    if "zao_shiki_no_hotel" in target:
+        for suffix in ("01","02","03","02-1","02-2","02-3"):
+            url = "https://www.zao-shikinohotel.jp/access/images/img_way"+suffix+".jpg"
+            if ("zao_shiki_no_hotel", url) not in docs:
+                errors.append("missing Zao boarding photo "+suffix)
     sources = set()
     for i, r in enumerate(evidence, 2):
         url = r["source_url"]
@@ -175,6 +239,9 @@ def audit(folder, batch, first, expected=None):
                     or not h["supporting_evidence"] or (key,h["entrance_source_url"]) not in sources):
                 errors.append(key+" entrance")
             pins.add(pin)
+        errors.extend(schedule_checks(key,h["services"]))
+        if len({s["service_id"] for s in h["services"]}) != len(h["services"]):
+            errors.append(key+" duplicate service ID")
         for s in h["services"]:
             label = s["service_id"]
             if s["reservation_required"] and not deadline_specified(s.get("reservation_deadline")):
@@ -190,6 +257,7 @@ def audit(folder, batch, first, expected=None):
             if s["operational_status"]=="SEASONAL" and not s["operating_start_date"]:
                 review.append(label+" conditional dates")
         for w in h["winter_walking_routes"]:
+            errors.extend(key+" walk "+m for m in walking_checks(w))
             if w["winter_access_status"] in ("A","B"):
                 m = w["walking_distance_m"]
                 gaps = [w["start_snap_distance_m"],w["end_snap_distance_m"]]

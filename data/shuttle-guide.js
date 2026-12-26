@@ -409,6 +409,29 @@ const shuttleGuide = (() => {
     28:{pin:[39.701923,141.1346577],node:14188768687},
     29:{pin:[39.7020491,141.1344205],node:14188768688}
   };
+  const oakName=/^((ホテル)?オークフォレスト(白馬)?|(hotel)?oakforest(hakuba)?)$/;
+  const wakamatsuya=/^((和歌(\(うた\))?の宿)?わかまつや|(zao)?wakamatsuya(zao)?)$/;
+  // Keep safety notes visible even between arrival and checkout or without a ski day.
+  function stayAdvice(day,stay){
+    if(!stay?.confirmed||day<stay.start||day>stay.end||day<"2026-11-28"||day>"2027-04-16")return "";
+    const name=String(stay.name||"").normalize("NFKC").toLowerCase().replace(/[\s・.\-]/g,"");
+    const notice=(url,message)=>'<p class="bus-info">'+link(url,message)+'</p>';
+    if(oakName.test(name))return notice("https://www.oak-forest.jp/",w(
+      "Oak Forest 往跳台及八方尾根嘅後方小路冬季封閉。請向酒店確認替代路線。",
+      "Oak Forest’s shortcut to the ski jumping stadium and Happo-One is closed in winter. Ask the hotel for an alternative.",
+      "オークフォレストからジャンプ競技場・八方尾根への裏道は冬季通行不能。迂回路はホテルにご確認ください。"));
+    if(/^(深山荘高見屋|miyamasotakamiya)$/.test(name))return notice("https://www.miyamaso-takamiya.com/access/",w(
+      "深山莊高見屋門前約 20 級石梯，車輛不能直達正門。帶雪板或大件行李請先聯絡旅館。",
+      "Miyamaso Takamiya has about 20 stone steps and no vehicle access to the door. Call ahead about skis or luggage.",
+      "深山荘高見屋の玄関まで石段約20段。車は玄関まで入れません。スキー板や大きな荷物は事前に宿へご相談ください。"));
+    if(wakamatsuya.test(name))return '<details class="stay-shuttle"><summary>Wakamatsuya · '+
+      w("免費雪場接送","Free ski shuttle","スキー場無料送迎")+'</summary><p>'+
+      w("可安排前往藏王 Sky Cable 或藏王 Ropeway。出發時間、回程及集合點請先向旅館確認。",
+        "On request to Zao Sky Cable or Zao Ropeway. Ask the hotel about departure, pickup and return.",
+        "蔵王スカイケーブル・蔵王ロープウェイへ随時送迎。時間・乗り場・帰りは宿にご確認ください。")+
+      " "+phone("023-694-9525")+"</p>"+link("https://www.wakamatuya.co.jp/access/img/sec03_img_04.png",w("接送圖","Shuttle diagram","送迎図"))+"</details>";
+    return "";
+  }
   function transfer(day,stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return "";
     const arriving=day===stay.start, leaving=day===stay.end;
@@ -743,6 +766,12 @@ const shuttleGuide = (() => {
           w("車站集合位置（紅星）","Station pickup (red star)","駅乗り場（赤い星）"))+"<br>":
           w("冬季只有 08:00、09:00 途經雪場，請先確認運行日。","Only 08:00 and 09:00 call at the ski resort in winter. Confirm dates.","冬季のスキー場経由は8時・9時便のみ。運行日は要確認。")+"<br>")+
         advance+" · "+by(day,1,"17:00")+" "+phone("0187-46-2131"));
+    if(leaving && /^(乳頭温泉郷)?鶴の湯(温泉)?$|^(nyutoonsen(kyo)?)?tsurunoyu(onsen)?$/.test(name))
+      return card("Tsurunoyu","https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html",verify,
+        w("請向旅館確認送站安排及班次，勿直接套用去程。","Ask the inn about return transport and times.","帰りの送迎と時刻は宿にご確認ください。")+" "+phone("0187-46-2139"));
+    if(leaving && /^(乳頭温泉郷)?妙乃湯$|^(nyutoonsen(kyo)?)?taenoyu$/.test(name))
+      return card("Taenoyu","https://taenoyu.com/access/",verify,
+        w("往田澤湖站請確認妙乃湯温泉前回程站牌及時間。","Check the Taenoyu Onsen-mae boarding point and times for Tazawako Station.","田沢湖駅方面の妙乃湯温泉前の乗り場・時刻は要確認。")+" "+phone("0187-46-2740"),publicBus);
     if(arriving && /^(乳頭温泉郷)?鶴の湯(温泉)?$|^(nyutoonsen(kyo)?)?tsurunoyu(onsen)?$/.test(name))
       return card("Tsurunoyu","https://www.tsurunoyu.com/FONDMENT/t-ko-tu.html",ask,
         w("到田澤湖站先致電酒店告知乘搭邊班乳頭溫泉巴士。酒店車只喺 Alpa Komakusa 站接人。",
@@ -760,18 +789,24 @@ const shuttleGuide = (() => {
         w("霞城 Central 前右邊樓梯落，認明「のぞみ観光」","Take the right stairs before Kajo Central. Look for のぞみ観光","霞城セントラル手前の右階段を下り「のぞみ観光」へ"):"";
       return card("Zao Shiki no Hotel","https://www.zao-shikinohotel.jp/access/",guests+" · "+free+" · "+verify,
         service(w("山形站西口","Yamagata Station West","山形駅西口"),"10:30 → 11:10 · 14:00 → 14:40","09:30 → 10:10 · 13:00 → 13:40")+
-        pickup+" "+by(day,3)+" "+phone("023-693-1211")+(arriving?service(terminal,call,""):""));
+        (pickup?"<p>"+pickup+"</p><ol>"+[
+          w("出閘左轉往西口","Turn left for West Exit","改札を出て左へ"),
+          w("霞城 Central 前右邊樓梯","Right stairs before Kajo Central","霞城セントラル手前の右階段"),
+          w("上車位置","Boarding point","乗車場所")
+        ].map((step,i)=>"<li>"+link("https://www.zao-shikinohotel.jp/access/images/img_way02-"+(i+1)+".jpg",step)+"</li>").join("")+"</ol>":"")+
+        by(day,3)+" "+phone("023-693-1211")+" "+w("電話受理","Phone hours","電話受付")+" 09:00–20:00 JST"+
+        (arriving?service(terminal,call+" · "+w("約 3 分鐘","About 3 min","約3分"),""):""));
     }
     if(arriving){
       const pickups=[
         [/^((名湯リゾート)?ルーセントタカミヤ|(hotel)?lucenttakamiya)$/,"Lucent Takamiya","https://www.meito-lucent.com/access/","023-694-9135"],
-        [/^((和歌(\(うた\))?の宿)?わかまつや|(zao)?wakamatsuya(zao)?)$/,"Wakamatsuya","https://www.wakamatuya.co.jp/access/","023-694-9525"],
+        [wakamatsuya,"Wakamatsuya","https://www.wakamatuya.co.jp/access/","023-694-9525"],
         [/^(深山荘高見屋|miyamasotakamiya)$/,"Miyamaso Takamiya","https://www.miyamaso-takamiya.com/access/","023-694-9333"]
       ];
       const pickup=pickups.find(([pattern])=>pattern.test(name));
       if(pickup)return card(pickup[1],pickup[2],free,service(terminal,call+" "+phone(pickup[3]),""));
     }
-    if(/^((ホテル)?オークフォレスト(白馬)?|(hotel)?oakforest(hakuba)?)$/.test(name))
+    if(oakName.test(name))
       return card("Hotel Oak Forest","https://www.oak-forest.jp/faq/",ask+" · "+reference+"<br>"+by(day,1)+" "+phone("0261-85-2135"),
         service(w("JR 白馬站","JR Hakuba","JR白馬駅"),"16:10 → 16:25 · 17:10 → 17:25","09:00 → 09:15 · 10:00 → 10:15")+
         service(w("八方巴士總站","Happo Bus Terminal","八方バスターミナル"),"16:17 → 16:25 · 17:17 → 17:25","09:00 → 09:07 · 10:00 → 10:07")+
@@ -848,6 +883,6 @@ const shuttleGuide = (() => {
         service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
     return "";
   }
-  return {render,transfer,amihari,minakami,moriokaBays};
+  return {render,transfer,stayAdvice,amihari,minakami,moriokaBays};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;

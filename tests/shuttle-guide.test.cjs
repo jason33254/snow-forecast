@@ -470,3 +470,25 @@ test("Separate public alternative, arrival maps and winter ski detours",()=>{
   assert.match(boundary("Kamenoi Hotel Tazawako",day),/free-bus_sp.png/);
   assert.match(boundary("Kamenoi Hotel Tazawako",day,true),/只有 08:00、09:00 途經/);
 });
+
+test("Recovery 05E keeps all eight scheduled journeys and winter photo directions",()=>{
+  const d="2027-01-16";
+  const zao=boundary("蔵王四季のホテル",d);
+  assert.match(zao,/10:30 → 11:10.*14:00 → 14:40.*img_way02-1.jpg.*img_way02-2.jpg.*img_way02-3.jpg/);
+  assert.match(boundary("Zao Shiki no Hotel",d,true),/09:30 → 10:10.*13:00 → 13:40/);
+  assert.doesNotMatch(boundary("Zao Shiki no Hotel",d,true),/img_way/);
+  assert.doesNotMatch(boundary("Zao Shiki no Hotel","2027-03-16"),/img_way02-/);
+  assert.match(boundary("Hotel Oak Forest Hakuba",d),/2027-01-15 JST.*16:10 → 16:25.*17:10 → 17:25.*16:17 → 16:25.*17:17 → 17:25/);
+  assert.match(boundary("ホテルオークフォレスト",d,true),/09:00 → 09:15.*10:00 → 10:15.*09:00 → 09:07.*10:00 → 10:07/);
+});
+test("Stay safety guidance persists between transfer days, without speculative returns",()=>{
+  const d="2027-01-18";
+  const advice=name=>guide.stayAdvice(d,stay(name,[36.691167,137.833637]));
+  assert.match(advice("Hotel Oak Forest Hakuba"),/冬季封閉/);
+  assert.match(advice("深山荘 高見屋"),/20 級石梯/);
+  assert.match(advice("和歌（うた）の宿 わかまつや"),/Sky Cable.*Ropeway.*9525/);
+  assert.equal(advice("Hotel Oak Forest Annex"),"");
+  assert.equal(guide.stayAdvice("2027-01-21",stay("Wakamatsuya",[38,140])),"");
+  assert.match(boundary("Nyuto Onsenkyo Tsurunoyu Onsen",d,true),/確認送站安排.*2139/);
+  assert.match(boundary("乳頭温泉郷 妙乃湯",d,true),/回程站牌.*2740/);
+});
