@@ -122,3 +122,14 @@
 .stay-shuttle:not([open]) > summary[data-due]::after {
   content:attr(data-due);display:block;font-size:.88em;font-weight:500;margin-top:4px;
 }
+#door-box:not([hidden]),#door-edit:not([hidden]),.walk-links {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;
+  padding:10px;background:var(--accent-soft);border-radius:10px;margin:8px 0;
+}
+#door-box small,#door-edit small,.walk-links small {flex-basis:100%;overflow-wrap:anywhere}
+#door-box button,#door-edit button,.walk-links a,#door-source {
+  min-height:44px;max-width:100%;overflow-wrap:anywhere;font-size:inherit;
+}
+.walk-links a,#door-source:not([hidden]) {display:inline-flex;align-items:center;color:var(--accent)}
+#door-box [hidden],#door-edit[hidden],#door-box[hidden] {display:none}
+#door-use:disabled {opacity:.55}

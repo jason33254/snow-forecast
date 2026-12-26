@@ -169,3 +169,25 @@ test("OCR address, hotel brand and onsen queries have bounded alternatives",asyn
     assert.ok(seen.length<=3);
   }
 });
+
+test("walking pins are scoped to confirmed stays and never override property identity", async()=>{
+  const {walkingStay,entranceFor,findPlaces}=require("../data/stay-location.js");
+  const ki={name:"Ki Niseko",pin:[42.8632418,140.7012474],confirmed:true};
+  const candidate=entranceFor(ki.pin);
+  assert.equal(candidate.node,11749206200);
+  assert.equal(walkingStay(ki).pin,ki.pin);
+  assert.equal(entranceFor([42.8633915,140.6997041]),undefined);
+  const chosen={...ki,walkPin:candidate.point};
+  const [saved]=await findPlaces(ki.name,new Set(),true,null,()=>assert.fail(),[chosen]);
+  assert.deepEqual(saved.walkPin,candidate.point);
+  assert.deepEqual(walkingStay(chosen).pin,candidate.point);
+  assert.equal(place(chosen),ki.pin.join(","));
+  for(const walkPin of [[0,0],[42.87,140.71],["42","141"],[],null]){
+    assert.equal(walkingStay({...ki,walkPin}).pin,ki.pin);
+  }
+  assert.equal(walkingStay({...chosen,confirmed:false}).pin,ki.pin);
+  const legacy={name:"Skye Niseko",confirmed:true,pin:[42.8631544,140.6982861]};
+  assert.deepEqual(walkingStay(legacy).pin,[42.863265,140.6981981]);
+  assert.equal(walkingStay(legacy).doorKind,"main");
+  assert.equal(place(legacy),"42.8631544,140.6982861");
+});

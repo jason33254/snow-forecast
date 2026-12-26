@@ -81,3 +81,25 @@ test("My Trips only shows routed estimates for matching hotel pins and active po
   assert.match(move,/路線未接到/);
   assert.ok(!move.includes("destination="+stay.pin));
 });
+
+test("walking navigation uses the corresponding entrance on hotel moves and preserves opposite poles",t=>{
+  const date="2027-01-17", id="tengendai";
+  const [a,b]=require("../data/winter-gtfs.js")[id].alternatives;
+  const old={start:"2027-01-16",end:date,confirmed:true,pin:a.pin,walkPin:[a.pin[0]+.0001,a.pin[1]]};
+  const next={start:date,end:"2027-01-19",confirmed:true,pin:b.returnPin,walkPin:[b.returnPin[0]+.0001,b.returnPin[1]]};
+  global.personal={stays:[old,next],transport:{[date+"/"+id]:{mode:"transit",start:"10:00"}}};
+  global.lodging={...require("../data/lodging.js"),routes:()=>""};
+  global.getResortTitle=r=>r.id;
+  global.busReminders={panel:()=>""};
+  t.after(()=>{for(const k of ["personal","lodging","getResortTitle","busReminders"])delete global[k]});
+  const card=tr.card(date,{id},["",""]);
+  const links=[...card.matchAll(/href="(https:\/\/www.google.com\/maps\/dir\/\?[^"]+)"/g)]
+    .map(m=>new URL(m[1]).searchParams).filter(p=>p.get("travelmode")==="walking");
+  assert.deepEqual(links.map(p=>[p.get("origin"),p.get("destination")]),[
+    [old.walkPin.join(","),a.pin.join(",")],[null,a.pin.join(",")],
+    [b.returnPin.join(","),next.walkPin.join(",")],[null,next.walkPin.join(",")]
+  ]);
+  assert.equal(links.filter(p=>p.get("dir_action")==="navigate").length,2);
+  assert.match(card,/自訂入口/);
+  assert.doesNotMatch(card,/OSRM/);
+});

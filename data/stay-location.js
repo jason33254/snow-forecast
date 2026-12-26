@@ -3,6 +3,22 @@ const stayLocation=(()=>{
   const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&
     p[0]>=20&&p[0]<=46&&p[1]>=122&&p[1]<=154;
   const confirmed=s=>s?.confirmed===true&&valid(s.pin);
+  // OSM entrance nodes belong to a specific property, never to the nearest hotel.
+  const entrances=[
+    {property:[42.8631544,140.6982861],point:[42.863265,140.6981981],node:12672506712,main:true},
+    {property:[42.8632418,140.7012474],point:[42.8634894,140.7011782],node:11749206200},
+    {property:[39.8218231,140.9378797],point:[39.8213509,140.9379626],node:12491893693}
+  ];
+  const distance=(a,b)=>111195*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180));
+  const entranceFor=pin=>valid(pin) && entrances.find(e=>distance(pin,e.property)<1 || distance(pin,e.point)<1);
+  const validDoor=(pin,door)=>valid(pin)&&valid(door)&&distance(pin,door)<=250;
+  function walkingStay(stay){
+    if(!confirmed(stay))return stay;
+    const known=entranceFor(stay.pin);
+    const own=validDoor(stay.pin,stay.walkPin);
+    if(!own && !known?.main)return {...stay,propertyPin:stay.pin,doorKind:null};
+    return {...stay,propertyPin:stay.pin,pin:own?stay.walkPin:known.point,doorKind:own?"personal":"main"};
+  }
   function displayName(name,address,pin,fallback){
     return (name.trim()||address.trim()||(valid(pin)?fallback:"")).slice(0,120);
   }
@@ -160,7 +176,7 @@ const stayLocation=(()=>{
       if(!key||!confirmed(s)||typeof s.name!=="string"||!s.name.trim())continue;
       const address=typeof s.address==="string"?s.address:"";
       if(![s.name,address].some(value=>normalize(value)===key))continue;
-      found.set(s.pin.join(","),{name:s.name,address,pin:[...s.pin],source:"saved",hotel:true});
+      found.set(s.pin.join(","),{name:s.name,address,pin:[...s.pin],source:"saved",hotel:true,...(validDoor(s.pin,s.walkPin)?{walkPin:[...s.walkPin]}:{})});
     }
     return [...found.values()];
   }
@@ -223,8 +239,13 @@ const stayLocation=(()=>{
       <a id="stay-official" hidden target="_blank" rel="noopener noreferrer">${wording("酒店官網","Hotel website","ホテル公式サイト")} ↗</a>
       <small id="find-credit" hidden>Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
       <details id="stay-pin"><summary>${wording("核對地圖位置","Review map","地図で位置を確認")}</summary>
-        <small>${wording("移動地圖，再點選出入口或停車場。不必填寫名稱。","Move the map, then tap an entrance or parking area. No name needed.","地図を動かして入口や駐車場をタップ。名称は不要です。")}</small>
+        <small id="stay-map-help">${wording("移動地圖，再點選出入口或停車場。不必填寫名稱。","Move the map, then tap an entrance or parking area. No name needed.","地図を動かして入口や駐車場をタップ。名称は不要です。")}</small>
         <div id="stay-map"></div>
+        <div id="door-edit" hidden>
+          <small id="door-tip" role="status"></small>
+          <button type="button" class="plan-submit" id="door-use">${wording("確認步行入口","Use walking entrance","徒歩入口を確定")}</button>
+          <button type="button" class="icon-btn" id="door-cancel">${wording("取消","Cancel","キャンセル")}</button>
+        </div>
       </details>
       <div id="pin-review" hidden>
         <strong id="pin-name"></strong><small id="pin-address"></small>
@@ -232,6 +253,12 @@ const stayLocation=(()=>{
         <a id="pin-preview" target="_blank" rel="noopener noreferrer">${wording("用 Google Maps 核對位置","Check in Google Maps","Google マップで確認")} ↗</a>
         <button type="button" class="icon-btn" id="clear-pin">${wording("移除","Clear","削除")}</button>
         <button type="button" class="plan-submit" id="confirm-pin">${wording("我已核對住宿位置","I checked the location","位置を確認しました")}</button>
+      </div>
+      <div id="door-box" hidden>
+        <small id="door-status"></small>
+        <a id="door-source" target="_blank" rel="noopener noreferrer"></a>
+        <button type="button" class="icon-btn" id="door-mark">${wording("標記步行入口","Pin walking entrance","徒歩入口を指定")}</button>
+        <button type="button" class="icon-btn" id="door-reset">${wording("還原","Reset","元に戻す")}</button>
       </div>
       <div id="pin-status" role="status"></div>
       <div id="stay-preview"></div>
@@ -253,6 +280,54 @@ const stayLocation=(()=>{
     const center=local.find(r=>r.id===visits[0]?.resort)||local[0];
     let pin=valid(stay?.pin)?stay.pin:null, checked=confirmed(stay), match=stay?.match||"";
     let map, marker, request, source=stay?.source||"";
+    let walkPin=validDoor(pin,stay?.walkPin)?stay.walkPin:null;
+    let editingDoor=false, draftDoor=null, doorMarker;
+    function showDoor(){
+      const known=entranceFor(pin);
+      const point=editingDoor?draftDoor:walkPin;
+      el("door-box").hidden=!checked||editingDoor;
+      el("door-edit").hidden=!editingDoor;
+      el("stay-map-help").hidden=editingDoor;
+      field("save").disabled=editingDoor;
+      el("door-use").disabled=!point;
+      el("door-reset").hidden=!walkPin;
+      el("door-status").textContent=walkPin?
+        wording("自訂步行入口","Your walking entrance","指定した徒歩入口")+" · "+walkPin.map(v=>v.toFixed(6)).join(", "):
+        known?.main?wording("步行使用酒店正門","Walk via mapped main entrance","正面玄関を使用"):
+        wording("步行使用住宿標記，未核實正門。","Walking uses the lodging pin. Main entrance unverified.","宿の位置を使用。正面玄関は未確認です。");
+      const sourceLink=el("door-source");
+      sourceLink.hidden=!known;
+      if(known){
+        sourceLink.href="https://www.openstreetmap.org/node/"+known.node;
+        sourceLink.textContent=(known.main?wording("正門","Main entrance","正面玄関"):wording("候選入口，請核對","Possible entrance, check first","入口候補・要確認"))+" · © OpenStreetMap ↗";
+      }
+      doorMarker?.remove();
+      if(!editingDoor)return;
+      const candidate=known&&!known.main&&point===known.point;
+      el("door-tip").textContent=(candidate?wording("候選入口，未確認為正門。","Candidate only. Check the door.","正面玄関か要確認。"):"")+
+        wording("點選紫色住宿標記 250 米內的步行入口，只用於步行及選站。","Tap within 250 m of the purple lodging pin. Used only for walking and stop selection.","紫の宿ピンから250m以内の入口をタップ。徒歩・停留所選択専用です。")+
+        (point?" · "+point.map(v=>v.toFixed(6)).join(", "):"");
+      if(map && point)doorMarker=L.circleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:"#007c64",fillOpacity:1,interactive:false}).addTo(map);
+    }
+    el("door-mark").onclick=()=>{
+      if(!checked)return;
+      cancelSearch();
+      editingDoor=true;
+      draftDoor=walkPin||entranceFor(pin)?.point||null;
+      field("pin").open=true;
+      if(map)map.setView(draftDoor||pin,18);
+      showDoor();
+      field("pin").scrollIntoView({block:"center"});
+    };
+    function finishDoor(){
+      editingDoor=false;draftDoor=null;field("pin").open=false;show();
+    }
+    el("door-use").onclick=()=>{
+      if(!editingDoor||!validDoor(pin,draftDoor))return;
+      walkPin=[...draftDoor];finishDoor();
+    };
+    el("door-cancel").onclick=finishDoor;
+    el("door-reset").onclick=()=>{walkPin=null;show();};
     const link=field("link"),linkStatus=el("link-status");
     let address=stay?.address||"";
     link.value=stay?.name||address;
@@ -283,6 +358,7 @@ const stayLocation=(()=>{
     }
     function show(){
       const title=label();
+      showDoor();
       el("pin-status").hidden=!pin;
       el("pin-review").hidden=!pin;
       el("pin-status").dataset.ready=String(checked);
@@ -293,7 +369,7 @@ const stayLocation=(()=>{
         wording("暫存未確認住宿","Save as draft","下書き保存");
       el("confirm-pin").hidden=checked;
       field("preview").innerHTML=checked?preview({
-        start:field("start").value,end:field("end").value,name:title,pin,confirmed:true
+        start:field("start").value,end:field("end").value,name:title,pin,walkPin,confirmed:true
       }):"";
       marker?.remove();
       if(pin){
@@ -305,12 +381,13 @@ const stayLocation=(()=>{
         if(map)marker=mark(map,{pin,name:title});
       }
     }
-    function pick(point,description="",provider=""){
+    function pick(point,description="",provider="",savedDoor=null){
       if(point&&!valid(point)){
         message.textContent=wording("請輸入日本境內的緯度、經度。","Enter latitude and longitude in Japan.","日本国内の緯度・経度を入力してください。");
         return;
       }
 
+      editingDoor=false;draftDoor=null;walkPin=validDoor(point,savedDoor)?savedDoor:null;
       match=description;pin=point;checked=false;source=provider;
       cancelSearch();
       if(pin){
@@ -363,6 +440,7 @@ const stayLocation=(()=>{
     };
     const picker=field("pin");
     picker.ontoggle=async()=>{
+      if(!picker.open&&editingDoor)finishDoor();
       if(!field("pin")?.open||!dialog.open)return;
       if(map){map.invalidateSize();return;}
       try {
@@ -374,9 +452,18 @@ const stayLocation=(()=>{
       }
       if(!picker.isConnected||!picker.open||!dialog.open||map)return;
       field("map").replaceChildren();
-      map=L.map(field("map")).setView(pin || (center?[center.lat,center.lon]:[37.5,138.5]),pin?16:center?10:5);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles &copy; Esri",maxZoom:18}).addTo(map);
-      map.on("click",e=>pick([e.latlng.lat,e.latlng.lng]));
+      map=L.map(field("map"),{maxZoom:20}).setView(draftDoor || pin || (center?[center.lat,center.lon]:[37.5,138.5]),editingDoor?18:pin?16:center?10:5);
+      const topo=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles &copy; Esri",maxNativeZoom:18,maxZoom:20}).addTo(map);
+      const aerial=L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{
+        attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>',maxNativeZoom:18,maxZoom:20});
+      L.control.layers({[wording("地圖","Map","地図")]:topo,[wording("航空相片","Aerial","航空写真")]:aerial}).addTo(map);
+      map.on("click",e=>{
+        const point=[e.latlng.lat,e.latlng.lng];
+        if(!editingDoor)return pick(point);
+        draftDoor=validDoor(pin,point)?point:null;
+        showDoor();
+        if(!draftDoor)el("door-tip").textContent=wording("距離過遠，請在住宿 250 米內選擇。","Too far. Choose within 250 m.","宿から250m以内を選んでください。");
+      });
       show();
     };
     async function search(q){
@@ -409,7 +496,7 @@ const stayLocation=(()=>{
           btn.onclick=()=>{
             link.value=item.name.slice(0,120);
             address=item.address.slice(0,240);
-            pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "),item.source);
+            pick(item.pin,[item.name,item.address].filter(Boolean).join(" · "),item.source,item.walkPin);
             el("pin-review").scrollIntoView({block:"nearest"});
           };
           el("find-results").append(btn);
@@ -495,13 +582,13 @@ const stayLocation=(()=>{
     el("find-credit").hidden=!match||source==="google"||source==="saved"||source==="official"||source==="property";
       officialLink(["official","property"].includes(source)?pin:null);
     show();
-    return {value:()=>({name:label(),address,pin,confirmed:checked,match,source}),dispose:()=>{
+    return {value:()=>({name:label(),address,pin,confirmed:checked,match,source,...(checked&&walkPin?{walkPin}:{})}),dispose:()=>{
       clearScan();
       request?.abort();request=null;
       field("pin").ontoggle=null;
       map?.remove();
     }};
   }
-  return {classify,confirmed,displayName,results,searchUrl,findPlaces,setup,html,linkHtml};
+  return {walkingStay,entranceFor,validDoor,classify,confirmed,displayName,results,searchUrl,findPlaces,setup,html,linkHtml};
 })();
 if(typeof module!=="undefined")module.exports=stayLocation;
