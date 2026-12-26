@@ -43,9 +43,11 @@ const dailyPicks = (() => {
       if(!runs[out?0:1].length) return {reason:out?"noOut":"noBack"};
       if (!ride) return {reason:out?"missed":"early",time:out?"":runs[1].at(-1)?.[0]};
       if (out && ride[1]>p.start) return {reason:"late",time:ride[1]};
-      if (out && now && p.near?.leave!=null && p.near.leave < Number(now.slice(0,2))*60+Number(now.slice(3)) && p.manual<0)
+      const leave=out&&p.manual<0&&p.near?.arrive===minutesOf(ride[1])&&!p.miss[0]?p.near.leave:null;
+      if (out && now && (leave??p.near?.leave) < minutesOf(now) && p.manual<0 && !p.miss[0])
         return {reason:"walk"};
-      legs.push({out,ride,from,to,src,note,approx,last,
+      legs.push({out,ride,from,to,src,note,approx,last,leave,
+        far:p.manual<0&&p.near?.m>1000,confirm:!!p.needsConfirmation,
         check:p.manual<0 && (!p.near || p.near.m>1000)});
     }
     if (!legs.length) return {reason:"missing"};
@@ -86,20 +88,72 @@ const dailyPicks = (() => {
     return {start,end,minutes:Math.max(0,end-start)};
   }
 
+  function factors(v,radius){
+    return {weather:v.score,quality:({dry:6,fresh:3,wet:-5}[v.texture]||0),
+      time:v.window?(v.window.minutes-420)/20:0,saved:v.saved?3:0,
+      travel:-(v.service?Math.min(18,v.service.duration/12):v.drive?.total!=null?Math.min(18,v.drive.total/8):v.km==null?0:12*v.km/radius),
+      partial:v.status==="partial"?-4:0,wind:v.risk===1?-10:0};
+  }
   function rank(rows, radius) {
     return rows.filter(v=>Number.isFinite(v.score) && v.risk>=0 && v.risk<2 &&
       ["open","partial"].includes(v.status) && (v.km==null || v.km<=radius) &&
       (!v.transit || v.service) && !v.drive?.reason && !v.liftBlocked && v.window?.minutes!==0)
-      .map(v=>({...v,rank:v.score
-        + ({dry:6,fresh:3,wet:-5}[v.texture]||0)
-        - (v.window ? (420-v.window.minutes)/20 : 0)
-        + (v.saved?3:0)
-        - (v.service ? Math.min(18,v.service.duration/12) : v.drive?.total!=null ? Math.min(18,v.drive.total/8) : v.km==null?0:12*v.km/radius)
-        - (v.status==="partial"?4:0) - (v.risk===1?10:0)}))
+      .map(v=>{
+        const breakdown=factors(v,radius);
+        return {...v,breakdown,rank:Object.values(breakdown).reduce((sum,n)=>sum+n,0)};
+      })
       .sort((a,b)=>Number(!!a.service?.check)-Number(!!b.service?.check) || Number(!!b.window)-Number(!!a.window) ||
         b.rank-a.rank || a.r.id.localeCompare(b.r.id));
   }
 
+  const minutesOf=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+  function feasibility({service,reason}){
+    if(!service){
+      if(["missed","walk","window","early","late"].includes(reason))return "blocked";
+      if(reason==="guests")return "conditional";
+      return "unknown";
+    }
+    const legs=service.legs;
+    if(legs.length!==2)return "unknown";
+    if(legs.some(l=>l.far||(!l.out&&l.ride[0]===l.last)||
+      (l.ride[4]&&minutesOf(l.ride[4][1])-minutesOf(l.ride[4][0])<10)))return "risk";
+    if(service.check)return "unknown";
+    if(legs.some(l=>l.approx||l.ride[4]||l.confirm||/予約|預約|住客|宿泊者|guest|reserv|book|要確認|核對|confirm/i.test(l.note||"")))return "conditional";
+    return "matched";
+  }
+  // Keep event times numeric until rendering. Never fabricate hotel arrival from a stop.
+  function timeline(service,drive,s,slot,plan){
+    const events=[];
+    const add=(at,key,leg)=>{if(Number.isInteger(at)&&at>=0&&at<1440)events.push({at,key,leg});};
+    if(service){
+      for(const leg of service.legs){
+        const [a,b,,,via]=leg.ride;
+        if(leg.out)add(leg.leave,"leave");
+        add(minutesOf(a),leg.out?"board":"returnBus",leg);
+        if(via){
+          add(minutesOf(via[0]),"transfer");
+          add(minutesOf(via[1]),"connect");
+        }
+        add(minutesOf(b),leg.out?"arrive":"stop",leg);
+      }
+    }else if(drive?.total!=null&&!drive.reason&&s){
+      const arrive=Math.max(drive.earliest,minutesOf(s.start));
+      const depart=Math.min(drive.leave??1440,minutesOf(s.end));
+      add(arrive-drive.out.minutes-s.buffer,"depart");
+      add(arrive,"park");
+      add(depart,"driveBack");
+      add(depart+drive.back.minutes+s.buffer,"destination");
+      if(s.pickup)add(minutesOf(s.pickup),"pickup");
+      if(s.drop)add(minutesOf(s.drop),"drop");
+      if(s.flight)add(minutesOf(s.flight),"flight");
+    }
+    if(slot?.minutes>0){
+      add(slot.start,"start");
+      add(slot.end,"finish");
+      if(plan?.last&&minutesOf(plan.last)===slot.end)events.at(-1).key="cutoff";
+    }
+    return events.sort((a,b)=>a.at-b.at);
+  }
   function base(date) {
     const {from,to}=lodging.legs(personal.stays||[],date);
     // A move day starts at the old hotel. Never substitute a return-only pin.
@@ -187,6 +241,6 @@ const dailyPicks = (() => {
     if(!line.hours&&rows.length&&!line.live)line.blocked=true;
     return line;
   }
-  return {liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

@@ -362,6 +362,7 @@ const journeys=(()=>{
         <div><strong>${label}</strong> ${current?t("navTrip"):""} <small>${t("scoreLabel")} ${scoreTag(score)}</small></div>
         <b>${getResortTitle(r)}</b> ${heart(r)} ${skiBadge(r)}
         ${metrics(r)}
+        ${!v.window?timeline(r):""}
         ${reasons.get(v)?.length?`<small class="pick-reason">${w("推薦之中","Among picks","候補内")} · ${reasons.get(v).map(k=>labels[k]).join(" · ")}</small>`:""}
         ${distance?`<small>${distance}</small>`:""}
         ${drives?drivePlan.card(r,drives):rideSummary(service)}
@@ -393,11 +394,18 @@ const journeys=(()=>{
       return results.get(r.id);
     }
     const reasonsText=transitReasons(w);
-    const tiers=[w("已配對來回班次","Round trip matched","往復ダイヤあり"),
-      w("需核對交通","Check connection","交通要確認"),w("未有合適班次","No matching service","該当便なし")];
     function tierBadge(r){
-      const tier=dailyPicks.tier(transitInfo(r));
-      return '<small class="route-tier tier-'+tier+'">'+tiers[tier]+'</small>';
+      const info=transitInfo(r),level=dailyPicks.feasibility(info);
+      const titles={matched:w("來回班次可行","Round trip matched","往復便あり"),
+        conditional:w("有條件 · 核對乘車要求","Conditional · check terms","条件付き・利用条件を確認"),
+        risk:w("高風險","High risk","要注意"),blocked:w("時段不可行","Timing conflict","時間が合いません"),
+        unknown:w("交通未核實","Travel unverified","交通未確認")};
+      const legs=info.service?.legs||[];
+      const flags=[legs.some(l=>l.far)&&w("步程逾 1 km","Walk over 1 km","徒歩1km超"),
+        legs.some(l=>l.ride[4])&&w("需轉車","Transfer","乗換"),
+        legs.some(l=>!l.out&&l.last===l.ride[0])&&w("回程尾班","Last bus","復路最終"),
+        legs.length===1&&w("僅單程","One way","片道のみ")].filter(Boolean);
+      return '<small class="route-tier tier-'+level+'">'+[titles[level],...flags].join(" · ")+'</small>';
     }
     function explanation(r){
       const {reason,time}=transitInfo(r);
@@ -545,6 +553,43 @@ const journeys=(()=>{
       </dl>${liftHint(r)}`;
     }
     const tomorrow=new Date(Date.parse(japanDate())+86400000).toISOString().slice(0,10);
+    function timeline(r,open=false){
+      const {service}=transitInfo(r),drive=drives?.get(r);
+      const plan=dailyPicks.liftPlan(r.id,date,focus);
+      const slot=service?.check||drive?.reason?null:dailyPicks.windowFor(service,drive,drives?.ctx.s,now,plan);
+      const events=dailyPicks.timeline(service,drive,drives?.ctx.s,slot,plan);
+      const title=w("行程時間線","Day timeline","行程表");
+      if(!events.length)return open?'<small>'+title+' · '+(transit?explanation(r):pendingTime)+'</small>':"";
+      const label={
+        leave:w("預計最遲離店","Leave lodging by (est.)","宿出発の目安"),
+        board:w("上車","Board","乗車"),returnBus:w("回程上車","Return bus","復路乗車"),
+        arrive:w("到達雪場","Arrive at resort","スキー場着"),stop:w("抵達回程站","Arrival at stop","停留所着"),
+        transfer:w("到達轉車站","Transfer stop","乗換地点着"),connect:w("轉車出發","Connection","乗換便発"),
+        depart:w("建議出發","Suggested departure","出発目安"),park:w("到場（含緩衝）","Arrival incl. buffer","到着（余裕込み）"),
+        driveBack:w("開車離場","Drive back","車で出発"),destination:w("抵達目的地（含緩衝）","Destination incl. buffer","目的地着（余裕込み）"),
+        pickup:w("取車","Rental pickup","貸出"),drop:w("還車期限","Return car by","返却期限"),flight:w("航班起飛","Flight","出発便"),
+        start:w("預計開始滑雪","Estimated ski start","滑走開始目安"),finish:w("建議結束滑雪","Finish skiing by","滑走終了目安"),
+        cutoff:w("最後上車 · 結束滑雪","Last boarding · finish","最終乗車・滑走終了")
+      };
+      const back=service?.legs.find(l=>!l.out);
+      const warning=back?.last&&back.last===back.ride[0];
+      return `<details class="day-line" ${open?"open":""}><summary>${title} · JST</summary>
+        <ol>${events.map(({at,key,leg})=>`<li><time>${clock(at)}</time><span>${label[key]}${leg?" · "+(key==="board"&&leg.ride[4]?leg.ride[2]:leg.from):""}</span></li>`).join("")}</ol>
+        ${back?.last?`<small>${warning?w("⚠ 已選尾班，錯過須另安排交通","⚠ Last bus selected. Arrange alternatives if missed","⚠ 最終便。乗り遅れ時は別の移動手段が必要"):w("此線尾班","Last on route","この路線の最終")} · ${back.last}</small>`:""}
+        ${service?rideSummary(service):""}
+        ${drive?.hazards?.length?`<small>${drivePlan.notes(drive)}</small>`:""}
+        ${slot?.minutes&&!plan?.hours?"<small>"+skiLabel+" · "+w("請確認末班","Check last lift","最終乗車を確認")+"</small>":""}
+      </details>`;
+    }
+    function ranking(v){
+      const keys={weather:t("scoreLabel"),quality:textures[v.texture],time:w("可滑時數","Ski time","滑走時間"),saved:w("收藏","Saved","お気に入り"),travel:rideLabel,
+        partial:w("部分開放","Partial opening","一部営業"),wind:w("停駛風險","Lift risk","運休リスク")};
+      const points=Object.entries(v.breakdown).filter(([,value])=>value).map(([key,value])=>
+        keys[key]+" "+(value>0?"+":"")+Number(value.toFixed(1))).join(" · ");
+      const best=reasons.get(v)?.map(k=>labels[k]).join(" · ");
+      return `<details class="rank-why"><summary>${w("推薦原因","Why this pick","選定理由")} · ${best||textures[v.texture]}</summary>
+        <small>${why}</small><small>${points}</small></details>`;
+    }
     function decisions(){
       const title=date===tomorrow?w("明天去哪滑？","Where to ski tomorrow?","明日はどこで滑る？"):w("當日滑雪建議","Where to ski","この日のおすすめ");
       const rows=top.filter(v=>v.window);
@@ -554,15 +599,24 @@ const journeys=(()=>{
       return `<section class="ski-decisions" aria-label="${title}">
         <strong>${title}</strong>
         ${rows.map(({r,window:slot,texture,risk,service,drive},n)=>`
+          <div class="day-option">
           <button type="button" data-decision="${r.id}">
             <b>${n+1}　${getResortTitle(r)} ›</b>
             <span>${fmtSnow(r.models.consensus[i])} · ${textures[texture]}</span>
             <span>${w("纜車停駛風險","Lift risk","運休リスク")} ${riskBadge(risk)}</span>
-            <span>${timeSummary(r).limited?limitedLabel:skiLabel} <b>${hours(slot)}</b><small>${clock(slot.start)}–${clock(slot.end)}</small></span>
+            <span>${timeSummary(r).limited?limitedLabel:skiLabel} <br><b>${hours(slot)}</b><small>${clock(slot.start)}–${clock(slot.end)}</small></span>
             <span>${transit?w("來回乘車","Both rides","往復乗車"):w("來回自駕","Round trip","往復運転")}<br>${service?.duration??drive.total} ${w("分鐘","min","分")}</span>
             ${liftHint(r,true)}
-          </button>`).join("")}
+          </button>
+          ${transit?tierBadge(r):""}
+          ${ranking(rows[n])}
+          ${trip?.resort===r.id?"":timeline(r)}
+          <div class="day-actions">${toggle(r,true)}
+          ${!trip||canChange&&trip.resort!==r.id?`<button type="button" class="icon-btn" data-pick="${r.id}">${trip?w("改去此雪場","Review switch","変更を確認"):t("addTrip")}</button>`:""}</div>
+          </div>`).join("")}
         ${!hasForecast?`<small>${t("planOutside")}</small>`:!rows.length?w("暫無符合天氣、營業及來回交通條件的雪場。","No match with suitable weather, opening status and round trip.","天気・営業・往復条件を満たす候補なし。"):""}
+        ${hotel&&!rows.length&&transit?fallback.map(({r})=>`<div class="weather-option"><b>${getResortTitle(r)}</b> ${tierBadge(r)}
+          <small>${explanation(r)}</small>${timeline(r)}</div>`).join(""):""}
         ${hotel&&!rows.length&&nearby?`<button type="button" data-nearby>${w("查看附近雪場及交通限制 ↓","Nearby resorts & travel limits ↓","周辺のスキー場・交通条件 ↓")}</button>`:""}
         ${pending.length?`<strong>${w("僅供比較 · 未配對來回班次","Weather only · no matched round trip","気象比較のみ・往復未確認")}</strong>
           ${pending.map(({r,texture,risk})=>`<div class="weather-option"><b>${getResortTitle(r)}</b>
@@ -618,7 +672,7 @@ const journeys=(()=>{
         ${cell(w("操作","Actions","操作"),r=>actions(r)+toggle(r))}</tbody></table></div></section>`;
     }
     const rows=j?pool.map(r=>`<div class="area-row"><button class="journey-pick" data-add-resort="${r.id}"><span>${getResortTitle(r)}<small>${getPrefName(r.pref,r.pref_ja)}</small></span>${hasForecast?skiBadge(r):""} ＋</button>${toggle(r)}</div>`).join(""):"";
-    let nearby="";
+    let nearby="",fallback=[];
     if(hotel){
       const shown=new Set([...top,...check].map(v=>v.r.id));
       const options=pool.map(r=>({r,km:dailyPicks.hotelDistance(hotel.pin,r,radius)}))
@@ -633,6 +687,7 @@ const journeys=(()=>{
         const x=drives.get(a.r),y=drives.get(b.r);
         return Number(!!x.reason)-Number(!!y.reason) || (x.total??Infinity)-(y.total??Infinity) || a.km-b.km;
       });
+      fallback=[...check,...options].slice(0,3);
       const cards=options.map(({r,km})=>{
         const {service,html}=transitInfo(r);
         const note=explanation(r);
@@ -644,7 +699,7 @@ const journeys=(()=>{
           ${metrics(r)}
           ${drives?drivePlan.card(r,drives):""}
           ${transit&&note?`<small class="route-reason">${note}</small>`:""}
-          ${service?`<details><summary>${service.check?w("參考班表","Reference only","参考時刻"):w("查看班次","Bus times","バス時刻")}</summary>${rideSummary(service)}</details>`:""}
+          ${timeline(r)}
           ${html?`<details><summary>${w("參考班表","Reference only","参考時刻")}</summary>${html}</details>`:""}
           ${transit&&priority(r)>0?`<details><summary>${w("查其他路線 · Google Maps","Other routes · Google Maps","別経路を検索 · Google Maps")}</summary>${lodging.routes(date,r,personal.stays,false,travel)}</details>`:""}
           ${toggle(r,true)}
@@ -668,6 +723,7 @@ const journeys=(()=>{
       </div>${transit?"":applyMode}`:drives?drivePlan.controls(drives.ctx):""}
       ${adjustment?`<aside class="drive-adjust">${w("目前時段與車程有衝突。保留取還車及航班限制，調整到場及離場時間。","Drive time conflicts with the ski window. Keep rental and flight limits.","移動時間と競合。レンタカー・航空便の制限は維持します。")}
         <button class="icon-btn" type="button" data-adjust-drive>${w("改為","Use","変更")} ${adjustment.start} – ${adjustment.end} · ${adjustment.count} ${w("個選擇","options","件")}</button></aside>`:""}
+      ${anchor&&date>=japanDate()?`<section class="selected-day"><strong>${getResortTitle(anchor)}</strong>${transit?tierBadge(anchor):""}${timeline(anchor,true)}</section>`:""}
       ${decisions()}
       <details class="pick-settings"><summary>${t("preferences")} · ${t(mode)} · ${focus?focusLabels[focus]:liftTitle}${hotel?" · "+radius+" km":""}</summary>
       <div class="daily-controls">${select}${range}${liftSelect}</div>

@@ -146,6 +146,21 @@ const lodging = (() => {
     const proposed=last>start?last:shift(start,1);
     return {journey,group,start,end:nextCheckIn && nextCheckIn<proposed?nextCheckIn:proposed};
   }
+  function parseStays(text){
+    const date=d=>/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+    const rows=text.trim().split(/\r?\n/);
+    if(rows.length>50)return null;
+    const list=[];
+    for(const line of rows){
+      const [start,end,lat,lon,...words]=line.trim().split(/\s+/);
+      const name=words.join(" ");
+      const item={start,end,name,pin:[Number(lat),Number(lon)],confirmed:true,notes:"",address:"",checkInTime:"",checkOutTime:""};
+      if(!date(start)||!date(end)||start>=end||!name||name.length>128||/[<>]/.test(name)||
+        !locationCheck.confirmed(item)||list.some(s=>overlaps(s,item)))return null;
+      list.push(item);
+    }
+    return list;
+  }
   function open(day,stay){
     dispose();
     const dialog=byId("stay-editor");
@@ -154,6 +169,12 @@ const lodging = (() => {
     dialog.innerHTML=`<div class="stay-top"><h2 id="stay-title">${hotelLabel()}</h2><button class="icon-btn" id="stay-close">${t("planClose")}</button></div>
       <div class="stay-list">${group.map((s,i)=>`<button class="icon-btn" data-stay="${i}" aria-pressed="${s.id===stay?.id}">${place(s)?"":"⚠ "}${escape(s.name)} · ${format(s)}</button>`).join("")}
       ${stay?`<button id="stay-add" class="icon-btn">＋ ${add}</button>`:""}</div>
+      <details class="stay-import"><summary>${wording("批量加入住宿","Add multiple stays","宿泊先を一括追加")}</summary>
+        <label>${wording("每行填入住日、退房日、緯度、經度及名稱，以空格分隔。重疊日期會跳過。","One stay per line. Separate dates, latitude, longitude and name with spaces. Overlaps are skipped.","宿泊ごとに開始日、終了日、緯度、経度、名称をスペース区切りで入力。重複はスキップします。")}
+        <textarea id="stay-bulk" maxlength="12000" rows="4" placeholder="YYYY-MM-DD YYYY-MM-DD 43.0 141.0 Hotel"></textarea></label>
+        <button type="button" id="stay-merge" class="icon-btn">${wording("核對住宿","Review stays","確認する")}</button>
+        <small id="stay-result" role="status"></small>
+      </details>
       <form id="stay-form">
         ${locationCheck.linkHtml()}
         ${placeScan.html()}
@@ -189,6 +210,25 @@ const lodging = (() => {
     field("close").onclick=()=>dialog.close();
     dialog.querySelectorAll("[data-stay]").forEach(button=>button.onclick=()=>open(day,group[button.dataset.stay]));
     if(stay)field("add").onclick=()=>open(day);
+    field("merge").onclick=()=>{
+      const list=parseStays(field("bulk").value),result=field("result");
+      if(!list){result.textContent=wording("請核對日期、座標及名稱，日期不可重疊。","Check names, coordinates and non-overlapping dates.","日付の重複、位置、名称を確認してください。");return;}
+      let skipped=false;
+      const ok=changePlans(data=>{
+        const old=data.stays||[];
+        const fresh=list.filter(v=>!old.some(s=>overlaps(s,v)));
+        const skip=wording("跳過重疊住宿","Overlaps skipped","重複を除外")+" × "+(list.length-fresh.length);
+        result.textContent=skip;
+        skipped=true;
+        if(!fresh.length||!confirm(wording("確認位置及加入住宿？","Confirm locations and add stays?","位置を確認して追加しますか？")+"\n"+skip+"\n"+fresh.map(s=>s.start+" → "+s.end+" "+s.name+" ("+s.pin.join(", ")+")").join("\n")))return false;
+        skipped=false;
+        for(const item of fresh)item.id=crypto.getRandomValues(new Uint32Array(4)).join("-");
+        data.stays=[...old,...fresh].sort((a,b)=>a.start.localeCompare(b.start));
+        return true;
+      });
+      if(ok){dialog.close();if(planner.open)renderPlans();}
+      else if(!skipped)result.textContent=t("storageError");
+    };
     function save(remove) {
       const error=field("error");
       const item={id:stay?.id||crypto.getRandomValues(new Uint32Array(4)).join("-"),start:field("start").value,end:field("end").value,
@@ -227,6 +267,6 @@ const lodging = (() => {
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
   }
-  return {segment,accessPanel,legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
+  return {parseStays,segment,accessPanel,legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
 })();
 if(typeof module!=="undefined")module.exports=lodging;

@@ -152,3 +152,19 @@
 .lift-hint a {color:var(--accent);text-decoration:underline}
 .ski-decisions .lift-short {grid-column:1/-1}
 .pick-settings label:has([data-daily="liftFocus"]) {grid-column:1/-1}
+
+#journey-choices .tier-matched{border-color:#159678}
+#journey-choices .tier-conditional,#journey-choices .tier-risk{border-color:#e99927}
+#journey-choices .tier-blocked{border-color:#da5662}
+#planner .day-option,#planner .selected-day{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--bg-card);min-width:0;overflow-wrap:anywhere}
+#planner .day-option:first-of-type{border-color:var(--accent);background:var(--accent-soft)}
+#planner .day-option button[data-decision]{background:transparent;width:100%;border:0;padding:2px 0 8px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#planner .day-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#planner .day-actions button{display:block;flex:1 1 auto;min-height:44px;text-align:center;font-size:14px;padding:6px}
+#planner .day-option details,#planner .day-line{margin:0;padding:0;border-top:1px solid var(--border)}
+#planner .day-option summary,#planner .day-line summary,.stay-import summary{padding:11px 0;font-weight:600;cursor:pointer;min-height:44px}
+.day-line ol{margin:0 0 8px 5px;list-style:none;padding:0;border-left:2px solid var(--border)}
+.day-line li{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:14px}
+.day-line li::before{content:"";background:var(--accent);border-radius:50%;flex:0 0 8px;height:8px;margin-left:-5px}
+.day-line time{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
+.stay-import textarea{display:block;width:100%;font-size:16px;box-sizing:border-box;margin:8px 0}
