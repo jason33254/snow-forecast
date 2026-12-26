@@ -256,6 +256,9 @@ const leaflet =
     assert.ok(await candidates.count()>1);
     assert.ok(await p.evaluate(()=>planner.scrollWidth<=planner.clientWidth+1));
     const candidate=candidates.first();
+    assert.equal(await candidate.locator(".candidate-metrics dt").count(),3);
+    assert.match(await candidate.locator(".candidate-metrics").innerText(),/Both rides/);
+    assert.match(await candidate.locator(".candidate-metrics").innerText(),/Ski time/);
     const id=await candidate.locator("[data-pick]").getAttribute("data-pick");
     for(const item of [candidate,candidates.nth(1)]) await item.locator("[data-shortlist]").click();
     assert.equal(await p.locator(".day-compare [data-visit]").count(),2);

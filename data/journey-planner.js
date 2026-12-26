@@ -347,7 +347,7 @@ const journeys=(()=>{
         ${!l.out?`<small>${l.ride[0]===l.last?"⚠ ":""}${w("此線尾班","Last on route","この路線の最終")} ${l.last}</small>`:""}
         </div>`).join("")||"";
       const sources=[...new Map(service.legs.map(l=>[l.src,l.note])).entries()];
-      return `<small>${w("車程合計","Time in transit","移動時間計")} ${service.duration} ${w("分鐘","min","分")}</small>${rides}
+      return `${rides}
         ${sources.map(([src,note])=>`<small>${note} · <a href="${src}" target="_blank" rel="noreferrer">${w("班表","Timetable","時刻表")} ↗</a></small>`).join("")}`;
     }
     const show=(v,n)=>{
@@ -361,7 +361,7 @@ const journeys=(()=>{
         ${transit?tierBadge(r):""}
         <div><strong>${label}</strong> ${current?t("navTrip"):""} <small>${t("scoreLabel")} ${scoreTag(score)}</small></div>
         <b>${getResortTitle(r)}</b> ${heart(r)} ${skiBadge(r)}
-        <div>${t("planSnow")} <b>${fmtSnow(r.models.consensus[i])}</b> · ${fmtWind(r.all_wind_kmh[i])} ${riskBadge(v.risk)}</div>
+        ${metrics(r)}
         ${reasons.get(v)?.length?`<small class="pick-reason">${w("推薦之中","Among picks","候補内")} · ${reasons.get(v).map(k=>labels[k]).join(" · ")}</small>`:""}
         ${distance?`<small>${distance}</small>`:""}
         ${drives?drivePlan.card(r,drives):rideSummary(service)}
@@ -427,6 +427,37 @@ const journeys=(()=>{
     };
     const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
     const hours=slot=>slot?Math.floor(slot.minutes/60)+"h "+String(slot.minutes%60).padStart(2,"0")+"m":"—";
+    const rideLabel=transit?w("來回乘車","Both rides","往復乗車"):w("來回自駕","Round trip","往復運転");
+    const skiLabel=w("預計可滑","Ski time","滑走目安");
+    const pendingTime=w("待確認","Unconfirmed","未確認");
+    function timeSummary(r){
+      const {service}=transitInfo(r);
+      const drive=drives?.get(r);
+      const both=service?.legs.some(l=>l.out)&&service.legs.some(l=>!l.out);
+      const minutes=transit?(both?service.duration:null):drive?.total;
+      // A timetable alone cannot establish a ski window without a usable connection.
+      const slot=service?.check||drive?.reason||!Number.isFinite(minutes)?null:
+        dailyPicks.windowFor(service,drive,drives?.ctx.s,now);
+      return {
+        ride:Number.isFinite(minutes)?minutes+w(" 分鐘"," min","分"):pendingTime,
+        ski:slot?hours(slot):pendingTime,
+        range:slot?.minutes?clock(slot.start)+"–"+clock(slot.end)+" JST":""
+      };
+    }
+    function metrics(r){
+      const {ride,ski,range}=timeSummary(r);
+      const field=(label,value,hint="")=>`<div><dt>${label}</dt><dd>${value}</dd>${hint?`<dd class="metric-note">${hint}</dd>`:""}</div>`;
+      const snow=r.models.consensus[i],wind=r.all_wind_kmh[i];
+      return `<dl class="candidate-metrics">
+        ${hasForecast?
+          field(t("planSnow"),Number.isFinite(snow)?fmtSnow(snow):"—")+
+          field(w("預計雪質","Snow quality","予想雪質"),textures[dailyPicks.texture(r,i)])+
+          field(w("停駛風險","Lift risk","運休リスク"),riskBadge(liftRisk(r,i)),Number.isFinite(wind)?fmtWind(wind):""):
+          `<div class="forecast-gap"><dt>${t("planOutside")}</dt><dd></dd></div>`}
+        ${field(rideLabel,ride)}
+        ${field(skiLabel,ski,range)}
+      </dl>`;
+    }
     const tomorrow=new Date(Date.parse(japanDate())+86400000).toISOString().slice(0,10);
     function decisions(){
       const title=date===tomorrow?w("明天去哪滑？","Where to ski tomorrow?","明日はどこで滑る？"):w("當日滑雪建議","Where to ski","この日のおすすめ");
@@ -474,9 +505,10 @@ const journeys=(()=>{
         }):""}
         ${hasForecast?cell(t("planSnow"),r=>Number.isFinite(r.models.consensus[i])?fmtSnow(r.models.consensus[i]):"—")+
           cell(w("預計雪質","Snow quality","予想雪質"),r=>textures[dailyPicks.texture(r,i)])+
-          cell(w("預計可滑","Ski time","滑走目安"),r=>hours(dailyPicks.windowFor(transitInfo(r).service,drives?.get(r),drives?.ctx.s,now)))+
           cell(t("planWind"),r=>fmtWind(r.all_wind_kmh[i]))+
           cell(w("停駛風險","Lift risk","運休リスク"),r=>riskBadge(liftRisk(r,i))):""}
+        ${cell(rideLabel,r=>timeSummary(r).ride)}
+        ${cell(skiLabel,r=>timeSummary(r).ski)}
         ${transit?cell(w("去程","Out","往路"),r=>ride(r,true))+cell(w("回程","Back","復路"),r=>ride(r,false)):""}
         ${drives?cell(w("去程","Out","往路"),r=>drivePlan.duration(drives.get(r).out))+
           cell(w("回程","Return","復路"),r=>drivePlan.duration(drives.get(r).back))+
@@ -504,15 +536,14 @@ const journeys=(()=>{
         const {service,html}=transitInfo(r);
         const note=explanation(r);
         const distance=state.unit==="imperial"?(km*.621371).toFixed(1)+" mi":km.toFixed(1)+" km";
-        const snow=r.models.consensus[i],wind=r.all_wind_kmh[i];
         return `<article class="flex-resort">
           <div><button class="trip-name" type="button" data-visit="${r.id}" data-trip-date="${date}">${getResortTitle(r)}</button>${heart(r)}</div>
           ${transit?tierBadge(r):""}
           <small>${distance} · ${skiBadge(r)}</small>
-          ${hasForecast?`<small>${t("planSnow")} ${Number.isFinite(snow)?fmtSnow(snow):"—"} · ${fmtWind(wind)} · ${w("停駛風險","Lift risk","運休リスク")} ${riskBadge(liftRisk(r,i))}</small>`:""}
+          ${metrics(r)}
           ${drives?drivePlan.card(r,drives):""}
           ${transit&&note?`<small class="route-reason">${note}</small>`:""}
-          ${service?`<details><summary>${service.check?w("參考班表","Reference only","参考時刻"):w("查看班次","Bus times","バス時刻")} · ${service.duration} ${w("分鐘","min","分")}</summary>${rideSummary(service)}</details>`:""}
+          ${service?`<details><summary>${service.check?w("參考班表","Reference only","参考時刻"):w("查看班次","Bus times","バス時刻")}</summary>${rideSummary(service)}</details>`:""}
           ${html?`<details><summary>${w("參考班表","Reference only","参考時刻")}</summary>${html}</details>`:""}
           ${transit&&priority(r)>0?`<details><summary>${w("查其他路線 · Google Maps","Other routes · Google Maps","別経路を検索 · Google Maps")}</summary>${lodging.routes(date,r,personal.stays,false,travel)}</details>`:""}
           ${toggle(r,true)}
