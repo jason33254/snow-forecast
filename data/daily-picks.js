@@ -50,14 +50,46 @@ const dailyPicks = (() => {
     return {service:{legs,duration,check},reason:check?"check":""};
   }
 
+  // Day-specific new snow, never the weekly peak. A missing freezing level
+  // cannot substantiate a powder forecast.
+  function texture(r,i){
+    const snow=r.models.consensus[i],hi=r.all_tmax_c?.[i],lo=r.all_tmin_c?.[i];
+    const level=r.all_freezing_level_m?.[i],elev=r.forecast_elev_m;
+    if(!Number.isFinite(snow))return "unknown";
+    if(snow<0.5)return "little";
+    if(![hi,lo,level,elev].every(Number.isFinite))return "unknown";
+    if(hi<=-5 && level<=elev)return "dry";
+    return hi<=0.5 || (lo<=-2 && level<=elev+200)?"fresh":"wet";
+  }
+
+  // Potential time on snow within an estimated 09:00–16:00 day, JST.
+  // Leave 15 minutes for equipment and transfers at each end.
+  function windowFor(service,drive,settings,now=""){
+    const min=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t)?Number(t.slice(0,2))*60+Number(t.slice(3)):null;
+    let arrival,departure;
+    if(service){
+      arrival=min(service.legs.find(l=>l.out)?.ride[1]);
+      departure=min(service.legs.find(l=>!l.out)?.ride[0]);
+    }else if(drive?.total!=null && settings){
+      arrival=Math.max(drive.earliest,min(settings.start), (min(now)??0)+drive.out.minutes+settings.buffer);
+      departure=Math.min(drive.leave??1440,min(settings.end));
+    }
+    if(arrival==null||departure==null)return null;
+    const start=Math.max(540,arrival+15),end=Math.min(960,departure-15);
+    return {start,end,minutes:Math.max(0,end-start)};
+  }
+
   function rank(rows, radius) {
     return rows.filter(v=>Number.isFinite(v.score) && v.risk>=0 && v.risk<2 &&
       ["open","partial"].includes(v.status) && (v.km==null || v.km<=radius) &&
-      (!v.transit || v.service) && !v.drive?.reason)
-      .map(v=>({...v,rank:v.score + (v.saved?3:0)
+      (!v.transit || v.service) && !v.drive?.reason && v.window?.minutes!==0)
+      .map(v=>({...v,rank:v.score
+        + ({dry:6,fresh:3,wet:-5}[v.texture]||0)
+        - (v.window ? (420-v.window.minutes)/20 : 0)
+        + (v.saved?3:0)
         - (v.service ? Math.min(18,v.service.duration/12) : v.drive?.total!=null ? Math.min(18,v.drive.total/8) : v.km==null?0:12*v.km/radius)
         - (v.status==="partial"?4:0) - (v.risk===1?10:0)}))
-      .sort((a,b)=>Number(!!a.service?.check)-Number(!!b.service?.check) ||
+      .sort((a,b)=>Number(!!a.service?.check)-Number(!!b.service?.check) || Number(!!b.window)-Number(!!a.window) ||
         b.rank-a.rank || a.r.id.localeCompare(b.r.id));
   }
 
@@ -70,7 +102,7 @@ const dailyPicks = (() => {
   function hotelDistance(pin,r,radius) {
     return nearbyResorts.distance({lat:pin[0],lon:pin[1],pref:r.pref},r,radius);
   }
-  function compare(pool,date,travel,anchor,drives) {
+  function compare(pool,date,travel,anchor,drives,review) {
     const i=state.allDates.indexOf(date), today=japanDate();
     if (i<state.pastDays || date<today) return [];
     const now=date===today ? new Date(Date.now()+9*3600000).toISOString().slice(11,16) : "";
@@ -84,10 +116,13 @@ const dailyPicks = (() => {
       const km=pin ? hotelDistance(pin,r,radius) : anchor ? nearbyResorts.distance(anchor,r,radius) : null;
       if((pin||anchor) && km===null) continue;
       const plan=transit && tripTransport.preferences(date,r.id,personal.transport?.[date+"/"+r.id]||travel);
-      rows.push({r,km,drive:drives?.get(r),fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
+      const drive=drives?.get(r);
+      const ride=transit ? service(tripTransport,date,r,plan,now) : null;
+      rows.push({r,km,drive,texture:texture(r,i),window:windowFor(ride,drive,drives?.ctx.s,now),fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
         status:openingStatus(r.id),saved:personal.saved.includes(r.id),transit,
-        service:transit ? service(tripTransport,date,r,plan,now) : null});
+        service:ride});
     }
+    if(review)review.push(...rows);
     return rank(rows,radius);
   }
   // Only claim a relative advantage within the visible shortlist.
@@ -97,7 +132,7 @@ const dailyPicks = (() => {
     const metrics={
       snow:v=>-v.r.models.consensus[i],
       wind:v=>v.r.all_wind_kmh[i],
-      duration:v=>v.service?.duration,
+      duration:v=>v.service?.duration??v.drive?.total,
       distance:v=>v.km
     };
     for(const [key,read] of Object.entries(metrics)){
@@ -109,6 +144,6 @@ const dailyPicks = (() => {
     }
     return reasons;
   }
-  return {settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

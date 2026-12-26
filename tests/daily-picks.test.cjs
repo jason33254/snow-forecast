@@ -121,3 +121,35 @@ test("Amihari's partial schedule is visible but cannot qualify as an on-time rid
   assert.match(result.html,/09:30/);
   assert.equal(result.service,undefined);
 });
+
+test("tonight uses the selected day's freezing level and never infers powder from missing data",()=>{
+  const r={models:{consensus:[12,0,3,3,8]},all_tmax_c:[-7,-7,4,-1,-9],
+    all_tmin_c:[-10,-10,1,-4,-11],all_freezing_level_m:[300,300,2000,800,null],forecast_elev_m:800};
+  assert.deepEqual([0,1,2,3,4].map(i=>picks.texture(r,i)),["dry","little","wet","fresh","unknown"]);
+});
+test("only paired rides yield ski time, allowing equipment changes before each leg",()=>{
+  const out={out:true,ride:["08:30","08:55"]},back={out:false,ride:["16:00","16:25"]};
+  assert.equal(picks.windowFor({legs:[out]}),null);
+  assert.deepEqual(picks.windowFor({legs:[out,back]}),{start:550,end:945,minutes:395});
+  assert.equal(picks.windowFor({legs:[out,{out:false,ride:["09:20","09:45"]}]}).minutes,0);
+});
+test("ski time respects driving deadlines, winter margin and the current JST clock",()=>{
+  const drive={total:120,earliest:0,out:{minutes:30},leave:707};
+  const config={start:"09:00",end:"11:47",buffer:30};
+  assert.deepEqual(picks.windowFor(null,drive,config),{start:555,end:692,minutes:137});
+  assert.equal(picks.windowFor(null,drive,config,"11:00").minutes,0);
+  assert.equal(picks.windowFor(null,{total:null},config),null);
+});
+test("decision ranking weighs snow texture and time on snow while excluding unsafe or impossible visits",()=>{
+  const row=(id,texture,minutes,risk=0)=>({r:{id},score:65,status:"open",risk,texture,window:{minutes}});
+  const result=picks.rank([row("wet","wet",390),row("short","dry",60),row("best","dry",390),
+    row("wind","dry",420,2),row("none","fresh",0)],50);
+  assert.deepEqual(result.map(v=>v.r.id),["best","wet","short"]);
+});
+test("real Niseko timetable qualifies for a round trip when both stops match",t=>{
+  global.personal={stays:[stay]};
+  t.after(()=>delete global.personal);
+  const ride=service("niseko_annupuri");
+  assert.equal(ride.check,false);
+  assert.ok(picks.windowFor(ride).minutes>0);
+});

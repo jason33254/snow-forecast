@@ -76,3 +76,12 @@
 .car-controls button{margin:6px 4px 0 0}
 .car-trip{font-variant-numeric:tabular-nums}
 .car-trip a{display:inline-flex;align-items:center}
+
+.ski-decisions {display:grid;gap:8px;margin:14px 0;line-height:1.5}
+.ski-decisions button {display:grid;grid-template-columns:1.15fr 1fr;gap:6px;padding:10px;text-align:left;font:inherit;color:inherit;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere;cursor:pointer}
+.ski-decisions button:first-of-type {background:var(--accent-soft);border-color:var(--accent)}
+.ski-decisions button>b {grid-column:1/-1;color:var(--accent);font-size:15px}
+.ski-decisions button span:nth-last-child(-n+2) {border-top:1px solid var(--border);padding-top:6px}
+.ski-decisions small {display:block;color:var(--text-secondary);font-size:12px}
+.daily-pick[data-detail]:focus {outline:2px solid var(--accent)}
+.weather-option {border-inline-start:3px solid var(--border);padding-inline-start:9px;overflow-wrap:anywhere}
