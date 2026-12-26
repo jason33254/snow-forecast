@@ -90,6 +90,8 @@ const shuttleGuide = (() => {
     if(skiHotel)return skiHotel;
     if(isKamenoi(name))return "kamenoi";
     if(near(39.70069,141.1385)&&/routeinn|ルトイン/.test(name)&&/盛岡|morioka/.test(name))return "route";
+    if(near(43.166868,142.813247)&&/^(十勝|tokachi)?(サホロリゾトホテル|sahororesorthotel|佐幌度假村酒店)$/.test(name))return "sahoro";
+    if(near(39.8969006,140.9676586)&&/^(リブマックスリゾト八幡平フォレスト|livemaxresorthachimantaiforest)$/.test(name))return "forest";
     if(near(39.794563,140.951055)&&/ゆこたんの森|yukotannomori/.test(name))return "yukotan";
     if(near(42.846507,140.622952)&&/甘露の森|kanronomori/.test(name))return "kanro";
     // City bounds disambiguate aliases only. Never use these as navigation pins.
@@ -266,6 +268,15 @@ const shuttleGuide = (() => {
         (a.date+a.time).localeCompare(b.date+b.time)).map(x=>bookingStatus(x.date,x.time));
       const status=next.find(x=>x.enabled) || next.at(-1);
       summary.dataset.due=w("預約","Booking","予約")+" · "+status.text;
+    }
+    const list=el.closest(".stay-upcoming");
+    if(list){
+      const dates=Array.from(list.querySelectorAll(".booking-clock"),node=>node.dataset)
+        .filter(d=>bookingStatus(d.date,d.time).at>Date.now() || (!d.time && Date.now()<Date.parse(d.date+"T23:59:59+09:00")))
+        .map(d=>d.date).sort();
+      const hint=list.querySelector("summary span");
+      const text=dates.length?w("最近預約期限","Next booking deadline","次の予約期限")+" · "+dates[0]+" JST":"";
+      if(hint.textContent!==text)hint.textContent=text;
     }
     el.classList.toggle("due-soon",s.urgent);
     const button=el.querySelector("button");
@@ -542,6 +553,47 @@ const shuttleGuide = (() => {
       " "+phone("023-694-9525")+"</p>"+link("https://www.wakamatuya.co.jp/access/img/sec03_img_04.png",w("接送圖","Shuttle diagram","送迎図"))+"</details>";
     return "";
   }
+  // Operator timetable, winter 2026/27. The final day is hotel departures only.
+  const sahoroRail={
+    url:"https://sahoro-resort.com/access/sougei_bus",
+    inbound:"09200935 10151030 11251138 13051320 14001415 16001615 18101825 19451958 20502103 21552210",
+    outbound:"06500705 08000815 08550910 09400955 11051120 12501305 13351350 15101525 17501805"
+  };
+  function sahoroAccess(day,arriving,card){
+    const hotel=w("佐幌度假村酒店","Sahoro Resort Hotel","サホロリゾートホテル");
+    const title=stop=>arriving?stop+" → "+hotel:hotel+" → "+stop;
+    const contact=phone("0156-64-5151");
+    let html="";
+    if(day>=(arriving?"2026-12-05":"2026-12-06") && day<=(arriving?"2027-03-30":"2027-03-31")){
+      const times=arriving?
+        [["SAH03","12:00","12:15","14:55"],["SAH07","16:00","16:15","18:55"]]:
+        [["SAH06","08:20","10:40","10:50"],["SAH10","12:30","14:50","15:00"]];
+      const columns=arriving?w("國內線發 → 國際線發 → 酒店到","Domestic → International → Hotel","国内線発 → 国際線発 → ホテル着"):
+        w("酒店發 → 國際線到 → 國內線到","Hotel → International → Domestic","ホテル発 → 国際線着 → 国内線着");
+      const meet=arriving?w("提前 30 分鐘到機場 Club Med 櫃位報到。航班抵達至巴士開出至少相隔 45 分鐘。",
+        "Check in at the airport Club Med desk 30 min early. Allow at least 45 min after landing.",
+        "空港のクラブメッドカウンターに30分前集合。飛行機到着から45分以上必要。"):
+        w("提前 10 分鐘到酒店前台集合。巴士到達機場至航班起飛至少相隔 50 分鐘，另請核對航空公司要求。",
+          "Meet at reception 10 min early. Allow at least 50 min before departure and check airline deadlines.",
+          "10分前にフロント集合。航空便出発まで50分以上必要。航空会社の締切も確認。");
+      html+=card(title(w("新千歲機場","New Chitose Airport","新千歳空港")),"https://sahoro-resort.com/access/bus_chitose",
+        w("單程每座 成人 ¥11,300，11 歲或以下 ¥9,100","One way per seat ¥11,300 adult, ¥9,100 age 11 and under","片道1席 大人 ¥11,300、11歳以下 ¥9,100"),
+        '<p>'+columns+'</p>'+times.map(([code,...row])=>'<div><b>'+code+'</b> '+row.join(" → ")+'</div>').join("")+
+        '<p>'+meet+'</p>'+by(day,10,"",arriving?"CTS → Sahoro":"Sahoro → CTS")+contact+" ",
+        w("機場直達 · 提前 10 日","Airport express · 10 days ahead","空港直行・10日前まで"));
+    }
+    if(day>="2026-12-01" && day<=(arriving?"2027-03-31":"2027-04-01")){
+      const rides=(arriving?sahoroRail.inbound:sahoroRail.outbound).split(" ").map(s=>
+        '<div>'+s.slice(0,2)+':'+s.slice(2,4)+' → '+s.slice(4,6)+':'+s.slice(6)+'</div>').join("");
+      html+=card(title(w("JR 新得站","JR Shintoku","JR新得駅")),sahoroRail.url,
+        w("住客免費，無預約班次停駛。","Free for guests. No service without bookings.","宿泊者無料・予約のない便は運休。"),
+        '<p>'+ (arriving?w("新得站前迴旋處上車","Board at the station rotary","駅前ロータリー発"):
+          w("酒店正門上車。15:10 班次由雪場 15:05 開出。","Board at the main entrance. The 15:10 starts at the ski area at 15:05.","ホテル正面玄関前。15:10便はスキー場15:05発。"))+
+        '</p><div class="hotel-runs">'+rides+'</div>'+by(day,1,"17:00",arriving?"JR → Sahoro":"Sahoro → JR")+contact+" ",
+        w("住客接駁","Guest shuttle","宿泊者送迎"));
+    }
+    return html;
+  }
   function transfer(day,stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return "";
     const arriving=day===stay.start, leaving=day===stay.end;
@@ -569,6 +621,13 @@ const shuttleGuide = (() => {
     const dep=w("只有開車時間","Departures only","出発時刻のみ");
     const kutchan=w("俱知安站","Kutchan Station","倶知安駅");
     const property=identify(stay);
+    if(property==="sahoro")return sahoroAccess(day,arriving,card);
+    if(property==="route")return card("Route-Inn Morioka",sources.route,
+      w("JR 盛岡站南出口步行約 1 分鐘。巴士西口站牌需另預時間。","About 1 min on foot from JR Morioka South Exit. Allow extra time for West Exit bus stops.","JR盛岡駅南出口から徒歩約1分。西口のバス乗り場へは余裕を。"),"",w("步行","Walk","徒歩"));
+    if(property==="forest")return card("LiVEMAX Hachimantai Forest","https://www.livemax-resort.com/iwate/hachimantai-forest/access/",
+      arriving?w("盛岡站乘巴士至八幡平溫泉鄉約 90 分鐘，再步行約 9 分鐘。","About 90 min by bus from Morioka Station to Hachimantai Onsenkyo, then a 9 min walk.","盛岡駅から八幡平温泉郷までバス約90分、徒歩約9分。"):
+      w("回程請向酒店確認八幡平溫泉鄉上車位置及班次。","Confirm the Hachimantai Onsenkyo return stop and timetable with the hotel.","復路の八幡平温泉郷の乗り場と時刻はホテルに確認。"),
+      "<p>"+w("冬季步行路況未核實","Winter foot access unverified","冬の歩行状況は要確認")+"</p>"+phone("0195-71-1100")+" ",publicBus);
     if(property==="nozo"&&nozoSeason(day))return nozo(leaving,arriving,true);
     if(/^(jrタワーホテル日航札幌|jrtowerhotelnikko(sapporo)?)$/.test(name))
       return card("JR Tower Hotel Nikko Sapporo","https://www.jrhotels.co.jp/tower/access/",
@@ -1055,6 +1114,6 @@ const shuttleGuide = (() => {
         service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
     return "";
   }
-  return {bookingStatus,foldCalendar,installBookingAlerts,render,transfer,stayAdvice,amihari,minakami,moriokaBays};
+  return {sahoroRail,bookingStatus,foldCalendar,installBookingAlerts,render,transfer,stayAdvice,amihari,minakami,moriokaBays};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;

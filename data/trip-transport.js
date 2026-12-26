@@ -399,7 +399,7 @@ const tripTransport = (() => {
     "romance_no_kamisama": "https://resortkijimadaira.jp/access/",
     "rusutsu": "https://rusutsu.com/access-shuttle-bus-new-chitose-airport/",
     "ryuoo": "https://ryuoo.com/access/",
-    "sahoro": "https://sahoro-resort.com/access/sougei_bus",
+    "sahoro": guide?.sahoroRail?.url,
     "sapporo_bankei": "https://bankei-bus.com/route_bus/",
     "sapporo_kokusai": "https://www.access-n.jp/winter2026/skibus/detail/sapporo_kokusaiski.html",
     "sapporo_moiwa": "https://sapporo-moiwa.jp/access",
@@ -1127,7 +1127,7 @@ const tripTransport = (() => {
       const reserve = w("須預約", "Reservation required", "要予約");
       const operating = w("只限雪場營業日", "Resort operating days only", "スキー場営業日のみ");
       const date = s => (s.startsWith("12") || s.startsWith("11") ? "2026-" : "2027-") + s.slice(0,2) + "-" + s.slice(2);
-      const parse = s => s.split(" ").map(p => [p.slice(0,2)+":"+p.slice(2,4),p.slice(4,6)+":"+p.slice(6)]);
+      const parse = s => s.split(" ").filter(Boolean).map(p => [p.slice(0,2)+":"+p.slice(2,4),p.slice(4,6)+":"+p.slice(6)]);
       const pair = (start,end,from,to,out,back,source,note) => [
         date(start), date(end), from, to, [parse(out),parse(back)], access[source], note,
       ];
@@ -1371,9 +1371,9 @@ const tripTransport = (() => {
         case "fujimi_panorama":
           return pair("0101","0228",w("富士見站","Fujimi Station","富士見駅"),name,"09150925 10001010","15001510 17001710",id,operating);
         case "sahoro":
-          return pair("1201","0331",w("新得站","Shintoku Station","新得駅"),"Sahoro Resort Hotel",
-            "09200935 10151030 11251138 13051320 14001415 16001615 18101825 19451958 20502103 21552210",
-            "06500705 08000815 08550910 11051120 12501305 13351350 15101525 17501805",id,
+          if(!guide?.sahoroRail)return;
+          return pair("1201","0401",w("新得站","Shintoku Station","新得駅"),"Sahoro Resort Hotel",
+            d===date("0401")?"":guide.sahoroRail.inbound,guide.sahoroRail.outbound,id,
             w("只限酒店住客，前一天 17:00 前預約","Hotel guests only. Reserve by 17:00 the day before","宿泊者限定・前日17時までに予約"));
       }
     }

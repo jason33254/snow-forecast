@@ -133,3 +133,7 @@
 .walk-links a,#door-source:not([hidden]) {display:inline-flex;align-items:center;color:var(--accent)}
 #door-box [hidden],#door-edit[hidden],#door-box[hidden] {display:none}
 #door-use:disabled {opacity:.55}
+.stay-upcoming>summary{min-height:44px;padding:10px 0;font-weight:650}
+.stay-upcoming>summary span{display:block;font-size:12px;color:var(--text-secondary)}
+.stay-leg>strong{display:block;font-size:13px;margin:8px 0}
+.hotel-runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:10px 0}

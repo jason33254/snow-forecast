@@ -53,6 +53,29 @@ const lodging = (() => {
     return rows[0]+`<details><summary>${wording("其他交通路線","More routes","その他の経路")} (${rows.length-1})</summary>${rows.slice(1).join("")}</details>`;
   }
 
+  // Show both ends of a stay before a resort is chosen, including deadlines
+  // that fall before the trip. Keep the selected day's transfers visible.
+  function accessPanel(date,list,today){
+    const entries=[];
+    for(const stay of list){
+      if(!place(stay))continue;
+      for(const day of [stay.start,stay.end]){
+        if(day<today && date!==day)continue;
+        const html=transfers.transfer(day,stay);
+        if(html)entries.push({day,html,arriving:day===stay.start,active:stay.start<=date && date<=stay.end});
+      }
+    }
+    entries.sort((a,b)=>a.day.localeCompare(b.day)||Number(a.arriving)-Number(b.arriving));
+    const group=e=>`<div class="stay-leg"><strong>${e.day} · ${e.arriving?wording("入住","Check-in","チェックイン"):wording("退房","Check-out","チェックアウト")}</strong>${e.html}</div>`;
+    const current=entries.filter(e=>e.day===date);
+    // When browsing a later trip, put its own transfers above unrelated stays.
+    const upcoming=entries.filter(e=>e.day!==date).sort((a,b)=>Number(b.active)-Number(a.active));
+    if(!entries.length)return "";
+    const title=wording("住宿交通及預約","Hotel transfers & booking","宿の交通・予約");
+    return '<div class="bus-info stay-access">'+current.map(group).join("")+
+      (upcoming.length?'<details class="stay-upcoming"><summary>'+title+' ('+upcoming.length+')<span></span></summary>'+
+        upcoming.map(group).join("")+'</details>':"")+'</div>';
+  }
   function calendar(date){
     const box=byId("stay-summary");
     const {from,to}=legs(stays(),date);
@@ -61,7 +84,7 @@ const lodging = (() => {
     box.innerHTML=`<button id="manage-stays" type="button"><strong>${hotelLabel()}</strong>
       <span>${active.map(s=>escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
       ${active.filter(place).map(s=>transfers.stayAdvice(date,s)).join("")}
-      ${active.filter(place).map(s=>transfers.transfer(date,s)).filter(Boolean).map(html=>`<div class="bus-info">${html}</div>`).join("")}
+      ${accessPanel(date,stays(),japanDate())}
       ${!visits.length?active.filter(s=>!place(s)).map(s=>pending(date,s)).join(""):""}
       ${visits.map(r=>tripTransport.card(date,r)).join("")}`;
     tripTransport.bind(box,date,visits);
@@ -187,6 +210,6 @@ const lodging = (() => {
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
   }
-  return {legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
+  return {accessPanel,legs,overlaps,place,directions,calendar,routes,markers,stayWindow};
 })();
 if(typeof module!=="undefined")module.exports=lodging;

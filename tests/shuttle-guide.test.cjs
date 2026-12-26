@@ -569,3 +569,41 @@ test("date-only booking reminders stay before the date and preserve long multili
   assert.ok(folded.split("\r\n").every(x=>Buffer.byteLength(x)<=75));
   assert.equal(folded.replaceAll("\r\n ",""),text);
 });
+
+test("Sahoro separates airport and station deadlines, fares and directions",()=>{
+  const s=stay("サホロリゾートホテル",[43.166868,142.813247],"2027-02-19","2027-02-23");
+  const a=guide.transfer(s.start,s),b=guide.transfer(s.end,s);
+  assert.match(a,/SAH03.*12:15.*SAH07.*18:55.*2027-02-09 JST.*09:20 → 09:35.*2027-02-18 17:00 JST/);
+  assert.match(b,/11,300.*SAH06.*SAH10.*12:30 → 14:50 → 15:00.*2027-02-13 JST.*09:40 → 09:55.*2027-02-22 17:00 JST/);
+  assert.doesNotMatch(a,/SAH10|SAH06/);
+  assert.doesNotMatch(b,/SAH03|SAH07/);
+  assert.equal(guide.transfer(s.start,{...s,confirmed:false}),"");
+  assert.equal(guide.transfer(s.start,{...s,pin:[39,140]}),"");
+  assert.equal(guide.transfer(s.start,{...s,name:"Club Med Sahoro"}),"");
+  assert.doesNotMatch(guide.transfer("2027-03-31",{...s,start:"2027-03-31",end:"2027-04-01"}),/SAH03/);
+  const last=tr.lookup("sahoro","","2027-04-01")[4];
+  assert.deepEqual(last[0],[]);
+  assert.equal(last[1].length,9);
+  assert.equal(guide.transfer("2027-04-01",{...s,start:"2027-04-01",end:"2027-04-02"}),"");
+});
+
+test("hotel transfers can be reviewed in advance without ski days or duplicate cards",t=>{
+  global.wording=zh=>zh;
+  t.after(()=>delete global.wording);
+  const h=stay("LiVEMAX Resort Hachimantai Forest",[39.8969006,140.9676586],"2027-01-20","2027-01-23");
+  const html=lodging.accessPanel("2027-01-20",[h,inn,forest],"2027-01-10");
+  assert.match(html,/送站查詢.*LiVEMAX.*90 分鐘.*9 分鐘.*Route-Inn/);
+  assert.equal(html.split("90 分鐘").length,2);
+  const during=lodging.accessPanel("2027-01-21",[h,inn,forest],"2027-01-21");
+  assert.doesNotMatch(during,/Route-Inn|ゆこたん|90 分鐘/);
+  assert.match(during,/回程/);
+});
+
+test("local hotel aliases match a property pin and its transfer card",async()=>{
+  const location=require("../data/stay-location.js");
+  for(const name of ["八幡平 Forest","リブマックスリゾート八幡平フォレスト","Sahoro Resort Hotel","サホロリゾートホテル"]){
+    const [item]=await location.findPlaces(name,new Set(),true,null,()=>assert.fail("unexpected request"));
+    assert.equal(item.source,"property");
+    assert.ok(guide.transfer("2027-02-19",stay(item.name,item.pin,"2027-02-19","2027-02-23")));
+  }
+});
