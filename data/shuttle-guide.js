@@ -857,15 +857,33 @@ const shuttleGuide = (() => {
       return card("HOSHINOYA Karuizawa","https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/",
         free+" · "+advance,service(w("中輕井澤站南口","Naka-Karuizawa Station South","中軽井沢駅南口"),verify,verify));
     const yuzawa=w("越後湯澤站","Echigo-Yuzawa Station","越後湯沢駅");
+    // Recovery 05G. Access notes do not establish a winter route or a pickup pin.
+    const winterWalk=w("積雪時請先確認路況","Check snow conditions before walking","積雪時は路面状況をご確認ください");
+    if(/^(赤倉(ワクイ|わく井)ホテル|akakurawakuihotel)$/.test(name))
+      return card("Akakura Wakui Hotel","https://wakui0425.sakura.ne.jp/entry8.htm",
+        w("冬季接送未確認","Winter shuttle unconfirmed","冬季送迎は未確認"),
+        w("妙高高原站乘的士約 8 分鐘。如需接送請事先聯絡酒店。","About 8 min by taxi from Myoko-Kogen Station. Ask the hotel in advance about transfers.","妙高高原駅からタクシー約8分。送迎は事前にホテルへご相談ください。")+phone("0255-87-3100"));
+    if(/^(activelifemadarao|アクティブライフ斑尾)$/.test(name))
+      return card("Active Life Madarao","https://beactive.life/faqs/",publicBus,
+        w("酒店不提供入住、退房或雪場接駁。飯山站往返斑尾可乘巴士或的士。","No hotel or ski lift shuttle. Take the local bus or a taxi between Iiyama Station and Madarao.","送迎・リフト行き専用バスなし。飯山駅と斑尾の間は路線バスまたはタクシーをご利用ください。"));
+    if(/^(湯沢ニューオータニ(ホテル)?|yuzawanewotani(hotel)?|リブマックスリゾート越後湯沢|livemaxresortechigoyuzawa)$/.test(name))
+      return card("LiVEMAX Resort Echigo Yuzawa","https://www.livemax-resort.com/niigata/echigoyuzawa/access/",winterWalk,
+        w("原湯澤 New Otani，越後湯澤站步行約 7 分鐘。","Formerly Yuzawa New Otani. About 7 min on foot from Echigo-Yuzawa Station.","旧湯沢ニューオータニ。越後湯沢駅から徒歩約7分。"));
+    if(/^(松泉閣花月|sho[u]?senkakukagetsu)$/.test(name))
+      return card("Shosenkaku Kagetsu","https://www.shousenkaku-kagetsu.com/access/",winterWalk,
+        w("越後湯澤站步行約 5 分鐘。","About 5 min on foot from Echigo-Yuzawa Station.","越後湯沢駅から徒歩約5分。"));
     if(/^((越後湯沢温泉)?ホテル双葉|hotelfutaba(yuzawa)?|雙葉酒店)$/.test(name))
       return card("Hotel Futaba","https://hotel-futaba.com/access/",ask+" · "+phone("025-784-3357"),
         service(yuzawa,w("接送時段 08:00–21:00，可即日安排","Pickup window 08:00–21:00, same-day requests accepted","迎え 08:00～21:00、当日手配可"),
         w("送站時段 08:00–12:00，請向前台預約","Drop-off window 08:00–12:00. Ask reception","送り 08:00～12:00、フロントで申込")));
-    if(arriving && /^(湯沢グランドホテル|yuzawagrandhotel)$/.test(name))
-      return card("Yuzawa Grand Hotel","https://yuzawagrandhotel.jp/access/",ask,service(yuzawa,call+" "+phone("025-785-5050"),""));
+    if(/^(湯沢グランドホテル|yuzawagrandhotel)$/.test(name))
+      return card("Yuzawa Grand Hotel","https://yuzawagrandhotel.jp/access/",ask,
+        w("越後湯澤站西口步行約 3 分鐘，酒店前斜路陡峭。","About 3 min on foot from Echigo-Yuzawa West. Steep slope at hotel.","越後湯沢駅西口から徒歩約3分。ホテル前は急坂です。")+
+        (arriving ? service(yuzawa,call+" "+phone("025-785-5050"),"") :
+          w("送站時間未公布，請向前台確認。","Ask reception about return service. No published times.","駅への送り時間は未公表。フロントにご確認ください。")));
     if(/^(越後湯[澤沢]|echigoyuzawa)?hatago(井仙|isen)$/.test(name))
       return card("HATAGO Isen","https://hatago-isen.jp/access/",w("越後湯澤站西口對面，步行 1 分鐘","One minute on foot opposite Echigo-Yuzawa West","越後湯沢駅西口正面、徒歩1分"),
-        "<p>"+w("另有免費姊妹酒店接駁","Separate free sister-hotel shuttle","姉妹宿間の無料送迎")+" · "+by(day,1,"18:00")+
+        "<p>"+w("免費姊妹酒店接駁，來回均須預約","Free sister-hotel shuttle. Book each direction","姉妹宿間の無料送迎・往復とも要予約")+" · "+by(day,1,"18:00")+
         "<br>HATAGO 15:15 → ryugon 15:45<br>ryugon 11:00 → HATAGO 11:30</p>"+link("https://hatago-isen.jp/activity/","ryugon")+" ");
     const myoko=w("妙高高原站","Myoko-Kogen Station","妙高高原駅");
     if(arriving && /^(ライムリゾート妙高|limeresortmyoko)$/.test(name))
@@ -881,7 +899,7 @@ const shuttleGuide = (() => {
         w("JR 黑姬站，限 10 人或以上團體，須預約","JR Kurohime, groups of 10+ only. Book ahead","JR黒姫駅、10名以上の団体のみ・要予約")+" "+phone("026-255-3211"));
     if(arriving && /^(かぐらホワイトホースイン|kagurawhitehorseinn)$/.test(name))
       return card("Kagura White Horse Inn","https://www.whitehorse-inn.com/access/",publicBus,
-        w("越後湯澤站東口 1 號乘車，かぐら三俣スキー場前落車後順行車方向步行 100 米。","Echigo-Yuzawa East stop 1. Get off at Kagura Mitsumata Ski Area and walk 100 m in the bus direction.","越後湯沢駅東口1番からかぐら三俣スキー場前下車、進行方向へ100m。"));
+        w("酒店不提供車站接送。越後湯澤站東口 1 號乘車約 20 分鐘，かぐら三俣スキー場前落車後順行車方向步行 100 米。","No hotel pickup. Ride about 20 min from Echigo-Yuzawa East stop 1. Get off at Kagura Mitsumata Ski Area and walk 100 m in the bus direction.","駅送迎なし。越後湯沢駅東口1番から約20分、かぐら三俣スキー場前下車、進行方向へ100m。"));
     if(arriving && /^(ホテル一乃瀬|hotelichinose)$/.test(name))
       return card("Hotel Ichinose","https://www.shigakogen.jp/ichinose/access/",publicBus,
         w("湯田中站乘往奧志賀高原巴士，一の瀬站落車。","From Yudanaka take the Okushiga Kogen bus to Ichinose.","湯田中駅から奥志賀高原行き、一の瀬下車。")+"<p>"+
@@ -904,7 +922,10 @@ const shuttleGuide = (() => {
       return card("Lodge Oka","https://naebaoka.sakura.ne.jp/Jaccess.html",publicBus,
         w("越後湯澤站東口乘苗場方向巴士到苗場王子酒店，從 4 號館出口步行約 250 米。",
           "Take the Naeba bus from Echigo-Yuzawa East to Naeba Prince Hotel. Walk about 250 m from Building 4.",
-          "越後湯沢駅東口から苗場行きで苗場プリンスホテル下車。4号館出口から約250m。"));
+          "越後湯沢駅東口から苗場行きで苗場プリンスホテル下車。4号館出口から約250m。")+"<br>"+
+        w("或於西武ヴィラ落車，沿行車方向到交通燈右轉，約 300 米後酒店在左邊。",
+          "Alternatively, get off at Seibu Villa. Follow the bus direction, turn right at the lights and walk about 300 m to the lodge on the left.",
+          "西武ヴィラ下車の場合は進行方向の信号を右折し、約300m先の左側です。")+" · "+winterWalk);
     if(/^(水上聚樂飯店|みなかみホテルジュラク|みなかみホテル聚楽|minakamihoteljuraku)$/.test(name))
       return card("Minakami Juraku","https://www.hotel-juraku.co.jp/minakami/access/",verify,
         service(w("水上站","Minakami Station","水上駅")+" · "+noBook,w("抵達後致電酒店，車費請查詢","Call hotel on arrival and confirm fare","到着後に電話、料金要確認"), "08:00 08:30 09:20 10:20")+

@@ -1,6 +1,7 @@
 """Offline structural checks for Recovery deliveries. Never execute supplier scripts.
 
 python3 tools/validate_recovery.py DIR RECOVERY_05D 21 [--expected-sha SHA]
+python3 tools/validate_recovery.py DIR RECOVERY_05H 61 --split [--expected-sha SHA]
 An exit code of zero only means internal consistency, not official verification.
 """
 import argparse
@@ -343,15 +344,179 @@ def audit(folder, batch, first, expected=None):
     return errors
 
 
+def split_geo(key, building, records):
+    errors = []
+    for label, row, prefix in records:
+        pin = (row[prefix+"latitude"], row[prefix+"longitude"])
+        if pin == (None, None):
+            if row.get("candidate_id") or row.get("verification_status") == "VERIFIED" or (
+                    label == "entrance" and row["entrance_classification"] in ("A", "CONFIRMED")):
+                errors.append(key+" missing "+label+" coordinates")
+            continue
+        if (pin == building or not all(type(v) in (int, float) for v in pin)
+                or not (20 < pin[0] < 46 and 122 < pin[1] < 154)):
+            errors.append(key+" invalid or reused "+label+" coordinates")
+        if not (row.get("source_urls") or row.get("source_url")):
+            errors.append(key+" missing "+label+" source")
+    return errors
+
+
+def split_services(key, services, reservations):
+    errors = booking_checks(key, services) + schedule_checks(key, services)
+    for s in services:
+        if s["hotel_id"] != key or not s.get("operational_status"):
+            errors.append(key+" inconsistent hotel or missing operational_status")
+        try:
+            errors.extend(key+" "+msg for msg in service_errors(s))
+        except (KeyError, ValueError, TypeError):
+            errors.append(key+" malformed service")
+        if key == "active_life_madarao" and s["service_type"] == "HOTEL_ONLY":
+            errors.append(key+" hotel shuttle contradicts FAQ")
+        if key in {"kurohime_rising_sun", "hotel_futaba_yuzawa", "yuzawa_grand_hotel"} and s.get("fare_jpy") == 0:
+            errors.append(key+" free fare not confirmed")
+        if key == "akakura_wakui_hotel" and s.get("fare_jpy") == 0:
+            errors.append(key+" free winter service unsupported")
+        if key == "hotel_futaba_yuzawa" and "check-in" in (s.get("reservation_deadline") or "").lower():
+            errors.append(key+" unsupported check-in cutoff")
+    if key == "echigo_yuzawa_hatago_isen":
+        if not all(s["reservation_required"] is True and "18:00" in (s.get("reservation_deadline") or "")
+                   and s.get("reservation_deadline_reference") == "travel_date" for s in services):
+            errors.append(key+" service booking conflict")
+        trips = [(d, t["departure_time"], t["arrival_time"]) for s in services
+                 for d in ("outbound", "return") for t in s[d+"_trips"]]
+        if sorted(trips) != [("outbound","15:15","15:45"), ("return","11:00","11:30")]:
+            errors.append(key+" missing or changed sister-hotel schedule")
+        for field in ("arrival_reservation", "departure_reservation"):
+            r = reservations[field]
+            if r["required"] is not True or r["reference"] != "travel_date" or "18:00" not in (r["deadline"] or ""):
+                errors.append(key+" inconsistent "+field)
+    for field in ("arrival_reservation", "departure_reservation"):
+        r = reservations[field]
+        if r.get("deadline") and r["required"] is False:
+            errors.append(key+" deadline for optional "+field)
+    return errors
+
+
+def audit_split(folder, batch, first, expected=None):
+    """Read the two supplier packages together, without executing supplier code."""
+    if not re.fullmatch(r"RECOVERY_[0-9]{2}[A-Z]", batch) or first < 1:
+        raise ValueError("batch")
+    baseline = rows(ROOT/"tools/reviews/recovery02/HOTELS.csv")[first-1:first+9]
+    target = {r["hotel_id"] for r in baseline}
+    if not target:
+        raise ValueError("range")
+    errors, data, commits = [], {}, set()
+    for path in folder.glob(batch+"_[AB]_*"):
+        raw = path.read_text(encoding="utf-8-sig")
+        if SECRET.search(raw) or re.search(r"(?i)[?&](utm_\w+|gclid|fbclid|x-goog-signature)=", raw):
+            errors.append("sensitive or tracking data in "+path.name)
+        if "UNRESOLVED_STOP_" in raw and path.suffix == ".json":
+            errors.append("placeholder stop in "+path.name)
+        name = path.stem[len(batch)+1:]
+        if path.suffix == ".json":
+            obj = json.loads(raw)
+            commits.add(obj["github_sha"])
+            if obj["batch"] != batch+"_"+name[0]:
+                errors.append(name+" batch mismatch")
+            data[name] = obj
+        elif path.suffix == ".csv":
+            with path.open(encoding="utf-8-sig", newline="") as f:
+                data[name] = list(csv.DictReader(f, strict=True))
+            if any(None in r or None in r.values() or r["hotel_id"] not in target for r in data[name]):
+                errors.append(name+" malformed or foreign row")
+        elif path.suffix == ".md" and raw.strip():
+            data[name] = raw
+    required = """A_TRANSPORT A_RESERVATIONS A_PROGRESS A_TIMETABLES A_EVIDENCE A_SOURCE_INVENTORY
+        A_BASELINE_COMPARISON A_OMISSION_AUDIT A_VISUAL_AUDIT A_HANDOFF B_HANDOFF B_BUILDINGS
+        B_ENTRANCES B_ENTRANCE_CANDIDATES B_SHUTTLE_PICKUP_POINTS B_WALKING_ROUTES B_UNRESOLVED_ROUTES
+        B_ENTRANCE_INVESTIGATION B_OSM_INVESTIGATION B_OMISSION_AUDIT B_SOURCE_INVENTORY B_VISUAL_EVIDENCE"""
+    missing = set(required.split()) - data.keys()
+    if missing:
+        return errors+["missing "+name for name in sorted(missing)]
+    if len(commits) != 1 or not valid_commit(next(iter(commits)), expected):
+        errors.append("inconsistent or invalid baseline")
+    progress = data["A_PROGRESS"]
+    if sorted(progress["completed_hotel_ids"]) != sorted(target) or progress["pending_hotel_ids"]:
+        errors.append("incomplete progress")
+    for name in ("A_TRANSPORT","A_RESERVATIONS","B_BUILDINGS","B_ENTRANCES",
+                 "B_ENTRANCE_CANDIDATES","B_SHUTTLE_PICKUP_POINTS"):
+        records = data[name]["hotels"]
+        data[name] = {r["hotel_id"]:r for r in records}
+        if len(records) != len(target) or set(data[name]) != target:
+            errors.append(name+" duplicate or missing hotel")
+            return errors
+    for name in ("A_BASELINE_COMPARISON","A_OMISSION_AUDIT","A_EVIDENCE","A_SOURCE_INVENTORY",
+                 "B_ENTRANCE_INVESTIGATION","B_OSM_INVESTIGATION","B_OMISSION_AUDIT","B_SOURCE_INVENTORY"):
+        if {r["hotel_id"] for r in data[name]} != target:
+            errors.append(name+" incomplete hotel coverage")
+    for name in ("A_VISUAL_AUDIT","B_VISUAL_EVIDENCE"):
+        if not data[name]:
+            errors.append(name+" no visual evidence")
+    inspected = {(r["hotel_id"],r["document_url"]) for r in data["A_VISUAL_AUDIT"]}
+    for r in data["A_SOURCE_INVENTORY"]:
+        if (r["resource_type"].upper() in {"PDF","IMAGE"} or
+                re.search(r"\.(pdf|png|webp|jpe?g)(?:[?#]|$)",r["resource_url"],re.I)):
+            if (r["hotel_id"],r["resource_url"]) not in inspected:
+                errors.append(r["hotel_id"]+" uninspected media")
+    for r in data["A_VISUAL_AUDIT"]:
+        if not visual_ok(r):
+            errors.append(r["hotel_id"]+" incomplete document inspection")
+    evidence = {r["hotel_id"] for r in data["B_VISUAL_EVIDENCE"]
+                if r["source_url"].startswith("https://") and r["visual_observation"].strip()}
+    if evidence != target:
+        errors.append("B missing visual observations for "+str(len(target-evidence))+" hotels")
+    for r in data["B_OSM_INVESTIGATION"]:
+        if r["query_success"].upper() != "TRUE":
+            errors.append(r["hotel_id"]+" needs OSM fallback")
+    trips = []
+    for b in baseline:
+        key = b["hotel_id"]
+        original = (float(b["latitude"]),float(b["longitude"]))
+        row = data["B_BUILDINGS"][key]
+        if (row["original_building_latitude"],row["original_building_longitude"]) != original:
+            errors.append(key+" building changed")
+        errors.extend(split_geo(key, original, [
+            ("entrance",data["B_ENTRANCES"][key],"entrance_"),
+            ("candidate",data["B_ENTRANCE_CANDIDATES"][key],""),
+            ("pickup",data["B_SHUTTLE_PICKUP_POINTS"][key],"")]))
+        services = data["A_TRANSPORT"][key]["services"]
+        errors.extend(split_services(key, services, data["A_RESERVATIONS"][key]))
+        for s in services:
+            for direction in ("outbound","return"):
+                for t in s[direction+"_trips"]:
+                    trips.append((key,s["service_id"],t["trip_id"],direction,t["departure_time"],
+                                  t["arrival_time"] or "",str(t["arrival_day_offset"])))
+    fields = "hotel_id service_id trip_id direction departure_time arrival_time arrival_day_offset".split()
+    if sorted(trips) != sorted(tuple(r[k] for k in fields) for r in data["A_TIMETABLES"]):
+        errors.append("CSV/JSON timetable mismatch")
+    routes = data["B_WALKING_ROUTES"]["routes"]
+    unresolved = data["B_UNRESOLVED_ROUTES"]["unresolved"]
+    if {r["hotel_id"] for r in routes+unresolved} != target:
+        errors.append("walking coverage mismatch")
+    for r in routes:
+        key = r["hotel_id"]
+        errors.extend(key+" "+e for e in walking_checks(r))
+        if (not r.get("routing_source") or (r.get("walking_duration_seconds") or 0) <= 0
+                or (r.get("walking_distance_m") or 0) <= 0
+                or r["walking_distance_m"] < (r.get("straight_distance_m") or 0)
+                or any(not 0 <= r.get(field, -1) <= 50 for field in ("start_snap_distance_m","end_snap_distance_m"))
+                or (r["winter_access_status"] == "A"
+                and (not r.get("winter_evidence_url") or key not in evidence))):
+            errors.append(key+" walking evidence")
+    print("Split review",len(target),"hotels",len(trips),"trips",len(routes),"walks")
+    return errors
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder",type=Path)
     p.add_argument("batch")
     p.add_argument("first",type=int)
     p.add_argument("--expected-sha")
+    p.add_argument("--split", action="store_true", help="check A and B together using the shared batch prefix")
     args = p.parse_args()
     try:
-        issues = audit(args.folder,args.batch,args.first,args.expected_sha)
+        issues = (audit_split if args.split else audit)(args.folder,args.batch,args.first,args.expected_sha)
     except (ValueError,TypeError,KeyError,OSError,csv.Error,AttributeError) as exc:
         raise SystemExit("Invalid input: "+type(exc).__name__)
     for item in issues:

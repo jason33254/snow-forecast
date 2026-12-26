@@ -312,7 +312,7 @@ test("On-demand, public and restricted services stay distinct",()=>{
     assert.doesNotMatch(x,/http:\/\//);
   }
   assert.match(boundary("ホテル双葉",d,true),/08:00–12:00/);
-  for(const name of ["Yuzawa New Otani","Hotel Family Oze","HATAGO","Kurohime Rising Sun","Akakura Wakui Hotel"])assert.equal(boundary(name,d),"");
+  for(const name of ["Hotel Family Oze","HATAGO","Kurohime Rising Sun"])assert.equal(boundary(name,d),"");
 });
 
 test("Pickup landmarks and alternative phone transfers only appear on arrival",()=>{
@@ -509,4 +509,18 @@ test("05F resort and walking guidance remains separate from hotel shuttles",()=>
   assert.match(guide.stayAdvice(d,stay("志賀パレスホテル",[36,138])),/澀峠.*免費接駁/);
   assert.match(guide.stayAdvice(d,stay("Address Nozawa",[36,138])),/總站 2.*遊路 5.*長坂纜車 9.*日影纜車 10/);
   assert.match(boundary("Haus St.Anton Hotel & Jam Factory",d),/img_01.png.*2 分鐘/);
+});
+
+test("05G access notes distinguish unconfirmed, unavailable and scheduled transfers",()=>{
+  const d="2027-01-16";
+  assert.match(boundary("Akakura Wakui Hotel",d),/冬季接送未確認.*的士/);
+  assert.match(boundary("Active Life Madarao",d),/不提供.*飯山/);
+  assert.match(boundary("松泉閣 花月",d),/5 分鐘/);
+  assert.match(boundary("Yuzawa New Otani",d),/LiVEMAX.*7 分鐘/);
+  assert.match(boundary("Lodge Oka",d),/250 米.*300 米.*積雪/);
+  assert.match(boundary("Kagura White Horse Inn",d),/不提供.*20 分鐘.*100 米/);
+  assert.match(boundary("Yuzawa Grand Hotel",d,true),/3 分鐘.*斜路.*未公布/);
+  assert.doesNotMatch(boundary("Yuzawa Grand Hotel",d,true),/025-785/);
+  for(const leaving of [false,true])
+    assert.match(boundary("HATAGO Isen",d,leaving),/來回均須預約.*2027-01-15 18:00.*15:15.*15:45.*11:00.*11:30/);
 });

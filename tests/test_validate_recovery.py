@@ -112,3 +112,45 @@ class RecoveryChecks(unittest.TestCase):
             issues = delivery_checks(p, "RECOVERY_05F", dict(hotels=[hotel]))
             self.assertIn("missing or empty ENTRANCE_CANDIDATES.json", issues)
             self.assertIn("a unresolved destination marked identified", issues)
+
+
+class SplitChecks(unittest.TestCase):
+    def test_split_rejects_centroid_and_half_pin(self):
+        from tools.validate_recovery import split_geo
+        def check(lat, lon):
+            row = dict(latitude=lat, longitude=lon, source_url="https://example.org/")
+            return split_geo("test", (37,138), [("pickup",row,"")])
+        self.assertTrue(check(37,138))
+        self.assertTrue(check(None,138))
+        self.assertFalse(check(None,None))
+        self.assertFalse(check(37.001,138))
+
+    def test_split_deadline_and_schedule(self):
+        from tools.validate_recovery import split_services
+        key = "echigo_yuzawa_hatago_isen"
+        booking = dict(required=True, deadline="previous day 18:00", reference="travel_date")
+        rules = dict(arrival_reservation=dict(booking), departure_reservation=dict(booking))
+        def trip(d,dep,arr):
+            return dict(direction=d, trip_id=d, departure_time=dep, arrival_time=arr, arrival_day_offset=0)
+        s = dict(hotel_id=key, operational_status="ACTIVE", operating_start_date="", operating_end_date="",
+                 direction="two_way", return_status="PUBLISHED", reservation_required=True,
+                 reservation_deadline="previous day 18:00", reservation_deadline_reference="travel_date",
+                 outbound_trips=[trip("outbound","15:15","15:45")], return_trips=[trip("return","11:00","11:30")])
+        self.assertEqual(split_services(key,[s],rules), [])
+        rules["arrival_reservation"]["required"] = False
+        del s["operational_status"]
+        s["return_trips"].clear()
+        errors = " ".join(split_services(key,[s],rules))
+        for token in ("arrival_reservation","operational_status","schedule"):
+            self.assertIn(token, errors)
+
+    def test_missing_package_and_sensitive_url(self):
+        from tools.validate_recovery import audit_split
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            p = Path(folder)
+            (p/"RECOVERY_05H_A_HANDOFF.md").write_text("https://example.org/?token=example")
+            errors = audit_split(p,"RECOVERY_05H",61)
+            self.assertIn("missing B_BUILDINGS",errors)
+            self.assertTrue(any("sensitive" in e for e in errors))
