@@ -37,3 +37,27 @@ test("Stay paste checks dates, coordinates, adjacent stays and malformed input",
   for(const input of ["",row+"\n"+row,row.replace("01-01","02-30"),row.replace("39.8","-80"),row.replace("Hotel","<b>")])
     assert.equal(lodging.parseStays(input),null);
 });
+
+const option=(id,rank,more={})=>({r:{id},risk:0,rank,window:{minutes:300},...more});
+const days=(...lists)=>lists.map((ranked,i)=>({day:"2027-01-"+(17+i),ranked}));
+test("Multi-day plan looks ahead, keeps chosen days and allows a clear winner twice",()=>{
+  const list=days([option("A",91),option("B",90)],[option("A",92)],[option("A",99),option("B",80)]);
+  list[1].fixed={id:"A"};
+  const result=p.strategy(list);
+  assert.deepEqual(result.map(d=>d.option.r.id),["B","A","A"]);
+  assert.ok(result[1].option.fixed);
+  assert.equal(list[0].ranked[0].r.id,"A");
+});
+test("No recommendations for high wind, closed lift, insufficient travel or one way",()=>{
+  for(const flag of [{risk:2},{liftBlocked:true},{drive:{reason:"late"}},{window:null},
+    {transit:true,service:{legs:[out]}},{transit:true,service:{legs:[out,back],check:true}}]){
+    assert.equal(p.strategy(days([option("X",99,flag)]))[0].option,null);
+  }
+});
+test("Warnings distinguish current stops, higher wind and a last return",()=>{
+  const flags=p.tripRisks({lift:{blocked:true,live:{kind:"stopped"}},forecast:true,risk:1,windUp:true,transit:true,
+    info:{service:{legs:[out,{...back,last:"16:00"}]}}});
+  assert.deepEqual(flags,["stopped","rising","risk","last"]);
+  assert.deepEqual(p.tripRisks({drive:{reason:"late"},forecast:true,risk:2}),["wind","drive"]);
+  assert.deepEqual(p.tripRisks({forecast:false,risk:2,drive:{total:10}}),[]);
+});

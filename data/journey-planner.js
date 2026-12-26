@@ -303,7 +303,24 @@ const journeys=(()=>{
       check:w("未確認住宿與車站之間的交通","Hotel–stop connection unconfirmed","宿と停留所の移動未確認")
     };
   }
+  let watch;
+  function updateVisible(){
+    if(document.hidden||!planner.open||calendarEditing||draft||!choices.firstChild)return;
+    const editing=choices.querySelector(".car-controls[open],.car-trip details[open],.travel-times[open],input:focus,select:focus");
+    if(editing){clearTimeout(watch);watch=setTimeout(updateVisible,60000);return;}
+    const open=[...choices.querySelectorAll("details[open]")].map(d=>[d.closest("[data-lift-id]")?.dataset.liftId,d.className,d.closest(".day-option")?.querySelector("[data-decision]")?.dataset.decision]);
+    const scroll=planner.scrollTop;
+    refreshPicks();
+    for(const d of choices.querySelectorAll("details")){
+      const id=d.closest("[data-lift-id]")?.dataset.liftId;
+      const option=d.closest(".day-option")?.querySelector("[data-decision]")?.dataset.decision;
+      if(open.some(([key,cls,target])=>key===id&&cls===d.className&&target===option&&(key||cls)))d.open=true;
+    }
+    planner.scrollTop=scroll;
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&calendarDay===japanDate())updateVisible();});
   function refreshPicks(){
+    clearTimeout(watch);
     const date=calendarDay, j=forDay(date), i=state.allDates.indexOf(date);
     const visits=personal.trips.filter(v=>v.date===date);
     const trip=visits[0], anchor=state.allResorts.find(r=>r.id===trip?.resort);
@@ -315,7 +332,7 @@ const journeys=(()=>{
     const drives=transit?null:drivePlan.forDate(date,i);
     const [first,last]=lodging.segment(date,personal.stays||[],j);
     const scope=j?[...j.days]:[];
-    if(!j && hotel && (Date.parse(last)-Date.parse(first))/86400000<366){
+    if(!j && (hotel||anchor) && (Date.parse(last)-Date.parse(first))/86400000<366){
       for(let ms=Date.parse(first);ms<=Date.parse(last);ms+=86400000){
         const day=new Date(ms).toISOString().slice(0,10);
         if(!forDay(day))scope.push(day);
@@ -715,15 +732,115 @@ const journeys=(()=>{
         ${!cards.length&& !shown.size?w("此範圍內未找到雪場，試下擴大搜尋半徑。","No resorts nearby. Try a larger radius.","検索範囲を広げてください。"):""}</section>`;
       if(!cards.length&&shown.size)nearby="";
     }
+    const today=japanDate();
+    const days=scope.filter(d=>d>=today);
+    const startIndex=Math.max(0,Math.min(days.indexOf(date)-2,days.length-10));
+    const rangeDays=days.slice(startIndex,startIndex+10);
+    const selected=visits.map(v=>state.allResorts.find(r=>r.id===v.resort)).filter(Boolean);
+    const riskLabels={
+      stopped:w("纜車停駛或已收車","Lift stopped or closed","運休・営業終了"),
+      waiting:w("纜車準備中","Lift preparing","運転準備中"),
+      restricted:w("纜車運行受限","Restricted lift service","運転制限"),
+      unscheduled:w("指定纜車未排班","Selected lift not scheduled","指定リフト運行予定なし"),
+      opening:w("目前未確認開放","Opening not confirmed now","現在の営業未確認"),
+      wind:w("強風停駛風險高","High lift wind risk","強風運休リスク高"),
+      rising:w("預報風速上升","Wind forecast increased","予報風速が上昇"),
+      unknownWind:w("風險資料不足","Wind risk unknown","風リスク不明"),
+      risk:w("上車距離、轉車或尾班風險","Check access, transfers or last bus","乗り場・乗換・最終便に注意"),
+      conditional:w("核對乘車及預約條件","Check eligibility and booking","利用・予約条件を確認"),
+      blocked:w("未能配合所選時段","No match for your times","時間が合いません"),
+      unknown:w("來回交通未確認","Round trip unconfirmed","往復未確認"),
+      last:w("回程已選尾班，預留落山時間","Last bus selected. Allow time to descend","最終便。下山は早めに"),
+      drive:w("核對行車安排","Check driving plan","運転計画を確認"),
+      empty:w("已無可滑時間","No ski time left","滑走時間なし")
+    };
+    function riskPanel(){
+      if(date<today)return "";
+      const monitored=selected.length?selected:shortlist.length?shortlist:top.slice(0,1).map(v=>v.r);
+      const entries=[];
+      for(const r of monitored){
+        const info=transitInfo(r),drive=drives?.get(r);
+        const lift=dailyPicks.liftPlan(r.id,date,focus)||(date===today&&dailyPicks.liftPlan(r.id,date,"summit"));
+        const changed=alerts.find(a=>a.date===date&&a.resort.id===r.id&&a.field==="wind"&&a.value>a.start);
+        const flags=dailyPicks.tripRisks({lift,risk:hasForecast?liftRisk(r,i):null,forecast:hasForecast,
+          opening:openingStatus(r.id),transit,info,drive,windUp:!!changed,
+          window:dailyPicks.windowFor(info.service,drive,drives?.ctx.s,now,lift)});
+        const messages=flags.filter(k=>k!=="risk"||!flags.includes("last")).map(k=>riskLabels[k]);
+        if(changed)messages.push(fmtWind(changed.start)+" → "+fmtWind(changed.value));
+        if(flags.includes("drive"))messages.push(drivePlan.notes(drive)||pendingTime);
+        if(transit&&info.reason)messages.push([reasonsText[info.reason],info.time].filter(Boolean).join(" "));
+        const line=lift?.live;
+        if(line&&lift.blocked)messages.unshift(lift.name+" · "+new Date(Date.parse(line.updated)+32400000).toISOString().slice(11,16)+" JST");
+        if(messages.length)entries.push(`<div><b>${getResortTitle(r)}</b> · ${messages.join(" · ")}</div>`);
+      }
+      if(!entries.length)return "";
+      const backup=ranked.find(v=>v.window?.minutes>0&&!v.service?.check&&v.risk===0&&
+        (!transit||["matched","conditional"].includes(dailyPicks.feasibility({service:v.service})))&&
+        !monitored.includes(v.r)&&!v.drive?.hazards?.some(h=>["wind","snow","pass"].includes(h)));
+      return `<aside class="trip-risk" role="status"><strong>⚠ ${date.slice(5)} · ${w("出發前留意","Travel alerts","出発前の注意")}</strong>
+        ${entries.join("")}
+        ${backup&&top.includes(backup)?`<button type="button" data-decision="${backup.r.id}">${w("查看後備","Alternative","別の候補")} · ${getResortTitle(backup.r)} ›</button>`:""}</aside>`;
+    }
+    function multiDay(){
+      const days=rangeDays.map(day=>{
+        const visit=personal.trips.find(v=>v.date===day);
+        const fixed=visit&&state.allResorts.find(r=>r.id===visit.resort);
+        const mode=dailyPicks.settings(visit?personal.transport?.[day+"/"+visit.resort]:travelFor(day));
+        const index=state.allDates.indexOf(day);
+        const base=dailyPicks.base(day);
+        const candidates=forDay(day);
+        const list=candidates?resorts(candidates.areas):base?state.allResorts:[];
+        const review=[];
+        const ranked=visit||index<state.pastDays?[]:dailyPicks.compare(list,day,mode,null,null,review);
+        const nearest=base&&review.filter(v=>v.km!=null).sort((a,b)=>a.km-b.km)[0];
+        const {from,to}=lodging.legs(personal.stays||[],day);
+        return {day,fixed,mode,index,ranked,nearest,move:from&&to&&from!==to};
+      });
+      const result=dailyPicks.strategy(days);
+      const best=Math.max(...result.map(({option},k)=>option&&!option.fixed?option.r.models.consensus[days[k].index]??0:0));
+      return result.map(({day,option},k)=>{
+        const {mode,index,move,ranked}=days[k];
+        const transitDay=mode.mode==="transit";
+        const bits=[transitDay?w("公共交通","Transit","公共交通"):w("自駕","Drive","車")];
+        if(move)bits.push(w("換酒店","Hotel change","宿変更"));
+        if(option?.fixed)bits.push(w("已選","Chosen","選択済み"));
+        if(option&&!option.fixed){
+          const snow=option.r.models.consensus[index];
+          if(Number.isFinite(snow))bits.push(fmtSnow(snow)+(snow>0&&snow===best?w(" · 新雪最多"," · most snow","・新雪最多"):""));
+          bits.push(hours(option.window));
+          if(option.risk===1)bits.push(w("中等停駛風險","Moderate lift risk","運休リスク中"));
+          if(option!==ranked[0])bits.push(w("兼顧前後日","Across days","前後日を考慮"));
+          if(transitDay&&dailyPicks.feasibility({service:option.service})!=="matched")bits.push(w("核對班次","Check service","便を確認"));
+        }
+        const near=days[k].nearest;
+        if(!option&&near){
+          const r=near.r;
+          const check=transitDay?dailyPicks.assess(tripTransport,day,r,tripTransport.preferences(day,r.id,personal.transport?.[day+"/"+r.id]||mode),day===today?new Date(Date.now()+32400000).toISOString().slice(11,16):""):null;
+          const note=near.risk>=2?riskLabels.wind:near.liftBlocked?riskLabels.unscheduled:
+            check?.reason?reasonsText[check.reason]:transitDay&&check?.service?.legs.length!==2?riskLabels.unknown:
+            !transitDay&&near.drive?.reason?drivePlan.notes(near.drive):!near.window?pendingTime:"";
+          if(note)bits.push(getResortTitle(r)+" · "+note);
+        }
+        const reason=index<state.pastDays?t("planOutside"):w("暫未能推薦","No match yet","該当候補なし");
+        return `<button type="button" data-strategy-day="${day}" aria-current="${day===date?"date":"false"}">
+          <time>${day.slice(5).replace("-","/")}</time><span>${option?getResortTitle(option.r):reason}<small>${bits.join(" · ")}</small></span>›</button>`;
+      }).join("");
+    }
     const applyMode=controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
-    choices.innerHTML=`${date<japanDate()?"":`
+    const expandedStrategy=choices.querySelector(".multi-days")?.open;
+    choices.innerHTML=`${riskPanel()}
+      ${days.length>1?`<details class="multi-days" ${expandedStrategy?"open":""}>
+        <summary>${w("多日滑雪策略","Multi-day strategy","複数日の提案")} · ${rangeDays[0].slice(5)} – ${rangeDays.at(-1).slice(5)}</summary>
+        <small>${w("逐日按已設交通及預報試算。評分接近時優先轉場。點選日期查看，不會更改行程。","Uses each day’s travel settings and forecast. Close scores favour variety. Tap to view, without saving.","各日の交通設定と予報で試算。僅差なら別のスキー場を優先。タップで表示のみ。")}</small>
+        <div data-days></div></details>`:""}
+      ${date<japanDate()?"":`
       ${controls?`<div class="day-transport">${controls}
         ${transit?`<details class="travel-times"><summary>${travel.start} – ${travel.end} JST</summary>
           <div class="daily-controls">${times}</div>${applyMode}</details>`:drivePlan.controls(drives.ctx)}
       </div>${transit?"":applyMode}`:drives?drivePlan.controls(drives.ctx):""}
       ${adjustment?`<aside class="drive-adjust">${w("目前時段與車程有衝突。保留取還車及航班限制，調整到場及離場時間。","Drive time conflicts with the ski window. Keep rental and flight limits.","移動時間と競合。レンタカー・航空便の制限は維持します。")}
         <button class="icon-btn" type="button" data-adjust-drive>${w("改為","Use","変更")} ${adjustment.start} – ${adjustment.end} · ${adjustment.count} ${w("個選擇","options","件")}</button></aside>`:""}
-      ${anchor&&date>=japanDate()?`<section class="selected-day"><strong>${getResortTitle(anchor)}</strong>${transit?tierBadge(anchor):""}${timeline(anchor,true)}</section>`:""}
+      ${anchor&&date>=japanDate()?`<section class="selected-day"><strong>${getResortTitle(anchor)}</strong>${transit?tierBadge(anchor):""}${liftHint(anchor)}${timeline(anchor,true)}</section>`:""}
       ${decisions()}
       <details class="pick-settings"><summary>${t("preferences")} · ${t(mode)} · ${focus?focusLabels[focus]:liftTitle}${hotel?" · "+radius+" km":""}</summary>
       <div class="daily-controls">${select}${range}${liftSelect}</div>
@@ -737,18 +854,20 @@ const journeys=(()=>{
       ${check.length?`<details ${!top.length?"open":""}><summary>${w("需自行核對住宿至車站交通","Check travel between lodging and stop","宿と停留所間の移動を要確認")} (${check.length})</summary>${check.map(show).join("")}</details>`:""}`}
       ${nearby}
       ${rows?`<details><summary>${w("瀏覽區內所有雪場","Browse all resorts in these areas","エリア内の全スキー場")} (${pool.length})</summary>${rows}</details>`:""}`;
-    if(date===japanDate()&&[...choices.querySelectorAll("[data-lift-id]")].some(node=>node.dataset.liftId==="sahoro"||northLiftRoutes[node.dataset.liftId])){
+    const panel=choices.querySelector(".multi-days");
+    if(panel){
+      const fill=()=>{if(panel.open)panel.querySelector("[data-days]").innerHTML=multiDay();};
+      panel.ontoggle=fill;
+      if(expandedStrategy)fill();
+    }
+    if(date===today){
       const first=choices.firstChild;
-      goryuLifts.north().then(report=>{
-        if(date!==calendarDay||date!==japanDate()||choices.firstChild!==first||!dailyPicks.setReport(report))return;
-        // Do not discard unsaved driving edits while the public board loads.
-        if(choices.querySelector(".car-controls[open],.car-trip details[open],.travel-times[open]"))return;
-        const expanded=[...choices.querySelectorAll("details[open]")].map(d=>d.closest("[data-lift-id]")?.dataset.liftId).filter(Boolean);
-        refreshPicks();
-        for(const details of choices.querySelectorAll("[data-lift-id] details")){
-          if(expanded.includes(details.parentElement.dataset.liftId))details.open=true;
-        }
-      });
+      watch=setTimeout(updateVisible,60000);
+      if(selected.concat(shortlist).some(r=>r.id==="sahoro"||northLiftRoutes[r.id])||[...choices.querySelectorAll("[data-lift-id]")].some(node=>node.dataset.liftId==="sahoro"||northLiftRoutes[node.dataset.liftId])){
+        goryuLifts.north().then(report=>{
+          if(date===calendarDay&&date===japanDate()&&choices.firstChild===first&&dailyPicks.setReport(report))updateVisible();
+        });
+      }
     }
     const caption=choices.querySelector("[data-base]");
     if(caption){
@@ -790,6 +909,12 @@ const journeys=(()=>{
       }
     };
     choices.onclick=e=>{
+      const day=e.target.closest("[data-strategy-day]")?.dataset.strategyDay;
+      if(day&&rangeDays.includes(day)){
+        journeys.select(day);chooseDay(day);
+        choices.scrollIntoView({block:"start"});
+        return;
+      }
       if(e.target.closest("[data-nearby]")){
         const list=choices.querySelector(".flex-list");
         const more=list.querySelector(".more-resorts");

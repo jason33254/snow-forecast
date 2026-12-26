@@ -154,6 +154,46 @@ const dailyPicks = (() => {
     }
     return events.sort((a,b)=>a.at-b.at);
   }
+  // Optimize the whole stretch, including already chosen days. Treat a gap
+  // as a break, and allow a strong local favourite to win repeatedly.
+  function strategy(days){
+    let paths=[{score:0,choices:[]}];
+    for(const {day,fixed,ranked} of days){
+      const eligible=ranked.filter(v=>v.window?.minutes>0&&!v.service?.check&&!v.drive?.reason&&
+        !v.liftBlocked&&v.risk>=0&&v.risk<2&&Number.isFinite(v.rank)&&
+        (!v.transit||v.service?.legs.length===2));
+      const options=fixed?[{r:fixed,fixed:true}]:eligible.length?eligible.slice(0,3):[null];
+      paths=options.map(option=>{
+        let best;
+        for(const path of paths){
+          const prev=path.choices.at(-1);
+          const consecutive=prev&&Date.parse(day)-Date.parse(prev.day)===86400000;
+          const repeat=option&&consecutive&&prev.option?.r.id===option.r.id;
+          const score=path.score+(option?.rank??0)-(repeat?3:0);
+          if(!best||score>best.score)best={score,choices:[...path.choices,{day,option}]};
+        }
+        return best;
+      });
+    }
+    return paths.sort((a,b)=>b.score-a.score)[0].choices;
+  }
+  function tripRisks({lift,risk,opening,transit,info,drive,window,forecast,windUp}){
+    const flags=[];
+    if(lift?.blocked)flags.push(lift.live?.kind||"unscheduled");
+    if(["closed","suspended","unknown"].includes(opening))flags.push("opening");
+    if(forecast){
+      if(risk>=2)flags.push("wind");
+      else if(windUp)flags.push("rising");
+      else if(risk<0)flags.push("unknownWind");
+    }
+    if(transit){
+      const level=feasibility(info);
+      if(level!=="matched")flags.push(level);
+      if(info.service?.legs.some(l=>!l.out&&l.last===l.ride[0]))flags.push("last");
+    }else if(drive?.reason||drive?.total==null||drive.hazards?.some(h=>["snow","wind","pass"].includes(h)))flags.push("drive");
+    if(!lift?.blocked&&window?.minutes===0)flags.push("empty");
+    return flags;
+  }
   function base(date) {
     const {from,to}=lodging.legs(personal.stays||[],date);
     // A move day starts at the old hotel. Never substitute a return-only pin.
@@ -241,6 +281,6 @@ const dailyPicks = (() => {
     if(!line.hours&&rows.length&&!line.live)line.blocked=true;
     return line;
   }
-  return {timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {strategy,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

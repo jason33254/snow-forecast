@@ -168,3 +168,13 @@
 .day-line li::before{content:"";background:var(--accent);border-radius:50%;flex:0 0 8px;height:8px;margin-left:-5px}
 .day-line time{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
 .stay-import textarea{display:block;width:100%;font-size:16px;box-sizing:border-box;margin:8px 0}
+
+#planner .trip-risk{border-inline-start:4px solid #df9026;background:var(--bg-subtle);padding:10px 12px;margin:8px 0;line-height:1.5;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+#planner .trip-risk div{margin-top:5px}
+#planner .multi-days{border:1px solid var(--border);padding:0 10px;border-radius:12px;margin:8px 0}
+#planner .multi-days summary{min-height:44px;padding:11px 0;color:var(--accent);font-weight:650;cursor:pointer}
+.multi-days small{display:block;font-size:13px;color:var(--text-secondary);line-height:1.5}
+.multi-days button,.trip-risk button{background:transparent;border:0;min-height:44px;color:var(--accent);font:inherit;text-align:start;cursor:pointer}
+.multi-days button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:10px 4px;border-top:1px solid var(--border);width:100%;font-weight:600;overflow-wrap:anywhere}
+.multi-days button[aria-current=date]{background:var(--accent-soft)}
+.multi-days time{color:var(--text-primary);font-variant-numeric:tabular-nums}

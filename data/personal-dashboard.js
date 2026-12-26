@@ -122,11 +122,12 @@ const personalDashboard = (() => {
       </article>`;
     }
     const rating=score(r,date);
+    const forecast=i>=state.pastDays?{code:r.all_weather_code[i],snow:r.raw_all_17d_cm[i]}:null;
     const changes = alerts.filter(a=>a.resort.id===r.id && a.date===date).length;
     return `<article class="brief-trip">
       <div class="brief-place">
         ${heading}
-        <h2>${weatherIcon({code:r.all_weather_code[i],snow:r.raw_all_17d_cm[i]})}<button class="brief-resort" data-visit="${r.id}" data-trip-date="${date}" data-show-prefecture>${getResortTitle(r)} ${arrow}</button></h2>
+        <h2>${forecast&&condition(forecast)!=="unknown"?weatherIcon(forecast):""}<button class="brief-resort" data-visit="${r.id}" data-trip-date="${date}" data-show-prefecture>${getResortTitle(r)} ${arrow}</button></h2>
         <div class="brief-meta">${getPrefName(r.pref,r.pref_ja)}${i>=state.pastDays?" · "+t("planNow")+" "+skiBadge(r):""}
           ${rating==null?"":`<span title="${t("scoreLabel")}">${profile()} ${scoreTag(rating)}</span>`}
         </div>
