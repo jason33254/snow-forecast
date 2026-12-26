@@ -1,0 +1,42 @@
+// Language is that of the piste labels/legend on the reviewed map.
+// Never inherit a language or season from a landing page or the catalogue.
+const courseMap=(()=>{
+  const tags={"zh-Hant":"繁體中文","zh-Hans":"简体中文",en:"English",ja:"日本語"};
+  const orders={zh:["zh-Hant","zh-Hans","en","ja"],en:["en","ja","zh-Hant","zh-Hans"],ja:["ja","en","zh-Hant","zh-Hans"]};
+  function select(entry,lang,season){
+    if(!entry)return null;
+    const order=orders[lang]||orders.en;
+    const versions=(entry.maps||[]).filter(m=>m.languages?.some(l=>order.includes(l)));
+    const priority=m=>Math.min(...m.languages.map(l=>order.includes(l)?order.indexOf(l):100));
+    const old=m=>!!m.season && m.season<season;
+    versions.sort((a,b)=>Number(old(a))-Number(old(b)) || (old(a)?b.season.localeCompare(a.season):0) || priority(a)-priority(b) ||
+      Number(b.season===season)-Number(a.season===season));
+    const pastOnly=versions.length>0 && old(versions[0]);
+    const current=pastOnly && entry.sourcePage ? null : versions[0];
+    const pageUrl=entry.sourcePage;
+    if(!current&&!pageUrl)return null;
+    const word=(zh,en,ja)=>lang==="zh"?zh:lang==="ja"?ja:en;
+    const name=m=>m.languages.map(l=>tags[l]).join(" / ");
+    const seasonText=m=>!m.season?word("雪季未核實","Season unverified","年度未確認"):
+      (old(m)?word("舊版 ","Past season ","旧版 "):"")+m.season;
+    const title=current?word("官方雪道圖","Official trail map","公式ゲレンデマップ"):word("雪場相關網站","Resort information","スキー場情報");
+    const unknown=word("地圖語言及雪季未核實","Map language and season unverified","マップの言語・年度未確認");
+    const notes=[];
+    if(pastOnly)notes.push(word("只核實到舊版，請向雪場確認最新雪道。","Only past editions verified. Check current trails with the resort.","旧版のみ確認済み。最新情報は施設にご確認ください。"));
+    if(!current&&!pastOnly)notes.push(unknown);
+    if(current){
+      if(lang==="zh"&&!current.languages.includes("zh-Hant")){
+        if(current.languages.includes("zh-Hans"))notes.push(current.languages.length===1?"此圖只有簡體中文。":"此圖含簡體中文，未有繁體中文。");
+        else notes.push(versions.some(m=>m.languages.includes("zh-Hant"))?"繁體中文圖為舊版。":"暫未核實到繁體中文地圖。");
+      }
+      notes.push(seasonText(current));
+    }
+    const badge=current?name(current):pastOnly?word("僅舊圖","Old maps only","旧版のみ"):word("未核實","Unverified","未確認");
+    const shortLabel=title+" · "+badge;
+    return {primaryUrl:current?.url||pageUrl,pageUrl,title,badge,shortLabel,tooltip:shortLabel+" · "+notes.join(" "),
+      notice:notes.join(" "),badgeCls:current?"":"web",
+      alternatives:versions.slice(current?1:0).map(m=>({url:m.url,label:name(m)+(current && m.season===current.season?"":" · "+seasonText(m))}))};
+  }
+  return {select};
+})();
+if(typeof module!=="undefined")module.exports=courseMap;

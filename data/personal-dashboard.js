@@ -298,6 +298,7 @@ const personalDashboard = (() => {
   function render() {
     const onMap=state.view==="explorer";
     root.hidden=!onMap;
+    journeys.home(onMap);
     highlights.classList.remove("hidden");
     if (!onMap) {
       if (highlights.parentNode===summary) document.getElementById("view-explorer").before(highlights);

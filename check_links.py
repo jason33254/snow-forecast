@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 import urllib.request
+from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -25,7 +26,7 @@ def check_url(url: str, expect_binary: bool = False, timeout: int = 10) -> tuple
             headers = {"User-Agent": UA}
             if method == "GET":
                 headers["Range"] = "bytes=0-1024"
-            req = urllib.request.Request(url, method=method, headers=headers)
+            req = urllib.request.Request(quote(url, safe=":/?&=%+~#"), method=method, headers=headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 status = resp.status
                 ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -55,17 +56,13 @@ def main() -> int:
 
     tasks: list[tuple[str, str, str, str, bool]] = []
     for rid, entry in cm_doc.get("resorts", {}).items():
-        if args.seasonal_only and not entry.get("seasonal_url"):
-            continue
-        for lang in ("zh", "en", "ja"):
-            spec = entry.get(lang)
-            if not isinstance(spec, dict):
+        for version in entry.get("maps", []):
+            if args.seasonal_only and not version.get("season"):
                 continue
-            for kind in ("pdf", "img"):
-                if spec.get(kind):
-                    tasks.append(("course_map", rid, f"{lang}.{kind}", spec[kind], True))
-            if args.include_pages and spec.get("page"):
-                tasks.append(("course_page", rid, f"{lang}.page", spec["page"], False))
+            tag = "+".join(version["languages"])
+            tasks.append(("course_map", rid, tag, version["url"], not version.get("interactive")))
+        if args.include_pages and entry.get("sourcePage") and not args.seasonal_only:
+            tasks.append(("course_page", rid, "sourcePage", entry["sourcePage"], False))
 
     if not args.skip_cams and not args.seasonal_only:
         for rid, entry in lc_doc.get("resorts", {}).items():

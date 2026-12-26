@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="data/mountain.css?v=11" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css?v=4" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=5" />
   <link rel="stylesheet" href="data/lodging.css?v=8" />
   <style>
     /* =========================================================================
@@ -3232,6 +3232,10 @@
         <button class="icon-btn" data-panel="trip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><span data-i18n="navTrip"></span></button>
       </div>
       <div id="quick-results" class="thin-scroll" hidden></div>
+      <button type="button" id="trip-entry" data-panel="trip" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18M8 15l3 3 5-5"/></svg>
+        <span><strong></strong><small></small></span><b aria-hidden="true">›</b>
+      </button>
       <div class="filter-row">
         <div class="timeframe-left">
           <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
@@ -3484,6 +3488,7 @@
                   <span id="btn-gerende-badge" class="gerende-badge">PDF · EN</span>
                   <span aria-hidden="true">↗</span>
                 </a>
+                <div id="map-language-options"></div>
                 <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
                   <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;" data-i18n="layerTopo">Topo + Pistes</button>
                   <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;" data-i18n="layerSat">Satellite</button>
@@ -3740,6 +3745,7 @@
     <p class="trip-muted" data-i18n="localNote"></p>
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
       <div id="journey-tools"></div>
+      <div id="trip-days" class="thin-scroll"></div>
       <div id="journey-month">
       <div class="month-bar">
         <button class="icon-btn" id="month-prev">‹</button>
@@ -3757,6 +3763,7 @@
         <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
       </div>
       <div id="bus-sync-status" role="status"></div>
+      <div id="trip-lodging"></div>
       <div id="stay-summary"></div>
       <div id="journey-choices"></div>
       </div>
@@ -3810,12 +3817,13 @@
   <script src="data/hotel-walks.js?v=1"></script>
   <script src="data/trip-transport.js?v=32"></script>
   <script src="data/lodging.js?v=8"></script>
+  <script src="data/course-map.js?v=1"></script>
   <script src="data/drive-plan.js?v=1"></script>
   <script src="data/daily-picks.js?v=4"></script>
-  <script src="data/journey-planner.js?v=6"></script>
+  <script src="data/journey-planner.js?v=7"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
-  <script src="data/personal-dashboard.js?v=10"></script>
+  <script src="data/personal-dashboard.js?v=11"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED JAPAN 46-PREFECTURE GEOMETRY (Simplified Equirectangular SVG)
@@ -5273,7 +5281,7 @@
         selectedResort: "Selected Ski Resort",
         gerendeMapShort: "Course Map",
         officialGerendeMap: "Official Course Map",
-        officialCoursePage: "Official Course Page",
+        officialCoursePage: "Official website",
         trailMapJump: "Trail Map ↓",
         trailMapCardSuffix: "Trail & Piste Map",
         past72hLabel: "Past 72h",
@@ -5547,7 +5555,7 @@
         selectedResort: "選択中のスキー場",
         gerendeMapShort: "ゲレンデマップ",
         officialGerendeMap: "公式ゲレンデマップ",
-        officialCoursePage: "公式コース案内",
+        officialCoursePage: "公式サイト",
         trailMapJump: "ゲレンデ図 ↓",
         trailMapCardSuffix: "ゲレンデ・コースマップ",
         past72hLabel: "過去72h実績",
@@ -5821,7 +5829,7 @@
         selectedResort: "已選滑雪場",
         gerendeMapShort: "雪道圖",
         officialGerendeMap: "官方雪道圖",
-        officialCoursePage: "官方雪道頁面",
+        officialCoursePage: "官方網站",
         trailMapJump: "互動雪道圖 ↓",
         trailMapCardSuffix: "雪道與纜車地圖",
         past72hLabel: "過去 72 小時",
@@ -10210,7 +10218,7 @@
       const gerendeBtnHtml = gm ? `
         <a href="${gm.primaryUrl}" target="_blank" rel="noopener" class="gerende-cta-btn" style="padding:5px 9px; font-size:11.5px;" title="${gm.tooltip}">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <span>${t("gerendeMapShort")}</span>
+          <span>${gm.title}</span>
           <span class="gerende-badge ${gm.badgeCls}">${gm.badge}</span>
           <span aria-hidden="true">↗</span>
         </a>
@@ -10273,6 +10281,7 @@
               <button type="button" class="icon-btn" data-compare="${r.id}" aria-haspopup="dialog">${t("compare")}</button>
               <button type="button" class="icon-btn primary-outline" data-plan="${r.id}">+ ${t("navTrip")}</button>
               ${gerendeBtnHtml}
+              ${mapChoices(gm)}
               <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
                 <span>${t("trailMapJump")}</span>
@@ -11377,95 +11386,14 @@
     // 12B. INTERACTIVE SKI RESORT TRAIL & PISTE MAP (LEAFLET + OPENSNOWMAP)
     // =========================================================================
     // OFFICIAL GERENDE MAP DIRECTORY (LOADED FROM data/course_maps.json)
-    // Priority:
-    // - Japanese (ja): Japanese only (ja)
-    // - English (en):  English > Japanese (en -> ja)
-    // - 繁中 (zh):     Chinese > English > Japanese (zh -> en -> ja)
-    // Within the allowed language chain, direct PDF/IMG files are preferred over webpages.
-    // =========================================================================
     let GERENDE_MAPS = {};
-
     function getGerendeMapInfo(resortId, lang = state.lang) {
-      const entry = GERENDE_MAPS[resortId];
-      if (!entry) return null;
-
-      const order = lang === "ja"
-        ? ["ja"]
-        : lang === "en"
-        ? ["en", "ja"]
-        : ["zh", "en", "ja"];
-
-      // Pass 1: Always prefer a direct course map file (PDF or high-res image) over a resort webpage
-      let pickedLang = null;
-      let spec = null;
-      for (const l of order) {
-        const s = entry[l];
-        if (s && (s.pdf || s.img)) {
-          pickedLang = l;
-          spec = s;
-          break;
-        }
-      }
-
-      // Pass 2: Fall back to official course webpage only if no direct map file exists
-      if (!spec) {
-        for (const l of order) {
-          const s = entry[l];
-          if (s && s.page) {
-            pickedLang = l;
-            spec = s;
-            break;
-          }
-        }
-      }
-      if (!spec) return null;
-
-      const langTag = pickedLang === "en" ? "EN" : pickedLang === "zh" ? "繁中" : "JP";
-      let pageUrl = spec.page || null;
-      if (!pageUrl) {
-        for (const l of order) {
-          if (entry[l] && entry[l].page) {
-            pageUrl = entry[l].page;
-            break;
-          }
-        }
-      }
-      const baseTitle = t("officialGerendeMap");
-
-      if (spec.pdf) {
-        return {
-          primaryUrl: spec.pdf,
-          pageUrl: pageUrl !== spec.pdf ? pageUrl : null,
-          lang: pickedLang,
-          badge: `PDF · ${langTag}`,
-          badgeCls: "",
-          shortLabel: `${baseTitle} (PDF · ${langTag})`,
-          tooltip: `${baseTitle} (PDF · ${langTag})`
-        };
-      }
-      if (spec.img) {
-        return {
-          primaryUrl: spec.img,
-          pageUrl: pageUrl !== spec.img ? pageUrl : null,
-          lang: pickedLang,
-          badge: `MAP · ${langTag}`,
-          badgeCls: "img",
-          shortLabel: `${baseTitle} (${langTag})`,
-          tooltip: `${baseTitle} (${langTag})`
-        };
-      }
-      if (spec.page) {
-        return {
-          primaryUrl: spec.page,
-          pageUrl: null,
-          lang: pickedLang,
-          badge: langTag,
-          badgeCls: "web",
-          shortLabel: `${baseTitle} (${langTag})`,
-          tooltip: `${baseTitle} (${langTag})`
-        };
-      }
-      return null;
+      return courseMap.select(GERENDE_MAPS[resortId],lang,MEDIA_DIRECTORIES_META.courseMapsSeason);
+    }
+    function mapChoices(gm){
+      if(!gm)return '<span class="map-choices"><small>'+({zh:"官方雪道圖連結未核實",ja:"公式マップのリンク未確認",en:"Official trail map link unverified"}[state.lang])+'</small></span>';
+      return `<span class="map-choices"><small>${gm.notice}</small>
+        ${gm.alternatives.map(m=>`<a href="${m.url}" target="_blank" rel="noopener noreferrer">${m.label} ↗</a>`).join("")}</span>`;
     }
 
     // The lodging picker and the slope map share one on-demand Leaflet download.
@@ -11676,11 +11604,12 @@
       if (titleEl) titleEl.textContent = `${primaryName} · ${t("trailMapCardSuffix")}`;
       if (subEl) subEl.textContent = `${secondaryName} (${prefLabel}) · ${pistesSub}`;
 
+      document.getElementById("map-language-options").innerHTML=mapChoices(gm);
       if (gmBtn) {
         if (gm) {
           gmBtn.href = gm.primaryUrl;
           gmBtn.title = gm.tooltip;
-          if (gmLabel) gmLabel.textContent = t("officialGerendeMap");
+          if (gmLabel) gmLabel.textContent = gm.title;
           if (gmBadge) {
             gmBadge.textContent = gm.badge;
             gmBadge.className = gm.badgeCls ? `gerende-badge ${gm.badgeCls}` : "gerende-badge";
@@ -11710,7 +11639,7 @@
         const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`;
         const links = [];
         if (gm) {
-          links.push(`<a href="${gm.primaryUrl}" target="_blank" rel="noopener">${gm.shortLabel} ↗</a>`);
+          links.push(`<a href="${gm.primaryUrl}" target="_blank" rel="noopener">${gm.shortLabel} · ${gm.notice} ↗</a>`);
           if (gm.pageUrl && gm.pageUrl !== gm.primaryUrl) {
             links.push(`<a href="${gm.pageUrl}" target="_blank" rel="noopener">${t("officialCoursePage")} ↗</a>`);
           }
@@ -11750,7 +11679,7 @@
           fillOpacity: isSel ? 0.95 : 0.72
         });
         const popupGmLink = itemGm
-          ? `<div style="margin-top:6px; padding-top:5px; border-top:1px solid var(--border);"><a href="${itemGm.primaryUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none; font-size:11.5px;">${itemGm.shortLabel} ↗</a></div>`
+          ? `<div style="margin-top:6px; padding-top:5px; border-top:1px solid var(--border);"><a href="${itemGm.primaryUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none; font-size:11.5px;">${itemGm.shortLabel} ↗</a>${mapChoices(itemGm)}</div>`
           : "";
         marker.bindPopup(`
           <div style="min-width:175px;">

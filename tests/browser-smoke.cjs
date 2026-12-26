@@ -223,8 +223,17 @@ const leaflet =
       personal={saved:[],trips:[],stays:[{id:"hotel",confirmed:true,name:"Green Leaf",
         pin:[42.8467177,140.6761153],start:japanDate(59),end:japanDate(62)}]};
       localStorage.setItem(storageKey,JSON.stringify(personal));
-      openPlanner("trip","",japanDate(60));
+      journeys.home(true);
     });
+    await p.locator("#trip-entry").click();
+    assert.equal(await p.evaluate(()=>calendarDay===japanDate(59)),true);
+    await p.locator("#trip-days [aria-pressed=true] + button").click();
+    assert.equal(await p.evaluate(()=>calendarDay===japanDate(60)),true);
+    await p.locator("#trip-month-toggle").click();
+    assert.ok(await p.locator("#month-grid").isVisible());
+    await p.locator("#trip-month-toggle").click();
+    assert.equal(await p.locator("#manage-stays").count(),1);
+    await p.locator("#journey-choices .pick-settings summary").click();
     await p.locator('#journey-choices [data-daily="radius"]').selectOption("10");
     await p.locator('#journey-choices [data-daily="mode"]').selectOption("transit");
     const candidates=p.locator(".flex-resort");
@@ -239,7 +248,7 @@ const leaflet =
     await p.locator(".day-compare [data-visit]").first().click();
     await p.evaluate(()=>personalDashboard.render());
     assert.deepEqual(await p.evaluate(()=>[state.selectedId,state.tripDate,readPlans().trips.length]),[id,previewDay,0]);
-    await p.evaluate(()=>openPlanner("trip"));
+    await p.locator("#trip-entry").click();
     assert.equal(await p.evaluate(()=>calendarDay),previewDay);
     assert.equal(await p.locator(".day-compare [data-visit]").count(),2);
     await candidate.locator("[data-heart]").click();
@@ -251,6 +260,18 @@ const leaflet =
       const data=readPlans(),trip=data.trips[0];
       return [data.trips.length,trip.resort,data.transport[trip.date+"/"+trip.resort].mode];
     }),[1,id,"transit"]);
+    await p.evaluate(async()=>{
+      planner.close();
+      setOpeningFilter(false);
+      selectResort("sapporo_kokusai",false);
+      await mediaRequest;
+    });
+    for(const [lang,path] of [["zh","/tw/slopes/"],["ja","/slopes/"],["en","/en/slopes/"]]){
+      await p.evaluate(l=>applyLanguage(l),lang);
+      assert.equal(await p.locator("#btn-gerende-map").evaluate(e=>e.pathname),path);
+      assert.equal(await p.locator("#map-language-options a").count(),3);
+      assert.ok(await p.locator('#map-language-options a[href*="/cn/"]').count());
+    }
     console.log(errors);
     assert.equal(errors.length, 0);
   } finally {

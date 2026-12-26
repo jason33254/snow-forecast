@@ -15,7 +15,7 @@ function dashboard(today="2027-01-16") {
   const buttons = [{hidden:true,dataset:{}}];
   const ui = runInNewContext(script + "\npersonalDashboard", {
     state, personal, queueMicrotask, japanDate:(offset=0)=>new Date(Date.parse(today)+offset*86400000).toISOString().slice(0,10),
-    setOpeningFilter(open){state.openOnly=open;state.resorts=open?state.openResorts:state.allResorts;}, journeys:{unassigned:()=>[]},
+    setOpeningFilter(open){state.openOnly=open;state.resorts=open?state.openResorts:state.allResorts;}, journeys:{home(){},unassigned:()=>[]},
     localStorage:{getItem:()=>"1"}, t:key=>key, wording:text=>text,
     selectedMapStamp:()=>state.date, getResortTitle:r=>r.id, parseDateInfo:date=>({short:date.slice(5)}),
     document:{querySelectorAll:()=>buttons,getElementById:()=>({append(){},replaceChildren(){},setAttribute(){},classList:{toggle(){},remove(){}}})},
