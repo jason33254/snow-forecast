@@ -28,7 +28,7 @@ greenland_white_park,北海道グリーンランドホワイトパーク,page_on
 bibai,美唄国設スキー場,map,https://bibaiski.jp/skislopemap/,ja ? https://bibaiski.jp/wp-content/uploads/2021/12/コース図.jpg,200 https://bibaiski.jp/skislopemap/
 katsurazawa,桂沢国設スキー場,page_only,https://www.city.mikasa.hokkaido.jp/hotnews/detail/00001053.html,,200 https://www.city.mikasa.hokkaido.jp/hotnews/detail/00001053.html
 kamoidake,かもい岳スキー場,map,https://www.kamoidake.co.jp/,"ja ? https://static.wixstatic.com/media/e91663_2643c9deb6314659a123e15bdd9e5602~mv2.jpg/v1/fill/w_519,h_312,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/%E7%94%BB%E5%83%8F1_edited_edited.jpg",200 https://www.kamoidake.co.jp/
-kita_naganuma,北長沼スキー場,page_only,https://www.maoi-net.jp/kosodate_kyoiku/sports/sportsshisetsu/northski.html,,200 https://www.kitanaga.com/
+kita_naganuma,北長沼スキー場,map,https://ski-kitanaganuma.com/,ja ? https://ski-kitanaganuma.com/img/gelande-guide.webp,200 https://www.kitanaga.com/
 abira_anpeizan,安平町安平山スキー場,page_only,https://h-sakudo.jp/facility/034/,,200 https://h-sakudo.jp/facility/034/
 sanlaiva,カルルス温泉サンライバスキー場,map,https://sanlaiva.com/,ja ? https://sanlaiva.com/wp-content/uploads/2016/09/gerende_map.jpg,200 https://sanlaiva.com/wp-content/uploads/2016/09/gerende_map.jpg | 200 https://sanlaiva.com/
 orofure,オロフレスキー場,map,https://orofure.web.fc2.com/gelande.html,ja ? https://orofure.web.fc2.com/pdf_image/gelande.pdf,200 https://orofure.web.fc2.com/
@@ -244,7 +244,7 @@ kirigamine,霧ヶ峰スキー場,page_only,https://kirigamine.jp/wp/,,200 https:
 fujimi_panorama,富士見パノラマリゾート,map,https://www.fujimipanorama.com/snow/,ja 2026-2027 https://www.fujimipanorama.com/snow/wp-content/uploads/2026/11/map2627.png,200 https://www.fujimipanorama.com/snow/
 fujimi_kogen,富士見高原スキー場,map,https://fujimikogen-ski.jp/,ja 2026-2027 https://fujimikogen-ski.jp/images/ski/guide/2026-27ski-map_kakudai.jpg,200 https://fujimikogen-ski.jp/
 norikura_mt,Mt.乗鞍スノーリゾート,map,https://www.brnorikura.jp/,ja ? https://www.brnorikura.jp/wp-content/themes/snowresort/assets/img/top/img_map_slope3.webp,200 https://www.brnorikura.jp/
-nomugi_toge,野麦峠スキー場,page_only,http://gakutoresort.jp/,,200 http://gakutoresort.jp/
+nomugi_toge,野麦峠スキー場,map,http://gakutoresort.jp/course/,ja ? http://gakutoresort.jp/course/,200 http://gakutoresort.jp/
 asahi_prime,あさひプライムスキー場,map,https://asahivalley.jp/winter/,ja ? https://asahivalley.jp/winter/wp-content/themes/asahiprime22/img/map.png,200 https://asahivalley.jp/winter/
 ontake,御嶽スキー場,map,https://ontakeskijo.com/,ja ? https://ontakeskijo.com/wp-content/themes/ontakeskijo/assets/images/course/fig_coursemap.png,200 https://ontakeskijo.com/wp-content/themes/ontakeskijo/assets/images/course/fig_coursemap.png | 200 https://ontakeskijo.com/
 kiso_fukushima,木曽福島スキー場,map,https://kisofukushima-ski.com/,ja ? https://kisofukushima-ski.com/wp-content/themes/kisofukushima-ski/images/map/fig-ski-area-map.png,200 https://kisofukushima-ski.com/
@@ -271,7 +271,7 @@ biwako,びわ湖バレイ,map,https://www.biwako-valley.com/w_season/openclose,j
 hachikita,ハチ・ハチ北高原,map,https://www.hachi-hachikita.co.jp/hachikita/slope.html,ja ? https://www.hachi-hachikita.co.jp/hachikita/images/slope/img01.jpg,200 https://www.hachi-hachikita.co.jp/hachikita/slope.html
 daisen,だいせんホワイトリゾート,page_only,https://daisen-mountain.jp/snow-conditions,,200 https://daisen-mountain.jp/snow-conditions
 osorakan,恐羅漢スノーパーク,map,https://osorakan.co.jp/winter/course/,ja ? https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf,200 https://osorakan.co.jp/winter/DGbhWElIqy/wp-content/themes/custom/images/course/course-map.pdf | 200 https://osorakan.co.jp/winter/course/
-sayama,狭山スキー場,page_only,https://www.seibu-leisure.co.jp/ski_web/,,200 https://www.seibu-leisure.co.jp/ski_web/
+sayama,狭山スキー場,map,https://sayamaski.jp/slope/,ja ? https://sayamaski.jp/assets/images/slope/sec02_md.webp,200 https://www.seibu-leisure.co.jp/ski_web/
 whitepia,ホワイトピアたかす,map,https://whitepia.jp/,ja ? https://whitepia.jp/wp-content/themes/whitepia%20wp/img/gerende-map.jpg?1699077524,404 https://whitepia.jp/course/
 yeti,スノーパーク イエティ,map,https://www.yeti-resort.com/,ja ? https://www.yeti-resort.com/_html/important/docs/2024ゲレンデマップ.pdf,404 https://www.yeti-resort.com/course/
 kazawa,鹿沢スノーエリア,unresolved,,,503 https://www.kazawa.com/snow/course/
@@ -285,7 +285,7 @@ hirugano,ひるがの高原スキー場,map,https://www.hiruganokogen.com/,ja ? 
 hida_nagareha,スターシュプール飛騨流葉スキー場,map,https://hida-nagareha.com/,ja ? https://hida-nagareha.com/common/images/ski-area/map.webp,200 https://hida-nagareha.com/
 honokidaira,ほうのき平スキー場,map,https://hounoki-daira.com/,ja ? https://hounoki-daira.com/wp/wp-content/themes/hoonoki2026/img/coursemap_2025_nospa.jpg,200 https://hounoki-daira.com/
 hida_kawai,飛騨かわいスキー場,map,https://www.hidakawai.com/,ja ? https://hidakawai.com/wp-content/uploads/gelande-erea.jpg,200 https://www.hidakawai.com/
-mont_deus,モンデウス飛騨位山スノーパーク,page_only,https://www.montdeus.jp/,,200 https://www.montdeus.jp/
+mont_deus,モンデウス飛騨位山スノーパーク,map,https://www.city.takayama.lg.jp/shisetsu/1004139/1000043/1018844.html,ja ? https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/018/844/map.jpg,200 https://www.montdeus.jp/
 hida_takayama,飛騨高山スキー場,unresolved,,,missing https://www.hidatakayama-ski.com/
 hirayu_onsen,平湯温泉スキー場,map,https://www.hirayunomori.com/,en ? https://www.hirayunomori.com/pdfs/en.pdf#page=2 | zh-Hant ? https://www.hirayunomori.com/pdfs/cn.pdf#page=2,200 https://www.hirayunomori.com/
 iox_arosa,イオックス・アローザ,map,https://www.iox-arosa.jp/,ja ? https://iox-arosa.jp/white/wp-content/uploads/2026/11/ゲレンデ.png,200 https://www.iox-arosa.jp/
@@ -328,9 +328,9 @@ wakasugi_oya,若杉高原おおやスキー場,map,https://ooyaski.com/ski/cours
 wakasa_hyonosen,わかさ氷ノ山スキー場,map,https://www.hyounosen.co.jp/contents/gelande.html,ja ? https://www.hyounosen.co.jp/img/common/gelande1.gif,200 https://www.hyounosen.co.jp/
 okudaisen,奥大山スキー場,page_only,https://okudaisen.info/,,200 https://okudaisen.info/
 mizuho_highland,瑞穂ハイランド,map,https://www.mizuhohighland.com/,ja ? https://www.mizuhohighland.com/upload/save/page/27debb3ba20025eff24fb7932c315dcc.png,200 https://www.mizuhohighland.com/
-kotobiki,琴引フォレストパーク,page_only,https://ski.kotobiki.co.jp/,,200 https://ski.kotobiki.co.jp/
+kotobiki,琴引フォレストパーク,map,https://ski.kotobiki.co.jp/course-gerende/,ja ? https://ski.kotobiki.co.jp/wp-content/themes/kotobiki2025/img/course-gerende/course.webp,200 https://ski.kotobiki.co.jp/
 ibukinosato,いぶきの里スキー場,page_only,https://www.ibukinosato.co.jp/,,200 https://www.ibukinosato.co.jp/
-onbara,恩原高原スキー場,page_only,https://www.ombara-kogen.com/ski/,,200 https://www.ombara-kogen.com/ski/
+onbara,恩原高原スキー場,map,https://www.ombara-kogen.com/ski/gelande/,ja ? https://www.ombara-kogen.com/ski/wp/wp-content/uploads/page-0002-edited-1024x823.jpg,200 https://www.ombara-kogen.com/ski/
 hiruzen_bear,ひるぜんベアバレースキー場,unresolved,,,404 https://bear-ski.amebaownd.com/
 megahira,女鹿平温泉めがひらスキー場,map,https://www.megahira.co.jp/,ja ? https://www.megahira.co.jp/ski/cms/wp-content/themes/ss2025/assets/images/map/map_large.webp,200 https://www.megahira.co.jp/
 utopia_saioto,ユートピアサイオト,map,https://www.saioto.co.jp/,ja ? https://www.saioto.co.jp/new_parts/images/about/img_course24.jpg,200 https://www.saioto.co.jp/

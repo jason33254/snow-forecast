@@ -21,6 +21,7 @@ const courseMap=(()=>{
     const seasonText=m=>!m.season?word("雪季未核實","Season unverified","年度未確認"):
       (old(m)?word("舊版 ","Past season ","旧版 "):"")+m.season;
     const title=current?.kind==="winterSafety"?word("冬季安全路線圖","Winter safety map","冬山安全マップ"):
+      current?.kind==="slopeProfile"?word("雪道坡度示意圖","Slope profile","ゲレンデ断面図"):
       current?word("官方雪道圖","Official trail map","公式ゲレンデマップ"):word("雪場相關網站","Resort information","スキー場情報");
     const unknown=word("地圖語言及雪季未核實","Map language and season unverified","マップの言語・年度未確認");
     const notes=[];
@@ -37,6 +38,10 @@ const courseMap=(()=>{
     const shortLabel=title+" · "+badge;
     return {primaryUrl:current?.url||pageUrl,pageUrl,title,badge,shortLabel,tooltip:shortLabel+" · "+notes.join(" "),
       notice:notes.join(" "),badgeCls:current?"":"web",
+      editions:versions.map(m=>({
+        url:m.url,label:name(m)+" · "+seasonText(m),
+        preview:!m.interactive && /^https:\/\/[^?#]+\.(?:png|jpe?g|gif|webp|avif)(?:[?#]|$)/i.test(m.url)
+      })),
       alternatives:versions.slice(current?1:0).map(m=>({url:m.url,label:name(m)+(current && m.season===current.season?"":" · "+seasonText(m))}))};
   }
   return {select};

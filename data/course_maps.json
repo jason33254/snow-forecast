@@ -4,7 +4,7 @@
   "notes": "Target season only. Null means unverified. Languages describe map labels. Separate legendLanguages describe the key when it differs. See tools/reviews/course-maps-2026.csv. zxx denotes routes marked with symbols or letters only.",
   "stats": {
     "total_resorts": 343,
-    "mapped": 248,
+    "mapped": 254,
     "dated": 59,
     "current": 45,
     "alternatives": 31
@@ -358,7 +358,16 @@
       ]
     },
     "kita_naganuma": {
-      "sourcePage": "https://www.maoi-net.jp/kosodate_kyoiku/sports/sportsshisetsu/northski.html"
+      "sourcePage": "https://ski-kitanaganuma.com/",
+      "maps": [
+        {
+          "url": "https://ski-kitanaganuma.com/img/gelande-guide.webp",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "abira_anpeizan": {
       "sourcePage": "https://h-sakudo.jp/facility/034/"
@@ -2572,7 +2581,17 @@
       ]
     },
     "nomugi_toge": {
-      "sourcePage": "http://gakutoresort.jp/"
+      "sourcePage": "http://gakutoresort.jp/course/",
+      "maps": [
+        {
+          "url": "http://gakutoresort.jp/course/",
+          "languages": [
+            "ja"
+          ],
+          "season": null,
+          "interactive": true
+        }
+      ]
     },
     "asahi_prime": {
       "sourcePage": "https://asahivalley.jp/winter/",
@@ -2870,7 +2889,17 @@
       ]
     },
     "sayama": {
-      "sourcePage": "https://www.seibu-leisure.co.jp/ski_web/"
+      "sourcePage": "https://sayamaski.jp/slope/",
+      "maps": [
+        {
+          "url": "https://sayamaski.jp/assets/images/slope/sec02_md.webp",
+          "languages": [
+            "ja"
+          ],
+          "season": null,
+          "kind": "slopeProfile"
+        }
+      ]
     },
     "whitepia": {
       "sourcePage": "https://whitepia.jp/",
@@ -3009,7 +3038,16 @@
       ]
     },
     "mont_deus": {
-      "sourcePage": "https://www.montdeus.jp/"
+      "sourcePage": "https://www.city.takayama.lg.jp/shisetsu/1004139/1000043/1018844.html",
+      "maps": [
+        {
+          "url": "https://www.city.takayama.lg.jp/_res/projects/default_project/_page_/001/018/844/map.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "hida_takayama": {},
     "hirayu_onsen": {
@@ -3425,13 +3463,31 @@
       ]
     },
     "kotobiki": {
-      "sourcePage": "https://ski.kotobiki.co.jp/"
+      "sourcePage": "https://ski.kotobiki.co.jp/course-gerende/",
+      "maps": [
+        {
+          "url": "https://ski.kotobiki.co.jp/wp-content/themes/kotobiki2025/img/course-gerende/course.webp",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "ibukinosato": {
       "sourcePage": "https://www.ibukinosato.co.jp/"
     },
     "onbara": {
-      "sourcePage": "https://www.ombara-kogen.com/ski/"
+      "sourcePage": "https://www.ombara-kogen.com/ski/gelande/",
+      "maps": [
+        {
+          "url": "https://www.ombara-kogen.com/ski/wp/wp-content/uploads/page-0002-edited-1024x823.jpg",
+          "languages": [
+            "ja"
+          ],
+          "season": null
+        }
+      ]
     },
     "hiruzen_bear": {},
     "megahira": {

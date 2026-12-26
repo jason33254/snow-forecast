@@ -81,7 +81,7 @@ test("distinguish symbol maps and winter safety PDFs from labelled piste maps",(
 test("verified editions and resort-specific fallbacks",()=>{
   for(const id of ["shintokuyama","imakane_pirika","numajiri"])assert.match(zh(id).notice,/2026-2027/);
   for(const id of ["fus_snow","okutadami","namari_onsen"])assert.match(zh(id).notice,/雪季未核實/);
-  assert.match(zh("kita_naganuma").primaryUrl,/maoi-net\.jp\/.*northski/);
+  assert.match(zh("kita_naganuma").primaryUrl,/ski-kitanaganuma\.com\/img\/gelande-guide/);
   assert.match(zh("manza_onsen").primaryUrl,/\/ski\/manza\//);
   assert.match(zh("sapporo_moiwa").primaryUrl,/#lift-status$/);
 });
@@ -104,4 +104,14 @@ test("dated course brochures take priority over undated images",()=>{
   assert.match(zh("tateshina_tokyu").notice,/雪季未核實/);
   assert.equal(zh("kuju_forest").badge,"圖示及路線標記");
   assert.equal(zh("takanbo").badge,"未核實");
+});
+
+test("preview offers labelled editions and only embeds secure raster artwork",()=>{
+  const maps=["https://site.test/map.jpg?v=1","http://site.test/map.png","https://site.test/map.pdf#page=2","https://site.test/map.svg","https://site.test/view"].map(url=>({url,languages:["ja"],season:null}));
+  const info=select({maps},"zh",season);
+  assert.deepEqual(info.editions.map(m=>m.preview),[true,false,false,false,false]);
+  assert.match(info.editions[0].label,/日本語.*雪季未核實/);
+  assert.equal(zh("kawaba").editions[0].preview,false);
+  assert.ok(zh("zao").editions.some(m=>m.label.includes("舊版")));
+  assert.deepEqual(zh("takanbo").editions,[]);
 });

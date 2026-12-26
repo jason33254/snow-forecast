@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="data/mountain.css?v=11" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css?v=13" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=14" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
   <style>
     /* =========================================================================
@@ -3823,7 +3823,8 @@
   <script src="data/hotel-walks.js?v=1"></script>
   <script src="data/trip-transport.js?v=34"></script>
   <script src="data/lodging.js?v=12"></script>
-  <script src="data/course-map.js?v=1"></script>
+  <script src="data/course-map.js?v=2"></script>
+  <script src="data/course-preview.js?v=1"></script>
   <script src="data/drive-plan.js?v=3"></script>
   <script src="data/lift-hours.js?v=2"></script>
   <script src="data/daily-picks.js?v=10"></script>
@@ -10332,7 +10333,7 @@
               <button type="button" class="icon-btn" data-compare="${r.id}" aria-haspopup="dialog">${t("compare")}</button>
               <button type="button" class="icon-btn primary-outline" data-plan="${r.id}">+ ${t("navTrip")}</button>
               ${gerendeBtnHtml}
-              ${mapChoices(gm)}
+              ${mapChoices(gm,r.id)}
               <button type="button" class="icon-btn primary-outline" data-scroll-trail-map style="padding:5px 10px; font-size:11.5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
                 <span>${t("trailMapJump")}</span>
@@ -11450,11 +11451,22 @@
     function getGerendeMapInfo(resortId, lang = state.lang) {
       return courseMap.select(GERENDE_MAPS[resortId],lang,MEDIA_DIRECTORIES_META.courseMapsSeason);
     }
-    function mapChoices(gm){
+    function mapChoices(gm,id){
       if(!gm)return '<span class="map-choices"><small>'+({zh:"官方雪道圖連結未核實",ja:"公式マップのリンク未確認",en:"Official trail map link unverified"}[state.lang])+'</small></span>';
-      return `<span class="map-choices"><small>${gm.notice}</small>
+      const preview=gm.editions.some(m=>m.preview)
+        ? `<button type="button" class="icon-btn primary-outline" data-preview-course="${id}" aria-haspopup="dialog">${coursePreview.label(state.lang)}</button>` : "";
+      return `<span class="map-choices">${preview}<small>${gm.notice}</small>
         ${gm.alternatives.map(m=>`<a href="${m.url}" target="_blank" rel="noopener noreferrer">${m.label} ↗</a>`).join("")}</span>`;
     }
+
+    document.addEventListener("click", event=>{
+      const trigger=event.target.closest("[data-preview-course]");
+      if(!trigger)return;
+      const id=trigger.dataset.previewCourse;
+      const resort=state.allResorts.find(r=>r.id===id);
+      const gm=getGerendeMapInfo(id);
+      if(resort && gm)coursePreview.open(gm,getResortTitle(resort),state.lang);
+    });
 
     // The lodging picker and the slope map share one on-demand Leaflet download.
     let leafletRequest;
@@ -11664,7 +11676,7 @@
       if (titleEl) titleEl.textContent = `${primaryName} · ${t("trailMapCardSuffix")}`;
       if (subEl) subEl.textContent = `${secondaryName} (${prefLabel}) · ${pistesSub}`;
 
-      document.getElementById("map-language-options").innerHTML=mapChoices(gm);
+      document.getElementById("map-language-options").innerHTML=mapChoices(gm,r.id);
       if (gmBtn) {
         if (gm) {
           gmBtn.href = gm.primaryUrl;
@@ -11739,7 +11751,7 @@
           fillOpacity: isSel ? 0.95 : 0.72
         });
         const popupGmLink = itemGm
-          ? `<div style="margin-top:6px; padding-top:5px; border-top:1px solid var(--border);"><a href="${itemGm.primaryUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none; font-size:11.5px;">${itemGm.shortLabel} ↗</a>${mapChoices(itemGm)}</div>`
+          ? `<div style="margin-top:6px; padding-top:5px; border-top:1px solid var(--border);"><a href="${itemGm.primaryUrl}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none; font-size:11.5px;">${itemGm.shortLabel} ↗</a>${mapChoices(itemGm,item.id)}</div>`
           : "";
         marker.bindPopup(`
           <div style="min-width:175px;">
