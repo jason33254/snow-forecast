@@ -31,11 +31,61 @@ const shuttleGuide = (() => {
       w("酒店入口候選位置","Possible hotel entrance","ホテル入口候補"))+
       " · © OpenStreetMap<br>"+w("未確認為正門或接駁車站。","Not confirmed as the main entrance or shuttle stop.","正面玄関・送迎バス乗り場かは未確認です。")+"</p>";
   }
+  // Historical hotel_appi_grand inventory ID belongs to Hills. The old
+  // hotel NAME "Hotel Appi Grand" instead refers to today's Crowne Plaza.
+  function appiBuilding(name){
+    const crown=/^(ana)?(hotelappigrand|安比グランドホテル|crowneplaza(resort)?appikogen(resort)?|クラウンプラザリゾート安比高原)$/.test(name);
+    const hills=/^(ana)?(appihills|holidayinn(resort)?appikogenhills|ホリデイインリゾート安比高原ヒルズ)$/.test(name);
+    const onsen=/^(ana)?(holidayinn(resort)?appikogenonsen|ホリデイインリゾート安比高原温泉)$/.test(name);
+    const unspecified=/^(ana)?(holidayinn(resort)?appikogen|ホリデイインリゾート安比高原(\(旧安比グランドヴィラ\))?)$/.test(name);
+    return crown?"crown":hills?"hills":onsen?"onsen":unspecified?"unspecified":null;
+  }
+  const appiAccess="https://www.appi.co.jp/access-winter/";
+  const nozoAccess="https://nozohotel.com/en/snow-report/";
+  // No reliable daily Kitanomine opening flag. Reference only, never feed
+  // these times into the ordinary route matcher, last bus or push alarms.
+  // The official early-season schedule expects Kitanomine to open in late December.
+  const nozoSeason=day=>day>="2026-11-28"&&day<="2026-12-31";
+  function nozo(out,back,station){
+    const title=station?w("富良野站夜車","Furano Station evening","富良野駅夜便"):w("富良野雪區","Furano Zone","富良野ゾーン");
+    let body="";
+    if(out)body+="<p>Nozo / LYRA → "+title+"<br>"+(station?
+      "16:00 → 16:15 · 16:45 → 17:00 · 17:15 → 17:30 · 17:45 → 18:00 · 18:15 → 18:30 · 18:45 → 19:00 · 19:15 → 19:30 · 19:45 → 20:00 · 20:15 → 20:30":
+      "08:00 → 08:15 · 08:30 → 08:45 · 09:00 → 09:15 · 09:30 → 09:45 · 10:00 → 10:15 · 10:30 → 10:45 · 11:30 → 11:45<br>11:00 → Furano Marche 11:15")+"</p>";
+    if(back)body+="<p>"+title+" → Nozo / LYRA<br>"+(station?
+      "16:15 → 16:45 · 17:00 → 17:15 · 17:30 → 17:45 · 18:00 → 18:15 · 18:30 → 18:45 · 19:00 → 19:15 · 19:30 → 19:45 · 20:00 → 20:15 · 20:30 → 20:50<br>"+
+      w("第二停車場","2nd parking","第2駐車場")+" 21:00 → Nozo 21:10":
+      "13:00 → 13:15 · 13:30 → 13:45 · 14:00 → 14:15 · 14:30 → 14:45 · 15:00 → 15:15 · 15:30 → 15:45")+"</p>";
+    return '<details class="stay-shuttle"><summary>Nozo · '+title+" · "+
+      w("只限北之峰開放前","Before Kitanomine opens only","北の峰開業前限定")+"</summary><p>"+
+      w("2026/27 季初限定，請先向酒店確認當日運行。","Early 2026/27 season only. Check the date with the hotel.","2026/27シーズン初期限定。運行日はホテルへご確認ください。")+"</p>"+
+      '<details><summary>'+w("已確認北之峰尚未開放，查看班次","Kitanomine has not opened yet — show times","北の峰開業前の時刻を表示")+"</summary>"+body+"</details>"+link(nozoAccess,w("官方雪況及班表","Official snow report and timetable","公式運行情報"))+" "+
+      link("https://nozohotel.com/wp-content/uploads/2026/12/Nozo_Parking_Sign_H2_old-1.pdf",w("停車場地圖","Parking map","駐車場地図"))+"</details>";
+  }
+  function towerWalk(arriving){
+    const steps=[
+      w("到一樓東閘口","Go to the 1F east ticket gates","1階東改札へ"),
+      w("出閘右轉往大通、薄野","Turn right for Odori and Susukino","改札を出て大通・すすきの方面へ右折"),
+      w("直行往南口","Continue to the South Exit","南口へ直進"),
+      w("出南口即左轉，短暫途經戶外","Step outside the South Exit and turn left","南口から外へ出てすぐ左折"),
+      w("經自動門進入東商場","Enter East Mall through the automatic doors","自動ドアから東モールへ"),
+      w("沿通道直行","Follow the corridor straight ahead","館内通路を直進"),
+      w("盡頭左側是酒店入口","Hotel entrance on the left at the end","突き当たり左手がホテル入口")
+    ];
+    const base="https://www.jrhotels.co.jp/tower/access/";
+    return (arriving?"":"<p>"+w("回車站請按 7 至 1 反向行。","For the station, retrace steps 7 to 1.","駅へは7から1の逆順です。")+"</p>")+
+      link(base+"img/img_map_jr.webp",w("JR 札幌站 → 酒店路線圖","JR Sapporo to hotel map","JR札幌駅からの地図"))+
+      "<ol>"+steps.map((label,i)=>"<li>"+link(base+"img/img_pict_jr_0"+(i+1)+".jpg",label)+"</li>").join("")+"</ol>";
+  }
   function identify(stay){
     if(!stay?.confirmed || !Array.isArray(stay.pin) || stay.pin.length!==2 || !stay.pin.every(Number.isFinite))return;
     const [lat,lon]=stay.pin;
     const near=(a,b)=>111195*Math.hypot(lat-a,(lon-b)*Math.cos(a*Math.PI/180))<=220;
     const name=String(stay.name||"").normalize("NFKC").replace(/[\s・.ー\-]/g,"").toLowerCase();
+    if(near(43.3427835,142.3618269)&&/^(ノゾホテル|nozohotel(furano)?)$/.test(name))return "nozo";
+    const building=appiBuilding(String(stay.name||"").normalize("NFKC").toLowerCase().replace(/[\s・.\-]/g,""));
+    if((building==="hills"&&near(39.9972132,140.9739869))||
+       (building==="crown"&&near(40.002261,140.9681863)))return building;
     const skiHotel=karuizawaHotel(name);
     if(skiHotel)return skiHotel;
     if(isKamenoi(name))return "kamenoi";
@@ -75,6 +125,16 @@ const shuttleGuide = (() => {
   }
   function hotel(key,id,day,out,back,stay){
     if(!key)return "";
+    if(key==="nozo" && id==="furano" && nozoSeason(day))
+      return nozo(out,back,false);
+    if((key==="hills"||key==="crown")&&id==="appi"&&day>="2026-12-05"&&day<="2027-03-31"){
+      const hills=key==="hills", label=hills?"Holiday Inn Hills":"Crowne Plaza";
+      return '<details class="stay-shuttle"><summary>'+label+' · Appi Plaza</summary>'+
+        (hills?"<p>"+w("區內循環巴士","Area shuttle","エリアシャトル")+"</p>":"<p>"+w("Tower 正門上車。去程繞經 JR 安比高原站。","Board at the Tower entrance. Outbound via JR Appi Kogen.","タワー館玄関前から、往路は安比高原駅経由。")+"</p>")+
+        (out?"<p>"+label+" → Appi Plaza<br>"+(hills?appiTimes(0,8):appiTimes(11,48))+"</p>":"")+
+        (back?"<p>Appi Plaza → "+label+"<br>"+(hills?appiTimes(48,56):appiTimes(8,11)+" · 21:48 → 22:00")+"</p>":"")+
+        link(appiAccess,w("官方資料","Official info","公式情報"))+"</details>";
+    }
     const direction=out&&back?w("來回","Both ways","往復"):out?w("去程","Outbound","往路"):w("回程","Return","復路");
     let title,note,more="",url=sources[key];
     if((key==="marriott"||key==="indigo") && id==="karuizawa" && karuizawaWinter(day)){
@@ -376,6 +436,10 @@ const shuttleGuide = (() => {
     const dep=w("只有開車時間","Departures only","出発時刻のみ");
     const kutchan=w("俱知安站","Kutchan Station","倶知安駅");
     const property=identify(stay);
+    if(property==="nozo"&&nozoSeason(day))return nozo(leaving,arriving,true);
+    if(/^(jrタワーホテル日航札幌|jrtowerhotelnikko(sapporo)?)$/.test(name))
+      return card("JR Tower Hotel Nikko Sapporo","https://www.jrhotels.co.jp/tower/access/",
+        w("JR 札幌站步行指引 · 點按各步驟看照片","JR Sapporo walk · tap each step for photos","JR札幌駅から徒歩・各手順で写真を表示"),towerWalk(arriving));
     if(property==="muwa"){
       const pickup=w("抵達前至少 24 小時向酒店預約，名額有限，車程約 15 分鐘。",
         "Book with Guest Service at least 24 hours before arrival. Limited seats, about 15 min.",
@@ -412,22 +476,27 @@ const shuttleGuide = (() => {
         "<br>"+by(day,3,"17:00")+" "+phone(ai?"019-689-2111":"019-689-2288"),
         service(station,ai?"15:00 → 15:30":"15:00 → 15:25",ai?"09:45 → 10:15":"09:50 → 10:15")+bayMap(28)+bayMap(29));
     }
-    const crown=/^(ana)?(crowneplaza(resort)?appikogen(resort)?|クラウンプラザリゾート安比高原)$/.test(name);
-    const hills=/^(ana)?(holidayinn(resort)?appikogenhills|ホリデイインリゾート安比高原ヒルズ)$/.test(name);
-    const onsen=/^(ana)?(holidayinn(resort)?appikogenonsen|ホリデイインリゾート安比高原温泉)$/.test(name);
-    const unspecified=/^(ana)?(holidayinn(resort)?appikogen|ホリデイインリゾート安比高原(\(旧安比グランドヴィラ\))?)$/.test(name);
-    if(unspecified)
+    const building=appiBuilding(name);
+    const crown=building==="crown", hills=building==="hills", onsen=building==="onsen";
+    if(building==="unspecified")
       return card("ANA Holiday Inn Appi","https://www.appi.co.jp/access-winter/",verify,
         w("請先確認入住 Hills 或溫泉館，兩館車站不同。","Confirm Hills or Onsen before travelling. The stops differ.","ヒルズと温泉では停留所が異なります。宿泊棟をご確認ください。"));
     if(crown||hills||onsen){
       const title=crown?"ANA Crowne Plaza Appi":hills?"ANA Holiday Inn Hills":"ANA Holiday Inn Onsen";
       const url="https://www.appi.co.jp/access-winter/";
       let body="";
-      if(crown && within("2026-12-05","2027-04-04")){
+      if((crown||hills) && within("2026-12-05",hills?"2027-03-31":"2027-04-04")){
+        if(hills)body+="<p>"+w("預約專車只到 Crowne Plaza。先確認入住資格，另乘區內車，並非直達 Hills。",
+          "Charters serve Crowne Plaza only. Confirm eligibility and transfer separately for Hills.",
+          "貸切便はクラウンプラザ発着。宿泊条件を確認し、ヒルズへは乗換。")+"</p>"+
+          service("Crowne Plaza",appiTimes(43,56),appiTimes(0,11)+" · 21:56 → 22:00",title);
         body+=service(arriving?w("盛岡西口 26 號","Morioka West bay 26","盛岡駅西口26番"):w("盛岡西口","Morioka West","盛岡駅西口"),
-          "12:00 → 13:15 · 15:15 → 16:30 · 18:30 → 19:45","09:00 → 10:15 · 13:30 → 14:45 · 16:45 → 18:00")+
+          "12:00 → 13:15 · 15:15 → 16:30 · 18:30 → 19:45","09:00 → 10:15 · 13:30 → 14:45 · 16:45 → 18:00","Crowne Plaza")+
           bayMap(26)+guests+" · 13+ ¥2,200 / 4–12 ¥1,100 / 0–3 ¥0<br>"+by(day,1,"23:59")+" · "+
           w("提前 10 分鐘集合","Meet 10 minutes before departure","出発10分前集合")+" "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
+        body+=service(w("花卷機場預約專車","Hanamaki Airport charter","花巻空港貸切便"),
+          "13:45 → 15:15 · 16:30 → 18:00 · 18:45 → 20:15","11:30 → 13:00 · 13:30 → 15:00 · 15:45 → 17:15","Crowne Plaza")+
+          guests+" · 13+ ¥3,500 / 4–12 ¥1,750 / 0–3 ¥0<br>"+by(day,4)+" "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
       }
       if(!onsen && within("2026-12-05","2027-03-31")){
         body+=service(w("JR 安比高原站","JR Appi Kogen","JR安比高原駅"),
@@ -440,8 +509,12 @@ const shuttleGuide = (() => {
       return body?card(title,url,verify,body):"";
     }
     if(/^(定山[渓溪]ビューホテル|jozankeiviewhotel|定山溪景觀酒店)$/.test(name))
-      return card("Jozankei View Hotel","https://www.jozankeiview.com/access/",guests+" · "+free+" · "+advance+" "+phone("011-598-3339"),
-        service(w("札幌站北口","Sapporo North","札幌駅北口"),w("13:45 集合","Meet 13:45","13:45 集合")+" · 14:00 → 14:50","10:00 → 10:50"));
+      return card("Jozankei View Hotel","https://www.jozankeiview.com/access/",guests+" · "+free+" · "+
+        w("請提前致電，額滿即止","Call ahead, subject to availability","要電話予約・満席次第締切")+" 09:00–19:00 JST "+phone("011-598-3339"),
+        service(w("札幌站北口","Sapporo North","札幌駅北口"),w("13:45 集合","Meet 13:45","13:45 集合")+" · 14:00 → 14:50","10:00 → 10:50")+
+        (arriving?"<p>"+w("施工期間由東側出口前往東側迴旋處，請用行人過路處。","During construction use the east doors and crosswalk to the east rotary.","工事中は東側出入口から横断歩道で東側ロータリーへ。")+"</p>"+
+          link("https://www.jozankeiview.com/access/images/241031/station_map.png",w("集合位置圖","Meeting point map","集合場所"))+" "+
+          link("https://www.jozankeiview.com/access/images/241031/station_bus.png",w("車輛示意","Bus example","車両例"))+"<br>":""));
     if(/^(setsuniseko|雪ニセコ|雪二世古)$/.test(name)&&within("2026-12-01","2027-04-15")){
       const april=day>="2027-04-01";
       return card("Setsu Niseko","https://setsuniseko.com/en/kutchan-shuttle/",guests+" · "+free,

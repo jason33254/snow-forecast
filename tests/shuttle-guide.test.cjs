@@ -188,7 +188,7 @@ test("Appi coach, JR loop and airport calls respect building, direction and cale
   const crown="ANA Crowne Plaza Resort Appi Kogen", hills="ANA Holiday Inn Resort Appi Kogen Hills";
   const a=boundary(crown,"2027-01-16");
   assert.match(a,/12:00 → 13:15.*2027-01-15 23:59 JST.*tablecheck.*08:27 → 08:43.*21:27 → 21:43.*09:30 → 10:50/);
-  assert.equal(a.match(/ → /g).length,28);
+  assert.equal(a.match(/\d{2}:\d{2} → \d{2}:\d{2}/g).length,28); // 21 loop + 6 charter + 1 public
   assert.match(boundary(hills,"2027-01-16"),/08:27 → 08:56.*21:27 → 21:56.*10:57/);
   assert.match(boundary(hills,"2027-01-20",true),/08:00 → 08:27.*21:00 → 21:27.*15:47 → 17:20/);
   assert.doesNotMatch(boundary("ANA Holiday Inn Resort Appi Kogen","2027-01-16"),/→|26 號/);
@@ -216,7 +216,7 @@ test("Kutchan guest schedules separate departures, arrivals and seasonal changes
   assert.match(boundary("Chatrium Niseko Japan",d),/08:00–17:00/);
   assert.match(boundary("Hachimantai Rising Sun Hotel",d),/團體/);
   assert.match(boundary("The Vale Niseko",d),/Welcome Center/);
-  for(const name of ["Fenix Furano","Nozo Hotel","Hotel Munin Furano","JR Tower Hotel Nikko Sapporo"])assert.equal(boundary(name,d),"");
+  for(const name of ["Fenix Furano","Nozo Hotel","Hotel Munin Furano"])assert.equal(boundary(name,d),"");
 });
 
 test("Taikan booking is relative to check-in, not return, with no assumed arrival",()=>{
@@ -412,4 +412,39 @@ test("MUWA pickup requires 24 hours, Hinode ski returns exclude JR-only columns"
   const html=guide.render("2027-01-17","niseko",{from,to:from});
   assert.match(html,/12:01 → 12:13.*11:40 → 11:52.*翌日 00:00 → 00:12/);
   assert.doesNotMatch(html,/08:41|18:31/);
+});
+
+test("Appi Japanese building names and legacy Grand alias select distinct loop stops",()=>{
+  const hills=stay("ANAホリデイ・インリゾート安比高原 ヒルズ",[39.9972132,140.9739869]);
+  const crown=stay("ANAクラウンプラザリゾート安比高原",[40.002261,140.9681863]);
+  const route=(from,to,day="2027-01-17")=>guide.render(day,"appi",{from,to});
+  const move=route(hills,crown);
+  assert.match(move,/08:00 → 08:08.*21:48 → 22:00/);
+  assert.doesNotMatch(move,/21:48 → 21:56/);
+  assert.match(route(crown,hills),/08:11 → 08:48.*21:48 → 21:56/);
+  assert.equal(route({...crown,name:"Hotel Appi Grand"},hills),route(crown,hills));
+  assert.equal(route({...hills,name:"Hotel Appi Grand"}),route());
+  assert.equal(route(crown,hills,"2027-04-01"),"");
+  assert.match(guide.transfer(hills.start,hills),/08:43 → 08:56.*13:45 → 15:15.*¥3,500.*2027-01-12/);
+});
+
+test("Nozo reference excludes regular season and separates evening station and ski services",()=>{
+  const n=stay("ノゾホテル",[43.3427835,142.3618269],"2026-12-01","2026-12-03");
+  const ski=guide.render("2026-12-02","furano",{from:n,to:n});
+  assert.match(ski,/北之峰.*<details>.*11:30 → 11:45.*Furano Marche.*15:30 → 15:45/);
+  assert.doesNotMatch(ski,/20:30 → 20:50/);
+  assert.match(guide.transfer(n.start,n),/20:30 → 20:50.*21:00 → Nozo 21:10/);
+  assert.doesNotMatch(guide.transfer(n.end,n),/20:30 → 20:50/);
+  assert.doesNotMatch(guide.render("2027-01-01","furano",{from:n}),/Nozo/);
+});
+
+test("Jozankei arrival map, return times and JR Tower walking photos follow stay boundaries",()=>{
+  const j=stay("定山渓ビューホテル",[42.9693589,141.167419]);
+  const t=stay("JRタワーホテル日航札幌",[43.0682182,141.3523816]);
+  assert.match(guide.transfer(j.start,j),/09:00–19:00.*tel:\+81115983339.*13:45.*14:50.*station_map.png/);
+  assert.match(guide.transfer(j.end,j),/10:00 → 10:50/);
+  assert.doesNotMatch(guide.transfer(j.end,j),/13:45/);
+  assert.equal(guide.transfer(t.start,t).match(/img_pict_jr_0[1-7].jpg/g).length,7);
+  assert.match(guide.transfer(t.end,t),/7 至 1/);
+  assert.equal(guide.transfer(t.start,{...t,confirmed:false}),"");
 });

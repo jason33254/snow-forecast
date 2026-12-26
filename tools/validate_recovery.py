@@ -1,0 +1,179 @@
+"""Offline structural checks for Recovery deliveries. Never execute supplier scripts.
+
+python3 tools/validate_recovery.py DIR RECOVERY_05D 21 [--expected-sha SHA]
+An exit code of zero only means internal consistency, not official verification.
+"""
+import argparse
+import csv
+from datetime import date
+import json
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+SECRET = re.compile(r"(?i)(?:[?&](?:x-amz-[^=]+|access_token|key|sig|token|signature|sessionid|api_key)=|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_\w{20}|bearer\s+[\w.-]{12}|-----BEGIN [A-Z ]*PRIVATE KEY)")
+
+
+def rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        data = list(csv.DictReader(f, strict=True))
+    if not data or any(None in r or None in r.values() for r in data):
+        raise ValueError("empty or malformed CSV")
+    return data
+
+
+def valid_commit(sha, expected=None):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{7,40}", sha):
+        return False
+    actual = subprocess.run(["git", "rev-parse", "--verify", sha+"^{commit}"],
+                            cwd=ROOT, capture_output=True, text=True)
+    return actual.returncode == 0 and actual.stdout.strip().startswith(expected or sha)
+
+
+def visual_ok(row):
+    pages = int(row["total_pages"])
+    seen = [int(v) for v in row["pages_visually_inspected"].split(",") if v.strip()]
+    return (pages > 0 and (row["document_type"].upper() == "PDF" or pages == 1)
+            and int(row["pages_rendered"]) == pages and len(seen) == pages
+            and len(set(seen)) == pages and min(seen) == 1 and max(seen) == pages
+            and row["inspection_status"] == "COMPLETE"
+            and row["missing_pages"].strip() == "" and bool(row["visual_description"].strip()))
+
+
+def minutes(value):
+    if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value):
+        raise ValueError("invalid local time")
+    return int(value[:2])*60 + int(value[3:])
+
+
+def service_errors(s):
+    errors = []
+    start, end = s["operating_start_date"], s["operating_end_date"]
+    if bool(start) != bool(end) or (start and date.fromisoformat(start) > date.fromisoformat(end)):
+        errors.append("calendar")
+    if s["reservation_required"] and not (s.get("reservation_deadline") and s.get("reservation_deadline_reference")):
+        errors.append("reservation")
+    if s["direction"] == "two_way" and not s["return_trips"]:
+        if s["return_status"] != "NOT_PUBLISHED" and not re.fullmatch("IN_REPO_GTFS_FEED_[0-9]+", s["return_status"] or ""):
+            errors.append("missing return")
+    ids = set()
+    for direction in ("outbound", "return"):
+        trips = s[direction+"_trips"]
+        if s["return_status"] == "PUBLISHED" and s["direction"] == "two_way" and not trips:
+            errors.append("missing "+direction)
+        if trips and s["operational_status"] not in ("ACTIVE", "SEASONAL"):
+            errors.append("inactive service")
+        last = -1
+        for t in trips:
+            dep = minutes(t["departure_time"])
+            offset = t["arrival_day_offset"]
+            if t["direction"] != direction or not t["trip_id"] or t["trip_id"] in ids:
+                errors.append("direction or trip ID")
+            ids.add(t["trip_id"])
+            if dep < last or offset not in (0, 1):
+                errors.append("time order")
+            last = dep
+            if t["arrival_time"] is not None:
+                duration = minutes(t["arrival_time"]) + 1440*offset - dep
+                if not 0 < duration < 1440:
+                    errors.append("arrival offset")
+    return errors
+
+
+def audit(folder, batch, first, expected=None):
+    if not re.fullmatch(r"RECOVERY_[0-9]{2}[A-Z]", batch) or first < 1:
+        raise ValueError("invalid range")
+    def load(suffix):
+        return json.loads((folder/(batch+"_"+suffix+".json")).read_text(encoding="utf-8-sig"))
+    data, progress, delta = map(load, ["RESULTS", "PROGRESS", "DELTA"])
+    evidence = rows(folder/(batch+"_EVIDENCE.csv"))
+    visual = rows(folder/(batch+"_VISUAL_AUDIT.csv"))
+    hotels = data["hotels"]
+    baseline = rows(ROOT/"tools/reviews/recovery02/HOTELS.csv")[first-1:first+9]
+    target = {r["hotel_id"] for r in baseline}
+    errors, review = [], []
+    if not target or data["hotel_count"] != len(target):
+        errors.append("baseline size")
+    for label, ids in (("results", [h["hotel_id"] for h in hotels]),
+                       ("progress", progress["completed_hotel_ids"]),
+                       ("delta", [h["hotel_id"] for h in delta["hotels"]])):
+        if len(ids) != len(target) or set(ids) != target:
+            errors.append(label+" IDs")
+    if progress["pending_hotel_ids"] or any(d["batch"] != batch for d in (data, progress, delta)):
+        errors.append("incomplete or mixed batches")
+    if not valid_commit(data["github_sha"], expected) or data["github_sha"] != progress["github_sha"]:
+        errors.append("repository baseline")
+    for f in folder.glob(batch+"_*"):
+        if f.suffix in (".json", ".csv", ".md", ".py") and SECRET.search(f.read_text(encoding="utf-8-sig")):
+            errors.append("possible credential in "+f.name)
+    docs = {}
+    for i, r in enumerate(visual, 2):
+        url = r["document_url"]
+        if r["hotel_id"] not in target or not url.startswith("https://") or not visual_ok(r):
+            errors.append("visual row "+str(i))
+        docs[url] = int(r["total_pages"])
+    sources = set()
+    for i, r in enumerate(evidence, 2):
+        url = r["source_url"]
+        if r["hotel_id"] not in target or not url.startswith("https://"):
+            errors.append("source row "+str(i))
+        if r["verification_status"] == "VERIFIED":
+            if not all(r[k].strip() for k in ("source_title","date_accessed","supporting_excerpt_or_visual_description")):
+                errors.append("empty evidence row "+str(i))
+            if re.search(r"\.(pdf|png|jpe?g|webp|gif)(?:\?|$)",url,re.I) and url not in docs:
+                errors.append("unlogged document row "+str(i))
+            sources.add((r["hotel_id"],url))
+    count = [0,0]
+    pins = set()
+    for h in hotels:
+        key = h["hotel_id"]
+        if not 24 <= h["building_latitude"] <= 46 or not 122 <= h["building_longitude"] <= 146:
+            errors.append(key+" building")
+        if h["entrance_classification"] in ("A","B"):
+            pin = (h["entrance_latitude"], h["entrance_longitude"])
+            if (None in pin or pin in pins or not 24 <= pin[0] <= 46 or not 122 <= pin[1] <= 146
+                    or not h["supporting_evidence"] or (key,h["entrance_source_url"]) not in sources):
+                errors.append(key+" entrance")
+            pins.add(pin)
+        for s in h["services"]:
+            label = s["service_id"]
+            errors.extend(label+" "+m for m in service_errors(s))
+            url = s["source_url"]
+            if s["hotel_id"] != key or (s["verification_status"] == "VERIFIED" and (key,url) not in sources):
+                errors.append(label+" source")
+            if url and ".pdf" in url.lower() and not (1 <= int(s["source_page"] or 0) <= docs.get(url,0)):
+                errors.append(label+" PDF page")
+            for i,d in enumerate(("outbound_trips","return_trips")):
+                count[i] += len(s[d])
+            if s["operational_status"]=="SEASONAL" and not s["operating_start_date"]:
+                review.append(label+" conditional dates")
+        for w in h["winter_walking_routes"]:
+            if w["winter_access_status"] in ("A","B"):
+                m = w["walking_distance_m"]
+                gaps = [w["start_snap_distance_m"],w["end_snap_distance_m"]]
+                if (not w["routing_source"] or not m or not w["walking_duration_seconds"] or None in gaps
+                        or min(gaps)<0 or max(gaps)>50 or m<w["straight_distance_m"]
+                        or (w["winter_access_status"]=="A" and not w["winter_evidence_url"])):
+                    errors.append(key+" walking evidence")
+    print("Hotels",len(hotels),"Trips",*count,"Declared documents",len(docs))
+    print("REVIEW independently confirm source inventory, actual pages, hotel identity and timetables")
+    for item in review:
+        print("REVIEW",item)
+    return errors
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder",type=Path)
+    p.add_argument("batch")
+    p.add_argument("first",type=int)
+    p.add_argument("--expected-sha")
+    args = p.parse_args()
+    try:
+        issues = audit(args.folder,args.batch,args.first,args.expected_sha)
+    except (ValueError,TypeError,KeyError,OSError,csv.Error,AttributeError) as exc:
+        raise SystemExit("Invalid input: "+type(exc).__name__)
+    for item in issues:
+        print("FAIL",item)
+    raise SystemExit(int(bool(issues)))
