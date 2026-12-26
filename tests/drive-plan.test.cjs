@@ -83,3 +83,36 @@ test("linked hotel stays do not mix the Iwate and Hokkaido trips",()=>{
   assert.deepEqual(lodging.segment("2027-02-01",list),["2027-02-01","2027-02-01"]);
   assert.deepEqual(lodging.segment("2027-01-18",list,{days:["2027-01-18","2027-01-19"]}),["2027-01-18","2027-01-19"]);
 });
+
+const car={id:"rent",start:"2027-01-17",end:"2027-01-23",pickup:"09:00",drop:"19:15",
+  origin:"morioka",destination:"morioka",transit:[]};
+test("Iwate rental starts and ends at Morioka, uses stays in between and preserves daily data",()=>{
+  const data={driveDays:{"2027-01-20":{pickup:"12:00",origin:"cts",flight:"21:00"}}};
+  assert.ok(drive.saveRental(data,null,{...car}));
+  const day=d=>"2027-01-"+d;
+  const ctx=d=>drive.context(drive.daySettings(day(d),data),lodging.legs(stays,day(d)));
+  for(let d=16;d<=24;d++)assert.equal(drive.travel(day(d),{mode:"transit"},data).mode,d>=17&&d<=23?"driving":"transit");
+  const start=drive.evaluate(ctx(17),{id:"amihari_onsen"},-1);
+  assert.equal(start.reason,"");
+  assert.equal(start.earliest,604);
+  assert.equal(ctx(18).ready,0);
+  assert.equal(ctx(20).from.key,"yuko");
+  assert.equal(ctx(20).to.key,"forest");
+  assert.equal(ctx(20).s.flight,"21:00");
+  assert.equal(drive.evaluate(ctx(23),{id:"appi"},-1).leave,1087);
+  drive.setMode(data,day(19),"transit");
+  assert.equal(drive.travel(day(19),{},data).mode,"transit");
+  assert.equal(drive.travel(day(20),{},data).mode,"driving");
+  assert.ok(drive.saveRental(data,data.rentals[0],null));
+  assert.equal(drive.daySettings(day(20),data).origin,"cts");
+});
+test("Reject overlap, invalid times and reversed returns. Support a separate one-day rental",()=>{
+  const data={rentals:[car]};
+  for(const patch of [{start:"2027-01-23"},{pickup:"25:00"},{start:"2027-01-31"},{origin:"custom"},{end:"2027-02-30"}])
+    assert.equal(drive.saveRental(data,null,{...car,id:"two",...patch}),false);
+  const single={...car,id:"two",start:"2027-02-23",end:"2027-02-23",destination:"ctsRental"};
+  assert.equal(drive.saveRental(data,null,{...single,drop:"09:00"}),false);
+  assert.ok(drive.saveRental(data,null,single));
+  const s=drive.daySettings(single.start,data);
+  assert.deepEqual([s.pickup,s.drop,s.origin,s.destination],["09:00","19:15","morioka","ctsRental"]);
+});

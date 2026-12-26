@@ -1482,6 +1482,7 @@ const tripTransport = (() => {
     return result;
   }
   function preferences(day, id, raw = personal.transport?.[key(day, id)] || {}) {
+    if(typeof drivePlan!=="undefined")raw=drivePlan.travel(day,raw);
     const { from, to } = (
       typeof module === "undefined" ? lodging : require("./lodging.js")
     ).legs(personal.stays || [], day);
@@ -2408,7 +2409,9 @@ const tripTransport = (() => {
         if (
           changePlans((plan) => {
             plan.transport ??= {};
-            plan.transport[key(day, r.id)] = next;
+            if(typeof drivePlan!=="undefined"&&drivePlan.rental(day))
+            next.mode=plan.transport[key(day,r.id)]?.mode||"driving";
+          plan.transport[key(day, r.id)] = next;
             for (const k of Object.keys(plan.transport))
               if (!plan.trips.some((v) => key(v.date, v.resort) === k))
                 delete plan.transport[k];
@@ -2449,6 +2452,10 @@ const tripTransport = (() => {
         if (!k) return;
         if (!x.value && !k.startsWith("manual")) {
           x.value = preferences(day, r.id)[k];
+          return;
+        }
+        if(k==="mode"&&typeof drivePlan!=="undefined"&&drivePlan.rental(day)){
+          if(changePlans(data=>drivePlan.setMode(data,day,x.value)))renderPlans();
           return;
         }
         save({

@@ -24,11 +24,11 @@ const lodging = (() => {
     let {from,to}=legs(list,date);
     const {mode,start,end}=travel||tripTransport.preferences(date,r.id);
     const transit=mode==="transit";
-    const car=!transit && typeof drivePlan!=="undefined" && typeof personal!=="undefined" && personal.driveDays?.[date];
+    const car=!transit && typeof drivePlan!=="undefined" && typeof personal!=="undefined" && drivePlan.daySettings(date);
     const config=car && drivePlan.settings(car);
     if(config){
-      from=drivePlan.waypoint(config.origin,from);
-      to=drivePlan.waypoint(config.destination,to);
+      from=drivePlan.waypoint(config.origin,from,car.rental?.originName);
+      to=drivePlan.waypoint(config.destination,to,car.rental?.destinationName);
     }
     if(!from&&!to&&!plannerView)return "";
     // A weather station may be on the summit. Let Maps resolve the ski area by its official name.
@@ -39,8 +39,8 @@ const lodging = (() => {
     const current="https://www.google.com/maps/dir/?"+new URLSearchParams({api:"1",destination:resort,travelmode:mode});
     const title=transit?wording("公共交通","Public transport","公共交通"):wording("自駕","Driving","車");
     return `<div class="stay-routes"><small>Google Maps · ${title}</small>
-      <div>${from||(plannerView&&config?.origin!=="custom")?link(wording("前往雪場","To resort","ゲレンデへ")+(transit?" · "+start:""),from||{name:wording("目前位置","Current location","現在地")},from?directions(place(from),resort,mode):current):""}
-      ${to?link((config&&config.destination!=="stay"?wording("前往終點","To destination","目的地へ"):from&&from!==to?wording("前往新住宿","To new stay","次の宿へ"):wording("回住宿","To lodging","宿泊先へ"))+(transit?" · "+end:""),to,directions(resort,place(to),mode)):""}</div>
+      <div>${from||(plannerView&&config?.origin!=="custom")?link(wording("前往雪場","To resort","ゲレンデへ")+(transit?" · "+start:""),from||{name:wording("目前位置","Current location","現在地")},from?directions(from.rentalQuery||place(from),resort,mode):current):""}
+      ${to?link((config&&config.destination!=="stay"?wording("前往終點","To destination","目的地へ"):from&&from!==to?wording("前往新住宿","To new stay","次の宿へ"):wording("回住宿","To lodging","宿泊先へ"))+(transit?" · "+end:""),to,directions(resort,to.rentalQuery||place(to),mode)):""}</div>
       ${transit&&!plannerView?'<small>'+wording("請在地圖設定日期和時間","Set date and time in Maps","地図で日時を設定")+'</small>':""}
     </div>`;
   }

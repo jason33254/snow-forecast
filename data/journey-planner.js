@@ -32,6 +32,7 @@ const journeys=(()=>{
       return;
     }
     const dates=[...plans().flatMap(j=>j.days),...personal.trips.map(t=>t.date),
+      ...drivePlan.rentals(personal).filter(r=>r.end>=today).map(r=>r.start<today?today:r.start),
       ...(personal.stays||[]).filter(s=>s.end>=today).map(s=>s.start<today?today:s.start)];
     const evening=new Date(Date.now()+9*3600000).getUTCHours()>=16;
     const visit=d=>personal.trips.find(t=>t.date===d);
@@ -81,6 +82,7 @@ const journeys=(()=>{
       btn.setAttribute("aria-pressed",String(!delta));
       btn.innerHTML=`<small>${fmt.format(value)}</small><b>${value.getUTCDate()}</b>`;
       if(personal.trips.some(v=>v.date===iso))btn.className="planned-day";
+      if(drivePlan.rental(iso))btn.classList.add("rental-date");
       btn.onclick=()=>{select(iso);chooseDay(iso);el("trip-days").querySelector('[aria-pressed=true]').focus({preventScroll:true});};
       strip.append(btn);
     }
@@ -98,6 +100,7 @@ const journeys=(()=>{
     const tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10);
     const suggestTomorrow=!date && new Date(Date.now()+9*3600000).getUTCHours()>=16 && (plans().some(j=>j.days.includes(tomorrow)) || dailyPicks.base(tomorrow)) &&
       !personal.trips.some(t=>t.date===today);
+    stays.push(...drivePlan.rentals(personal).filter(r=>r.end>=today).map(r=>r.start<today?today:r.start));
     const day=date || (suggestTomorrow && tomorrow) || [next && nextDay(next), ...stays, ...personal.trips.map(t=>t.date)].filter(d=>d>=japanDate()).sort()[0] || japanDate();
     active=plans().find(j=>j.days.includes(day))?.id||"";
     return day;
@@ -113,6 +116,100 @@ const journeys=(()=>{
     if(draft) {
       el("journey-count").textContent=count(days.length);
       tools.querySelector('[data-journey="next"]').disabled=!days.length;
+    }
+  }
+  function rentalPanel(date){
+    const box=el("trip-rentals"),w=wording,r=drivePlan.rental(date);
+    const title=w("租車行程","Car rental","レンタカー");
+    const names=drivePlan.locations();
+    const location=(item,k)=>item[k]==="custom"?item[k+"Name"]:names[item[k]];
+    const describe=item=>item.start+" "+item.pickup+" · "+location(item,"origin")+" → "+item.end+" "+item.drop+" · "+location(item,"destination");
+    const transit=r?.transit.includes(date);
+    box.replaceChildren();
+    const manage=document.createElement("button");
+    manage.type="button";
+    manage.id="manage-rentals";
+    manage.className="icon-btn";
+    const caption=document.createElement("strong");
+    caption.textContent=title+" ›";
+    manage.append(caption);
+    const summary=document.createElement("small");
+    summary.textContent=r?describe(r):drivePlan.rentals(personal).length?w("查看或新增租車","View or add a rental","一覧・追加"):w("一次設定取車及還車","Set pickup and return once","貸出と返却を一括設定");
+    manage.append(summary);
+    box.append(manage);
+    if(r){
+      const group=document.createElement("div");
+      group.className="rental-day";
+      const label=document.createElement("span");
+      label.textContent=date.slice(5)+" · "+w("只改當日","This day only","当日のみ");
+      group.append(label);
+      for(const [mode,text] of [["driving",w("自駕","Drive","車")],["transit",w("公共交通","Transit","公共交通")]]){
+        const b=document.createElement("button");
+        b.type="button";b.className="icon-btn";b.dataset.rentalMode=mode;
+        b.textContent=text;
+        b.setAttribute("aria-pressed",String(transit===(mode==="transit")));
+        b.onclick=()=>{
+          if(changePlans(data=>drivePlan.setMode(data,date,mode)))renderPlans();
+        };
+        group.append(b);
+      }
+      box.append(group);
+    }
+    manage.onclick=()=>edit(r);
+    function edit(old){
+      const dialog=el("rental-editor");
+      const part=(key,day,time,title)=>`<fieldset><legend>${title}</legend>
+        <label>${w("日期","Date","日付")}<input required type="date" name="${day}" min="2000-01-01" max="2099-12-31"></label>
+        <label>${w("時間","Time","時刻")} · JST<input required type="time" name="${time}"></label>
+        <label>${w("地點","Location","場所")}<select name="${key}">${Object.entries(names).filter(([id])=>id!=="stay").map(([id,n])=>`<option value="${id}">${n}</option>`).join("")}</select></label>
+        <label>${w("分店名稱或地址","Branch name or address","店舗名または住所")}<input name="${key}Name" maxlength="150"></label></fieldset>`;
+      dialog.innerHTML=`<div class="stay-top"><h2 id="rental-title">${title}</h2><button type="button" class="icon-btn" data-close>${t("planClose")}</button></div>
+        <div class="rental-list"></div>
+        <form>${part("origin","start","pickup",w("取車","Pickup","貸出"))}
+        ${part("destination","end","drop",w("還車","Return","返却"))}
+        <small>${w("包括首尾兩日，預設自駕。中途跟當日住宿。租車區為估算位置，其他分店須另填車程。","Driving includes both dates. Intermediate days use lodging. Rental areas are approximate. Enter driving times for custom branches.","両日を含め車を使用。途中は当日の宿を利用。レンタカー周辺は概算、その他は所要時間を入力。")}</small>
+        <p role="alert"></p><button class="plan-submit">${w("儲存租車行程","Save rental","保存")}</button>
+        ${old?`<button class="icon-btn" type="button" data-remove>${w("刪除租車行程","Remove rental","レンタカーを削除")}</button>`:""}</form>`;
+      const list=dialog.querySelector(".rental-list");
+      const all=drivePlan.rentals(personal);
+      if(all.length)for(const item of [...all,null]){
+        const btn=document.createElement("button");
+        btn.type="button";btn.className="icon-btn";
+        btn.textContent=item?describe(item):w("＋ 新增租車","＋ Add rental","＋ 追加");
+        btn.onclick=()=>edit(item);
+        list.append(btn);
+      }
+      dialog.querySelector("[data-close]").onclick=()=>dialog.close();
+      const f=dialog.querySelector("form"),fields=f.elements;
+      for(const key of ["origin","destination","start","end","pickup","drop","originName","destinationName"])
+        fields.namedItem(key).value=old?.[key]??(["start","end"].includes(key)?date:["origin","destination"].includes(key)?"morioka":"");
+      for(const key of ["origin","destination"]){
+        const menu=fields.namedItem(key),input=fields.namedItem(key+"Name");
+        menu.onchange=()=>{input.required=menu.value==="custom";input.parentElement.hidden=!input.required;};
+        menu.onchange();
+      }
+      function save(next){
+        const msg=f.querySelector("[role=alert]");
+        if(!changePlans(data=>drivePlan.saveRental(data,old,next))){
+          msg.textContent=w("請確認還車時間較晚、日期沒有重疊及資料未被更改。","Return must be later. Check for overlaps or changed records.","返却日時、日程の重複、変更の有無を確認してください。");
+          return;
+        }
+        dialog.close();
+        const d=next&&(date<next.start||date>next.end)?next.start:date;
+        select(d);chooseDay(d);
+        personalDashboard.render();
+      }
+      f.onsubmit=e=>{
+        e.preventDefault();
+        const item=Object.fromEntries(new FormData(f));
+        item.id=old?.id||crypto.getRandomValues(new Uint32Array(4)).join("-");
+        item.transit=(old?.transit||[]).filter(d=>d>=item.start&&d<=item.end);
+        for(const k of ["origin","destination"])if(item[k]!=="custom")delete item[k+"Name"];
+        save(item);
+      };
+      if(old)f.querySelector("[data-remove]").onclick=()=>{if(confirm(t("planRemove")+" · "+describe(old)))save(null);};
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
     }
   }
   function render() {
@@ -152,6 +249,7 @@ const journeys=(()=>{
     dateStrip();
     paint(j?.days||plans().flatMap(x=>x.days));
     el("trip-lodging").replaceChildren();
+    rentalPanel(calendarDay);
     lodging.calendar(calendarDay);
     el("trip-lodging").replaceChildren(el("manage-stays"));
     el("stay-summary").querySelectorAll(".stay-pending").forEach(node=>el("trip-lodging").append(node));
@@ -281,10 +379,10 @@ const journeys=(()=>{
   };
   grid.onpointercancel=()=>{drag=null;if(draft)paint(draft.days);};
   function picks(j,date) {
-    return dailyPicks.compare(resorts(j.areas),date,dailyPicks.settings(j.travel?.[date]))
+    return dailyPicks.compare(resorts(j.areas),date,dailyPicks.settings(drivePlan.travel(date,j.travel?.[date])))
       .filter(v=>!v.service?.check).slice(0,3);
   }
-  const travelFor=date=>forDay(date)?.travel?.[date] ?? personal.flexTravel?.[date];
+  const travelFor=date=>drivePlan.travel(date,forDay(date)?.travel?.[date] ?? personal.flexTravel?.[date]);
   function transitReasons(w){
     return {
       guests:w("住客專車，請向酒店確認資格及預約","Guest shuttle, confirm eligibility and booking","宿泊者専用・予約条件を確認"),
@@ -325,9 +423,10 @@ const journeys=(()=>{
     const visits=personal.trips.filter(v=>v.date===date);
     const trip=visits[0], anchor=state.allResorts.find(r=>r.id===trip?.resort);
     const hotel=!trip && date>=japanDate() && dailyPicks.base(date);
+    const rental=drivePlan.rental(date);
     if(!j && !anchor && !hotel) return;
     const pool=j?resorts(j.areas):hotel?state.allResorts:state.allResorts.filter(r=>nearbyResorts.distance(anchor,r,prefs().radius)!==null);
-    const travel=dailyPicks.settings(trip?personal.transport?.[date+"/"+trip.resort]:travelFor(date));
+    const travel=dailyPicks.settings(trip?drivePlan.travel(date,personal.transport?.[date+"/"+trip.resort]):travelFor(date));
     const transit=travel.mode==="transit", w=wording;
     const drives=transit?null:drivePlan.forDate(date,i);
     const [first,last]=lodging.segment(date,personal.stays||[],j);
@@ -390,7 +489,7 @@ const journeys=(()=>{
     };
     const options=Object.keys(profiles).concat(prefs().mode==="custom"?["custom"]:[]);
     const select=`<label>${t("preferences")}<select data-daily="profile">${options.map(k=>`<option value="${k}" ${prefs().mode===k?"selected":""}>${t(k)}</option>`).join("")}</select></label>`;
-    const controls=trip?"":`<select aria-label="${w("交通方式","Travel mode","交通手段")}" data-daily="mode">
+    const controls=trip?"":rental?"<strong>"+w("當日交通","Day travel","当日の交通")+"</strong>":`<select aria-label="${w("交通方式","Travel mode","交通手段")}" data-daily="mode">
       <option value="driving">${w("自駕","Driving","車")}</option><option value="transit" ${transit?"selected":""}>${w("公共交通","Public transport","公共交通")}</option></select>`;
     const times=transit?`<label>${w("最遲到達","Arrive by","到着期限")}<input type="time" data-daily="start" value="${travel.start}"></label>
       <label>${w("最早回程","Return from","復路出発")}<input type="time" data-daily="end" value="${travel.end}"></label>`:"";
@@ -785,7 +884,7 @@ const journeys=(()=>{
       const days=rangeDays.map(day=>{
         const visit=personal.trips.find(v=>v.date===day);
         const fixed=visit&&state.allResorts.find(r=>r.id===visit.resort);
-        const mode=dailyPicks.settings(visit?personal.transport?.[day+"/"+visit.resort]:travelFor(day));
+        const mode=dailyPicks.settings(visit?drivePlan.travel(day,personal.transport?.[day+"/"+visit.resort]):travelFor(day));
         const index=state.allDates.indexOf(day);
         const base=dailyPicks.base(day);
         const candidates=forDay(day);
@@ -826,7 +925,7 @@ const journeys=(()=>{
           <time>${day.slice(5).replace("-","/")}</time><span>${option?getResortTitle(option.r):reason}<small>${bits.join(" · ")}</small></span>›</button>`;
       }).join("");
     }
-    const applyMode=controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
+    const applyMode=!rental&&controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
     const expandedStrategy=choices.querySelector(".multi-days")?.open;
     choices.innerHTML=`${riskPanel()}
       ${days.length>1?`<details class="multi-days" ${expandedStrategy?"open":""}>
@@ -892,7 +991,7 @@ const journeys=(()=>{
           const item=data.journeys?.find(item=>item.id===j?.id && item.days.includes(date));
           const settings=dailyPicks.settings({...travel,[k]:value});
           if(item)item.travel={...item.travel,[date]:settings};
-          else if(hotel)data.flexTravel={...data.flexTravel,[date]:settings};
+          else if(hotel||rental)data.flexTravel={...data.flexTravel,[date]:settings};
           else return false;
         }
         return true;
@@ -930,7 +1029,7 @@ const journeys=(()=>{
           if(j&&!item)return false;
           const target=item?(item.travel??={}):(data.flexTravel??={});
           for(const day of flexible){
-            if(data.trips.some(v=>v.date===day))continue;
+            if(data.trips.some(v=>v.date===day)||drivePlan.rental(day,data))continue;
             target[day]={...dailyPicks.settings(target[day]??data.flexTravel?.[day]),mode:travel.mode};
           }
           return true;
@@ -981,6 +1080,13 @@ const journeys=(()=>{
           const raw=days[date];
           if(reset){delete days[date];return true;}
           const next=drivePlan.settings(id?raw:Object.fromEntries(fields.map(f=>[f.dataset.car,f.value])));
+          if(drivePlan.rental(date,data)){
+            if(raw?.start==null&&(id||next.start==="09:00"))delete next.start;
+            if(raw?.end==null&&(id||next.end==="16:00"))delete next.end;
+          }
+          if(drivePlan.rental(date,data)&&!id){
+            for(const field of ["origin","destination","pickup","drop"])next[field]=drivePlan.settings(raw)[field];
+          }
           next.manual={...raw?.manual};
           if(id){
             const {from,to}=drives.ctx;

@@ -35,6 +35,45 @@ const drivePlan=(()=>{
   const clock=t=>typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)?+t.slice(0,2)*60 + +t.slice(3):null;
   const fmt=n=>n==null?"—":n<0?"< 00:00":n>=1440?"> 23:59":String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
   const number=(v,f,max=720)=>(typeof v==="number"||typeof v==="string"&&/^\d+$/.test(v))&&Number.isInteger(+v)&&+v>=0&&+v<=max?+v:f;
+  const dayOK=d=>typeof d==="string"&&/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  function validRental(r){
+    return !!r&&typeof r.id==="string"&&dayOK(r.start)&&dayOK(r.end)&&
+      clock(r.pickup)!=null&&clock(r.drop)!=null&&r.start+r.pickup<r.end+r.drop&&
+      ["origin","destination"].every(k=>["morioka","cts","ctsRental","custom"].includes(r[k])&&
+        (r[k]!=="custom"||typeof r[k+"Name"]==="string"&&r[k+"Name"].trim()&&r[k+"Name"].length<=150))&&
+      Array.isArray(r.transit)&&r.transit.every(d=>dayOK(d)&&d>=r.start&&d<=r.end);
+  }
+  const rentals=data=>Array.isArray(data?.rentals)?data.rentals.filter(validRental):[];
+  const rental=(date,data=personal)=>rentals(data).find(r=>r.start<=date&&date<=r.end);
+  function saveRental(data,old,next){
+    const list=rentals(data);
+    if(old&&!list.some(r=>JSON.stringify(r)===JSON.stringify(old)))return false;
+    const rest=list.filter(r=>r.id!==old?.id);
+    if(next){
+      if(!validRental(next)||rest.some(r=>r.start<=next.end&&next.start<=r.end))return false;
+      rest.push(next);
+    }
+    data.rentals=rest.sort((a,b)=>a.start.localeCompare(b.start));
+    return true;
+  }
+  function setMode(data,date,mode){
+    const r=rental(date,data);
+    if(!r)return false;
+    r.transit=r.transit.filter(d=>d!==date);
+    if(mode==="transit")r.transit.push(date);
+    return true;
+  }
+  function travel(date,raw,data=personal){
+    const r=rental(date,data);
+    return r?{...raw,mode:r.transit.includes(date)?"transit":"driving"}:raw;
+  }
+  function daySettings(date,data=personal){
+    const raw=data.driveDays?.[date],r=rental(date,data);
+    if(!r)return raw;
+    const first=r.start===date,last=r.end===date;
+    return {...raw,rental:r,origin:first?r.origin:"stay",destination:last?r.destination:"stay",
+      pickup:first?r.pickup:"",drop:last?r.drop:""};
+  }
   function settings(raw={}){
     const s={};
     for(const k of ["pickup","drop","landing","flight","start","end"])
@@ -58,7 +97,12 @@ const drivePlan=(()=>{
     const from=endpoint(s.origin,legs.from),to=endpoint(s.destination,legs.to);
     const ready=Math.max(clock(s.pickup)??0,s.landing?clock(s.landing)+s.after:0);
     const due=Math.min(clock(s.drop)??Infinity,s.flight?clock(s.flight)-s.before:Infinity);
-    return {s,from,to,ready,due,manual:raw?.manual};
+    for(const [key,point] of [["origin",from],["destination",to]]){
+      if(raw?.rental&&point.key==="custom")point.token="custom:"+raw.rental[key+"Name"];
+    }
+    return {s,from,to,ready,due,manual:raw?.manual,rental:raw?.rental,
+      autoStart:!!(raw?.rental&&s.pickup&&clock(raw.start)==null),
+      autoEnd:!!(raw?.rental&&s.drop&&clock(raw.end)==null)};
   }
   function evaluate(ctx,r,i,now=0){
     const {s,from,to,ready,due,manual}=ctx;
@@ -84,8 +128,8 @@ const drivePlan=(()=>{
     else if(due<ready)reason="conflict";
     else if((s.pickup||s.landing||now)&&!out)reason="needOut";
     else if(Number.isFinite(due)&&!back)reason="needBack";
-    else if(earliest!=null && earliest>clock(s.start))reason="late";
-    else if(leave!=null&&leave<clock(s.end))reason="early";
+    else if(earliest!=null && earliest>clock(s.start)&&!ctx.autoStart)reason="late";
+    else if(leave!=null&&leave<clock(s.end)&&!ctx.autoEnd)reason="early";
     else if(hazards.includes("pass")&&!(out?.manual&&back?.manual))reason="pass";
     return {out,back,showArrival:!!(ready||now),earliest,leave,reason,hazards,total:out&&back?out.minutes+back.minutes:null};
   }
@@ -106,8 +150,9 @@ const drivePlan=(()=>{
     return options.sort((a,b)=>b.count-a.count||a.change-b.change)[0]||null;
   }
   function forDate(date,i){
-    const ctx=context(personal.driveDays?.[date],lodging.legs(personal.stays||[],date));
-    const now=personal.driveDays?.[date]&&date===japanDate()?clock(new Date(Date.now()+32400000).toISOString().slice(11,16)):0;
+    const raw=daySettings(date);
+    const ctx=context(raw,lodging.legs(personal.stays||[],date));
+    const now=raw&&date===japanDate()?clock(new Date(Date.now()+32400000).toISOString().slice(11,16)):0;
     const cache=new Map();
     const get=r=>{
       if(!cache.has(r.id))cache.set(r.id,evaluate(ctx,r,i>=state.pastDays?i:-1,now));
@@ -121,7 +166,8 @@ const drivePlan=(()=>{
       cts:w("新千歲國際線","CTS international","新千歳国際線"),ctsRental:w("新千歲北面租車區","CTS north rental area","新千歳北側レンタカー周辺"),
       custom:w("其他（手填車程）","Other (enter times)","その他（時間入力）")};
   }
-  function waypoint(key,stay){
+  function waypoint(key,stay,name){
+    if(key==="custom"&&name)return {name,rentalQuery:name};
     if(key==="stay")return stay;
     return pins[key]?{name:locations()[key],confirmed:true,pin:pins[key]}:null;
   }
@@ -135,9 +181,10 @@ const drivePlan=(()=>{
     return `<details class="car-controls"><summary>${w("自駕 · 取還車及航班","Driving · rental & flights","車・貸出返却とフライト")} · JST
       <small>${limits.join(" · ")||w("按日設定時間限制","Set daily limits","日別に設定")}</small></summary>
       <div class="daily-controls">
-      ${select("origin",w("出發點","Start","出発地"))}${select("destination",w("終點","Finish","目的地"))}
+      ${ctx.rental?"":`${select("origin",w("出發點","Start","出発地"))}${select("destination",w("終點","Finish","目的地"))}`}
       ${field("start",w("最遲到雪場","Arrive at resort by","スキー場着期限"))}${field("end",w("最早離開雪場","Leave resort from","スキー場出発可能時刻"))}
-      ${field("pickup",w("取車可開走時間","Car ready","貸出後の出発時刻"))}${field("drop",w("最遲還車到店","Reach rental office by","返却店到着期限"))}
+      ${ctx.autoStart||ctx.autoEnd?`<small>${w("已按取還車時間調整預設時段。","Default window adjusts for pickup and return.","貸出・返却に合わせて標準時間を調整します。")}</small>`:""}
+      ${ctx.rental?"":`${field("pickup",w("取車可開走時間","Car ready","貸出後の出発時刻"))}${field("drop",w("最遲還車到店","Reach rental office by","返却店到着期限"))}`}
       ${field("landing",w("航班抵達","Flight lands","到着便"))}${field("flight",w("航班起飛","Flight departs","出発便"))}
       ${field("after",w("落機至開車（分）","Landing to drive (min)","到着から運転まで（分）"),720)}
       ${field("before",w("還車至起飛預留（分）","Pre-flight buffer (min)","出発便前の余裕（分）"),720)}
@@ -176,7 +223,8 @@ const drivePlan=(()=>{
     const fields=[ctx.from,ctx.to].map(({token,pin},j)=>{
       const label=j?w("回程","Return","復路"):w("去程","Out","往路");
       const resort=bases[r.id]?.join(",") || r.name_ja+" "+r.pref_ja+" 日本";
-      const url=pin&&lodging.directions(...(j?[resort,pin.join(",")]:[pin.join(","),resort]));
+      const point=pin?.join(",")||(token.startsWith("custom:")?token.slice(7):"");
+      const url=point&&lodging.directions(...(j?[resort,point]:[point,resort]));
       const leg=j?v.back:v.out;
       return `<label>${label} ${url?`<a target="_blank" rel="noreferrer" href="${url}">Maps ↗</a>`:""}
         <input type="number" min="1" max="1439" data-mins="${j}" ${token?"":"disabled"} value="${leg?.manual?leg.minutes:""}"></label>`;
@@ -187,6 +235,6 @@ const drivePlan=(()=>{
       <small>${w("按地圖填分鐘，留空用估算。缺少住宿請先選起終點。開啟 Maps 會傳送兩端位置。","Minutes from Maps. Blank restores estimates. Set missing endpoints above. Maps receives both locations on opening.","分単位。空欄で推定値に戻ります。地点未設定時は上で選択。Mapsに両地点を送信します。")}</small>
       <div class="daily-controls">${fields}</div><button type="button" class="icon-btn" data-car-time="${r.id}">${w("儲存車程","Save times","時間を保存")}</button></details></div>`;
   }
-  return {adjustment,settings,waypoint,context,evaluate,forDate,controls,notes,timing,duration,card};
+  return {rentals,rental,saveRental,travel,setMode,daySettings,locations,adjustment,settings,waypoint,context,evaluate,forDate,controls,notes,timing,duration,card};
 })();
 if(typeof module!=="undefined")module.exports=drivePlan;

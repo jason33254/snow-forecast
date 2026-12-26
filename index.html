@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="data/mountain.css?v=11" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css?v=12" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=13" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
   <style>
     /* =========================================================================
@@ -3762,6 +3762,7 @@
         <button class="icon-btn primary-outline" id="agenda-add" data-i18n="addTrip"></button>
       </div>
       <div id="bus-sync-status" role="status"></div>
+      <div id="trip-rentals"></div>
       <div id="trip-lodging"></div>
       <div id="trip-alerts"></div>
       <div id="stay-summary"></div>
@@ -3792,6 +3793,7 @@
     <p class="trip-muted" data-i18n="localNote"></p>
   </dialog>
 
+  <dialog id="rental-editor" aria-labelledby="rental-title"></dialog>
   <dialog id="stay-editor" aria-labelledby="stay-title"></dialog>
   <script src="data/weather.js"></script>
   <script src="data/pressure-wind.js?v=2"></script>
@@ -3817,13 +3819,13 @@
   <script src="data/hotel-gtfs.js?v=4"></script>
   <script src="data/shuttle-guide.js?v=22"></script>
   <script src="data/hotel-walks.js?v=1"></script>
-  <script src="data/trip-transport.js?v=33"></script>
-  <script src="data/lodging.js?v=11"></script>
+  <script src="data/trip-transport.js?v=34"></script>
+  <script src="data/lodging.js?v=12"></script>
   <script src="data/course-map.js?v=1"></script>
-  <script src="data/drive-plan.js?v=2"></script>
+  <script src="data/drive-plan.js?v=3"></script>
   <script src="data/lift-hours.js?v=2"></script>
   <script src="data/daily-picks.js?v=10"></script>
-  <script src="data/journey-planner.js?v=17"></script>
+  <script src="data/journey-planner.js?v=18"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=12"></script>
@@ -12258,7 +12260,7 @@
       const w=wording, legs=lodging.legs(personal.stays||[],date);
       const stays=[...new Set(Object.values(legs).filter(Boolean))];
       // Match the settings the submit handler will actually keep.
-      const raw=(!editing&&journeys.travelFor(date))||personal.transport?.[date+"/"+r.id]||{};
+      const raw=drivePlan.travel(date,(!editing&&journeys.travelFor(date))||personal.transport?.[date+"/"+r.id]||{});
       const transit=raw.mode==="transit";
       const lines=new Set();
       let warning=false;
@@ -12730,7 +12732,7 @@
     }
     function backups(r,date) {
       const i=state.allDates.indexOf(date);
-      const travel=dailyPicks.settings(personal.transport?.[date+"/"+r.id]);
+      const travel=dailyPicks.settings(drivePlan.travel(date,personal.transport?.[date+"/"+r.id]));
       const pool=state.allResorts.filter(other=>other.id!==r.id && journeys.allowed(date,other) &&
         !alreadyPlanned(other.id,date) && nearbyResorts.distance(r,other,prefs().radius)!==null);
       return dailyPicks.compare(pool,date,travel,r).filter(v=>!v.service?.check &&
@@ -12996,6 +12998,7 @@
         const alert = iso >= today && onDay.some(v => liftRisk(v.resort,state.allDates.indexOf(iso)) >= 1);
         const cell = document.createElement("button");
         cell.dataset.day = iso;
+        if(drivePlan.rental(iso))cell.classList.add("rental-date");
         cell.setAttribute("aria-pressed", String(iso === calendarDay));
         if (iso === today) cell.setAttribute("aria-current", "date");
         cell.title = [longDate.format(cursor), ...names].join(" · ");
