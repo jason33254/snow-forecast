@@ -149,6 +149,13 @@ const dailyPicks = (() => {
     }
     return reasons;
   }
-  return {tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  // Compare only complete rows. Equal values across the board give no advantage.
+  function leaders(values,lower=false){
+    if(values.length<2||!values.every(v=>Number.isFinite(v)&&v>=0))return [];
+    const best=lower?Math.min(...values):Math.max(...values);
+    if(values.every(v=>v===best))return [];
+    return values.flatMap((v,index)=>v===best?[index]:[]);
+  }
+  return {leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

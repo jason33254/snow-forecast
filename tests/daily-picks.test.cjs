@@ -161,3 +161,16 @@ test("only paired services without connection warnings get the round trip label"
   for(const reason of ["guests","departures","late","early"])assert.equal(picks.tier({reason}),1);
   for(const reason of ["missing","season","missed"])assert.equal(picks.tier({reason}),2);
 });
+
+test("shortlist shows all joint leaders and distinguishes lower-is-better metrics",()=>{
+  assert.deepEqual(picks.leaders([0,12,12]),[1,2]);
+  assert.deepEqual(picks.leaders([1,0,0,2],true),[1,2]);
+  assert.deepEqual(picks.leaders([42,31,58],true),[1]);
+  assert.deepEqual(picks.leaders([315,330,270]),[1]);
+});
+test("shortlist suppresses incomplete, identical or single-resort comparisons",()=>{
+  for(const values of [[1],[0,0],[2,2],[null,0,1],[2,-1,1],[15,NaN,10],[15,undefined,5]]){
+    assert.deepEqual(picks.leaders(values,true),[]);
+    assert.deepEqual(picks.leaders(values),[]);
+  }
+});

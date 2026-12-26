@@ -439,6 +439,8 @@ const journeys=(()=>{
       const slot=service?.check||drive?.reason||!Number.isFinite(minutes)?null:
         dailyPicks.windowFor(service,drive,drives?.ctx.s,now);
       return {
+        rideMinutes:service?.check||drive?.reason?null:minutes,
+        skiMinutes:slot?.minutes,
         ride:Number.isFinite(minutes)?minutes+w(" 分鐘"," min","分"):pendingTime,
         ski:slot?hours(slot):pendingTime,
         range:slot?.minutes?clock(slot.start)+"–"+clock(slot.end)+" JST":""
@@ -487,7 +489,20 @@ const journeys=(()=>{
     }
     function comparison(){
       if(!shortlist.length)return "";
-      const cell=(label,fn)=>`<tr><th scope="row">${label}</th>${shortlist.map(r=>`<td>${fn(r)}</td>`).join("")}</tr>`;
+      const times=new Map(shortlist.map(r=>[r,timeSummary(r)]));
+      function cell(label,fn,read,badge,lower=false){
+        const best=read?dailyPicks.leaders(shortlist.map(read),lower):[];
+        const tie=best.length>1?w("並列","Joint ","同率"):"";
+        const cells=shortlist.map((r,index)=>best.includes(index)?
+          `<td class="metric-leader">${fn(r)}<span class="leader-label">${tie}${badge}</span></td>`:
+          `<td>${fn(r)}</td>`);
+        return `<tr><th scope="row">${label}</th>${cells.join("")}</tr>`;
+      }
+      function displayedSnow(r){
+        const snow=r.models.consensus[i];
+        if(!Number.isFinite(snow))return null;
+        return Number((state.unit==="imperial"?snow/2.54:snow).toFixed(1));
+      }
       const actions=r=>!visits.some(v=>v.resort===r.id)&&allowed(date,r)&&(!trip||canChange)?
         `<button type="button" class="icon-btn" data-pick="${r.id}">${trip?w("改去此雪場","Review switch","変更を確認"):t("addTrip")}</button>`:"";
       const ride=(r,out)=>{
@@ -503,12 +518,12 @@ const journeys=(()=>{
           const km=dailyPicks.hotelDistance(base.pin,r,20040);
           return km==null?"—":state.unit==="imperial"?(km*.621371).toFixed(1)+" mi":km.toFixed(1)+" km";
         }):""}
-        ${hasForecast?cell(t("planSnow"),r=>Number.isFinite(r.models.consensus[i])?fmtSnow(r.models.consensus[i]):"—")+
+        ${hasForecast?cell(t("planSnow"),r=>fmtSnow(r.models.consensus[i]),displayedSnow,w("最多","Most snow","最多"))+
           cell(w("預計雪質","Snow quality","予想雪質"),r=>textures[dailyPicks.texture(r,i)])+
           cell(t("planWind"),r=>fmtWind(r.all_wind_kmh[i]))+
-          cell(w("停駛風險","Lift risk","運休リスク"),r=>riskBadge(liftRisk(r,i))):""}
-        ${cell(rideLabel,r=>timeSummary(r).ride)}
-        ${cell(skiLabel,r=>timeSummary(r).ski)}
+          cell(w("停駛風險","Lift risk","運休リスク"),r=>riskBadge(liftRisk(r,i)),r=>liftRisk(r,i),w("最低","Lowest risk","最低"),true):""}
+        ${cell(rideLabel,r=>times.get(r).ride,r=>times.get(r).rideMinutes,w("最短","Shortest","最短"),true)}
+        ${cell(skiLabel,r=>times.get(r).ski,r=>times.get(r).skiMinutes,w("最長","Longest","最長"))}
         ${transit?cell(w("去程","Out","往路"),r=>ride(r,true))+cell(w("回程","Back","復路"),r=>ride(r,false)):""}
         ${drives?cell(w("去程","Out","往路"),r=>drivePlan.duration(drives.get(r).out))+
           cell(w("回程","Return","復路"),r=>drivePlan.duration(drives.get(r).back))+
