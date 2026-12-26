@@ -236,6 +236,13 @@ const leaflet =
     await p.locator("#journey-choices .pick-settings summary").click();
     await p.locator('#journey-choices [data-daily="radius"]').selectOption("10");
     await p.locator('#journey-choices [data-daily="mode"]').selectOption("transit");
+    const times=p.locator(".travel-times");
+    assert.match(await times.locator("summary").innerText(),/JST/);
+    assert.equal(await times.locator("input").first().isVisible(),false);
+    await times.locator("summary").click();
+    await times.locator('[data-daily="start"]').fill("09:30");
+    assert.ok(await times.locator('[data-daily="end"]').isVisible());
+    assert.match(await times.locator("summary").innerText(),/09:30/);
     await p.locator("[data-apply-mode]").click();
     assert.ok(await p.evaluate(()=>personal.flexTravel[japanDate(61)].mode==="transit"));
     await p.locator("#trip-days [aria-pressed=true] + button").click();

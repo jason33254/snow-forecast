@@ -372,10 +372,10 @@ const journeys=(()=>{
     };
     const options=Object.keys(profiles).concat(prefs().mode==="custom"?["custom"]:[]);
     const select=`<label>${t("preferences")}<select data-daily="profile">${options.map(k=>`<option value="${k}" ${prefs().mode===k?"selected":""}>${t(k)}</option>`).join("")}</select></label>`;
-    const controls=trip?"":`<label>${w("交通方式","Travel mode","交通手段")}<select data-daily="mode">
-      <option value="driving">${w("自駕","Driving","車")}</option><option value="transit" ${transit?"selected":""}>${w("公共交通","Public transport","公共交通")}</option></select></label>
-      ${transit?`<label>${w("最遲到達","Arrive by","到着期限")}<input type="time" data-daily="start" value="${travel.start}"></label>
-      <label>${w("最早回程","Return from","復路出発")}<input type="time" data-daily="end" value="${travel.end}"></label>`:""}`;
+    const controls=trip?"":`<select aria-label="${w("交通方式","Travel mode","交通手段")}" data-daily="mode">
+      <option value="driving">${w("自駕","Driving","車")}</option><option value="transit" ${transit?"selected":""}>${w("公共交通","Public transport","公共交通")}</option></select>`;
+    const times=transit?`<label>${w("最遲到達","Arrive by","到着期限")}<input type="time" data-daily="start" value="${travel.start}"></label>
+      <label>${w("最早回程","Return from","復路出発")}<input type="time" data-daily="end" value="${travel.end}"></label>`:"";
     const hasForecast=i>=state.pastDays && date>=japanDate();
     const radius=prefs().radius;
     const range=hotel?`<label>${t("radius")}<select data-daily="radius">${[10,20,30,50,75,100].map(k=>
@@ -435,7 +435,7 @@ const journeys=(()=>{
       const pending=transit && !hotel && !rows.length ? dailyPicks.rank(review.filter(v=>!v.service)
         .map(v=>({...v,transit:false})),radius).slice(0,3) : [];
       return `<section class="ski-decisions" aria-label="${title}">
-        <strong>${title} · ${date} JST</strong>
+        <strong>${title}</strong>
         ${rows.map(({r,window:slot,texture,risk,service,drive},n)=>`
           <button type="button" data-decision="${r.id}">
             <b>${n+1}　${getResortTitle(r)} ›</b>
@@ -445,7 +445,7 @@ const journeys=(()=>{
             <span>${transit?w("來回乘車","Both rides","往復乗車"):w("來回自駕","Round trip","往復運転")}<br>${service?.duration??drive.total} ${w("分鐘","min","分")}</span>
           </button>`).join("")}
         ${!hasForecast?`<small>${t("planOutside")}</small>`:!rows.length?w("暫無符合天氣、營業及來回交通條件的雪場。","No match with suitable weather, opening status and round trip.","天気・営業・往復条件を満たす候補なし。"):""}
-        ${transit&&hotel&&!rows.length&&nearby?`<button type="button" data-nearby>${w("查看附近雪場及交通限制 ↓","Nearby resorts & travel limits ↓","周辺のスキー場・交通条件 ↓")}</button>`:""}
+        ${hotel&&!rows.length&&nearby?`<button type="button" data-nearby>${w("查看附近雪場及交通限制 ↓","Nearby resorts & travel limits ↓","周辺のスキー場・交通条件 ↓")}</button>`:""}
         ${pending.length?`<strong>${w("僅供比較 · 未配對來回班次","Weather only · no matched round trip","気象比較のみ・往復未確認")}</strong>
           ${pending.map(({r,texture,risk})=>`<div class="weather-option"><b>${getResortTitle(r)}</b>
             <small>${fmtSnow(r.models.consensus[i])} · ${textures[texture]} · ${w("停駛風險","Lift risk","運休リスク")} ${riskBadge(risk)}</small>
@@ -528,10 +528,12 @@ const journeys=(()=>{
         ${!cards.length&& !shown.size?w("此範圍內未找到雪場，試下擴大搜尋半徑。","No resorts nearby. Try a larger radius.","検索範囲を広げてください。"):""}</section>`;
       if(!cards.length&&shown.size)nearby="";
     }
-    choices.innerHTML=`${date<japanDate()?"":`<strong>${hotel?w("彈性行程","Flexible day","フリープラン"):w("每日推薦","Daily picks","今日の候補")} · ${date}</strong>
-      ${controls?`<div class="daily-controls trip-mode-row">${controls}</div>`:""}
-      ${controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:""}
-      ${drives?drivePlan.controls(drives.ctx):""}
+    const applyMode=controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
+    choices.innerHTML=`${date<japanDate()?"":`
+      ${controls?`<div class="day-transport">${controls}
+        ${transit?`<details class="travel-times"><summary>${travel.start} – ${travel.end} JST</summary>
+          <div class="daily-controls">${times}</div>${applyMode}</details>`:drivePlan.controls(drives.ctx)}
+      </div>${transit?"":applyMode}`:drives?drivePlan.controls(drives.ctx):""}
       ${adjustment?`<aside class="drive-adjust">${w("目前時段與車程有衝突。保留取還車及航班限制，調整到場及離場時間。","Drive time conflicts with the ski window. Keep rental and flight limits.","移動時間と競合。レンタカー・航空便の制限は維持します。")}
         <button class="icon-btn" type="button" data-adjust-drive>${w("改為","Use","変更")} ${adjustment.start} – ${adjustment.end} · ${adjustment.count} ${w("個選擇","options","件")}</button></aside>`:""}
       ${decisions()}
@@ -571,7 +573,17 @@ const journeys=(()=>{
           else return false;
         }
         return true;
-      })){renderPlans();personalDashboard.render();}
+      })){
+        renderPlans();
+        personalDashboard.render();
+        if(k==="start"||k==="end"){
+          const panel=choices.querySelector(".travel-times");
+          if(panel){
+            panel.open=true;
+            panel.querySelector('[data-daily="'+k+'"]').focus({preventScroll:true});
+          }
+        }
+      }
     };
     choices.onclick=e=>{
       if(e.target.closest("[data-nearby]")){

@@ -102,9 +102,6 @@
 #journey-agenda {display:flex;flex-direction:column;min-width:0}
 #journey-agenda[hidden] {display:none}
 #stay-summary {order:1}
-#journey-choices .trip-mode-row {margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.trip-mode-row label:first-child {grid-column:1/-1;display:flex;align-items:center;gap:12px}
-.trip-mode-row select {flex:1}
 .pick-settings summary {cursor:pointer;padding:10px 0;color:var(--accent)}
 #journey-tools .journey-row {flex-wrap:wrap}
 #journey-tools .journey-row select {min-width:115px}
@@ -125,3 +122,18 @@
 #journey-choices .tier-1 {border-color:#d48716}
 #journey-choices .apply-mode span {white-space:nowrap}
 .ski-decisions button[data-nearby] {display:block;color:var(--accent);font-weight:600;min-height:44px}
+
+.day-transport {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:8px}
+.day-transport>select {min-width:0;width:100%;min-height:44px;background:var(--bg-card);color:var(--text);font-size:16px;border-radius:10px;border:1px solid var(--border);padding-inline:6px}
+#planner .day-transport details {margin:0;min-width:0}
+#planner .day-transport summary {padding:10px 4px;min-height:44px;box-sizing:border-box;color:var(--accent);line-height:1.5}
+.day-transport details[open] {grid-column:1/-1}
+.day-transport:has(details[open]) select {grid-column:1/-1}
+#planner .ski-decisions .decision-help,#planner #journey-choices>.pick-settings {margin:0}
+#planner .ski-decisions {margin:10px 0 0}
+@media(max-width:600px){
+  #planner #journey-choices:not(:empty) {padding:9px}
+  #planner #journey-tools .journey-row {margin:0 0 4px}
+  #planner .flex-list {scroll-margin-top:8px}
+}
+.day-transport>.pick-explain {grid-column:1/-1}
