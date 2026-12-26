@@ -141,14 +141,51 @@ const tripTransport = (() => {
   }
   // Compare the original request, not the "next bus" cursor. Moving that
   // cursor must never silently move the rider to another boarding point.
-  function stopFit(runs, p) {
+  const clockMinutes = t => Number(t.slice(0,2))*60 + Number(t.slice(3));
+  const boardingMargin = 10;
+  const estimatedWalk = m => Math.max(1, Math.ceil(m*1.3/45));
+  function approach(pin, stop, estimate) {
+    if (!pin || !stop || metres(pin,[36.691167,137.833637]) <= 1) return;
+    const direct = metres(pin,stop);
+    if (direct > 1000) return;
+    const [length,seconds,a,b] = estimate || [];
+    if (estimate && !(seconds > 0 && length >= direct && Math.max(a,b) <= 50)) return;
+    // Without a routed walk allow 30% extra distance at 45 m/min with gear.
+    const walk = estimate ? Math.max(1, Math.ceil(seconds/60)) : estimatedWalk(direct);
+    return {walk, routed:!!estimate};
+  }
+  function leaveHint(departure, path) {
+    if (!path) return "";
+    const mins = clockMinutes(departure)-path.walk-boardingMargin;
+    const time = new Date((mins+1440)*60000).toISOString().slice(11,16);
+    const when = (mins<0 ? w("前一日 ","Previous day ","前日 ") : "")+time+" JST";
+    return '<div class="leave-by"><b>'+w("預計最遲離店","Estimated leave-by","出発目安")+
+      " · "+when+"</b><small>"+w("上車","Board","乗車")+" "+departure+" − "+
+      (path.routed?w("步行","walk","徒歩"):w("直線距離估算步程","walk estimated from straight-line distance","直線距離からの徒歩推定"))+
+      " "+path.walk+w(" 分鐘"," min","分")+" − "+w("預留 ","buffer ","余裕 ")+boardingMargin+
+      w(" 分鐘。請核對冬季路況。"," min. Check winter access.","分。冬道を要確認。")+"</small></div>";
+  }
+  function stopFit(runs, p, path, distance) {
     const {go,ret} = match(runs, p.start, p.end, "", "", p);
     const out = p.direction !== "back", back = p.direction !== "out";
     const usable = (!out || !!go) && (!back || !!ret);
-    return {usable, fits:usable && (!out || go[1] <= p.start)};
+    const result = {usable, fits:usable && (!out || go[1] <= p.start)};
+    if (out && go) {
+      result.arrive = clockMinutes(go[1]);
+      result.leave = clockMinutes(go[0])-(path?.walk ?? estimatedWalk(distance))-boardingMargin;
+    }
+    return result;
   }
   function rankStops(a,b) {
-    return Number(b.fits) - Number(a.fits) || Number(b.usable) - Number(a.usable) || a.m - b.m;
+    const priority = Number(b.fits)-Number(a.fits) || Number(b.usable)-Number(a.usable);
+    if (priority) return priority;
+    if (a.usable && a.arrive != null && b.arrive != null) {
+      if (!a.fits && a.arrive !== b.arrive) return a.arrive-b.arrive;
+      // Small time gains should not send skiers on a long walk with equipment.
+      const score = x => x.leave == null ? -Infinity : x.leave - x.m/100;
+      if (score(a) !== score(b)) return score(b)-score(a);
+    }
+    return a.m-b.m;
   }
   function hotelStop(day, id, stay, direction, p) {
     const base = feeds[id];
@@ -177,7 +214,7 @@ const tripTransport = (() => {
       const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
       // Longer approaches are reference-only until the rider confirms.
       if (distance > (extras.includes(f) ? 2500 : 1000)) return [];
-      return [{ i: -1 - index, m: distance, ...stopFit(runs,p), gtfs: true }];
+      return [{ i: -1 - index, m: distance, ...stopFit(runs,p,out && approach(stay.pin,f.pin,walkEstimate(id,day,f,stay.pin,false)),m), gtfs: true }];
     });
     const local = options.filter(x => x.m <= 1000);
     return (local.length ? local : options).sort(rankStops)[0];
@@ -207,7 +244,7 @@ const tripTransport = (() => {
       const free = chooseFree(day,id,{...p,station:i,miss:["",""]});
       const [min,max,,,runs] = lookup(id,id,day,i,free);
       if (day < min || day > max) return [];
-      return [{i,m,...stopFit(runs,p)}];
+      return [{i,m,...stopFit(runs,p,out && !free && approach(stay.pin,platform(i,n,false)),m)}];
     });
     // Never promote a distant transfer ahead of a local stop.
     const local = choices.filter(x => x.m <= 1000);
@@ -1354,7 +1391,8 @@ const tripTransport = (() => {
       (a, b) => (!a || b[1] < a[1] || (b[1] === a[1] && b[0] > a[0]) ? b : a),
       undefined,
     );
-    const go = left.filter((x) => x[1] <= start).pop() || earliest;
+    const go = left.filter(x => x[1] <= start).reduce((best,x) =>
+      !best || x[0] > best[0] || (x[0] === best[0] && x[1] < best[1]) ? x : best, null) || earliest;
     const arrival = plan.direction === "back" ? plan.arrival : go?.[1];
     return {
       go,
@@ -2055,7 +2093,7 @@ const tripTransport = (() => {
             )
           : "")
       );
-    let hint = "";
+    let hint = "", path;
     const extra = supplemental(r.id, p.station, date);
     const furano = !extra && date >= "2026-12-01" && date <= "2027-03-31" && furanoStops[r.id];
     const base = extra || (r.id === "sapporo_bankei" ? bankeiStops : feeds[r.id]);
@@ -2076,6 +2114,7 @@ const tripTransport = (() => {
       const n = nids.indexOf(r.id);
       if (fixed && stay?.confirmed && Array.isArray(stay.pin) && stay.pin.length === 2 &&
           stay.pin.every(Number.isFinite) && metres(stay.pin, fixed) <= 10000) {
+        path = approach(stay.pin,fixed,walkEstimate(r.id,date,extra,stay.pin,false));
         hint = "<p><b>" + (p.near?.gtfs
           ? w("建議上車站", "Suggested stop", "おすすめの乗り場")
           : w("此班車上車站", "Board at", "乗車停留所")) + " · " + from + "</b></p>" +
@@ -2088,6 +2127,7 @@ const tripTransport = (() => {
           : w("建議車站", "Suggested stop", "おすすめの停留所")) +
           " · " + name + "</b></p>";
         if (i !== hotel && !p.free) {
+          if (outbound) path = approach(stay.pin,platform(i,n,false));
           const pole = nisekoPlatforms[i];
           if (outbound || !pole) hint += walkHint(stay.pin, platform(i,n,!outbound), !outbound, true);
           if (returning && (pole || (outbound && points[i][4])))
@@ -2210,6 +2250,9 @@ const tripTransport = (() => {
       "</small>";
     if (outbound) {
       if (go) {
+        if (!p.needsConfirmation && path) html += leaveHint(go[0],path);
+        else if (!p.needsConfirmation && (p.near || fixed)) html += "<small>"+
+          w("請核對到站步程，暫未能估算離店時間。","Check access to the stop. Leave time unavailable.","乗り場までの経路を確認してください。出発目安は未算出です。")+"</small>";
         if (go[1] > p.start)
           html += alert(
             (miss[0]
@@ -2422,6 +2465,6 @@ const tripTransport = (() => {
   }
   // A lodging pin cannot establish guest eligibility or a confirmed booking.
   const guestsOnly = id => id==="greenpia_onuma" || id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
-  return { guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
+  return { approach, leaveHint, rankStops, guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

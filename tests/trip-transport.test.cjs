@@ -1174,6 +1174,7 @@ test("Hotel suggestions use the active timetable and each hotel's correct platfo
   const card=()=>decodeURIComponent(transport.card(date,{id},["",""]));
   assert.equal(plan().station,-2);
   assert.match(card(),/建議上車站.*小野川溫泉/);
+  assert.match(card(),/預計最遲離店.*08:44 JST.*08:55/);
   assert.ok(card().includes("destination="+a.pin));
   assert.ok(card().includes("origin="+a.returnPin));
   assert.deepEqual(alerts.departures(date,id,plan(),transport),{out:"08:55",back:"16:50",last:"16:50"});
@@ -1473,4 +1474,21 @@ test("Niseko suggestions check both poles, active service and the confirmed lodg
   assert.equal(plan().near.m,0);
   stay.confirmed=false;
   assert.equal(plan().near,null);
+});
+
+test("My Trips chooses feasible stops and budgets the walk before boarding",()=>{
+  const {approach,leaveHint,rankStops}=require("../data/trip-transport.js");
+  const near={m:45,usable:true,fits:true,leave:425,arrive:539};
+  const later={m:260,usable:true,fits:true,leave:440,arrive:536};
+  assert.equal([near,later].sort(rankStops)[0],later);
+  assert.equal([near,{...later,fits:false}].sort(rankStops)[0],near);
+  const pin=[43,141], stop=[43.001,141];
+  const route=approach(pin,stop,[160,305,5,8]);
+  assert.deepEqual(route,{walk:6,routed:true});
+  assert.match(leaveHint("08:30",route),/08:14 JST.*6 分鐘.*10 分鐘/);
+  assert.match(leaveHint("00:05",route),/前一日 23:49/);
+  assert.match(leaveHint("08:30",approach(pin,stop)),/直線距離估算/);
+  assert.equal(approach(pin,stop,[160,305,51,8]),undefined);
+  assert.equal(approach(pin,[43.02,141]),undefined);
+  assert.equal(approach([36.691167,137.833637],[36.691167,137.833637]),undefined);
 });

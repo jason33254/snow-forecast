@@ -541,3 +541,31 @@ test("05H station reservations and winter guidance stay hotel-specific",()=>{
   assert.match(wing,/NEW WING.*3 分鐘/);
   assert.doesNotMatch(wing,/07:00|22:40/);
 });
+
+test("JST booking alerts roll over year boundaries and never invent date-only deadlines",()=>{
+  const now=Date.parse("2026-12-31T16:30:00+09:00");
+  const s=guide.bookingStatus("2027-01-01","17:00",now);
+  assert.equal(s.lead,1440);
+  assert.match(s.text,/1 日 30 分鐘/);
+  assert.equal(guide.bookingStatus("2027-01-01","17:00",s.at-7200000).lead,60);
+  assert.equal(guide.bookingStatus("2027-01-01","17:00",s.at).enabled,false);
+  assert.match(guide.bookingStatus("2027-01-01","17:00",s.at).text,/期限已過/);
+  const pending=guide.bookingStatus("2027-01-02","",now);
+  assert.equal(pending.at,Date.parse("2027-01-01T09:00:00+09:00"));
+  assert.match(guide.bookingStatus("2026-12-31","",now).text,/今日截止/);
+  assert.match(guide.bookingStatus("2026-12-30","",now).text,/期限已過/);
+  const h=boundary("ANA Crowne Plaza Resort Appi Kogen","2027-01-16");
+  assert.match(h,/data-date="2027-01-15" data-time="23:59".*Morioka.*data-date="2027-01-12" data-time="".*Hanamaki/);
+});
+
+test("date-only booking reminders stay before the date and preserve long multilingual calendar text",()=>{
+  const now=Date.parse("2027-01-15T17:00+09:00");
+  const reminder=guide.bookingStatus("2027-01-16","",now);
+  assert.equal(reminder.enabled,true);
+  assert.equal(reminder.at,now+300000);
+  assert.equal(guide.bookingStatus("2027-01-16","",now+7*3600000).enabled,false);
+  const text="SUMMARY:"+"預約酒店送迎バス".repeat(9)+"\r\nEND:VEVENT\r\n";
+  const folded=guide.foldCalendar(text);
+  assert.ok(folded.split("\r\n").every(x=>Buffer.byteLength(x)<=75));
+  assert.equal(folded.replaceAll("\r\n ",""),text);
+});

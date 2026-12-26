@@ -223,9 +223,109 @@ const shuttleGuide = (() => {
   // Separate operator services. Do not mix hotel departures into the airport
   // or Morioka public route, including the last-return alert.
   const book=url=>link(url,w("前往預約","Book with operator","予約サイト"));
-  function by(day,days,time=""){
+  // An operator may give a date without a cutoff time. In that case use a
+  // planning reminder at 09:00 the previous day, never an invented deadline.
+  function bookingStatus(date,time,now=Date.now()){
+    const midnight=Date.parse(date+"T00:00:00+09:00");
+    if(!time){
+      const days=Math.ceil((midnight-now)/86400000);
+      const preferred=midnight-15*3600000;
+      // A late import can still remind the traveller before the cutoff date.
+      const at=preferred>now ? preferred : Math.ceil((now+5*60000)/60000)*60000;
+      return {at,lead:0,enabled:at<midnight,urgent:days<=1,
+        text:days<0?w("期限已過","Deadline passed","期限切れ"):
+          days===0?w("今日截止，請確認時間","Due today, check time","本日締切・時刻要確認"):
+          w("距截止日 "+days+" 日，時間待確認",days+"d to deadline, check time","締切まで"+days+"日・時刻要確認")};
+    }
+    const at=Date.parse(date+"T"+time+":00+09:00");
+    const minutes=Math.ceil((at-now)/60000);
+    const lead=[1440,60,5,1].find(m=>minutes>m);
+    const days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60);
+    const remaining=(days?days+w(" 日 ","d ","日 "):"")+(hours?hours+w(" 小時 ","h ","時間 "):"")+
+      (minutes%60||!hours&&!days?minutes%60+w(" 分鐘","m","分"):"");
+    return {at,lead,enabled:!!lead,urgent:minutes<=1440,
+      text:minutes<=0?w("期限已過","Deadline passed","期限切れ"):w("尚餘 ","Time left ","残り ")+remaining.trim()};
+  }
+  function by(day,days,time="",route=""){
     const date=new Date(Date.parse(day+"T00:00:00Z")-days*86400000).toISOString().slice(0,10);
-    return w("預約期限","Book by","予約期限")+" · "+date+(time?" "+time:"")+" JST";
+    const status=bookingStatus(date,time);
+    return w("預約期限","Book by","予約期限")+" · "+date+(time?" "+time:"")+" JST"+
+      '<span class="booking-clock" data-date="'+date+'" data-time="'+time+'" data-trip-day="'+day+'" data-route="'+route+'">'+
+      '<strong>'+status.text+'</strong><button type="button" data-booking-alarm'+(status.enabled?"":" hidden")+'>'+
+      w("加入日曆提醒","Calendar reminder","カレンダー通知")+'</button><small></small></span>';
+  }
+  function updateBooking(el){
+    const {date,time}=el.dataset;
+    const s=bookingStatus(date,time);
+    const title=el.querySelector("strong");
+    if(title.textContent!==s.text)title.textContent=s.text;
+    const summary=el.closest(".stay-shuttle")?.querySelector("summary");
+    if(summary){
+      const deadlines=Array.from(summary.parentElement.querySelectorAll(".booking-clock"));
+      const next=deadlines.map(x=>x.dataset).sort((a,b)=>
+        (a.date+a.time).localeCompare(b.date+b.time)).map(x=>bookingStatus(x.date,x.time));
+      const status=next.find(x=>x.enabled) || next.at(-1);
+      summary.dataset.due=w("預約","Booking","予約")+" · "+status.text;
+    }
+    el.classList.toggle("due-soon",s.urgent);
+    const button=el.querySelector("button");
+    button.hidden=!s.enabled;
+    const when=new Date(s.at-(s.lead||0)*60000+32400000).toISOString().slice(0,16).replace("T"," ");
+    const hint=el.querySelector("small");
+    const message=s.enabled?
+      w("提醒時間 ","Alert ","通知 ")+when+" JST":"";
+    if(!el.dataset.exported && hint.textContent!==message)hint.textContent=message;
+    return s;
+  }
+  // Fold long multilingual iCalendar lines on character boundaries (RFC 5545).
+  function foldCalendar(text){
+    const encoder=new TextEncoder();
+    return text.split("\r\n").map(line=>{
+      let bytes=0, result="";
+      for(const c of line){
+        const size=encoder.encode(c).length;
+        if(bytes+size>75){ result+="\r\n "; bytes=1; }
+        result+=c;
+        bytes+=size;
+      }
+      return result;
+    }).join("\r\n");
+  }
+  function installBookingAlerts(root){
+    const refresh=()=>{
+      if(!document.hidden)root.querySelectorAll(".booking-clock").forEach(updateBooking);
+    };
+    // Update only newly rendered clocks, without replacing or reopening cards.
+    new MutationObserver(changes=>{
+      for(const change of changes)for(const node of change.addedNodes){
+        if(node.nodeType!==1)continue;
+        if(node.matches(".booking-clock"))updateBooking(node);
+        node.querySelectorAll(".booking-clock").forEach(updateBooking);
+      }
+    }).observe(root,{childList:true,subtree:true});
+    refresh();
+    setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",refresh);
+    root.addEventListener("click",event=>{
+      const el=event.target.closest("[data-booking-alarm]")?.closest(".booking-clock");
+      if(!el)return;
+      const {at,lead,enabled}=updateBooking(el);
+      if(!enabled)return;
+      const {date,time,tripDay,route}=el.dataset;
+      const name=el.closest("details")?.querySelector("summary")?.textContent.trim() ||
+        el.closest(".trip-transport")?.dataset.id || "";
+      const label=[name,route,tripDay,w("截止 ","Due ","締切 ")+date+(time?" "+time:"")+" JST"].filter(Boolean).join(" · ");
+      const id="booking-"+encodeURIComponent(label);
+      const ics=busReminders.calendar([{id,kind:"booking",at,lead,label}],
+        {booking:time?w("接駁車預約截止","Shuttle booking deadline","送迎予約締切"):w("提醒預約接駁車","Book shuttle","送迎予約リマインダー")});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([foldCalendar(ics)],{type:"text/calendar;charset=utf-8"}));
+      a.download="shuttle-booking-"+date+".ics";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      el.dataset.exported="1";
+      el.querySelector("small").textContent=w("匯入後請核對通知。仍須向營運商預約。","Check alarms after import. Book separately with the operator.","取込後に通知を確認し、別途ご予約ください。");
+    });
   }
   // The liner may serve different hotels on the two legs of a moving day.
   // Keep it separate from the default city stop and its reminder times.
@@ -561,11 +661,11 @@ const shuttleGuide = (() => {
           service("Crowne Plaza",appiTimes(43,56),appiTimes(0,11)+" · 21:56 → 22:00",title);
         body+=service(arriving?w("盛岡西口 26 號","Morioka West bay 26","盛岡駅西口26番"):w("盛岡西口","Morioka West","盛岡駅西口"),
           "12:00 → 13:15 · 15:15 → 16:30 · 18:30 → 19:45","09:00 → 10:15 · 13:30 → 14:45 · 16:45 → 18:00","Crowne Plaza")+
-          bayMap(26)+guests+" · 13+ ¥2,200 / 4–12 ¥1,100 / 0–3 ¥0<br>"+by(day,1,"23:59")+" · "+
+          bayMap(26)+guests+" · 13+ ¥2,200 / 4–12 ¥1,100 / 0–3 ¥0<br>"+by(day,1,"23:59","Morioka")+" · "+
           w("提前 10 分鐘集合","Meet 10 minutes before departure","出発10分前集合")+" "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
         body+=service(w("花卷機場預約專車","Hanamaki Airport charter","花巻空港貸切便"),
           "13:45 → 15:15 · 16:30 → 18:00 · 18:45 → 20:15","11:30 → 13:00 · 13:30 → 15:00 · 15:45 → 17:15","Crowne Plaza")+
-          guests+" · 13+ ¥3,500 / 4–12 ¥1,750 / 0–3 ¥0<br>"+by(day,4)+" "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
+          guests+" · 13+ ¥3,500 / 4–12 ¥1,750 / 0–3 ¥0<br>"+by(day,4,"","Hanamaki") + " "+book("https://www.tablecheck.com/shops/appihotel-shuttlebus/reserve");
       }
       if(!onsen && within("2026-12-05","2027-03-31")){
         body+=service(w("JR 安比高原站","JR Appi Kogen","JR安比高原駅"),
@@ -955,6 +1055,6 @@ const shuttleGuide = (() => {
         service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
     return "";
   }
-  return {render,transfer,stayAdvice,amihari,minakami,moriokaBays};
+  return {bookingStatus,foldCalendar,installBookingAlerts,render,transfer,stayAdvice,amihari,minakami,moriokaBays};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;

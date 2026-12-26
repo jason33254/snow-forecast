@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css" />
-  <link rel="stylesheet" href="data/lodging.css?v=5" />
+  <link rel="stylesheet" href="data/lodging.css?v=6" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -3806,9 +3806,9 @@
   <script src="data/transport-imports.js?v=17"></script>
   <script src="data/winter-gtfs.js?v=11"></script>
   <script src="data/hotel-gtfs.js?v=4"></script>
-  <script src="data/shuttle-guide.js?v=19"></script>
+  <script src="data/shuttle-guide.js?v=20"></script>
   <script src="data/hotel-walks.js?v=1"></script>
-  <script src="data/trip-transport.js?v=28"></script>
+  <script src="data/trip-transport.js?v=29"></script>
   <script src="data/lodging.js?v=6"></script>
   <script src="data/daily-picks.js"></script>
   <script src="data/journey-planner.js?v=3"></script>
@@ -12159,6 +12159,7 @@
 
     // Personal ski plans stay in this browser. Only resort IDs refer to forecast data.
     const planner = document.getElementById("planner");
+    shuttleGuide.installBookingAlerts(planner);
     const planForm = document.getElementById("plan-form");
     const planDate = document.getElementById("plan-date");
     const planResort = document.getElementById("plan-resort");

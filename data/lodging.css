@@ -110,3 +110,15 @@
 .bus-info .stay-shuttle summary {margin:0;padding:6px 0;font-weight:600}
 .bus-info .shuttle-booking {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
 .bus-info :is(.stay-shuttle,.shuttle-booking) a {display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.leave-by,.booking-clock {
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+  padding:8px 10px;margin:6px 0;border-left:3px solid var(--accent);
+  background:var(--accent-soft);border-radius:6px;overflow-wrap:anywhere;
+}
+.leave-by small,.booking-clock small:not(:empty) {flex-basis:100%}
+.booking-clock.due-soon {border-left-color:#d48716}
+.booking-clock [data-booking-alarm] {min-height:44px;text-decoration:underline}
+.booking-clock [hidden] {display:none}
+.stay-shuttle:not([open]) > summary[data-due]::after {
+  content:attr(data-due);display:block;font-size:.88em;font-weight:500;margin-top:4px;
+}
