@@ -304,6 +304,18 @@ const leaflet =
     await p.locator("#confirm-pin").click();
     await p.locator("#stay-save").click();
     assert.ok(await p.evaluate(()=>readPlans().stays[0].confirmed));
+    // The rental owns pickup and return, but daily flight limits must still save.
+    assert.equal(await p.evaluate(()=>calendarDay===readPlans().stays[0].start),true);
+    await p.locator("#manage-rentals").click();
+    const rental=p.locator("#rental-editor");
+    await rental.locator("[name=pickup]").fill("09:00");
+    await rental.locator("[name=drop]").fill("19:15");
+    await rental.locator("[name=destination]").selectOption("ctsRental");
+    await rental.locator(".plan-submit").click();
+    await p.locator(".car-controls summary").click();
+    await p.locator("[data-car=flight]").fill("17:15");
+    await p.locator("[data-car-save]").click();
+    assert.deepEqual(await p.evaluate(()=>[readPlans().driveDays[calendarDay].flight,drivePlan.forDate(calendarDay,-1).ctx.due]),["17:15",855]);
     console.log(errors);
     assert.equal(errors.length, 0);
   } finally {

@@ -166,10 +166,12 @@ const stayLocation=(()=>{
     ["岩手県","愛真館","Aishinkan",[39.6729578,141.0219439],"https://www.aishinkan.co.jp/access/",[]],
     ["岩手県","ANAクラウンプラザリゾート安比高原","ANA Crowne Plaza Resort Appi Kogen",[40.002261,140.9681863],"https://www.openstreetmap.org/way/261303587",["Hotel Appi Grand","安比グランドホテル"]],
     ["岩手県","ANAホリデイ・インリゾート安比高原 温泉","ANA Holiday Inn Resort Appi Kogen Onsen",[40.000948,140.974503],"https://www.openstreetmap.org/node/5426230742",["安比高原温泉ホテル"]],
+    // Official street address, OSM property location only (not an entrance).
+    ["東京都","西鉄イン日本橋","Nishitetsu Inn Nihonbashi",[35.6854266,139.7795677],"https://inn-nihombashi.nnr-h.com/access",["Nishitetsu Inn Nihombashi","西鐵Inn日本橋"],"東京都中央区日本橋小舟町15-18"],
     ["岩手県","ホテルメトロポリタン盛岡 ニューウイング","Hotel Metropolitan Morioka New Wing",[39.704418,141.136852],"https://morioka.metropolitan.jp/access/",[]]
   ];
-  for(const [pref,name,en,pin,url,other] of properties)
-    hotels.push({pref,name,address:pref+" · "+en,pin,url,aliases:[en,...other],property:true});
+  for(const [pref,name,en,pin,url,other,address] of properties)
+    hotels.push({pref,name,address:address||pref+" · "+en,pin,url,aliases:[en,...other],property:true});
   const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/(?<=\d)[−ー–](?=\d)/gu,"-").replace(/[\s・,·]+|(?<!\d)-|-(?!\d)/gu,"").replace("溫泉","温泉");
   const aliases=new Map(hotels.flatMap(h=>[h.name,...(h.property?[]:[h.address]),...h.aliases].map(n=>[normalize(n),h])));
   function savedMatches(q,stays){
@@ -186,6 +188,12 @@ const stayLocation=(()=>{
   async function findPlaces(q,areas,byName,signal,fetcher=fetch,stays=[]){
     const queries=byName?nameVariants(q):[q];
     if(byName){
+      const brand=["ANA Holiday Inn Resort Appi Kogen","Holiday Inn Resort Appi Kogen","ANAホリデイ・インリゾート安比高原"].map(normalize);
+      if(brand.includes(normalize(q))){
+        return hotels.filter(h=>h.name.startsWith("ANAホリデイ・インリゾート安比高原 ")).map(h=>({
+          name:h.name,address:h.address,pin:[...h.pin],local:areas.has(h.pref),hotel:true,source:"property"
+        }));
+      }
       const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
       const saved=savedMatches(q,stays);
       if(saved.length)return saved;

@@ -145,3 +145,11 @@ test("Takasu reminders use Dainichi departures only within the published season"
   assert.deepEqual(v, {out:"08:00", back:"16:20", last:"17:20"});
   assert.equal(departures("2027-03-23", "takasu", p, transport).manual, true);
 });
+
+test("Kanronomori reminders follow the feasible connection, never a zero-minute change",()=>{
+  const settings={station:10,start:"10:30",end:"17:20",miss:["",""]};
+  const runs=transport.lookup("niseko","",day,10)[4];
+  const ret=transport.match(runs,settings.start,settings.end).ret;
+  assert.deepEqual(ret[4],["18:07","20:27"]);
+  assert.equal(departures(day,"niseko",settings,transport).back,ret[0]);
+});

@@ -12260,7 +12260,11 @@
       const w=wording, legs=lodging.legs(personal.stays||[],date);
       const stays=[...new Set(Object.values(legs).filter(Boolean))];
       // Match the settings the submit handler will actually keep.
-      const raw=drivePlan.travel(date,(!editing&&journeys.travelFor(date))||personal.transport?.[date+"/"+r.id]||{});
+      const previous=editing && personal.transport?.[editing.date+"/"+editing.resort];
+      const moved=editing && (editing.date!==date || editing.resort!==r.id);
+      const raw=drivePlan.travel(date,editing
+        ? (moved ? dailyPicks.settings(previous) : previous||{})
+        : journeys.baseTravel(date)||{});
       const transit=raw.mode==="transit";
       const lines=new Set();
       let warning=false;
@@ -13169,7 +13173,7 @@
         const trip = { id: editing?.id || crypto.getRandomValues(new Uint32Array(4)).join("-"), date, resort, notes: planNotes.value.trim() };
         data.trips = data.trips.filter(item => item.id !== trip.id);
         data.trips.push(trip);
-        const travel = journeys.travelFor(date);
+        const travel = journeys.baseTravel(date);
         if (!editing && travel) {
           data.transport ??= {};
           data.transport[date+"/"+resort] = dailyPicks.settings(travel);

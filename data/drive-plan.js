@@ -130,6 +130,9 @@ const drivePlan=(()=>{
     else if(Number.isFinite(due)&&!back)reason="needBack";
     else if(earliest!=null && earliest>clock(s.start)&&!ctx.autoStart)reason="late";
     else if(leave!=null&&leave<clock(s.end)&&!ctx.autoEnd)reason="early";
+    // Include preparation at both ends even when default rental hours flex.
+    else if(earliest!=null && Math.max(540,Math.max(earliest,clock(s.start))+15)>=
+      Math.min(960,Math.min(leave??1440,clock(s.end))-15))reason="conflict";
     else if(hazards.includes("pass")&&!(out?.manual&&back?.manual))reason="pass";
     return {out,back,showArrival:!!(ready||now),earliest,leave,reason,hazards,total:out&&back?out.minutes+back.minutes:null};
   }
@@ -215,6 +218,7 @@ const drivePlan=(()=>{
     return leg.minutes+w(" 分"," min","分")+" · "+(leg.manual?w("手填","entered","入力値"):dist);
   }
   function timing(v){
+    if(v.reason==="conflict")return "";
     return [v.earliest!=null&&v.showArrival&&w("最早到場 ","Earliest arrival ","最早着 ")+fmt(v.earliest),
       v.leave!=null&&w("最遲離場 ","Leave by ","出発期限 ")+fmt(v.leave)].filter(Boolean).join(" · ");
   }

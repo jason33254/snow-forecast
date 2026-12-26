@@ -81,3 +81,13 @@ test("Confirmed hotel uses current service, distance gate and the correct return
   far.start="2026-12-10";
   assert.equal(tr.preferences("2026-12-25","hakuba_goryu",raw).near,null);
 });
+
+test("Holiday Inn brand lists two distinct buildings and Nihonbashi uses the hotel address",async()=>{
+  const find=q=>require("../data/stay-location.js").findPlaces(q,new Set(),true,null,()=>{throw Error("unexpected network")});
+  const choices=await find("ANA Holiday Inn Resort Appi Kogen");
+  assert.equal(choices.length,2);
+  assert.notDeepEqual(choices[0].pin,choices[1].pin);
+  assert.deepEqual(choices.map(x=>x.name.split(" ").pop()),["ヒルズ","温泉"]);
+  for(const q of ["西鉄イン日本橋","Nishitetsu Inn Nihonbashi"])
+    assert.equal((await find(q))[0].address,"東京都中央区日本橋小舟町15-18");
+});

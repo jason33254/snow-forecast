@@ -258,7 +258,18 @@ const lodging = (() => {
         return;
       }
       dialog.close();
-      if(planner.open)renderPlans();
+      if(planner.open){
+        if(remove)renderPlans();
+        else {
+          journeys.select(item.start);
+          chooseDay(item.start);
+          const status=document.createElement("div");
+          status.setAttribute("role","status");
+          status.textContent=wording("已儲存住宿","Lodging saved","宿泊先を保存しました")+" · "+item.start+" → "+item.end;
+          byId("stay-summary").prepend(status);
+          status.scrollIntoView({block:"nearest"});
+        }
+      }
     }
     if(stay)field("delete").onclick=()=>{
       if(confirm(t("planRemove")+" · "+stay.name+"?"))save(true);

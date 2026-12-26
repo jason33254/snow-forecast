@@ -932,7 +932,7 @@ test("Batch 14 uses station departures, calendar exceptions and service variants
   assert.deepEqual(runs("manba","2027-03-01")[1][0],["06:40","07:02"]);
   assert.deepEqual(runs("manba")[1].at(-1),["18:50","19:18"]);
   assert.equal(runs("abira_anpeizan"),undefined);
-  assert.deepEqual(runs("consadole_niki")[0][0],["07:40","08:24"]);
+  assert.deepEqual(runs("consadole_niki")[0][0],["07:40","08:25"]);
   assert.equal(runs("bifuka")[1][0][0],"08:40");
   assert.equal(runs("bifuka","2027-01-18")[1][0][0],"07:20");
   let extra=0;
@@ -1491,4 +1491,19 @@ test("My Trips chooses feasible stops and budgets the walk before boarding",()=>
   assert.equal(approach(pin,stop,[160,305,51,8]),undefined);
   assert.equal(approach(pin,[43.02,141]),undefined);
   assert.equal(approach([36.691167,137.833637],[36.691167,137.833637]),undefined);
+});
+
+test("South 98 holiday cancellations and Niki winter return times",()=>{
+  const runs=(day,id="sapporo_moiwa")=>lookup(id,"",day)[4];
+  for(const [day,first,last] of [
+    ["2026-12-29","07:04","20:50"],["2026-12-30","07:04","20:50"],
+    ["2026-12-31","07:04","17:35"],["2027-01-01","09:06","16:40"],
+    ["2027-01-02","07:04","17:35"],["2027-01-03","07:04","17:35"],
+    ["2027-01-04","07:33","21:03"]]){
+    const [out,back]=runs(day);
+    assert.equal(out[0][0],first,day);
+    assert.equal(back.at(-1)[0],last,day);
+  }
+  assert.equal(match(runs("2027-01-01"),"10:00","18:00").ret,undefined);
+  assert.deepEqual(runs(date,"consadole_niki")[1].at(-1),["18:27","19:12"]);
 });

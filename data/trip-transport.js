@@ -285,7 +285,8 @@ const tripTransport = (() => {
     if (n === 3) return [out, back];
     const connect = (first, second) =>
       first.flatMap(([a, b, label]) => {
-        const onward = second.find(([c]) => c >= b);
+        // Separate buses at Annupuri. Allow at least five minutes to change.
+        const onward = second.find(([c]) => clockMinutes(c)-clockMinutes(b)>=5);
         if (!onward) return [];
         const [c, d] = onward;
         return [[a, d, label, undefined, [b, c]]];
@@ -1553,7 +1554,8 @@ const tripTransport = (() => {
           " → <b>" +
           via[0] +
           "</b> " +
-          transfer +
+          transfer + " · " + w("等候 ", "Wait ", "待ち時間 ") +
+          (clockMinutes(via[1])-clockMinutes(via[0])) + w(" 分鐘"," min","分") +
           "<br><b>" +
           via[1] +
           "</b> " +
@@ -1970,7 +1972,8 @@ const tripTransport = (() => {
         w("本線尾班回程","Last return on this service","この路線の復路最終便") + ' · ' + last + '</b>' : '') +
       '</section>';
   }
-  function returnStopName(id, from) {
+  function returnStopName(id, from, station, day) {
+    if (day && supplemental(id,station,day)) return from;
     if (id === "appi") return w("盛岡站西口","Morioka West","盛岡駅西口");
     const stop = imported.get(id)?.returnStop;
     if (stop) return w(stop.zh, stop.en, stop.ja);

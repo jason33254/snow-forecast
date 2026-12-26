@@ -109,6 +109,25 @@ def compile_feed(z, pairs, agency_id=None, directional=False, through=date(2027,
         yield rid, row
 
 
+def moiwa_holidays(row):
+    # 南98: holiday schedule, ◆ cancelled Jan 1, ▼ cancelled Dec 31–Jan 3.
+    # https://www.jotetsu.co.jp/bus/times/260401/makomanaieki-6.pdf
+    # https://www.jotetsu.co.jp/bus/times/260401/dourokanrijimusyo.pdf
+    cal, runs = row["calendar"], row["variants"]
+    sunday = runs[cal["2026-12-27"]]
+    diamond = ({"07:04", "08:00", "17:02", "18:22"}, {"06:43", "07:30", "08:26", "17:35"})
+    triangle = ({"19:28", "20:24", "21:15"}, {"18:50", "19:55", "20:50"})
+    for offset in range(6):
+        day = date(2026, 12, 29) + timedelta(days=offset)
+        service = [[ride for ride in direction
+                    if not (offset >= 2 and ride[0] in triangle[i])
+                    and not (offset == 3 and ride[0] in diamond[i])]
+                   for i, direction in enumerate(sunday)]
+        if service not in runs:
+            runs.append(service)
+        cal[day.isoformat()] = runs.index(service)
+
+
 def build(folder):
     sources = json.loads((ROOT / "tools/winter-stops.json").read_text())
     labels = json.loads((ROOT / "tools/winter-stop-labels.json").read_text())["labels"]
@@ -128,6 +147,8 @@ def build(folder):
                 if rid in rows:
                     raise ValueError(rid)
                 rows[rid] = dict(row, operator=operator, home=home, source=source["source"])
+                if rid == "sapporo_moiwa":
+                    moiwa_holidays(row)
                 if source.get("phone_booking"):
                     rows[rid]["phoneBooking"] = True
                 if ext := source.get("extension"):

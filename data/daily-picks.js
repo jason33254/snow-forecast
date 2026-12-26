@@ -46,7 +46,8 @@ const dailyPicks = (() => {
       const leave=out&&p.manual<0&&p.near?.arrive===minutesOf(ride[1])&&!p.miss[0]?p.near.leave:null;
       if (out && now && (leave??p.near?.leave) < minutesOf(now) && p.manual<0 && !p.miss[0])
         return {reason:"walk"};
-      legs.push({out,ride,from,to,src,note,approx,last,leave,
+      const stop=out?from:transport.returnStopName?.(r.id,from,p.station,date)??from;
+      legs.push({out,ride,from:stop,to,src,note,approx,last,leave,
         far:p.manual<0&&p.near?.m>1000,confirm:!!p.needsConfirmation,
         check:p.manual<0 && (!p.near || p.near.m>1000)});
     }

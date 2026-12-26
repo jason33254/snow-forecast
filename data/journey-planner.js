@@ -382,14 +382,15 @@ const journeys=(()=>{
     return dailyPicks.compare(resorts(j.areas),date,dailyPicks.settings(drivePlan.travel(date,j.travel?.[date])))
       .filter(v=>!v.service?.check).slice(0,3);
   }
-  const travelFor=date=>drivePlan.travel(date,forDay(date)?.travel?.[date] ?? personal.flexTravel?.[date]);
+  const baseTravel=date=>forDay(date)?.travel?.[date] ?? personal.flexTravel?.[date];
+  const travelFor=date=>drivePlan.travel(date,baseTravel(date));
   function transitReasons(w){
     return {
       guests:w("住客專車，請向酒店確認資格及預約","Guest shuttle, confirm eligibility and booking","宿泊者専用・予約条件を確認"),
       reference:w("只供參考，請確認營運條件","Reference only, check service conditions","運行条件を要確認"),
       departures:w("只列開車時間，未能確認到達時間","Departures only, arrival unknown","出発時刻のみ・到着時刻不明"),
-      missing:w("未有當日班表","No schedule for this date","この日の時刻表なし"),
-      season:w("日期不在班表範圍","Outside timetable dates","運行期間外"),
+      missing:w("未收錄當日班表","No timetable on file for this date","この日の時刻表は未収録です"),
+      season:w("未收錄當日班表，請查官方時間","Date not covered. Check the operator’s timetable","この日の時刻表は未収録です。公式情報をご確認ください"),
       window:w("回程須晚於到達時間","Return must follow arrival","復路は到着後に設定"),
       stop:w("未配對到回程站","Return stop unmatched","復路の停留所未確認"),
       noOut:w("未有去程班次","No outbound listed","往路の便なし"),
@@ -675,7 +676,7 @@ const journeys=(()=>{
       const slot=service?.check||drive?.reason?null:dailyPicks.windowFor(service,drive,drives?.ctx.s,now,plan);
       const events=dailyPicks.timeline(service,drive,drives?.ctx.s,slot,plan);
       const title=w("行程時間線","Day timeline","行程表");
-      if(!events.length)return open?'<small>'+title+' · '+(transit?explanation(r):pendingTime)+'</small>':"";
+      if(!events.length)return open?'<small>'+title+' · '+(transit?explanation(r):drive?.reason?drivePlan.notes(drive):pendingTime)+'</small>':"";
       const label={
         leave:w("預計最遲離店","Leave lodging by (est.)","宿出発の目安"),
         board:w("上車","Board","乗車"),returnBus:w("回程上車","Return bus","復路乗車"),
@@ -689,8 +690,14 @@ const journeys=(()=>{
       };
       const back=service?.legs.find(l=>!l.out);
       const warning=back?.last&&back.last===back.ride[0];
+      function stopLabel(key,leg){
+        if(!leg)return "";
+        if(key==="arrive"||key==="returnBus")return leg.to;
+        if(key==="board"&&leg.ride[4])return leg.ride[2];
+        return leg.from+(leg.ride[3]?" "+leg.ride[3]:"");
+      }
       return `<details class="day-line" ${open?"open":""}><summary>${title} · JST</summary>
-        <ol>${events.map(({at,key,leg})=>`<li><time>${clock(at)}</time><span>${label[key]}${leg?" · "+(key==="board"&&leg.ride[4]?leg.ride[2]:leg.from):""}</span></li>`).join("")}</ol>
+        <ol>${events.map(({at,key,leg})=>`<li><time>${clock(at)}</time><span>${label[key]}${leg?" · "+stopLabel(key,leg):""}</span></li>`).join("")}</ol>
         ${back?.last?`<small>${warning?w("⚠ 已選尾班，錯過須另安排交通","⚠ Last bus selected. Arrange alternatives if missed","⚠ 最終便。乗り遅れ時は別の移動手段が必要"):w("此線尾班","Last on route","この路線の最終")} · ${back.last}</small>`:""}
         ${service?rideSummary(service):""}
         ${drive?.hazards?.length?`<small>${drivePlan.notes(drive)}</small>`:""}
@@ -989,7 +996,8 @@ const journeys=(()=>{
           data.preferences={...prefs(),mode:value,weights:profiles[value]};
         }else{
           const item=data.journeys?.find(item=>item.id===j?.id && item.days.includes(date));
-          const settings=dailyPicks.settings({...travel,[k]:value});
+          const base=item?.travel?.[date] ?? data.flexTravel?.[date];
+          const settings=dailyPicks.settings({...base,[k]:value});
           if(item)item.travel={...item.travel,[date]:settings};
           else if(hotel||rental)data.flexTravel={...data.flexTravel,[date]:settings};
           else return false;
@@ -1062,7 +1070,7 @@ const journeys=(()=>{
       if(drives && button){
         const reset=button.hasAttribute("data-car-reset"),id=button.dataset.carTime;
         const fields=[...button.closest("details").querySelectorAll(id?"[data-mins]":"[data-car]")];
-        if(!reset && !id){
+        if(!reset && !id && !drives.ctx.rental){
           const get=k=>fields.find(f=>f.dataset.car===k);
           for(const [key,a,b] of [["origin","pickup","landing"],["destination","drop","flight"]]){
             const field=get(key);
@@ -1160,5 +1168,5 @@ const journeys=(()=>{
     }
     return loose;
   }
-  return {transitReasons,home,reset,render,refreshPicks,travelFor,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
+  return {transitReasons,home,reset,render,refreshPicks,baseTravel,travelFor,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
 })();

@@ -116,3 +116,16 @@ test("Reject overlap, invalid times and reversed returns. Support a separate one
   const s=drive.daySettings(single.start,data);
   assert.deepEqual([s.pickup,s.drop,s.origin,s.destination],["09:00","19:15","morioka","ctsRental"]);
 });
+
+test("A 15 minute rental cannot produce a ski timeline, but a Sahoro flight permits a shorter morning",()=>{
+  const short={...car,end:car.start,drop:"09:15"};
+  const ctx=drive.context(drive.daySettings(short.start,{rentals:[short]}),{});
+  const v=drive.evaluate(ctx,{id:"shizukuishi"},-1);
+  assert.equal(v.reason,"conflict");
+  assert.deepEqual(require("../data/daily-picks.js").timeline(null,v,ctx.s,null),[]);
+  const rental={...car,start:"2027-02-19",end:"2027-02-23",destination:"ctsRental"};
+  const raw=drive.daySettings(rental.end,{rentals:[rental],driveDays:{[rental.end]:{flight:"17:15"}}});
+  const flight=drive.context(raw,lodging.legs(stays,rental.end));
+  const ski=drive.evaluate(flight,{id:"sahoro"},-1);
+  assert.deepEqual([flight.due,ski.leave,ski.reason],[855,707,""]);
+});
