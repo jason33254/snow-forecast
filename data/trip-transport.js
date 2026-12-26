@@ -2490,6 +2490,6 @@ const tripTransport = (() => {
   }
   // A lodging pin cannot establish guest eligibility or a confirmed booking.
   const guestsOnly = id => id==="greenpia_onuma" || id==="palcall_tsumagoi" || id==="shizukuishi" || id==="sahoro";
-  return { referenceOnly, approach, leaveHint, rankStops, guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
+  return { muicaPublic, referenceOnly, approach, leaveHint, rankStops, guestsOnly, returnStopName, card, rideLine, bind, preferences, match, lookup, remap, cleanTransport };
 })();
 if (typeof module !== "undefined") module.exports = tripTransport;

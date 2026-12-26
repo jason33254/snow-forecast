@@ -264,6 +264,8 @@ const leaflet =
     assert.deepEqual(await p.evaluate(()=>readPlans().saved),[id]);
     await candidate.locator("[data-pick]").click();
     assert.equal(await p.evaluate(()=>readPlans().trips.length),0);
+    assert.ok(await p.locator("#plan-travel-review").isVisible());
+    assert.match(await p.locator("#plan-travel-review").innerText(),/Public transport/i);
     await p.locator("#plan-submit").click();
     assert.deepEqual(await p.evaluate(()=>{
       const data=readPlans(),trip=data.trips[0];
@@ -281,6 +283,17 @@ const leaflet =
       assert.equal(await p.locator("#map-language-options a").count(),3);
       assert.ok(await p.locator('#map-language-options a[href*="/cn/"]').count());
     }
+    await p.evaluate(()=>{
+      personal={trips:[],saved:[],stays:[{id:"draft",start:japanDate(1),end:japanDate(3),name:"Sahoro Resort Hotel",pin:[43.166868,142.813247],confirmed:false}]};
+      localStorage.setItem(storageKey,JSON.stringify(personal));
+      journeys.home(true);
+    });
+    assert.match(await p.locator("#trip-entry").innerText(),/draft/i);
+    await p.locator("#trip-entry").click();
+    await p.locator("#trip-lodging .stay-pending").first().click();
+    await p.locator("#confirm-pin").click();
+    await p.locator("#stay-save").click();
+    assert.ok(await p.evaluate(()=>readPlans().stays[0].confirmed));
     console.log(errors);
     assert.equal(errors.length, 0);
   } finally {

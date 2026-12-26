@@ -241,6 +241,13 @@ const stayLocation=(()=>{
       <a id="find-maps" target="_blank" rel="noopener noreferrer" hidden>${wording("在 Google Maps 搜尋並複製地點連結","Find in Google Maps and copy the place link","Google マップで検索して共有リンクをコピー")} ↗</a>
       <a id="stay-official" hidden target="_blank" rel="noopener noreferrer">${wording("酒店官網","Hotel website","ホテル公式サイト")} ↗</a>
       <small id="find-credit" hidden>Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
+      <div id="pin-review" hidden>
+        <strong id="pin-name"></strong><small id="pin-address"></small>
+        <div id="pin-distance"></div>
+        <a id="pin-preview" target="_blank" rel="noopener noreferrer">${wording("用 Google Maps 核對位置","Check in Google Maps","Google マップで確認")} ↗</a>
+        <button type="button" class="icon-btn" id="clear-pin">${wording("移除","Clear","削除")}</button>
+        <button type="button" class="plan-submit" id="confirm-pin">${wording("我已核對住宿位置","I checked the location","位置を確認しました")}</button>
+      </div>
       <details id="stay-pin"><summary>${wording("核對地圖位置","Review map","地図で位置を確認")}</summary>
         <small id="stay-map-help">${wording("移動地圖，再點選出入口或停車場。不必填寫名稱。","Move the map, then tap an entrance or parking area. No name needed.","地図を動かして入口や駐車場をタップ。名称は不要です。")}</small>
         <div id="stay-map"></div>
@@ -250,13 +257,6 @@ const stayLocation=(()=>{
           <button type="button" class="icon-btn" id="door-cancel">${wording("取消","Cancel","キャンセル")}</button>
         </div>
       </details>
-      <div id="pin-review" hidden>
-        <strong id="pin-name"></strong><small id="pin-address"></small>
-        <div id="pin-distance"></div>
-        <a id="pin-preview" target="_blank" rel="noopener noreferrer">${wording("用 Google Maps 核對位置","Check in Google Maps","Google マップで確認")} ↗</a>
-        <button type="button" class="icon-btn" id="clear-pin">${wording("移除","Clear","削除")}</button>
-        <button type="button" class="plan-submit" id="confirm-pin">${wording("我已核對住宿位置","I checked the location","位置を確認しました")}</button>
-      </div>
       <div id="door-box" hidden>
         <small id="door-status"></small>
         <a id="door-source" target="_blank" rel="noopener noreferrer"></a>
@@ -362,15 +362,17 @@ const stayLocation=(()=>{
     function show(){
       const title=label();
       showDoor();
-      el("pin-status").hidden=!pin;
+      el("pin-status").hidden=!pin&&!link.value.trim();
       el("pin-review").hidden=!pin;
       el("pin-status").dataset.ready=String(checked);
       el("pin-status").textContent=checked?
         wording("✓ 已確認住宿位置。出發前請核對路線。","✓ Location confirmed. Check your route before departure.","✓ 位置確認済み。出発前に経路をご確認ください。"):
-        wording("⚠ 位置未確認，只可暫存，導航尚未啟用。","⚠ Location unconfirmed. Draft only, directions unavailable.","⚠ 位置未確認。下書きのみで経路は使えません。");
+        wording("位置未確認。暫存後仍需確認位置，先可以查看附近雪場及導航。","⚠ Location unconfirmed. Draft only, directions unavailable.","⚠ 位置未確認。下書きのみで経路は使えません。");
       field("save").textContent=checked?(stay?t("saveChanges"):wording("新增住宿","Add stay","宿泊先を追加")):
         wording("暫存未確認住宿","Save as draft","下書き保存");
       el("confirm-pin").hidden=checked;
+      field("save").classList.toggle("draft-save",!checked);
+      field("save").setAttribute("aria-describedby","pin-status");
       field("preview").innerHTML=checked?preview({
         start:field("start").value,end:field("end").value,name:title,pin,walkPin,confirmed:true
       }):"";

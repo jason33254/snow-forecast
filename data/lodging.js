@@ -99,13 +99,13 @@ const lodging = (() => {
     const active=[...new Set([from,to].filter(Boolean))];
     const visits=personal.trips.filter(v=>v.date===date).map(v=>state.allResorts.find(r=>r.id===v.resort)).filter(Boolean);
     box.innerHTML=`<button id="manage-stays" type="button"><strong>${hotelLabel()}</strong>
-      <span>${active.map(s=>escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
+      <span>${active.map(s=>(place(s)?"":wording("草稿 · ","Draft · ","下書き · "))+escape(s.name)).join(" → ")||wording("加入住宿","Add lodging","宿泊先を追加")}</span> ›</button>
       ${active.filter(place).map(s=>transfers.stayAdvice(date,s)).join("")}
       ${accessPanel(date,stays(),japanDate(),journeys.forDay(date))}
       ${!visits.length?active.filter(s=>!place(s)).map(s=>pending(date,s)).join(""):""}
       ${visits.map(r=>tripTransport.card(date,r)).join("")}`;
     tripTransport.bind(box,date,visits);
-    byId("manage-stays").onclick=()=>open(date,active[0]);
+    byId("manage-stays").onclick=()=>open(date,active.find(s=>!place(s))||active[0]);
   }
   function pinOn(map,s){
     const label=document.createElement("span");

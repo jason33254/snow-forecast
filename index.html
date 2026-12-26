@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css?v=6" />
-  <link rel="stylesheet" href="data/lodging.css?v=8" />
+  <link rel="stylesheet" href="data/lodging.css?v=9" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -3771,8 +3771,9 @@
     </section>
     <form id="plan-form">
       <label><span data-i18n="planDate"></span><input type="date" id="plan-date" required max="9999-12-31"></label>
-      <label><span data-i18n="planResort"></span><select id="plan-resort" required aria-describedby="plan-opening"></select></label>
+      <label><span data-i18n="planResort"></span><select id="plan-resort" required aria-describedby="plan-opening plan-travel-review"></select></label>
       <div class="wide" id="plan-opening" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="wide" id="plan-travel-review" role="status"></div>
       <label class="wide"><span data-i18n="planNotes"></span><input id="plan-notes" maxlength="300" data-i18n-placeholder="planHint"></label>
       <div class="trip-actions wide">
         <button type="button" class="icon-btn hidden" id="plan-cancel" data-i18n="planCancel"></button>
@@ -3809,19 +3810,19 @@
   <script src="data/trip-areas.js"></script>
   <script src="data/poster-peaks.js"></script>
   <script src="data/place-scan.js"></script>
-  <script src="data/stay-location.js?v=13"></script>
+  <script src="data/stay-location.js?v=14"></script>
   <script src="data/bus-reminders.js?v=3"></script>
   <script src="data/transport-imports.js?v=17"></script>
   <script src="data/winter-gtfs.js?v=11"></script>
   <script src="data/hotel-gtfs.js?v=4"></script>
   <script src="data/shuttle-guide.js?v=22"></script>
   <script src="data/hotel-walks.js?v=1"></script>
-  <script src="data/trip-transport.js?v=32"></script>
-  <script src="data/lodging.js?v=9"></script>
+  <script src="data/trip-transport.js?v=33"></script>
+  <script src="data/lodging.js?v=10"></script>
   <script src="data/course-map.js?v=1"></script>
   <script src="data/drive-plan.js?v=2"></script>
   <script src="data/daily-picks.js?v=5"></script>
-  <script src="data/journey-planner.js?v=8"></script>
+  <script src="data/journey-planner.js?v=9"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=11"></script>
@@ -12249,6 +12250,62 @@
         <small>${t("checkOpening")}</small></div>`;
     }
 
+    function reviewTravel(date,r) {
+      const box=document.getElementById("plan-travel-review");
+      box.replaceChildren();
+      if(!calendarEditing||!r||!date||date<japanDate())return false;
+      const w=wording, legs=lodging.legs(personal.stays||[],date);
+      const stays=[...new Set(Object.values(legs).filter(Boolean))];
+      // Match the settings the submit handler will actually keep.
+      const raw=(!editing&&journeys.travelFor(date))||personal.transport?.[date+"/"+r.id]||{};
+      const transit=raw.mode==="transit";
+      const lines=new Set();
+      let warning=false;
+      function add(text,warn=true){
+        if(!text)return;
+        lines.add(text);
+        if(warn)warning=true;
+      }
+      for(const stay of stays)if(!stayLocation.confirmed(stay))
+        add(w("住宿位置待確認","Confirm stay location","宿の位置を確認")+" · "+stay.name);
+      if(transit){
+        const plan=tripTransport.preferences(date,r.id,raw);
+        const now=date===japanDate()?new Date(Date.now()+32400000).toISOString().slice(11,16):"";
+        const info=dailyPicks.assess(tripTransport,date,r,plan,now);
+        if(info.reason)add(journeys.transitReasons(w)[info.reason]+(info.time?" "+info.time:""));
+        for(const leg of info.service?.legs||[]){
+          add((leg.out?w("去程","Out","往路"):w("回程","Return","復路"))+" "+leg.ride[0]+" → "+leg.ride[1]+" JST",false);
+        }
+        if(info.service?.legs.length===1)add(w("只配對到單程，請另核對另一程","Only one leg matched. Check the other leg.","片道のみ確認。もう一方の経路を確認"));
+        const template=document.createElement("template");
+        template.innerHTML=shuttleGuide.render(date,r.id,legs,tripTransport.muicaPublic(date))+
+          stays.map(s=>shuttleGuide.transfer(date,s)).join("");
+        for(const clock of template.content.querySelectorAll(".booking-clock")){
+          const {date:cutoff,time,route}=clock.dataset;
+          const title=clock.closest(".stay-shuttle")?.querySelector("summary")?.textContent.trim()||route||getResortTitle(r);
+          const expiry=Date.parse(cutoff+"T"+(time?time+":00":"23:59:59")+"+09:00");
+          const passed=Date.now()>=expiry;
+          add(title+" · "+(passed?w("預約已截止","Booking closed","予約締切済み"):w("預約期限","Book by","予約期限"))+" "+cutoff+(time?" "+time:"")+" JST");
+        }
+      }else{
+        const v=drivePlan.forDate(date,state.allDates.indexOf(date)).get(r);
+        add(drivePlan.timing(v),false);
+        if(v.total==null)add(w("來回車程未齊，請核對起終點及行車時間","Check endpoints and missing drive times","出発地・目的地と所要時間を確認"));
+        else add(w("來回車程","Round trip","往復")+" · "+v.total+w(" 分鐘"," min","分"),false);
+        add(drivePlan.notes({...v,hazards:v.hazards.filter(h=>h!=="unknown")}));
+      }
+      const title=document.createElement("strong");
+      title.textContent=(warning?"⚠ ":"")+(transit?w("公共交通","Public transport","公共交通"):w("自駕","Driving","車"));
+      box.dataset.warning=String(warning);
+      box.append(title);
+      for(const text of lines){
+        const row=document.createElement("div");
+        row.textContent=text;
+        box.append(row);
+      }
+      return warning;
+    }
+
     function updatePlanOpening() {
       const r = state.allResorts.find(item => item.id === planResort.value);
       const upcoming = planDate.value >= japanDate() && state.allDates.includes(planDate.value);
@@ -12257,8 +12314,9 @@
       if (caution) notice.innerHTML = openingCaution(r);
       else if (upcoming && r) notice.innerHTML = t("planNow") + " · " + skiBadge(r) + " " + openingReports(r);
       else notice.replaceChildren();
+      const travelWarning=reviewTravel(planDate.value,r);
       document.getElementById("plan-submit").textContent =
-        t(caution ? "saveAnyway" : editing ? "saveChanges" : "addTrip");
+        t(caution||travelWarning ? "saveAnyway" : editing ? "saveChanges" : "addTrip");
     }
     planResort.addEventListener("change", updatePlanOpening);
     planDate.addEventListener("input", () => {
@@ -13080,6 +13138,13 @@
       event.preventDefault();
       const resort = planResort.value;
       const date = planDate.value;
+      const review=document.getElementById("plan-travel-review");
+      const previous=review.textContent;
+      updatePlanOpening();
+      if(previous!==review.textContent&&review.dataset.warning==="true"){
+        review.scrollIntoView({block:"center"});
+        return;
+      }
       const ok = changePlans(data => {
         if (data.trips.some(item => item.date === date && item.resort === resort && item.id !== editing?.id)) {
           planMessage.textContent = t("duplicateTrip");

@@ -52,6 +52,11 @@ const journeys=(()=>{
         day===tomorrow?w("明天去哪滑？比較雪況及交通","Where to ski tomorrow? Compare options","明日はどこで滑る？雪況と交通を比較"):
         (days>1?w("還有 "+days+" 天 · ",days+" days to go · ","あと"+days+"日・"):"")+w("查看附近雪場","Explore nearby resorts","周辺のスキー場を見る");
     }
+    const draftStay=day&&Object.values(lodging.legs(personal.stays||[],day)).find(s=>s&&!stayLocation.confirmed(s));
+    if(draftStay){
+      heading=day.slice(5)+" · "+draftStay.name;
+      note=w("住宿草稿 · 請確認位置","Stay draft · Confirm location","宿の下書き · 位置を確認");
+    }
     entry.querySelector("strong").textContent=heading;
     entry.querySelector("small").textContent=note;
   }
@@ -149,6 +154,7 @@ const journeys=(()=>{
     el("trip-lodging").replaceChildren();
     lodging.calendar(calendarDay);
     el("trip-lodging").replaceChildren(el("manage-stays"));
+    el("stay-summary").querySelectorAll(".stay-pending").forEach(node=>el("trip-lodging").append(node));
     refreshPicks();
   }
   function areaForm(){
@@ -279,6 +285,24 @@ const journeys=(()=>{
       .filter(v=>!v.service?.check).slice(0,3);
   }
   const travelFor=date=>forDay(date)?.travel?.[date] ?? personal.flexTravel?.[date];
+  function transitReasons(w){
+    return {
+      guests:w("住客專車，請向酒店確認資格及預約","Guest shuttle, confirm eligibility and booking","宿泊者専用・予約条件を確認"),
+      reference:w("只供參考，請確認營運條件","Reference only, check service conditions","運行条件を要確認"),
+      departures:w("只列開車時間，未能確認到達時間","Departures only, arrival unknown","出発時刻のみ・到着時刻不明"),
+      missing:w("未有當日班表","No schedule for this date","この日の時刻表なし"),
+      season:w("日期不在班表範圍","Outside timetable dates","運行期間外"),
+      window:w("回程須晚於到達時間","Return must follow arrival","復路は到着後に設定"),
+      stop:w("未配對到回程站","Return stop unmatched","復路の停留所未確認"),
+      noOut:w("未有去程班次","No outbound listed","往路の便なし"),
+      noBack:w("未有回程班次","No return listed","復路の便なし"),
+      missed:w("已無可搭去程","No remaining departure","往路は終了"),
+      walk:w("已過預計離店時間","Estimated leave-by has passed","出発目安を過ぎました"),
+      early:w("回程太早，尾班","Return too early, last bus","復路が早すぎます・最終"),
+      late:w("未趕及，最早到達","Too late, earliest arrival","到着期限超過・最早着"),
+      check:w("未確認住宿與車站之間的交通","Hotel–stop connection unconfirmed","宿と停留所の移動未確認")
+    };
+  }
   function refreshPicks(){
     const date=calendarDay, j=forDay(date), i=state.allDates.indexOf(date);
     const visits=personal.trips.filter(v=>v.date===date);
@@ -368,22 +392,7 @@ const journeys=(()=>{
       }
       return results.get(r.id);
     }
-    const reasonsText={
-      guests:w("住客專車，請向酒店確認資格及預約","Guest shuttle, confirm eligibility and booking","宿泊者専用・予約条件を確認"),
-      reference:w("只供參考，請確認營運條件","Reference only, check service conditions","運行条件を要確認"),
-      departures:w("只列開車時間，未能確認到達時間","Departures only, arrival unknown","出発時刻のみ・到着時刻不明"),
-      missing:w("未有當日班表","No schedule for this date","この日の時刻表なし"),
-      season:w("日期不在班表範圍","Outside timetable dates","運行期間外"),
-      window:w("回程須晚於到達時間","Return must follow arrival","復路は到着後に設定"),
-      stop:w("未配對到回程站","Return stop unmatched","復路の停留所未確認"),
-      noOut:w("未有去程班次","No outbound listed","往路の便なし"),
-      noBack:w("未有回程班次","No return listed","復路の便なし"),
-      missed:w("已無可搭去程","No remaining departure","往路は終了"),
-      walk:w("已過預計離店時間","Estimated leave-by has passed","出発目安を過ぎました"),
-      early:w("回程太早，尾班","Return too early, last bus","復路が早すぎます・最終"),
-      late:w("未趕及，最早到達","Too late, earliest arrival","到着期限超過・最早着"),
-      check:w("未確認住宿與車站之間的交通","Hotel–stop connection unconfirmed","宿と停留所の移動未確認")
-    };
+    const reasonsText=transitReasons(w);
     const tiers=[w("已配對來回班次","Round trip matched","往復ダイヤあり"),
       w("需核對交通","Check connection","交通要確認"),w("未有合適班次","No matching service","該当便なし")];
     function tierBadge(r){
@@ -704,5 +713,5 @@ const journeys=(()=>{
     }
     return loose;
   }
-  return {home,reset,render,refreshPicks,travelFor,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
+  return {transitReasons,home,reset,render,refreshPicks,travelFor,select,allowed,populate,forDay,title,picks,unassigned,editing:()=>!!draft};
 })();
