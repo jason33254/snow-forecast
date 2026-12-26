@@ -6,8 +6,8 @@ const courseMap=(()=>{
   function select(entry,lang,season){
     if(!entry)return null;
     const order=orders[lang]||orders.en;
-    const versions=(entry.maps||[]).filter(m=>m.languages?.some(l=>order.includes(l)));
-    const priority=m=>Math.min(...m.languages.map(l=>order.includes(l)?order.indexOf(l):100));
+    const versions=(entry.maps||[]).filter(m=>m.languages?.some(l=>(l==="zxx"||order.includes(l))));
+    const priority=m=>Math.min(...m.languages.map(l=>l==="zxx"?order.length:order.includes(l)?order.indexOf(l):100));
     const old=m=>!!m.season && m.season<season;
     versions.sort((a,b)=>Number(old(a))-Number(old(b)) || (old(a)?b.season.localeCompare(a.season):0) || priority(a)-priority(b) ||
       Number(b.season===season)-Number(a.season===season));
@@ -16,17 +16,18 @@ const courseMap=(()=>{
     const pageUrl=entry.sourcePage;
     if(!current&&!pageUrl)return null;
     const word=(zh,en,ja)=>lang==="zh"?zh:lang==="ja"?ja:en;
-    const name=m=>m.languages.map(l=>tags[l]).join(" / ")+(m.legendLanguages?.length
+    const name=m=>m.languages.includes("zxx")?word("圖示及路線標記","Route markings only","記号・ルートのみ"):m.languages.map(l=>tags[l]).join(" / ")+(m.legendLanguages?.length
       ? " · "+word("圖例","Legend","凡例")+" "+m.legendLanguages.map(l=>tags[l]).join(" / ") : "");
     const seasonText=m=>!m.season?word("雪季未核實","Season unverified","年度未確認"):
       (old(m)?word("舊版 ","Past season ","旧版 "):"")+m.season;
-    const title=current?word("官方雪道圖","Official trail map","公式ゲレンデマップ"):word("雪場相關網站","Resort information","スキー場情報");
+    const title=current?.kind==="winterSafety"?word("冬季安全路線圖","Winter safety map","冬山安全マップ"):
+      current?word("官方雪道圖","Official trail map","公式ゲレンデマップ"):word("雪場相關網站","Resort information","スキー場情報");
     const unknown=word("地圖語言及雪季未核實","Map language and season unverified","マップの言語・年度未確認");
     const notes=[];
     if(pastOnly)notes.push(word("只核實到舊版，請向雪場確認最新雪道。","Only past editions verified. Check current trails with the resort.","旧版のみ確認済み。最新情報は施設にご確認ください。"));
     if(!current&&!pastOnly)notes.push(unknown);
     if(current){
-      if(lang==="zh"&&!current.languages.includes("zh-Hant")){
+      if(lang==="zh"&&!current.languages.includes("zxx")&&!current.languages.includes("zh-Hant")){
         if(current.languages.includes("zh-Hans"))notes.push(current.languages.length===1?"此圖只有簡體中文。":"此圖含簡體中文，未有繁體中文。");
         else notes.push(versions.some(m=>m.languages.includes("zh-Hant"))?"繁體中文圖為舊版。":"暫未核實到繁體中文地圖。");
       }

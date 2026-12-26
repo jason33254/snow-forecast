@@ -10,7 +10,7 @@ test("the map audit covers every resort and uses explicit editions and scripts",
   for(const entry of Object.values(resorts)){
     const urls=new Set();
     for(const m of entry.maps||[]){
-      assert.ok(m.languages.length && m.languages.every(l=>["zh-Hant","zh-Hans","ja","en"].includes(l)));
+      assert.ok(m.languages.length && m.languages.every(l=>["zh-Hant","zh-Hans","ja","en","zxx"].includes(l)));
       assert.ok(m.season===null || /^20\d\d-20\d\d$/.test(m.season));
       assert.ok(!urls.has(m.url));
       urls.add(m.url);
@@ -65,4 +65,22 @@ test("Past Zao editions and bilingual legends do not imply a translated or curre
   assert.equal(zh("zao").alternatives.length,2);
   for(const item of zh("zao").alternatives)assert.match(item.label,/舊版 2025-2026/);
   assert.equal(zh("nayoro_piyashiri").badge,"日本語 · 圖例 日本語 / English");
+});
+
+test("distinguish symbol maps and winter safety PDFs from labelled piste maps",()=>{
+  for(const id of ["nakazato_snow_wood","otaru_tenguyama"]){
+    for(const lang of ["ja","zh","en"])assert.equal(select(resorts[id],lang,season).primaryUrl,resorts[id].maps[0].url);
+    assert.equal(zh(id).badge,"圖示及路線標記");
+    assert.equal(zh(id).notice,"雪季未核實");
+  }
+  assert.equal(zh("asahidake").title,"冬季安全路線圖");
+  assert.match(zh("asahidake").primaryUrl,/_en\.pdf#page=2$/);
+  assert.match(select(resorts.asahidake,"ja",season).primaryUrl,/_jp\.pdf#page=2$/);
+});
+test("verified editions and resort-specific fallbacks",()=>{
+  for(const id of ["shintokuyama","imakane_pirika","numajiri"])assert.match(zh(id).notice,/2026-2027/);
+  for(const id of ["fus_snow","okutadami","namari_onsen"])assert.match(zh(id).notice,/雪季未核實/);
+  assert.match(zh("kita_naganuma").primaryUrl,/maoi-net\.jp\/.*northski/);
+  assert.match(zh("manza_onsen").primaryUrl,/\/ski\/manza\//);
+  assert.match(zh("sapporo_moiwa").primaryUrl,/#lift-status$/);
 });
