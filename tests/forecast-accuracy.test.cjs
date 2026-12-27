@@ -233,7 +233,7 @@ test("JST rollover keeps dated forecasts, leaves gaps, then expires stale readin
   d.wording=(_,en)=>en;
   let today=5;
   d.japanDate=(delta=0,anchor=Date.UTC(2027,0,today))=>new Date(anchor+32400000+delta*86400000).toISOString().slice(0,10);
-  for(const name of ["alignMetnoDates","hydrateResort","alignForecastWindow"])
+  for(const name of ["alignMetnoDates","hydrateResort","updateForecastNotice","alignForecastWindow"])
     vm.runInContext(html.match(new RegExp("function "+name+"\\([\\s\\S]*?\\n    }"))[0],d);
   s.forecastOrigin=s.allDates[3];
   const r={models:{consensus:Array.from({length:17},(_,i)=>i)}};
@@ -247,4 +247,26 @@ test("JST rollover keeps dated forecasts, leaves gaps, then expires stale readin
   d.alignForecastWindow();
   assert.ok(s.forecastExpired && !notice.hidden);
   assert.ok(r.models.consensus.every(x=>x===null));
+});
+
+test("forecast age uses JST generation time, independent of resort status refresh",()=>{
+  const d=dashboard(), notice={};
+  d.document={getElementById:()=>notice};
+  d.wording=(_,en)=>en;
+  vm.runInContext(html.match(/function updateForecastNotice\([\s\S]*?\n    }/)[0],d);
+  const today="2027-01-01", now=Date.parse("2027-01-01T18:00:00+09:00");
+  Object.assign(d.state,{forecastOrigin:today,generatedAt:today+" 00:00 JST"});
+  d.updateForecastNotice(today,now-1);
+  assert.ok(notice.hidden);
+  d.updateForecastNotice(today,now);
+  assert.match(notice.textContent,/18 hours old.*00:00 JST/);
+  d.state.generatedAt=today+" 18:00 JST";
+  d.updateForecastNotice(today,now);
+  assert.ok(notice.hidden);
+  d.state.generatedAt="";
+  d.updateForecastNotice(today,now);
+  assert.match(notice.textContent,/verified/);
+  d.state.forecastExpired=true;
+  d.updateForecastNotice(today,now);
+  assert.match(notice.textContent,/expired/);
 });

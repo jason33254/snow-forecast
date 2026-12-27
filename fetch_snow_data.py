@@ -491,7 +491,7 @@ def open_meteo_json(req):
     timeout_retries = 0
     while True:
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=45) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             if exc.code != 429:
@@ -526,28 +526,46 @@ def forecast_dates_jst(now):
     return [(start + timedelta(days=i)).isoformat() for i in range(PAST_DAYS + FORECAST_DAYS)]
 
 
-def fetch_open_meteo_chunk(chunk, dates):
-    """Fetch 4 NWP models (best_match, JMA, ECMWF, GFS) + hourly snow depth in 2 small requests."""
-    lats = ",".join(str(r["lat"]) for r in chunk)
-    lons = ",".join(str(r["lon"]) for r in chunk)
-    elevs = ",".join(str(r["forecast_elev_m"]) for r in chunk)
+def fetch_open_meteo_rows(chunk, params, depth=0):
+    """Split only the timed-out request, preserving location order and date window."""
+    query = dict(params)
+    for param, key in (("latitude", "lat"), ("longitude", "lon"), ("elevation", "forecast_elev_m")):
+        query[param] = ",".join(str(r[key]) for r in chunk)
+    url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(query)
+    try:
+        rows = open_meteo_json(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}))
+    except (TimeoutError, urllib.error.URLError) as exc:
+        # Do not multiply HTTP 429s or other non-timeout errors during an outage.
+        if isinstance(exc, urllib.error.URLError) and not isinstance(exc.reason, TimeoutError):
+            raise
+        if depth >= 2 or len(chunk) < 2:
+            raise
+        mid = len(chunk) // 2
+        kind = "hourly" if "hourly" in params else "multi-model"
+        print(f"Open-Meteo {kind} timed out, splitting {len(chunk)} into {mid} + {len(chunk)-mid}", flush=True)
+        combined = []
+        for part in (chunk[:mid], chunk[mid:]):
+            time.sleep(OPEN_METEO_REQUEST_GAP)
+            combined.extend(fetch_open_meteo_rows(part, params, depth + 1))
+        return combined
+    if not isinstance(rows, list):
+        rows = [rows]
+    if len(rows) != len(chunk):
+        raise ValueError("Incomplete Open-Meteo batch; snapshot not updated")
+    return rows
 
+
+def fetch_open_meteo_chunk(chunk, dates):
+    """Fetch multi-model and detail data independently for the same JST interval."""
     # Request A: Multi-model daily snowfall + temperature (4 distinct models)
     params_multi = {
-        "latitude": lats,
-        "longitude": lons,
-        "elevation": elevs,
         "daily": "snowfall_sum,temperature_2m_max,temperature_2m_min",
         "models": "best_match,jma_seamless,ecmwf_ifs025,gfs_seamless",
         "timezone": "Asia/Tokyo",
         "start_date": dates[0],
         "end_date": dates[-1],
     }
-    url_multi = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_multi)
-    req_a = urllib.request.Request(url_multi, headers={"User-Agent": USER_AGENT})
-    raw_multi = open_meteo_json(req_a)
-    if not isinstance(raw_multi, list):
-        raw_multi = [raw_multi]
+    raw_multi = fetch_open_meteo_rows(chunk, params_multi)
 
     if len(raw_multi) != len(chunk) or any(not isinstance(r, dict) or not isinstance(r.get("daily"), dict) for r in raw_multi):
         raise ValueError("Incomplete Open-Meteo multi-model batch; snapshot not updated")
@@ -555,20 +573,13 @@ def fetch_open_meteo_chunk(chunk, dates):
 
     # Request B: Best-match daily weather/wind/precip + hourly snow_depth & freezing_level
     params_detail = {
-        "latitude": lats,
-        "longitude": lons,
-        "elevation": elevs,
         "daily": "weather_code,wind_speed_10m_max,precipitation_probability_max",
         "hourly": "snow_depth,freezing_level_height,snowfall,wind_speed_10m,wind_direction_10m",
         "timezone": "Asia/Tokyo",
         "start_date": dates[0],
         "end_date": dates[-1],
     }
-    url_detail = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params_detail)
-    req_b = urllib.request.Request(url_detail, headers={"User-Agent": USER_AGENT})
-    raw_detail = open_meteo_json(req_b)
-    if not isinstance(raw_detail, list):
-        raw_detail = [raw_detail]
+    raw_detail = fetch_open_meteo_rows(chunk, params_detail)
 
     if len(raw_detail) != len(chunk) or any(not isinstance(r, dict) or not isinstance(r.get("daily"), dict) or not isinstance(r.get("hourly"), dict) for r in raw_detail):
         raise ValueError("Incomplete Open-Meteo detail batch; snapshot not updated")

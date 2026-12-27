@@ -319,6 +319,11 @@
       align-items: center;
       gap: 10px;
     }
+    #forecast-age:not([hidden]) {
+      background:var(--surface);color:var(--text);border:1px solid var(--border);
+      border-inline-start:4px solid #d98b19;border-radius:10px;padding:10px 14px;
+      font-size:14px;line-height:1.5;overflow-wrap:anywhere;
+    }
     .lift-warning {
       display: flex;
       align-items: baseline;
@@ -3282,8 +3287,8 @@
     <!-- =====================================================================
          KPI HIGHLIGHTS STRIP
          ===================================================================== -->
-    <section id="personal-dashboard" hidden></section>
     <div id="forecast-age" role="status" hidden></div>
+    <section id="personal-dashboard" hidden></section>
     <section id="kpi-strip" class="kpi-grid" aria-label="Snowfall highlights"></section>
 
     <!-- =====================================================================
@@ -12134,16 +12139,36 @@
       }
     }
 
+    function updateForecastNotice(today,now=Date.now()){
+      // Two scheduled updates per day, plus six hours of scheduling tolerance.
+      const stamp=state.generatedAt||"";
+      const generated=Date.parse(stamp.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) JST$/,"$1T$2:00+09:00"));
+      const hours=Math.floor((now-generated)/3600000);
+      const notice=document.getElementById("forecast-age");
+      let message="";
+      if(state.forecastExpired){
+        message=wording("預報已過期，請更新。","Forecast expired. Please refresh.","予報が古くなりました。更新してください。");
+      }else if(!Number.isFinite(hours)||hours<0){
+        message=wording("未能確認預報更新時間。","Forecast time could not be verified.","予報の更新時刻を確認できません。");
+      }else if(hours>=18){
+        message=wording(`預報已經 ${hours} 小時未更新。出發前請查核雪場最新風況及纜車運行狀態。`,
+          `Forecast is ${hours} hours old. Check current winds and lift operations before leaving.`,
+          `予報は${hours}時間前のものです。出発前に最新の風とリフト運行状況をご確認ください。`);
+      }else if(today!==state.forecastOrigin){
+        message=wording("已按日本日期調整，未涵蓋的日期留空。","Dates aligned to JST. Uncovered dates are blank.","日本時間に調整済み。未収録日は空欄です。");
+      }
+      const text=message && stamp ? message+" · "+stamp : message;
+      notice.hidden=!message;
+      if(notice.textContent!==text)notice.textContent=text;
+    }
+
     // Roll every series together at JST midnight, including deferred model arrays.
     // Missing dates stay empty. Never relabel a prior forecast as an observation.
     function alignForecastWindow(){
       const today=japanDate(), p=state.pastDays, old=state.allDates;
       const stale=today>japanDate(1,Date.parse(state.forecastOrigin+"T00:00:00+09:00")) || today<state.forecastOrigin;
-      const notice=document.getElementById("forecast-age");
       state.forecastExpired=stale;
-      notice.hidden=today===state.forecastOrigin;
-      notice.textContent=notice.hidden?"":(stale?wording("預報已過期，請更新。","Forecast expired. Please refresh.","予報が古くなりました。更新してください。"):
-        wording("已按日本日期調整，未涵蓋的日期留空。","Dates aligned to JST. Uncovered dates are blank.","日本時間に調整済み。未収録日は空欄です。"))+" · "+state.generatedAt;
+      updateForecastNotice(today);
       if(old[p]===today)return;
       const dates=old.map((_,i)=>japanDate(i-p));
       const align=alignMetnoDates(old,dates);
@@ -13787,6 +13812,15 @@
       const day=notificationParams.get("day");
       openPlanner("trip","",personal.trips.some(v=>v.date===day)?day:undefined);
     }
+    function checkForecastClock(){
+      if(document.hidden)return;
+      const today=japanDate();
+      if(state.allDates[state.pastDays]!==today)renderAll(false);
+      else updateForecastNotice(today);
+    }
+    setInterval(checkForecastClock,60000);
+    document.addEventListener("visibilitychange",checkForecastClock);
+    window.addEventListener("pageshow",checkForecastClock);
     loadOpeningStatus();
     document.addEventListener("visibilitychange", pollOpeningStatus);
     window.addEventListener("pageshow", pollOpeningStatus);

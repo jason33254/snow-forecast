@@ -23,6 +23,41 @@ class ForecastAccuracy(unittest.TestCase):
         self.detail = {"daily": {"time": self.days}, "hourly": hourly}
 
     @patch.object(weather.time, "sleep")
+    def test_timeout_after_retries_only_splits_failed_detail_request(self, sleep):
+        resorts = weather.RESORTS[:3]
+        details = [dict(self.detail, position=i) for i in range(3)]
+        replies = [[self.multi]*3, TimeoutError(), details[0], details[1:]]
+        with patch.object(weather, "open_meteo_json", side_effect=replies) as get:
+            multi, detail = weather.fetch_open_meteo_all(resorts, now=self.now)
+        self.assertEqual(multi, [self.multi]*3)
+        self.assertEqual(detail, details)
+        params = [parse_qs(urlparse(c.args[0].full_url).query) for c in get.call_args_list]
+        self.assertEqual(sum("models" in p for p in params), 1)
+        for key in ("latitude", "longitude", "elevation"):
+            self.assertEqual(params[1][key][0], ",".join(p[key][0] for p in params[2:]))
+        for p in params:
+            self.assertEqual(p["start_date"], [self.days[0]])
+            self.assertEqual(p["end_date"], [self.days[-1]])
+
+    @patch.object(weather.time, "sleep")
+    def test_persistent_timeout_is_bounded_and_partial_batch_is_not_returned(self, sleep):
+        wrapped = weather.urllib.error.URLError(TimeoutError())
+        with patch.object(weather, "open_meteo_json", side_effect=wrapped) as get:
+            with self.assertRaises(weather.urllib.error.URLError):
+                weather.fetch_open_meteo_all(weather.RESORTS[:22], now=self.now)
+            self.assertEqual(get.call_count, 3)
+        with patch.object(weather, "open_meteo_json", side_effect=[TimeoutError(), self.multi, []]):
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                weather.fetch_open_meteo_all(weather.RESORTS[:2], now=self.now)
+
+    def test_rate_limit_is_not_split(self):
+        error = weather.urllib.error.HTTPError("https://example.org", 429, "limit", {}, None)
+        with patch.object(weather, "open_meteo_json", side_effect=error) as get:
+            with self.assertRaises(weather.urllib.error.HTTPError):
+                weather.fetch_open_meteo_all(weather.RESORTS[:4], now=self.now)
+            get.assert_called_once()
+
+    @patch.object(weather.time, "sleep")
     def test_all_batches_use_one_jst_window(self, sleep):
         with patch.object(weather, "open_meteo_json", side_effect=[self.multi, self.detail]*2) as get:
             weather.fetch_open_meteo_all([self.resort]*2, chunk_size=1, now=self.now)
