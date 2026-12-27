@@ -9,7 +9,7 @@ test("only explicit wind stops qualify and missing reasons do not become false a
   assert.equal(classify("運休",""),"unspecified");
   assert.equal(classify("運休中","今季営業終了"),"closed");
   assert.equal(classify("運休中","Opening Delayed"),"pending");
-  assert.equal(classify("運休","整備中"),"other");
+  assert.equal(classify("運休","整備中"),"maintenance");
   assert.equal(classify("減速運転","強風"),"restricted");
   assert.equal(score([]).falsePositiveRate,null);
 });
@@ -38,4 +38,17 @@ test("incomplete shifts excluded and confirmed episodes counted once per lift-da
   assert.equal(result.missRate,0.5);
   assert.equal(result.falsePositiveRate,0.5);
   assert.deepEqual(result.minutesFromCutoffToFirstReport,[210]);
+});
+
+test("only operator-confirmed stops get causes; surface observations expire independently",()=>{
+  const {nearby}=require("../data/lift-evidence.js");
+  for(const [note,cause] of [["積雪不足","lowSnow"],["大雪","heavySnow"],["設備故障","mechanical"],["大雪の可能性","unspecified"]]){
+    assert.equal(classify("運休",note),cause);
+    assert.equal(classify("運行中",note),"running");
+  }
+  const obs={station:"48141",at:day+"T09:30:00+09:00",ms:5};
+  assert.equal(nearby("hakuba_goryu",obs,at("10:00")).kmh,18);
+  assert.equal(nearby("hakuba_goryu",obs,at("10:15")),null);
+  assert.equal(nearby("sahoro",obs,at("10:00")),null);
+  assert.equal(nearby("hakuba_goryu",{...obs,ms:null},at("10:00")),null);
 });

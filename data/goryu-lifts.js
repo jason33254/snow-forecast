@@ -107,7 +107,7 @@ const goryuLifts = (() => {
       const times=area.hours?.[name];
       const hours=Array.isArray(times)&&times.length===2&&times[0]<times[1]&&
         times.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) ? times:null;
-      const details={updated,hours,...(area.asOfCheck?{asOfCheck:true}:{})};
+      const details={updated,hours,...(area.asOfCheck&&id!=="sahoro"?{asOfCheck:true}:{})};
       const [,raw,note]=found;
       let kind=raw==="運行中"?"running":raw==="準備中"?"waiting":
         raw.includes("運休")||raw==="営業終了"||raw==="営業時間外"?"stopped":"unknown";
@@ -337,7 +337,15 @@ const goryuLifts = (() => {
       let label=raw?status(raw):wording("未確認","Unconfirmed","未確認");
       if(kind==="restricted")label=/一時運休/.test(raw+note)?status("一時運休"):wording("運行受限","Restricted","運行制限");
       badge.textContent=[label,hours?.join(" – "),updated&&(line.info.asOfCheck?wording("查核 ","Checked ","確認 "):wording("官方更新 ","Updated ","公式更新 "))+clock(updated)+" JST"].filter(Boolean).join(" · ");
-      $(".mt-lift-note").textContent=[line.route[5]&&wording("A/B 線合併公告","Combined A/B report","A/B線の共通情報"),note==="遊覧運行"?wording("觀光運行","Sightseeing service","遊覧運行"):note,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
+      const reason=kind==="stopped"&&/運休/.test(raw)?liftEvidence.labels[liftEvidence.classify(raw,note)]:null;
+      if(reason)badge.textContent+=" · "+wording(...reason);
+      const observed=liftEvidence.nearby(id,last?.amedas?.[id],Date.now());
+      const station=observed && [
+        wording("附近地面風速","Nearby surface wind","付近の地上風"),
+        "AMeDAS "+wording(observed.local,observed.en,observed.local)+" ("+fmtElev(observed.alt)+")",
+        fmtWind(observed.kmh),clock(observed.at)+" JST"
+      ].join(" · ");
+      $(".mt-lift-note").textContent=[line.route[5]&&wording("A/B 線合併公告","Combined A/B report","A/B線の共通情報"),note==="遊覧運行"?wording("觀光運行","Sightseeing service","遊覧運行"):note,station,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
     }
     function select(line){
       if(line!==layer.picked){

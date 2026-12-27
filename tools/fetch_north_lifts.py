@@ -78,7 +78,7 @@ def board(key, stamp, records, checked=False):
         state = STATES.get(raw, "未確認")
         # Some operators put the cause in the status rather than the note.
         # Require a complete statement so conditional notices remain unknown.
-        stop = re.fullmatch(r"(?:(?:強風|暴風)(?:のため|の為|により)(一時運休|運休中|運休)|(一時運休|運休中|運休)[（(](?:強風|暴風)[）)])", raw)
+        stop = re.fullmatch(r"(?:(?:強風|暴風|大雪|豪雪|機械故障|設備故障|積雪不足|雪不足|点検|整備)(?:のため|の為|により)(一時運休|運休中|運休)|(一時運休|運休中|運休)[（(](?:強風|暴風|大雪|豪雪|機械故障|設備故障|積雪不足|雪不足|点検|整備)[）)])", raw)
         if stop:
             state = STATES[stop[1] or stop[2]]
             note = (raw + " " + note).strip()
@@ -118,7 +118,7 @@ def parse(key, page, checked):
             stamp = when.astimezone(JST).isoformat(timespec="seconds")
             stamps[name] = min(stamp, stamps.get(name, stamp))
             span = f"{row.get('start_time')}~{row.get('end_time')}"
-            records.append((name, states.get(row.get("status")), span, ""))
+            records.append((name, states.get(row.get("status")), span, text(row["comment"]) if isinstance(row.get("comment"), str) else ""))
         result = board(key, checked, records, True)
         result["timestamps"] = stamps
         return [result]
@@ -148,7 +148,7 @@ def parse(key, page, checked):
                 continue
             name = text(cells[0])
             icon = re.search(r'<span class="(\w+)"', cells[2])
-            note = ""
+            note = text(cells[2])
             if name == "安比ゴンドラ" and re.search("安比ゴンドラ(?:は遊覧|（遊覧)", page):
                 note = "遊覧運行"
             records.append((aliases.get(name, name), states.get(icon[1]) if icon else "", text(cells[1]), note))

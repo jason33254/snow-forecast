@@ -32,18 +32,7 @@ function forecast(day,id,profiles,sites){
   return {commit:profile.sha,siteCommit:site?.sha,issuedJST:jst(issued),base,mid,top,gust,levels,
     siteSpeed:speed,risk:Math.max(risk,wind.grade(speed,null))};
 }
-function classify(raw,note){
-  if(/営業終了|営業時間外|営業期間外|Season Closed/i.test(raw+note))return "closed";
-  if(/営業準備中|Opening Delayed|オープン日調整中/i.test(note))return "pending";
-  if(/運休|運転見合わせ|運行見合わせ/.test(raw)){
-    if(/強風|暴風|風の影響|風のため|high winds?|strong winds?/i.test(raw+note) &&
-       !/可能性|場合|予報|予想|強風時|恐れなし|not due|no wind|強風ではなく|恐れ|おそれ|解除|再開|may |if |forecast/i.test(raw+note))return "wind";
-    if(/点検|整備|故障|雪不足|積雪不足/.test(raw+note))return "other";
-    return "unspecified";
-  }
-  if(/減速|一時運休|見合わせ|下山のみ/.test(raw+note))return "restricted";
-  return raw==="運行中"?"running":"unknown";
-}
+const {classify,nearby}=require("../data/lift-evidence.js");
 function collect(feeds){
   const groups=new Map(),seen=new Set();
   for(const [feed,history] of Object.entries(feeds))for(const {sha,data} of history){
@@ -62,11 +51,12 @@ function collect(feeds){
         const fresh=age>=0 && age<=(area.asOfCheck && id!=="sahoro"?45:360)*minute &&
           jst(stamp).slice(0,10)===day;
         const status=!fresh?"stale":hours && (clock<hours[0]||clock>=hours[1])?"outside":classify(raw,note);
+        const observed=nearby(id,data.amedas?.[id],time);
         const sample=key+"|"+time;
         if(seen.has(sample))continue;
         seen.add(sample);
         if(!groups.has(key))groups.set(key,{day,id,area:area.id,name,observations:[]});
-        groups.get(key).observations.push({sha,time,checked:jst(time),updated:Number.isFinite(stamp)?jst(stamp):null,hours,raw,note,status});
+        groups.get(key).observations.push({sha,time,checked:jst(time),updated:Number.isFinite(stamp)?jst(stamp):null,hours,raw,note,status,observed});
       }
     }
   }

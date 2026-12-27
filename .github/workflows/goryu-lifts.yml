@@ -2,7 +2,7 @@ name: Check official ski lift reports
 on:
   push:
     branches: [main]
-    paths: [tools/fetch_goryu_lifts.py, tools/fetch_hakuba_lifts.py, tools/fetch_north_lifts.py, .github/workflows/goryu-lifts.yml]
+    paths: [tools/lift_observations.py, tools/fetch_goryu_lifts.py, tools/fetch_hakuba_lifts.py, tools/fetch_north_lifts.py, .github/workflows/goryu-lifts.yml]
   workflow_call:
   workflow_dispatch:
   schedule:
@@ -28,7 +28,15 @@ jobs:
         run: |
           failed=0
           for name in goryu hakuba north; do
-            if python3 "tools/fetch_${name}_lifts.py" > "$RUNNER_TEMP/$name.json"; then
+            if python3 "tools/fetch_${name}_lifts.py" > "$RUNNER_TEMP/$name.pending"; then
+              mv "$RUNNER_TEMP/$name.pending" "$RUNNER_TEMP/$name.json"
+            else
+              failed=1
+            fi
+          done
+          python3 tools/lift_observations.py "$RUNNER_TEMP" || echo "::warning::AMeDAS unavailable, preserving lift reports"
+          for name in goryu hakuba north; do
+            if test -s "$RUNNER_TEMP/$name.json"; then
               mv "$RUNNER_TEMP/$name.json" "reports/$name.json"
               git -C reports add "$name.json"
             else
