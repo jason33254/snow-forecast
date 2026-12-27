@@ -12861,9 +12861,10 @@
       const travel=dailyPicks.settings(drivePlan.travel(date,personal.transport?.[date+"/"+r.id]));
       const pool=state.allResorts.filter(other=>other.id!==r.id && journeys.allowed(date,other) &&
         !alreadyPlanned(other.id,date) && nearbyResorts.distance(r,other,prefs().radius)!==null);
-      return dailyPicks.compare(pool,date,travel,r).filter(v=>!v.service?.check &&
-        (liftRisk(r,i)<1 || (v.risk>=0 && v.risk<liftRisk(r,i) && v.r.all_wind_kmh[i]<=r.all_wind_kmh[i]-5)))
-        .slice(0,3).map(v=>({other:v.r,wind:v.r.all_wind_kmh[i],km:nearbyResorts.distance(r,v.r,prefs().radius)}));
+      const ranked=dailyPicks.compare(pool,date,travel,r),risk=liftRisk(r,i);
+      const options=risk>=1?dailyPicks.windBackups(ranked,risk,new Set([r.id])):
+        ranked.filter(v=>!v.service?.check).slice(0,3);
+      return options.map(v=>({other:v.r,risk:v.risk,wind:v.r.all_wind_kmh[i],km:nearbyResorts.distance(r,v.r,prefs().radius)}));
     }
 
     function restDaySuggestion(r,i) {

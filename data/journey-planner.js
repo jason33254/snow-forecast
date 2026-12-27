@@ -849,6 +849,7 @@ const journeys=(()=>{
       restricted:w("纜車運行受限","Restricted lift service","運転制限"),
       unscheduled:w("指定纜車未排班","Selected lift not scheduled","指定リフト運行予定なし"),
       opening:w("目前未確認開放","Opening not confirmed now","現在の営業未確認"),
+      watch:w("強風停駛風險中等","Moderate lift wind risk","強風運休リスク中"),
       wind:w("強風停駛風險高","High lift wind risk","強風運休リスク高"),
       rising:w("預報風速上升","Wind forecast increased","予報風速が上昇"),
       unknownWind:w("風險資料不足","Wind risk unknown","風リスク不明"),
@@ -860,10 +861,32 @@ const journeys=(()=>{
       drive:w("核對行車安排","Check driving plan","運転計画を確認"),
       empty:w("已無可滑時間","No ski time left","滑走時間なし")
     };
+    function windOptions(risk){
+      const options=dailyPicks.windBackups(ranked,risk,new Set(visits.map(v=>v.resort)));
+      const heading=w("停駛風險較低的附近雪場","Nearby with lower wind risk","強風運休リスクが低い近隣候補");
+      if(!options.length)return `<small class="wind-empty">${w(
+        "附近暫無較低風險且來回交通可確認的雪場。請再查班次及纜車公告。",
+        "No lower-risk option with a verified round trip nearby. Recheck transport and lift reports.",
+        "往復可能でリスクが低い近隣候補は未確認です。交通と運行情報をご確認ください。")}</small>`;
+      return `<div class="wind-options"><b>${heading}</b>
+        ${options.map(v=>{
+          const {ride,ski}=timeSummary(v.r);
+          return `<details class="wind-option-${v.r.id}">
+            <summary><b>${getResortTitle(v.r)}</b> ${riskBadge(v.risk)}
+              <small>${rideLabel} ${ride} · ${skiLabel} ${ski}</small></summary>
+            ${liftSignal(v.r,i)} · ${t("planSnow")} ${fmtSnow(v.r.models.consensus[i])}
+            ${transit?tierBadge(v.r):drivePlan.notes(v.drive)}
+            ${timeline(v.r,true)}
+            <button type="button" data-visit="${v.r.id}" data-trip-date="${date}">${w("查看雪場","View resort","詳細")} ›</button>
+            ${canChange?`<button type="button" data-pick="${v.r.id}">${w("改去此雪場","Review switch","変更を確認")} ›</button>`:""}
+          </details>`;
+        }).join("")}</div>`;
+    }
     function riskPanel(){
       if(date<today)return "";
       const monitored=selected.length?selected:shortlist.length?shortlist:top.slice(0,1).map(v=>v.r);
       const entries=[];
+      const windTarget=hasForecast&&selected.length===1&&liftRisk(selected[0],i)>0?selected[0]:null;
       for(const r of monitored){
         const info=transitInfo(r),drive=drives?.get(r);
         const lift=dailyPicks.liftPlan(r.id,date,focus)||(date===today&&dailyPicks.liftPlan(r.id,date,"summit"));
@@ -872,6 +895,7 @@ const journeys=(()=>{
           opening:openingStatus(r.id),transit,info,drive,windUp:!!changed,
           window:dailyPicks.windowFor(info.service,drive,drives?.ctx.s,now,lift)});
         const messages=flags.filter(k=>k!=="risk"||!flags.includes("last")).map(k=>riskLabels[k]);
+        if(r===windTarget)messages.push(liftSignal(r,i));
         if(changed)messages.push(fmtWind(changed.start)+" → "+fmtWind(changed.value));
         if(flags.includes("drive"))messages.push(drivePlan.notes(drive)||pendingTime);
         if(transit&&info.reason)messages.push([reasonsText[info.reason],info.time].filter(Boolean).join(" "));
@@ -885,7 +909,7 @@ const journeys=(()=>{
         !monitored.includes(v.r)&&!v.drive?.hazards?.some(h=>["wind","snow","pass"].includes(h)));
       return `<aside class="trip-risk" role="status"><strong>⚠ ${date.slice(5)} · ${w("出發前留意","Travel alerts","出発前の注意")}</strong>
         ${entries.join("")}
-        ${backup&&top.includes(backup)?`<button type="button" data-decision="${backup.r.id}">${w("查看後備","Alternative","別の候補")} · ${getResortTitle(backup.r)} ›</button>`:""}</aside>`;
+        ${windTarget?windOptions(liftRisk(windTarget,i)):backup&&top.includes(backup)?`<button type="button" data-decision="${backup.r.id}">${w("查看後備","Alternative","別の候補")} · ${getResortTitle(backup.r)} ›</button>`:""}</aside>`;
     }
     function multiDay(){
       const days=rangeDays.map(day=>{

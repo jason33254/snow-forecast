@@ -69,7 +69,7 @@ const personalDashboard = (() => {
         const distance = state.unit==="imperial"?(km*.621371).toFixed(1)+" mi":km.toFixed(1)+" km";
         link = `<button class="brief-backup" data-visit="${other.id}" ${date<=japanDate(6)?`data-forecast-day="${date}"`:""}>
           ${wording("備選","Backup","代替候補")} · ${getResortTitle(other)} ${skiBadge(other)}
-          <small>${getPrefName(other.pref,other.pref_ja)} · ${t("directDistance")} ${distance} · ${fmtWind(wind)} ›</small></button>`;
+          <small>${getPrefName(other.pref,other.pref_ja)} · ${t("directDistance")} ${distance} · ${risk>=1?t("liftRisk")+" "+riskBadge(alternative.risk):fmtWind(wind)} ›</small></button>`;
       }
       return `<div class="brief-warning"><strong>⚠ ${warnings.join(" · ")}</strong> ${hint}${link}</div>`;
     }

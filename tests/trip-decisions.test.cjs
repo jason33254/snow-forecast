@@ -61,3 +61,35 @@ test("Warnings distinguish current stops, higher wind and a last return",()=>{
   assert.deepEqual(p.tripRisks({drive:{reason:"late"},forecast:true,risk:2}),["wind","drive"]);
   assert.deepEqual(p.tripRisks({forecast:false,risk:2,drive:{total:10}}),[]);
 });
+
+test("Iwate wind backups use the move day's two hotels, omit hazards and prefer lower risk",()=>{
+  const drive=require("../data/drive-plan.js");
+  const day="2027-01-20";
+  const stays=[
+    {pin:[39.794563,140.951055],start:"2027-01-17",end:day,confirmed:true},
+    {pin:[39.8969006,140.9676586],start:day,end:"2027-01-23",confirmed:true}
+  ];
+  const ctx=drive.context({},lodging.legs(stays,day));
+  const r={id:"shizukuishi",models:{consensus:[4]},all_wind_kmh:[14],all_tmin_c:[-4]};
+  const car=drive.evaluate(ctx,r,0);
+  assert.equal(car.total,71);
+  const row=option(r.id,80,{drive:car,status:"open"});
+  const other=option("iwate_kogen",90,{drive:car,status:"partial",risk:1});
+  const choose=(rows,risk=2)=>p.windBackups(rows,risk,new Set(["appi"]));
+  assert.deepEqual(choose([other,row]),[row,other]);
+  assert.deepEqual(choose([other,row],1),[row]);
+  assert.deepEqual(choose([row],0),[]);
+  for(const bad of [{r:{id:"appi"}},{risk:-1},{risk:2},{incompleteWind:true},{window:null},
+    {liftBlocked:true},{status:"closed"},{drive:{...car,total:null}},{drive:{...car,reason:"early"}},
+    ...["snow","wind","unknown","pass"].map(h=>({drive:{...car,hazards:[h]}}))])
+    assert.deepEqual(choose([{...row,...bad}]),[]);
+});
+
+test("Sahoro wind backups cannot promise one-way, last-bus or conditional transfers",()=>{
+  const choose=legs=>p.windBackups([option("shintokuyama",80,{
+    status:"open",transit:true,service:{legs}})],2,new Set(["sahoro"]));
+  assert.equal(choose([out,back]).length,1);
+  for(const legs of [[out],[back],[out,out],[out,{...back,last:"16:00"}],
+    [{...out,confirm:true},back],[{...out,approx:true},back],[{...out,note:"要予約"},back]])
+    assert.equal(choose(legs).length,0);
+});

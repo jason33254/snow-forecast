@@ -178,6 +178,20 @@ const dailyPicks = (() => {
     }
     return paths.sort((a,b)=>b.score-a.score)[0].choices;
   }
+  // Only offer usable round trips. Preserve the daily ranking within each risk band.
+  function windBackups(ranked,risk,excluded){
+    if(![1,2].includes(risk))return [];
+    return ranked.filter(v=>{
+      if(excluded.has(v.r.id)||![0,1].includes(v.risk)||v.risk>=risk||v.incompleteWind||
+         !["open","partial"].includes(v.status)||v.liftBlocked||!(v.window?.minutes>0))return false;
+      if(v.transit){
+        const legs=v.service?.legs;
+        return legs?.some(l=>l.out)&&legs.some(l=>!l.out)&&feasibility(v)==="matched";
+      }
+      const d=v.drive;
+      return Number.isFinite(d?.total)&&!d.reason&&!d.hazards?.some(h=>["unknown","snow","wind","pass"].includes(h));
+    }).sort((a,b)=>a.risk-b.risk).slice(0,2);
+  }
   function tripRisks({lift,risk,opening,transit,info,drive,window,forecast,windUp}){
     const flags=[];
     if(lift?.blocked)flags.push(lift.live?.kind||"unscheduled");
@@ -185,6 +199,7 @@ const dailyPicks = (() => {
     if(forecast){
       if(risk>=2)flags.push("wind");
       else if(windUp)flags.push("rising");
+      else if(risk===1)flags.push("watch");
       else if(risk<0)flags.push("unknownWind");
     }
     if(transit){
@@ -222,8 +237,12 @@ const dailyPicks = (() => {
       const drive=drives?.get(r);
       const ride=transit ? service(tripTransport,date,r,plan,now) : null;
       const lift=liftPlan(r.id,date,focus);
+      const risk=liftRisk(r,i);
+      // A moderate warning alone can come from a single available level.
+      const profile=risk===1?liftDetails(r,i):null;
+      const incompleteWind=profile&&(profile.incomplete||profile.levels.some(level=>level<0));
       rows.push({r,km,drive,texture:texture(r,i),liftBlocked:!!lift?.blocked,
-        window:windowFor(ride,drive,drives?.ctx.s,now,lift),fromHotel:!!pin,score:skiScore(r,date),risk:liftRisk(r,i),
+        window:windowFor(ride,drive,drives?.ctx.s,now,lift),fromHotel:!!pin,score:skiScore(r,date),risk,incompleteWind,
         status:openingStatus(r.id),saved:personal.saved.includes(r.id),transit,
         service:ride});
     }
@@ -282,6 +301,6 @@ const dailyPicks = (() => {
     if(!line.hours&&rows.length&&!line.live)line.blocked=true;
     return line;
   }
-  return {strategy,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {strategy,windBackups,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;
