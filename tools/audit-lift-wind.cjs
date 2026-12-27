@@ -50,7 +50,7 @@ function collect(feeds){
         const clock=jst(time).slice(11,16);
         const fresh=age>=0 && age<=(area.asOfCheck && id!=="sahoro"?45:360)*minute &&
           jst(stamp).slice(0,10)===day;
-        const status=!fresh?"stale":hours && (clock<hours[0]||clock>=hours[1])?"outside":classify(raw,note);
+        const status=hours && (clock<hours[0]||clock>=hours[1])?"outside":!fresh?"stale":classify(raw,note);
         const observed=nearby(id,data.amedas?.[id],time);
         const sample=key+"|"+time;
         if(seen.has(sample))continue;
@@ -94,16 +94,19 @@ function score(records){
     falsePositiveRate:fp+tn?fp/(fp+tn):null,falseAlarmRatio:fp+tp?fp/(fp+tp):null,
     minutesFromCutoffToFirstReport:lead};
 }
-if(require.main===module){
-  const days=Number(process.argv[2]||14);
+function replay(days){
   if(!Number.isInteger(days)||days<1||days>90)throw Error("Specify 1–90 days");
   const profiles=history("HEAD","data/lift-wind-snapshot.js",days+2);
   const sites=history("HEAD","snow_data.json",days+2).map(({at,sha,data})=>({at,sha,
     data:Object.fromEntries(data.resorts.map(r=>[r.id,Object.fromEntries(data.all_dates.map((d,i)=>[d,r.all_wind_kmh[i]]))]))}));
   const feeds=Object.fromEntries(["goryu","hakuba","north"].map(key=>[key,history("origin/lift-reports",key+".json",days)]));
   const groups=collect(feeds);
-  if(!groups.length)throw Error("No lift records in this period");
   const records=groups.map(g=>({...g,forecast:forecast(g.day,g.id,profiles,sites),result:outcome(g.observations)}));
+  return records;
+}
+if(require.main===module){
+  const records=replay(Number(process.argv[2]||14));
+  if(!records.length)throw Error("No lift records in this period");
   const ids=[...new Set(records.map(r=>r.id))].sort();
   const byResort=Object.fromEntries(ids.map(id=>{
     const subset=records.filter(r=>r.id===id);
@@ -113,4 +116,4 @@ if(require.main===module){
   }));
   console.log(JSON.stringify({cutoff:"06:00 JST",unit:"resort forecast vs lift-day",summary:score(records),byResort,records}));
 }
-module.exports={classify,forecast,collect,outcome,score};
+module.exports={replay,classify,forecast,collect,outcome,score};

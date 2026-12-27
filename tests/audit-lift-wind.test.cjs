@@ -52,3 +52,35 @@ test("only operator-confirmed stops get causes; surface observations expire inde
   assert.equal(nearby("sahoro",obs,at("10:00")),null);
   assert.equal(nearby("hakuba_goryu",{...obs,ms:null},at("10:00")),null);
 });
+
+test("stale checks outside the shift do not invalidate well-observed running hours",()=>{
+  const checks=["07:00","09:05","09:30","09:55","22:00"].map(t=>({data:{
+    checked:new Date(at(t)).toISOString(),areas:[{id:"appi",hours:{A:["09:00","10:00"]},
+    updated:new Date(at("09:00")).toISOString(),rows:[["A","運行中",""]]}]}}));
+  const [g]=collect({north:checks});
+  assert.equal(outcome(g.observations).kind,"running");
+  checks[2].data.areas[0].updated=null;
+  assert.equal(outcome(collect({north:checks})[0].observations).kind,"unverified");
+});
+
+test("weekly audit excludes the open JST day and deduplicates shared weather observations",()=>{
+  const {report,markdown}=require("../tools/lift-wind-daily.cjs");
+  const row={id:"appi",day,forecast:{risk:1},result:{kind:"running"},
+    observations:[{status:"running",checked:day+"T09:00:00",observed:{at:day+"T08:50:00+09:00",kmh:16}}]};
+  const records=[row,{...row,forecast:null},{...row,result:{kind:"wind",firstObserved:day+"T09:00:00"}},
+    {...row,result:{kind:"unverified"},observations:[{status:"unspecified"}]}];
+  const midnight=at("00:00")+86400000;
+  const today=report(records,midnight-1);
+  assert.equal(today.summary.liftDays,0);
+  assert.match(markdown(today),/—/);
+  const week=report(records,midnight);
+  assert.equal(week.daily.length,7);
+  const v=week.daily.at(-1).byResort.appi;
+  assert.equal(v.scored,2);
+  assert.equal(v.tp,1);
+  assert.equal(v.fp,1);
+  assert.equal(v.surfaceSamples,1);
+  assert.equal(v.excludedByReason.noForecast,1);
+  assert.equal(v.excludedByReason.unknownCause,1);
+  assert.equal(report(records,midnight+7*86400000).summary.liftDays,0);
+});
