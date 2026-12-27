@@ -7,6 +7,16 @@ TIME = "2026-12-25T10:00:00+09:00"
 
 
 class NorthernReports(unittest.TestCase):
+    def test_explicit_wind_reason_survives_normalization(self):
+        rows = board("appi", TIME, [
+            ("A", "強風のため一時運休", "", ""),
+            ("B", "運休（強風）", "", "確認中"),
+            ("C", "強風時は運休", "", ""),
+        ])["rows"]
+        self.assertEqual(rows[0], ["A", "一時運休", "強風のため一時運休"])
+        self.assertEqual(rows[1], ["B", "運休", "運休（強風） 確認中"])
+        self.assertEqual(rows[2][1], "未確認")
+
     def test_grand_hirafu_shared_board(self):
         row = '''<p class="p-status__lift-name">ニセコゴンドラ</p>
         <span class="p-status__lift-status"><span>運行中</span></span>

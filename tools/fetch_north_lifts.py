@@ -76,6 +76,12 @@ def board(key, stamp, records, checked=False):
     rows, hours = {}, {}
     for name, raw, span, note in records:
         state = STATES.get(raw, "未確認")
+        # Some operators put the cause in the status rather than the note.
+        # Require a complete statement so conditional notices remain unknown.
+        stop = re.fullmatch(r"(?:(?:強風|暴風)(?:のため|の為|により)(一時運休|運休中|運休)|(一時運休|運休中|運休)[（(](?:強風|暴風)[）)])", raw)
+        if stop:
+            state = STATES[stop[1] or stop[2]]
+            note = (raw + " " + note).strip()
         clocks = re.findall(r"(?<!\d)(\d{1,2}:[0-5]\d)", span)
         pair = [t.zfill(5) for t in clocks] if len(clocks) == 2 else []
         item = (state, note[:180], pair)
