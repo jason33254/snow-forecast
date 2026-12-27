@@ -1,4 +1,9 @@
 """Collect northern lift boards without turning timetables into running reports."""
+if __package__:
+    from .lift_notices import optional_notice, retry_read
+else:
+    from lift_notices import optional_notice, retry_read
+
 import concurrent.futures
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -204,13 +209,19 @@ def collect(key):
             now -= timedelta(seconds=max(0, int(response.headers.get("Age", 0))))
             if response.headers.get("Date"):
                 now = min(now, parsedate_to_datetime(response.headers["Date"]).astimezone(JST))
-        return parse(key, raw.decode("utf-8"), now.isoformat(timespec="seconds"))
+        page = raw.decode("utf-8")
+    areas = parse(key, page, now.isoformat(timespec="seconds"))
+    if key == "appi":
+        optional_notice(key, areas, now, page)
+    if key == "niseko":
+        optional_notice("niseko_annupuri", [a for a in areas if a["id"] == "niseko_annupuri"], now)
+    return areas
 
 
 if __name__ == "__main__":
     areas = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        jobs = {pool.submit(collect, key): key for key in URLS}
+        jobs = {pool.submit(retry_read, collect, key): key for key in URLS}
         for job, key in jobs.items():
             try:
                 for area in job.result():

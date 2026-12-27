@@ -78,3 +78,25 @@ test("Daily Appi risk follows fresh summit maximum, expires and preserves thresh
   assert.equal(api.fmtWind(49.9),"<50 km/h");
   assert.equal(api.fmtWind(50),"50 km/h");
 });
+
+test("ICON only fills terrain-blocked levels with an aligned, bracketed profile",()=>{
+  const wind=vm.runInNewContext(src+"\npressureWind");
+  const time="2026-12-28T11:00";
+  const profile=elevation=>({latitude:36.61,longitude:137.83,elevation,utc_offset_seconds:32400,
+    hourly_units:{surface_pressure:"hPa",wind_speed_10m:"km/h",wind_direction_10m:"°",
+      wind_speed_850hPa:"km/h",wind_direction_850hPa:"°",geopotential_height_850hPa:"m"},
+    hourly:{time:[time],surface_pressure:[880],wind_speed_10m:[10],wind_direction_10m:[0],
+      wind_speed_850hPa:[30],wind_direction_850hPa:[0],geopotential_height_850hPa:[1480]}});
+  const g=profile(1354);
+  g.icon=profile(1070);
+  const read=(height=1213)=>wind.atHeight(wind.columns(g).get(time),height);
+  assert.equal(read().model,"ICON");
+  assert.ok(Math.abs(read().speed-16.65)<0.01);
+  assert.equal(read(1400).model,undefined);
+  assert.equal(read(900).surfaceFallback,true);
+  g.icon.hourly.time=["2026-12-28T12:00"];
+  assert.equal(read().surfaceFallback,true);
+  g.icon.hourly.time=[time];
+  g.icon.hourly.geopotential_height_850hPa=[1800];
+  assert.equal(read().surfaceFallback,true);
+});

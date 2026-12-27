@@ -162,9 +162,9 @@ const dashboardMountain = (() => {
       const note=document.createElement("p");
       note.className="elev-source";
       note.textContent=wording(
-        "降雪和氣溫採用 Best Match。山頂及山腰為 GFS 高空風估算，山腳為近地風。點選日期查看 3D 地圖。",
-        "Snow and temperature use Best Match. Summit and mid winds are GFS estimates aloft. Base uses 10 m wind. Tap a date for the 3D map.",
-        "降雪・気温はBest Match。山頂と中腹はGFS上空風の推定値、山麓は地上10m風です。日付を選ぶと3D地図に移動します。");
+        "降雪和氣溫採用 Best Match。山頂及山腰為 GFS 高空風估算（模型地形過高時以 ICON 補充），山腳為近地風。點選日期查看 3D 地圖。",
+        "Snow and temperature use Best Match. Summit and mid winds are GFS estimates aloft, with ICON fallback over high model terrain. Base uses 10 m wind. Tap a date for the 3D map.",
+        "降雪・気温はBest Match。山頂と中腹はGFS上空風（モデル地形が高い場合はICONで補完）の推定値、山麓は地上10m風です。日付を選ぶと3D地図に移動します。");
       table.querySelector(".elev-panel table").before(note);
       addSnowPeriods(table.querySelector(".elev-panel"),entry.days);
     }

@@ -1,7 +1,13 @@
 """Per-resort Hakuba lift reports, independent of the Goryu report."""
+if __package__:
+    from .lift_notices import retry_read
+else:
+    from lift_notices import retry_read
+
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from html import unescape
+from http.client import IncompleteRead
 import json
 import re
 import sys
@@ -75,10 +81,12 @@ def fetch(key):
     url = f'https://www.hakubavalley.com/weather/detail_{key.removeprefix("hakuba_")}/'
     url = {'hakuba_iwatake': IWATAKE, 'hakuba47': URL}.get(key, url)
     request = Request(url, headers={'User-Agent': 'SnowForecast/1.0 (+https://jason33254.github.io/snow-forecast/)'})
-    try:
+    def read(_):
         with urlopen(request, timeout=18) as response:
             return parse(key, response.read().decode('utf-8'), datetime.now(JST))
-    except (ValueError, OSError) as exc:
+    try:
+        return retry_read(read, key)
+    except (ValueError, OSError, IncompleteRead) as exc:
         print(key, exc, file=sys.stderr)
         return None
 

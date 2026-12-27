@@ -1,4 +1,9 @@
 """Read only the two Goryu tables. Hakuba47 shares the page, not the report."""
+if __package__:
+    from .lift_notices import optional_notice
+else:
+    from lift_notices import optional_notice
+
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 import json
@@ -106,5 +111,7 @@ def fetch_report():
 
 
 if __name__ == '__main__':
-    json.dump(fetch_report(), sys.stdout, ensure_ascii=False, indent=2)
+    report = fetch_report()
+    optional_notice("goryu", report["areas"], datetime.fromisoformat(report["checked"]))
+    json.dump(report, sys.stdout, ensure_ascii=False, indent=2)
     print()

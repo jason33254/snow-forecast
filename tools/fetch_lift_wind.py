@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from fetch_snow_data import open_meteo_json, OPEN_METEO_REQUEST_GAP, USER_AGENT
 
 
-def batches(resorts, fields):
+def batches(resorts, fields, model="gfs_global"):
     for start in range(0, len(resorts), 35):
         if start:
             time.sleep(OPEN_METEO_REQUEST_GAP)
@@ -20,7 +20,7 @@ def batches(resorts, fields):
         params = dict(latitude=','.join(str(r['lat']) for r in chunk),
                       longitude=','.join(str(r['lon']) for r in chunk),
                       elevation=','.join('nan' for _ in chunk), cell_selection='nearest',
-                      models='gfs_global', timezone='Asia/Tokyo', forecast_days=7,
+                      models=model, timezone='Asia/Tokyo', forecast_days=7,
                       hourly=','.join(fields), wind_speed_unit='kmh')
         req = urllib.request.Request('https://api.open-meteo.com/v1/forecast?' +
                                      urllib.parse.urlencode(params), headers={'User-Agent': USER_AGENT})
@@ -29,7 +29,7 @@ def batches(resorts, fields):
             rows = [rows]
         if len(rows) != len(chunk):
             raise ValueError('Incomplete wind batch')
-        print('GFS wind profiles', start + len(chunk), flush=True)
+        print(model, 'wind profiles', start + len(chunk), flush=True)
         yield from rows
 
 
@@ -60,5 +60,15 @@ if __name__ == '__main__':
     time.sleep(OPEN_METEO_REQUEST_GAP)
     for profile, base in zip(profiles, base_weather(resorts), strict=True):
         profile['base'] = base
+    blocked = [(r, p) for r, p in zip(resorts, profiles, strict=True)
+               if r.get("base_m") is not None and r.get("summit_m") is not None
+               and p["elevation"] + 10 > (r["base_m"] + r["summit_m"]) / 2]
+    if blocked:
+        time.sleep(OPEN_METEO_REQUEST_GAP)
+        try:
+            for (_, profile), extra in zip(blocked, batches([r for r, _ in blocked], fields, "icon_global"), strict=True):
+                profile["icon"] = extra
+        except (ValueError, OSError, RuntimeError) as exc:
+            print("Optional ICON wind unavailable", exc, file=sys.stderr)
     subprocess.run(['node', 'tools/build-lift-wind.cjs'], input=json.dumps(profiles),
                    text=True, cwd=ROOT, check=True)

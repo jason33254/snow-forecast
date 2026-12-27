@@ -2,7 +2,7 @@ name: Check official ski lift reports
 on:
   push:
     branches: [main]
-    paths: [tools/lift_observations.py, tools/fetch_goryu_lifts.py, tools/fetch_hakuba_lifts.py, tools/fetch_north_lifts.py, .github/workflows/goryu-lifts.yml]
+    paths: [tools/lift_notices.py, tools/lift_observations.py, tools/fetch_goryu_lifts.py, tools/fetch_hakuba_lifts.py, tools/fetch_north_lifts.py, .github/workflows/goryu-lifts.yml]
   workflow_call:
   workflow_dispatch:
   schedule:
@@ -27,8 +27,13 @@ jobs:
       - name: Publish independent regional reports
         run: |
           failed=0
+          declare -A pids
           for name in goryu hakuba north; do
-            if python3 "tools/fetch_${name}_lifts.py" > "$RUNNER_TEMP/$name.pending"; then
+            python3 "tools/fetch_${name}_lifts.py" > "$RUNNER_TEMP/$name.pending" &
+            pids[$name]=$!
+          done
+          for name in goryu hakuba north; do
+            if wait "${pids[$name]}"; then
               mv "$RUNNER_TEMP/$name.pending" "$RUNNER_TEMP/$name.json"
             else
               failed=1

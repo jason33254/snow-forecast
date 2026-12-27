@@ -14,7 +14,19 @@ const pressureWind = (() => {
     });
     const response = await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal});
     if(!response.ok)throw new Error('GFS HTTP '+response.status);
-    return response.json();
+    const primary=await response.json();
+    const mid=Math.round((resort.base_m+resort.summit_m)/2);
+    if(Number.isFinite(primary.elevation) && primary.elevation+10>mid){
+      query.set("models","icon_global");
+      try{
+        const extra=await fetch("https://api.open-meteo.com/v1/forecast?"+query,{signal});
+        if(extra.ok)primary.icon=await extra.json();
+      }catch(error){
+        if(signal?.aborted)throw error;
+        // Optional model. Retain the GFS surface estimate.
+      }
+    }
+    return primary;
   }
 
   function columns(data) {
@@ -23,6 +35,8 @@ const pressureWind = (() => {
     if(data?.utc_offset_seconds!==32400 || !Number.isFinite(data.elevation) ||
        !Array.isArray(h?.time) || units?.surface_pressure!=='hPa')return map;
     const ground=data.elevation+10;
+    const backup=data.icon && Math.abs(data.icon.latitude-data.latitude)<0.35 &&
+      Math.abs(data.icon.longitude-data.longitude)<0.35 ? columns(data.icon) : null;
     for(const [i,stamp] of h.time.entries()){
       const surface=h.surface_pressure?.[i];
       if(!Number.isFinite(surface))continue;
@@ -40,6 +54,7 @@ const pressureWind = (() => {
         if(p>=surface || units[key]!=='m' || !Number.isFinite(z) || z<=ground)continue;
         add(z,p+'hPa');
       }
+      if(backup?.has(stamp))profile.icon=backup.get(stamp);
       map.set(stamp,profile);
     }
     return map;
@@ -49,8 +64,15 @@ const pressureWind = (() => {
     if(!profile?.length || !Number.isFinite(z))return {};
     // A valley below the model grid cannot be interpolated from pressure levels.
     const ground=profile[0];
-    if(ground.surface && z<ground.z)
+    if(ground.surface && z<ground.z){
+      // Interpolate entirely within one model and one matching JST hour.
+      const alt=profile.icon;
+      if(alt?.[0]?.surface && alt[0].z<=z){
+        const value=atHeight(alt,z);
+        if(Number.isFinite(value.speed))return {...value,model:"ICON"};
+      }
       return {...windVector(ground.speed,ground.bearing),surfaceFallback:true};
+    }
     const i=profile.findIndex(point=>point.z>=z);
     if(i<0)return {};
     const b=profile[i];
