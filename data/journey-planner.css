@@ -226,3 +226,9 @@
 #planner .wind-options summary{padding-block:10px;cursor:pointer}
 #planner .wind-options summary small{display:block;color:var(--muted)}
 #planner .wind-options button{padding-inline:8px;font-weight:650}
+#planner .morning-review{font-size:14px;overflow-wrap:anywhere}
+#planner .morning-review article{margin:8px 0;padding:10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px}
+#planner .morning-review small{display:block;margin-block:6px;color:var(--muted)}
+#planner .morning-review table{width:100%;min-width:0;table-layout:fixed;margin:6px 0;font-size:13px}
+#planner .morning-review :is(th,td){position:static;padding:5px 2px;white-space:normal;text-align:center;font-variant-numeric:tabular-nums}
+#planner .morning-review th:first-child{text-align:start}

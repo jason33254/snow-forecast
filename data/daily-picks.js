@@ -192,6 +192,27 @@ const dailyPicks = (() => {
       return Number.isFinite(d?.total)&&!d.reason&&!d.hazards?.some(h=>["unknown","snow","wind","pass"].includes(h));
     }).sort((a,b)=>a.risk-b.risk).slice(0,2);
   }
+  function morningReview(archive,date,id,now,flags,currentRisk,usable){
+    const start=Date.parse(date+"T00:00:00+09:00"),hour=3600000;
+    if(!(now>=start&&now<start+24*hour))return null;
+    function read(key,from,to){
+      const v=archive?.[date]?.[key],row=v?.rows?.[id];
+      const at=Date.parse(v?.stamp+"+09:00");
+      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v?.stamp)||!(at>=start+from*hour&&at<start+to*hour&&at<=now)||
+        !Array.isArray(row)||row.length!==4)return null;
+      const [snow,wind,gust,risk]=row;
+      if(v.windStamp&&!(Date.parse(v.windStamp+"+09:00")<=now))return null;
+      return {key,at,time:v.stamp.slice(11),snow,wind,gust,risk:[0,1,2].includes(risk)?risk:-1};
+    }
+    const before=read("evening",-6,0)||read("overnight",0,5);
+    const after=read("morning",5,12);
+    if(!before||!after)return {before,after,action:"pending"};
+    const complete=[before,after].every(v=>v.risk>=0&&[v.snow,v.wind,v.gust].every(n=>Number.isFinite(n)&&n>=0));
+    const worse=complete&&(before.snow-after.snow>=5||after.wind-before.wind>=10||after.gust-before.gust>=10);
+    const reconsider=currentRisk===2||flags.some(f=>["stopped","blocked","empty","unscheduled"].includes(f));
+    const check=!complete||!usable||flags.length||currentRisk!==0||after.risk>0||worse;
+    return {before,after,action:reconsider?"reconsider":check?"check":"keep"};
+  }
   function tripRisks({lift,risk,opening,transit,info,drive,window,forecast,windUp}){
     const flags=[];
     if(lift?.blocked)flags.push(lift.live?.kind||"unscheduled");
@@ -301,6 +322,6 @@ const dailyPicks = (() => {
     if(!line.hours&&rows.length&&!line.live)line.blocked=true;
     return line;
   }
-  return {strategy,windBackups,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {strategy,morningReview,windBackups,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

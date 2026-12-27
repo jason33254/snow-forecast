@@ -402,7 +402,15 @@ const journeys=(()=>{
       check:w("未確認住宿與車站之間的交通","Hotel–stop connection unconfirmed","宿と停留所の移動未確認")
     };
   }
-  let watch;
+  let watch,outlookRequest,outlookTime=0;
+  function outlook(){
+    if(!outlookRequest||Date.now()-outlookTime>5*60000){
+      outlookTime=Date.now();
+      outlookRequest=fetch("data/trip-outlook.json",{cache:"no-cache"})
+        .then(res=>res.ok?res.json():null).catch(()=>null);
+    }
+    return outlookRequest;
+  }
   function updateVisible(){
     if(document.hidden||!planner.open||calendarEditing||draft||!choices.firstChild)return;
     const editing=choices.querySelector(".car-controls[open],.car-trip details[open],.travel-times[open],input:focus,select:focus");
@@ -882,6 +890,36 @@ const journeys=(()=>{
           </details>`;
         }).join("")}</div>`;
     }
+    const reviews=[];
+    function morningPanel(box,archive){
+      if(!box.isConnected||date!==japanDate())return;
+      box.innerHTML=reviews.map(({r,flags,risk,usable})=>{
+        const result=dailyPicks.morningReview(archive,date,r.id,Date.now(),flags,risk,usable);
+        if(!result)return "";
+        const {before,after,action}=result;
+        const title=getResortTitle(r);
+        if(!before||!after){
+          const msg=!archive?w("暫時無法讀取預報紀錄","Forecast history unavailable","予報履歴を取得できません"):
+            !after&&now<"12:00"?w("等候今早預報","Morning forecast pending","朝の予報待ち"):
+            w("缺少可比較的預報","No comparable forecasts","比較できる予報がありません");
+          const one=before||after;
+          const available=one?` · ${one.key==="evening"?w("昨晚","Last night","昨夜"):one.key==="overnight"?w("凌晨","Overnight","未明"):w("今早","Morning","今朝")} ${one.time} JST · ${t("planSnow")} ${fmtSnow(one.snow)} · ${gustLabel()} ${fmtWind(one.gust)}`:"";
+          return `<small>${title} · ${msg}${available}</small>`;
+        }
+        const stale=state.forecastExpired||after.at>Date.parse(SNAPSHOT_META.generated_at_jst.replace(" JST","+09:00").replace(" ","T"));
+        const verdict=stale?w("請重新載入以核對最新行程","Reload to review the latest plan","再読み込みして旅程を確認"):
+          action==="reconsider"?w("建議重新考慮行程","Reconsider this plan","予定の見直しを推奨"):
+          action==="keep"?w("可維持原定行程","Keep the plan","予定どおりで可"):
+          w("出發前再核對","Check before leaving","出発前に再確認");
+        const row=(label,render)=>`<tr><th scope="row">${label}</th><td>${render(before)}</td><td>${render(after)}</td></tr>`;
+        const night=before.key==="evening"?w("昨晚","Last night","昨夜"):w("凌晨","Overnight","未明");
+        return `<article><strong>${title} · ${verdict}</strong>
+          <table><thead><tr><th>JST</th><th>${night}<br>${before.time}</th><th>${w("今早","Morning","今朝")}<br>${after.time}</th></tr></thead>
+          <tbody>${row(t("planSnow"),v=>fmtSnow(v.snow))}${row(t("planWind"),v=>fmtWind(v.wind))}
+          ${row(gustLabel(),v=>fmtWind(v.gust))}${row(w("停駛風險","Lift risk","運休リスク"),v=>riskBadge(v.risk))}</tbody></table>
+          <small>${w("同一滑雪日的兩版預報。出發前請查官方運行公告。","Two forecasts for the same ski day. Check official lift reports.","同じ滑走日の予報比較。公式運行情報もご確認ください。")}</small></article>`;
+      }).join("");
+    }
     function riskPanel(){
       if(date<today)return "";
       const monitored=selected.length?selected:shortlist.length?shortlist:top.slice(0,1).map(v=>v.r);
@@ -894,6 +932,11 @@ const journeys=(()=>{
         const flags=dailyPicks.tripRisks({lift,risk:hasForecast?liftRisk(r,i):null,forecast:hasForecast,
           opening:openingStatus(r.id),transit,info,drive,windUp:!!changed,
           window:dailyPicks.windowFor(info.service,drive,drives?.ctx.s,now,lift)});
+        if(date===today&&(selected.length||shortlist.length)){
+          const usable=hasForecast&&openingStatus(r.id)==="open"&&timeSummary(r).skiMinutes>0&&
+            !drive?.hazards?.length&&!lift?.blocked;
+          reviews.push({r,flags,risk:liftRisk(r,i),usable});
+        }
         const messages=flags.filter(k=>k!=="risk"||!flags.includes("last")).map(k=>riskLabels[k]);
         if(r===windTarget)messages.push(liftSignal(r,i));
         if(changed)messages.push(fmtWind(changed.start)+" → "+fmtWind(changed.value));
@@ -959,6 +1002,7 @@ const journeys=(()=>{
     const applyMode=!rental&&controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
     const expandedStrategy=choices.querySelector(".multi-days")?.open;
     choices.innerHTML=`${riskPanel()}
+      ${reviews.length?'<section class="morning-review"></section>':""}
       ${days.length>1?`<details class="multi-days" ${expandedStrategy?"open":""}>
         <summary>${w("多日滑雪策略","Multi-day strategy","複数日の提案")} · ${rangeDays[0].slice(5)} – ${rangeDays.at(-1).slice(5)}</summary>
         <small>${w("逐日按已設交通及預報試算。評分接近時優先轉場。點選日期查看，不會更改行程。","Uses each day’s travel settings and forecast. Close scores favour variety. Tap to view, without saving.","各日の交通設定と予報で試算。僅差なら別のスキー場を優先。タップで表示のみ。")}</small>
@@ -984,6 +1028,8 @@ const journeys=(()=>{
       ${check.length?`<details ${!top.length?"open":""}><summary>${w("需自行核對住宿至車站交通","Check travel between lodging and stop","宿と停留所間の移動を要確認")} (${check.length})</summary>${check.map(show).join("")}</details>`:""}`}
       ${nearby}
       ${rows?`<details><summary>${w("瀏覽區內所有雪場","Browse all resorts in these areas","エリア内の全スキー場")} (${pool.length})</summary>${rows}</details>`:""}`;
+    const box=choices.querySelector(".morning-review");
+    if(box)outlook().then(data=>morningPanel(box,data));
     const panel=choices.querySelector(".multi-days");
     if(panel){
       const fill=()=>{if(panel.open)panel.querySelector("[data-days]").innerHTML=multiDay();};

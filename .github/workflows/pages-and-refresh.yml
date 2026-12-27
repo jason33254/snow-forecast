@@ -56,6 +56,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 40
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -116,6 +118,7 @@ jobs:
           mkdir -p _site
           cp snow_data.json japan_prefectures.json _site/
           python3 tools/build_dashboard.py _site
+          node tools/trip-outlook.cjs _site/data/trip-outlook.json
           if [[ -z "$MAPS_RESOLVER_URL" && "$GITHUB_REPOSITORY" == "jason33254/snow-forecast" ]]; then
             MAPS_RESOLVER_URL="https://snow-forecast-maps.ming30257814.workers.dev/maps-place"
           fi
