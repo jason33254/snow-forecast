@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-28T10:05:18+09:00",
+  "as_of": "2026-12-28T19:05:19+09:00",
   "resort_ids": [
     "adatara",
     "akakura",
@@ -10,17 +10,21 @@
     "appi",
     "asahi_prime",
     "asahi_shizenkan",
-    "asahidake",
     "asarigawa",
     "biwako",
     "charmant_hiuchi",
+    "chateau_shiozawa",
     "chateraise_koumi",
     "chateraise_nobeyama",
+    "chikusa",
+    "daisen",
     "dynaland",
     "dynasty",
+    "fujimi_kogen",
     "fujimi_panorama",
     "fujiten",
     "furano",
+    "fus_snow",
     "gala_yuzawa",
     "geto",
     "grandeco",
@@ -50,6 +54,7 @@
     "imakane_pirika",
     "ina_ski",
     "inawashiro_minowa",
+    "iox_arosa",
     "ipponsugi",
     "ishiuchi_maruyama",
     "iwaki",
@@ -109,7 +114,6 @@
     "okutadami",
     "ontake",
     "osorakan",
-    "otoifuji",
     "oze_iwakura",
     "oze_tokura",
     "palcall_tsumagoi",
@@ -152,10 +156,11 @@
     "tateshina_tokyu",
     "tateyama",
     "teine",
-    "tengendai",
     "tenjindaira",
     "togakushi",
+    "togari_onsen",
     "tomamu",
+    "up_kannabe",
     "wakasa_hyonosen",
     "wakasugi_oya",
     "washigatake",
@@ -167,6 +172,7 @@
     "yamaboku",
     "yawata191",
     "yeti",
+    "yomase_onsen",
     "yudonosan",
     "yunomaru",
     "yuzawa_kogen",
@@ -185,17 +191,20 @@
     "akakura": "open",
     "tateyama": "open",
     "rusutsu": "open",
-    "tengendai": "open",
     "hachikita": "partial",
     "charmant_hiuchi": "open",
     "megahira": "open",
     "ontake": "open",
+    "togari_onsen": "open",
+    "teine": "open",
     "okutadami": "open",
     "wing_hills": "open",
     "hakuba_cortina": "open",
+    "kuju_forest": "open",
     "kurohime": "open",
     "dynasty": "open",
     "sky_valley": "open",
+    "iox_arosa": "open",
     "niseko_annupuri": "open",
     "mizuho_highland": "open",
     "asarigawa": "open",
@@ -210,7 +219,9 @@
     "hakuba47": "open",
     "akakura_onsen": "open",
     "kurodake": "open",
+    "sapporo_moiwa": "open",
     "shiratori_kogen": "open",
+    "up_kannabe": "open",
     "manba": "open",
     "kotobiki": "open",
     "haginoyama": "open",
@@ -221,12 +232,13 @@
     "shiga_central": "open",
     "hakodate_nanae": "open",
     "hakuba_sanosaka": "open",
+    "imakane_pirika": "open",
     "sapporo_bankei": "open",
     "ina_ski": "open",
     "santa_present_park": "open",
+    "ibukinosato": "open",
     "shibetsu_hinata": "open",
     "wassamu_higashiyama": "open",
-    "otoifuji": "open",
     "niseko_hanazono": "open",
     "sayama": "open",
     "gala_yuzawa": "partial",
@@ -251,6 +263,7 @@
     "grandeco": "partial",
     "joetsu_kokusai": "partial",
     "nekoma": "partial",
+    "daisen": "partial",
     "shiga_kogen": "partial",
     "shiga_okushiga": "partial",
     "appi": "partial",
@@ -274,12 +287,11 @@
     "kurumayama": "partial",
     "ikenotaira": "partial",
     "palcall_tsumagoi": "partial",
-    "teine": "partial",
     "hakkaisan": "partial",
+    "chikusa": "partial",
     "hakuba_iwatake": "partial",
     "heavens_sonohara": "partial",
     "yachiho": "partial",
-    "kuju_forest": "partial",
     "fujimi_panorama": "partial",
     "norikura_mt": "partial",
     "kusatsu": "partial",
@@ -308,8 +320,8 @@
     "yuzawa_kogen": "partial",
     "yeti": "partial",
     "taira_toyama": "partial",
-    "sapporo_moiwa": "partial",
     "hirayu_onsen": "partial",
+    "chateau_shiozawa": "partial",
     "hiruzen_bear": "partial",
     "kamui_misaka": "partial",
     "ani": "partial",
@@ -323,7 +335,9 @@
     "takeshi_banshogahara": "partial",
     "shirakabako_royal_hill": "partial",
     "mineyama": "partial",
+    "fus_snow": "partial",
     "fujiten": "partial",
+    "yomase_onsen": "partial",
     "manza_onsen": "partial",
     "kazawa": "partial",
     "wakasugi_oya": "partial",
@@ -332,12 +346,11 @@
     "nayoro_piyashiri": "partial",
     "saku_parada": "partial",
     "minenohara": "partial",
-    "imakane_pirika": "partial",
     "adatara": "partial",
     "tateshina_tokyu": "partial",
+    "fujimi_kogen": "partial",
     "jiigatake": "partial",
     "asahi_shizenkan": "partial",
-    "ibukinosato": "partial",
     "kitashiga_komaruyama": "partial",
     "xjam_takaifuji": "partial",
     "northern_arc": "partial",
@@ -346,25 +359,23 @@
     "asahi_prime": "partial",
     "inawashiro_minowa": "partial",
     "yamaboku": "partial",
+    "tengendai": "suspended",
     "onbara": "suspended",
     "oirase_onsen": "suspended",
     "kyowa_ski": "suspended",
     "kaneyama": "suspended",
     "kamafuseyama": "suspended",
+    "otoifuji": "suspended",
     "hanagasa_kogen": "suspended",
     "takasu": "closed",
-    "daisen": "closed",
     "takatsue": "closed",
     "inawashiro": "closed",
     "nyuto": "closed",
     "ogna_hotaka": "closed",
-    "togari_onsen": "closed",
     "daikura": "closed",
-    "chikusa": "closed",
     "yogo_yap": "closed",
     "hyonosen_kokusai": "closed",
     "nikko_yumoto": "suspended",
-    "iox_arosa": "closed",
     "takahata": "closed",
     "naspa": "closed",
     "nomugi_toge": "closed",
@@ -378,17 +389,13 @@
     "ohana_resort": "closed",
     "ushidake": "closed",
     "gassan": "closed",
-    "chateau_shiozawa": "closed",
-    "up_kannabe": "closed",
     "miyagi_zao_shiroishi": "closed",
     "fukui_izumi": "closed",
     "chausuyama": "closed",
     "chokai_yashima": "suspended",
     "osa_ski": "closed",
     "numajiri": "closed",
-    "fus_snow": "closed",
     "iizuna_resort": "closed",
-    "yomase_onsen": "closed",
     "hida_nagareha": "closed",
     "taiheizan_opas": "suspended",
     "yamagata_akakura": "closed",
@@ -416,7 +423,6 @@
     "dogoyama": "closed",
     "ishizuchi": "closed",
     "sannokura": "closed",
-    "fujimi_kogen": "closed",
     "kunimidaira": "closed",
     "matsurube": "closed",
     "tayama": "closed",
@@ -451,7 +457,6 @@
     "toyotomi_onsen": "closed",
     "memuro": "closed",
     "niseko_village": "partial",
-    "asahidake": "partial",
     "sanlaiva": "partial"
   },
   "sources": {
@@ -482,9 +487,6 @@
     "rusutsu": [
       "/season/ski/1/2/11727/index.html"
     ],
-    "tengendai": [
-      "/season/ski/2/9/12542/index.html"
-    ],
     "hachikita": [
       "/season/ski/6/31/16501/index.html",
       "/season/ski/6/31/16506/index.html"
@@ -498,6 +500,12 @@
     "ontake": [
       "/season/ski/3/23/15655/index.html"
     ],
+    "togari_onsen": [
+      "/season/ski/3/23/15110/index.html"
+    ],
+    "teine": [
+      "/season/ski/1/2/11706/index.html"
+    ],
     "okutadami": [
       "/season/ski/4/18/13133/index.html"
     ],
@@ -507,6 +515,9 @@
     "hakuba_cortina": [
       "/season/ski/3/23/15172/index.html"
     ],
+    "kuju_forest": [
+      "/season/ski/9/47/19302/index.html"
+    ],
     "kurohime": [
       "/season/ski/3/23/15101/index.html"
     ],
@@ -515,6 +526,9 @@
     ],
     "sky_valley": [
       "/season/ski/6/31/16508/index.html"
+    ],
+    "iox_arosa": [
+      "/season/ski/4/19/15857/index.html"
     ],
     "niseko_annupuri": [
       "/season/ski/1/2/11716/index.html"
@@ -558,8 +572,14 @@
     "kurodake": [
       "/season/ski/1/1/11402/index.html"
     ],
+    "sapporo_moiwa": [
+      "/season/ski/1/2/11730/index.html"
+    ],
     "shiratori_kogen": [
       "/season/ski/5/24/15627/index.html"
+    ],
+    "up_kannabe": [
+      "/season/ski/6/31/16521/index.html"
     ],
     "manba": [
       "/season/ski/6/31/16524/index.html"
@@ -591,6 +611,9 @@
     "hakuba_sanosaka": [
       "/season/ski/3/23/15136/index.html"
     ],
+    "imakane_pirika": [
+      "/season/ski/1/4/10177/index.html"
+    ],
     "sapporo_bankei": [
       "/season/ski/1/2/11731/index.html"
     ],
@@ -600,14 +623,14 @@
     "santa_present_park": [
       "/season/ski/1/1/10144/index.html"
     ],
+    "ibukinosato": [
+      "/season/ski/7/36/16717/index.html"
+    ],
     "shibetsu_hinata": [
       "/season/ski/1/1/10148/index.html"
     ],
     "wassamu_higashiyama": [
       "/season/ski/1/1/10154/index.html"
-    ],
-    "otoifuji": [
-      "/season/ski/1/1/10157/index.html"
     ],
     "niseko_hanazono": [
       "/season/ski/1/2/10299/index.html"
@@ -682,6 +705,9 @@
     "nekoma": [
       "/season/ski/2/10/12553/index.html"
     ],
+    "daisen": [
+      "/season/ski/7/34/16610/index.html"
+    ],
     "shiga_kogen": [
       "/season/ski/3/23/15126/index.html"
     ],
@@ -751,11 +777,11 @@
     "palcall_tsumagoi": [
       "/season/ski/3/13/14137/index.html"
     ],
-    "teine": [
-      "/season/ski/1/2/11706/index.html"
-    ],
     "hakkaisan": [
       "/season/ski/4/18/13128/index.html"
+    ],
+    "chikusa": [
+      "/season/ski/6/31/10127/index.html"
     ],
     "hakuba_iwatake": [
       "/season/ski/3/23/15132/index.html"
@@ -765,9 +791,6 @@
     ],
     "yachiho": [
       "/season/ski/3/23/15108/index.html"
-    ],
-    "kuju_forest": [
-      "/season/ski/9/47/19302/index.html"
     ],
     "fujimi_panorama": [
       "/season/ski/3/23/15180/index.html"
@@ -853,11 +876,11 @@
     "taira_toyama": [
       "/season/ski/4/19/15850/index.html"
     ],
-    "sapporo_moiwa": [
-      "/season/ski/1/2/11730/index.html"
-    ],
     "hirayu_onsen": [
       "/season/ski/5/24/15610/index.html"
+    ],
+    "chateau_shiozawa": [
+      "/season/ski/4/18/13126/index.html"
     ],
     "hiruzen_bear": [
       "/season/ski/7/36/16716/index.html"
@@ -898,8 +921,14 @@
     "mineyama": [
       "/season/ski/6/31/10304/index.html"
     ],
+    "fus_snow": [
+      "/season/ski/1/2/11729/index.html"
+    ],
     "fujiten": [
       "/season/ski/3/22/14412/index.html"
+    ],
+    "yomase_onsen": [
+      "/season/ski/3/23/15119/index.html"
     ],
     "manza_onsen": [
       "/season/ski/3/13/14106/index.html"
@@ -925,23 +954,20 @@
     "minenohara": [
       "/season/ski/3/23/15106/index.html"
     ],
-    "imakane_pirika": [
-      "/season/ski/1/4/10177/index.html"
-    ],
     "adatara": [
       "/season/ski/2/10/12501/index.html"
     ],
     "tateshina_tokyu": [
       "/season/ski/3/23/15156/index.html"
     ],
+    "fujimi_kogen": [
+      "/season/ski/3/23/15181/index.html"
+    ],
     "jiigatake": [
       "/season/ski/3/23/15141/index.html"
     ],
     "asahi_shizenkan": [
       "/season/ski/2/9/10105/index.html"
-    ],
-    "ibukinosato": [
-      "/season/ski/7/36/16717/index.html"
     ],
     "kitashiga_komaruyama": [
       "/season/ski/3/23/15185/index.html"
@@ -967,6 +993,9 @@
     "yamaboku": [
       "/season/ski/3/23/15128/index.html"
     ],
+    "tengendai": [
+      "/season/ski/2/9/12542/index.html"
+    ],
     "onbara": [
       "/season/ski/7/36/16712/index.html"
     ],
@@ -982,14 +1011,14 @@
     "kamafuseyama": [
       "/season/ski/2/5/10181/index.html"
     ],
+    "otoifuji": [
+      "/season/ski/1/1/10157/index.html"
+    ],
     "hanagasa_kogen": [
       "/season/ski/2/9/10137/index.html"
     ],
     "takasu": [
       "/season/ski/5/24/15661/index.html"
-    ],
-    "daisen": [
-      "/season/ski/7/34/16610/index.html"
     ],
     "takatsue": [
       "/season/ski/2/10/12516/index.html"
@@ -1003,14 +1032,8 @@
     "ogna_hotaka": [
       "/season/ski/3/13/14110/index.html"
     ],
-    "togari_onsen": [
-      "/season/ski/3/23/15110/index.html"
-    ],
     "daikura": [
       "/season/ski/2/10/12515/index.html"
-    ],
-    "chikusa": [
-      "/season/ski/6/31/10127/index.html"
     ],
     "yogo_yap": [
       "/season/ski/6/28/10125/index.html"
@@ -1020,9 +1043,6 @@
     ],
     "nikko_yumoto": [
       "/season/ski/3/12/14401/index.html"
-    ],
-    "iox_arosa": [
-      "/season/ski/4/19/15857/index.html"
     ],
     "takahata": [
       "/season/ski/2/10/12551/index.html"
@@ -1063,12 +1083,6 @@
     "gassan": [
       "/season/ski/2/9/10280/index.html"
     ],
-    "chateau_shiozawa": [
-      "/season/ski/4/18/13126/index.html"
-    ],
-    "up_kannabe": [
-      "/season/ski/6/31/16521/index.html"
-    ],
     "miyagi_zao_shiroishi": [
       "/season/ski/2/7/12524/index.html"
     ],
@@ -1087,14 +1101,8 @@
     "numajiri": [
       "/season/ski/2/10/12506/index.html"
     ],
-    "fus_snow": [
-      "/season/ski/1/2/11729/index.html"
-    ],
     "iizuna_resort": [
       "/season/ski/3/23/15104/index.html"
-    ],
-    "yomase_onsen": [
-      "/season/ski/3/23/15119/index.html"
     ],
     "hida_nagareha": [
       "/season/ski/5/24/15605/index.html",
@@ -1177,9 +1185,6 @@
     ],
     "sannokura": [
       "/season/ski/2/10/10285/index.html"
-    ],
-    "fujimi_kogen": [
-      "/season/ski/3/23/15181/index.html"
     ],
     "kunimidaira": [
       "/season/ski/2/6/12130/index.html"
@@ -1282,9 +1287,6 @@
     ],
     "niseko_village": [
       "https://www.niseko.ne.jp/ja/niseko-lift-status/#tag_niseko_v"
-    ],
-    "asahidake": [
-      "https://asahidake.hokkaido.jp/ja/"
     ],
     "sanlaiva": [
       "https://sanlaiva.com/"
