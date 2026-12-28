@@ -11317,7 +11317,7 @@
     }
 
     async function refreshLiveFromOpenMeteo() {
-      if (!modelsReady && !await loadModels()) return;
+
       const btn = document.getElementById("btn-refresh");
       const icon = document.getElementById("refresh-icon");
       const label = document.getElementById("refresh-label");
@@ -11329,6 +11329,7 @@
       status.classList.add("hidden");
 
       try {
+        if (!modelsReady && !await loadModels()) throw new Error("Forecast models unavailable");
         const chunkSize = 22;
         const anchor = Date.now();
         const period = "start_date="+japanDate(-3, anchor)+"&end_date="+japanDate(13, anchor);
@@ -11356,7 +11357,11 @@
           detailItems.push(...(Array.isArray(dataD) ? dataD : [dataD]));
         }
 
+        if (multiItems.length!==state.allResorts.length || detailItems.length!==state.allResorts.length)
+          throw new Error("Incomplete resort forecast");
         const newAllDates = multiItems[0].daily.time;
+        if(newAllDates.length!==17 || !newAllDates.every((d,i)=>d===japanDate(i-3,anchor)))
+          throw new Error("Unexpected forecast dates");
         const nDays = newAllDates.length;
         const pDays = Math.min(3, Math.max(0, nDays - 14));
         const newMeta = { nullable_freezing_level: true, past_days: pDays, forecast_days: nDays - pDays, all_dates: newAllDates };
@@ -11428,6 +11433,7 @@
         state.trialData = {};
         const nowStr = japanDateTime.format(new Date()) + " JST";
         markWindyDirty(true);
+        state.refreshFailed = false;
         state.generatedAt = nowStr;
         state.openResorts = state.allResorts.filter(r => state.openIds.has(r.id));
 
@@ -11437,9 +11443,9 @@
         status.classList.remove("hidden");
         renderAll(false);
       } catch (err) {
-        if (state.lang === "zh") status.textContent = `暫時無法更新，正在顯示 ${state.generatedAt} 的預報。`;
-        else if (state.lang==="ja") status.textContent=`更新できませんでした。${state.generatedAt}の予報を表示しています。`;
-        else status.innerHTML = `<span>Showing preloaded multi-source snapshot (${state.generatedAt}). Live fetch unavailable here — open on GitHub Pages to refresh live.</span>`;
+        state.refreshFailed=true;
+        updateForecastNotice(japanDate());
+        status.textContent=document.getElementById("forecast-age").textContent;
         status.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -12141,11 +12147,16 @@
     }
 
     function updateForecastNotice(today,now=Date.now()){
-      // Two scheduled updates per day, plus six hours of scheduling tolerance.
+      // Only infer a delay from age. A failed live request is a separate signal.
+      const midnight=Date.parse(today+"T00:00:00+09:00");
+      const hour=3600000;
+      const slot=now>=midnight+20*hour?18:now>=midnight+8*hour?6:-6;
+      const expected=midnight+slot*hour;
       const stamp=state.generatedAt||"";
       const generated=Date.parse(stamp.replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) JST$/,"$1T$2:00+09:00"));
       const hours=Math.floor((now-generated)/3600000);
       const notice=document.getElementById("forecast-age");
+      state.forecastDelayed=!Number.isFinite(generated)||generated>now||generated<expected||hours>=18;
       let message="";
       if(state.forecastExpired){
         message=wording("預報已過期，請更新。","Forecast expired. Please refresh.","予報が古くなりました。更新してください。");
@@ -12155,9 +12166,15 @@
         message=wording(`預報已經 ${hours} 小時未更新。出發前請查核雪場最新風況及纜車運行狀態。`,
           `Forecast is ${hours} hours old. Check current winds and lift operations before leaving.`,
           `予報は${hours}時間前のものです。出発前に最新の風とリフト運行状況をご確認ください。`);
+      }else if(generated<expected){
+        const time=slot===6?"06:00":"18:00";
+        message=wording(`未收到 ${time} JST 新預報，仍顯示上次資料。出發前請重新整理。`,
+          `The ${time} JST forecast is overdue. Showing the last update. Reload before leaving.`,
+          `${time} JST の予報が遅れています。前回のデータを表示中です。出発前に再読み込みしてください。`);
       }else if(today!==state.forecastOrigin){
         message=wording("已按日本日期調整，未涵蓋的日期留空。","Dates aligned to JST. Uncovered dates are blank.","日本時間に調整済み。未収録日は空欄です。");
       }
+      if(state.refreshFailed)message=wording("即時更新失敗。","Live refresh failed.","最新予報の取得に失敗しました。")+" "+message;
       const text=message && stamp ? message+" · "+stamp : message;
       notice.hidden=!message;
       if(notice.textContent!==text)notice.textContent=text;

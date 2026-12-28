@@ -902,13 +902,14 @@ const journeys=(()=>{
           key==="afternoon"?w("下午","Afternoon","午後"):w("今早","Morning","今朝");
         if(!before||!after){
           const msg=!archive?w("暫時無法讀取預報紀錄","Forecast history unavailable","予報履歴を取得できません"):
+            !after&&state.forecastDelayed?w("今早預報延遲，出發前請核對最新風況","Morning update overdue. Check winds before leaving.","朝の予報が遅れています。出発前に風を確認してください"):
             !after&&now<"12:00"?w("等候今早預報","Morning forecast pending","朝の予報待ち"):
             w("缺少可比較的預報","No comparable forecasts","比較できる予報がありません");
           const one=before||after;
           const available=one?` · ${period(one.key)} ${one.time} JST · ${t("planSnow")} ${fmtSnow(one.snow)} · ${gustLabel()} ${fmtWind(one.gust)}`:"";
           return `<small>${title} · ${msg}${available}</small>`;
         }
-        const stale=state.forecastExpired||after.at>Date.parse(SNAPSHOT_META.generated_at_jst.replace(" JST","+09:00").replace(" ","T"));
+        const stale=state.forecastExpired||state.forecastDelayed||state.refreshFailed||after.at>Date.parse(state.generatedAt.replace(" JST","+09:00").replace(" ","T"));
         const verdict=stale?w("請重新載入以核對最新行程","Reload to review the latest plan","再読み込みして旅程を確認"):
           action==="reconsider"?w("建議重新考慮行程","Reconsider this plan","予定の見直しを推奨"):
           action==="keep"?w("可維持原定行程","Keep the plan","予定どおりで可"):

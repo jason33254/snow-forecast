@@ -30,6 +30,9 @@ const trips=[
       return fs.existsSync(path)?r.fulfill({path}):r.abort();
     });
     for(const trip of trips){
+      const morning=trip.resort==="amihari_onsen";
+      if(morning)archive[trip.selected].morning={
+        stamp:trip.selected+"T06:15",rows:{[trip.resort]:[8,13,30,0]}};
       await q.clock.setFixedTime(new Date(trip.selected+"T12:15:00+09:00"));
       await q.goto("https://site.test/");
       for(const mode of ["transit","driving"]){
@@ -61,10 +64,23 @@ const trips=[
         },{trip,mode});
         const panel=q.locator(".morning-review article");
         await panel.waitFor({timeout:10000});
-        assert.match(await panel.innerText(),/下午|午後/);
-        assert.match(await panel.innerText(),/12:01/);
+        const text=await panel.innerText();
+        assert.match(text,/18:30/);
+        assert.match(text,morning?/今早/:/午後/);
+        assert.match(text,morning?/06:15/:/12:01/);
+        if(morning)assert.doesNotMatch(text,/12:01/);
         assert.equal(await q.evaluate(()=>readPlans().trips[0].resort),trip.resort);
         await q.evaluate(()=>planner.close());
+        if(mode==="driving"){
+          const result=await q.evaluate(async()=>{
+            const previous=state.generatedAt;
+            await refreshLiveFromOpenMeteo(); // External requests are blocked.
+            const banner=document.querySelector("#forecast-age");
+            return [state.refreshFailed,state.generatedAt===previous,!banner.hidden,banner.textContent];
+          });
+          assert.deepEqual(result.slice(0,3),[true,true,true]);
+          assert.match(result[3],/即時更新失敗|取得に失敗/);
+        }
         console.log(engine,mode,trip.start,count,"days OK");
       }
     }

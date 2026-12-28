@@ -57,15 +57,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 40
+          # Queued pushes may predate a successful scheduled snapshot.
+          ref: ${{ github.ref }}
+          fetch-depth: 80
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: Check for a missed forecast run
+        id: recovery
+        if: github.event_name == 'schedule'
+        run: |
+          due=$(python3 tools/refresh_due.py)
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+
       - name: Refresh Open-Meteo past 72h + 7-day snow data
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *' || github.event.schedule == '0 9 * * *'
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *' || github.event.schedule == '0 9 * * *' || steps.recovery.outputs.due == 'true'
         run: python3 fetch_snow_data.py
 
       - name: Refresh confirmed open resorts
@@ -94,13 +103,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet snow_data.json index.html data/open_resorts.json data/windy_hourly.json data/lift-wind-snapshot.js; then
-            git add snow_data.json index.html data/open_resorts.json data/windy_hourly.json data/lift-wind-snapshot.js
-            git commit -m "chore: refresh resort data ($(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'))"
-            git push
-          else
-            echo "No snow data changes to commit."
-          fi
+          bash tools/publish-snapshot.sh
+
+      - name: Report failed snapshot refresh
+        if: failure() && github.event_name != 'push'
+        run: |
+          echo "::error::Resort update failed. Check the failed step and the last published JST timestamp."
+          echo "Refresh failed on ${{ github.run_id }}. No Pages deployment from this run." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
