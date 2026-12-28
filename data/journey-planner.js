@@ -266,17 +266,22 @@ const journeys=(()=>{
     manage.id="manage-rentals";
     manage.className="icon-btn";
     const caption=document.createElement("strong");
-    caption.textContent=title+" ›";
+    caption.textContent=w("租車","Rental","レンタカー")+" ›";
     manage.append(caption);
     const summary=document.createElement("small");
     summary.textContent=r?describe(r):drivePlan.rentals(personal).length?w("查看或新增租車","View or add a rental","一覧・追加"):w("一次設定取車及還車","Set pickup and return once","貸出と返却を一括設定");
+    manage.title=summary.textContent;
+    manage.setAttribute("aria-label",title+" · "+summary.textContent);
+    if(r) summary.textContent=r.start.slice(5).replace("-","/")+" "+r.pickup+" → "+r.end.slice(5).replace("-","/")+" "+r.drop;
+    else summary.textContent=w("設定取還車","Pickup & return","貸出・返却");
+    if(r&&(date===r.start||date===r.end))summary.textContent=describe(r);
     manage.append(summary);
     box.append(manage);
     if(r){
       const group=document.createElement("div");
       group.className="rental-day";
       const label=document.createElement("span");
-      label.textContent=date.slice(5)+" · "+w("只改當日","This day only","当日のみ");
+      label.textContent=w("只改當日","This day only","当日のみ");
       group.append(label);
       for(const [mode,text] of [["driving",w("自駕","Drive","車")],["transit",w("公共交通","Transit","公共交通")]]){
         const b=document.createElement("button");
@@ -364,22 +369,23 @@ const journeys=(()=>{
       paint(draft.days);
       return;
     }
-    tools.innerHTML=`<div class="journey-row">
-      ${plans().length?`<select id="journey-select" aria-label="${t("navTrip")}"></select>`:""}
-      ${j?button("edit",wording("編輯","Edit","編集")):""}
-      <button type="button" id="trip-month-toggle" class="icon-btn" aria-controls="journey-month">${expanded?wording("收起月曆","Collapse","閉じる"):wording("完整月曆","Calendar","月間")}</button>
-      ${button("new","＋ "+wording("新行程","New trip","新しい旅程"),true)}</div>`;
+    const addTrip=button("new","＋ "+wording("新行程","New trip","新しい旅程"),!plans().length);
+    tools.innerHTML=`<div class="journey-row trip-switcher">
+      ${plans().length?`<select id="journey-select" aria-label="${t("navTrip")}"></select>`:addTrip}
+      <button type="button" id="trip-month-toggle" class="icon-btn" aria-controls="journey-month" aria-expanded="${expanded}">${expanded?wording("收起","Close","閉じる"):wording("月曆","Calendar","月間")}</button>
+      ${plans().length?`<details class="trip-manage"><summary>${wording("管理","Manage","管理")}</summary>
+        <div>${j?button("edit",wording("編輯行程","Edit trip","旅程を編集")):""}${addTrip}</div></details>`:""}</div>`;
     if(plans().length){
       const select=el("journey-select");
       select.add(new Option(wording("所有行程","All trips","すべての旅程"),""));
-      for(const item of plans())select.add(new Option(title(item)+" · "+item.days[0],item.id));
+      for(const item of plans())select.add(new Option(title(item)+" · "+item.days[0].slice(5).replace("-","/")+"–"+item.days.at(-1).slice(5).replace("-","/"),item.id));
       select.value=j?.id||"";
       select.onchange=()=>{
         active=select.value;
         chooseDay(current()?nextDay(current()):japanDate());
       };
     }
-    if(j)tools.insertAdjacentHTML("beforeend",`<p class="trip-muted">${j.days[0]} – ${j.days.at(-1)} · ${count(j.days.length)} · ${resorts(j.areas).length} ${wording("個雪場","resorts","スキー場")}</p>`);
+    if(j&&expanded)tools.insertAdjacentHTML("beforeend",`<p class="trip-muted">${j.days[0]} – ${j.days.at(-1)} · ${count(j.days.length)} · ${resorts(j.areas).length} ${wording("個雪場","resorts","スキー場")}</p>`);
     el("trip-month-toggle").onclick=()=>{expanded=!expanded;render();el("trip-month-toggle").focus({preventScroll:true});};
     dateStrip();
     paint(j?.days||plans().flatMap(x=>x.days));
@@ -629,7 +635,7 @@ const journeys=(()=>{
     };
     const options=Object.keys(profiles).concat(prefs().mode==="custom"?["custom"]:[]);
     const select=`<label>${t("preferences")}<select data-daily="profile">${options.map(k=>`<option value="${k}" ${prefs().mode===k?"selected":""}>${t(k)}</option>`).join("")}</select></label>`;
-    const controls=trip?"":rental?"<strong>"+w("當日交通","Day travel","当日の交通")+"</strong>":`<select aria-label="${w("交通方式","Travel mode","交通手段")}" data-daily="mode">
+    const controls=trip?"":rental?"<strong>"+w("目標時段","Target hours","希望時間")+"</strong>":`<select aria-label="${w("交通方式","Travel mode","交通手段")}" data-daily="mode">
       <option value="driving">${w("自駕","Driving","車")}</option><option value="transit" ${transit?"selected":""}>${w("公共交通","Public transport","公共交通")}</option></select>`;
     const times=transit?`<label>${w("最遲到達","Arrive by","到着期限")}<input type="time" data-daily="start" value="${travel.start}"></label>
       <label>${w("最早回程","Return from","復路出発")}<input type="time" data-daily="end" value="${travel.end}"></label>`:"";
@@ -865,6 +871,11 @@ const journeys=(()=>{
     function decisions(){
       const title=date===tomorrow?w("明天去哪滑？","Where to ski tomorrow?","明日はどこで滑る？"):w("當日滑雪建議","Where to ski","この日のおすすめ");
       const rows=top.filter(v=>v.window);
+      if(!hasForecast&&!transit&&!rows.length&&nearby&&fallback.length&&!trip){
+        const names=fallback.slice(0,2).map(({r})=>getResortTitle(r)).join(" · ");
+        return `<section class="ski-decisions"><strong>${w("附近雪場","Nearby resorts","周辺のスキー場")}</strong>
+          <small>${t("planOutside")}</small><button type="button" data-nearby>${names}<br>${w("查看全部及車程 ↓","See all & drive times ↓","一覧・所要時間 ↓")}</button></section>`;
+      }
       const windy=review.filter(v=>v.risk>=2).sort((a,b)=>a.km-b.km).slice(0,3);
       const pending=transit && !hotel && !rows.length ? dailyPicks.rank(review.filter(v=>!v.service)
         .map(v=>({...v,transit:false})),radius).slice(0,3) : [];
@@ -1151,25 +1162,25 @@ const journeys=(()=>{
     const expandedStrategy=choices.querySelector(".multi-days")?.open;
     choices.innerHTML=`${riskPanel()}
       ${reviews.length?'<section class="morning-review"></section>':""}
-      ${days.length>1?`<details class="multi-days" ${expandedStrategy?"open":""}>
-        <summary>${w("多日滑雪策略","Multi-day strategy","複数日の提案")} · ${rangeDays[0].slice(5)} – ${rangeDays.at(-1).slice(5)}</summary>
-        <small>${w("逐日按已設交通及預報試算。評分接近時優先轉場。點選日期查看，不會更改行程。","Uses each day’s travel settings and forecast. Close scores favour variety. Tap to view, without saving.","各日の交通設定と予報で試算。僅差なら別のスキー場を優先。タップで表示のみ。")}</small>
-        <div data-days></div></details>`:""}
       ${date<japanDate()?"":`
       ${controls?`<div class="day-transport">${controls}
         ${transit?`<details class="travel-times"><summary>${travel.start} – ${travel.end} JST</summary>
-          <div class="daily-controls">${times}</div>${applyMode}</details>`:drivePlan.controls(drives.ctx)}
-      </div>${transit?"":applyMode}`:drives?drivePlan.controls(drives.ctx):""}
+          <div class="daily-controls">${times}</div>${applyMode}</details>`:drivePlan.controls(drives.ctx,applyMode)}
+      </div>`:drives?drivePlan.controls(drives.ctx):""}
       ${adjustment?`<aside class="drive-adjust">${w("目前時段與車程有衝突。保留取還車及航班限制，調整到場及離場時間。","Drive time conflicts with the ski window. Keep rental and flight limits.","移動時間と競合。レンタカー・航空便の制限は維持します。")}
         <button class="icon-btn" type="button" data-adjust-drive>${w("改為","Use","変更")} ${adjustment.start} – ${adjustment.end} · ${adjustment.count} ${w("個選擇","options","件")}</button></aside>`:""}
       ${anchor&&date>=japanDate()?`<section class="selected-day"><strong>${getResortTitle(anchor)}</strong>${transit?tierBadge(anchor):""}${liftHint(anchor)}${timeline(anchor,true)}</section>`:""}
       ${decisions()}
-      <details class="pick-settings"><summary>${t("preferences")} · ${t(mode)} · ${focus?focusLabels[focus]:liftTitle}${hotel?" · "+radius+" km":""}</summary>
+      <details class="pick-settings"><summary>${w("偏好","Preferences","設定")} · ${t(mode)}${focus?" · "+focusLabels[focus]:""}${hotel?" · "+radius+" km":""}</summary>
       <div class="daily-controls">${select}${range}${liftSelect}</div>
       <small class="pick-explain">${why} · ${transit?w("同時考慮車程","Includes journey time","乗車時間も考慮"):w("同時考慮車程及可滑時間","Includes drive and ski time","車移動と滑走時間も考慮")}</small>
       <small class="pick-explain">${w("綜合預報 · 營業狀態只反映目前","Consensus forecast · Current opening status only","総合予報・営業状況は現時点")} ${transit?w("· 預定班次 JST，未計步程","· Scheduled JST, walking excluded","・予定時刻 JST、徒歩を除く"):""}</small>
       ${hotel?'<small class="pick-explain" data-base></small>':""}
       </details>
+      ${days.length>1?`<details class="multi-days" ${expandedStrategy?"open":""}>
+        <summary>${w("多日滑雪策略","Multi-day strategy","複数日の提案")} · ${rangeDays[0].slice(5)} – ${rangeDays.at(-1).slice(5)}</summary>
+        <small>${w("逐日按已設交通及預報試算。評分接近時優先轉場。點選日期查看，不會更改行程。","Uses each day’s travel settings and forecast. Close scores favour variety. Tap to view, without saving.","各日の交通設定と予報で試算。僅差なら別のスキー場を優先。タップで表示のみ。")}</small>
+        <div data-days></div></details>`:""}
       ${drives&&anchor&&!top.some(v=>v.r.id===anchor.id)?`<div class="daily-pick"><b>${getResortTitle(anchor)}</b>${drivePlan.card(anchor,drives)}</div>`:""}
       ${comparison()}
       ${top.length?`<details class="pick-details" ${!top.some(v=>v.window)?"open":""}><summary>${w("推薦詳情及加入候選","Pick details & shortlist","詳細・候補に追加")} (${top.length})</summary>${top.map(show).join("")}</details>`:""}

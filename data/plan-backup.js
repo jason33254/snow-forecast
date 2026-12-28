@@ -324,6 +324,9 @@ const planBackup = (() => {
   }
   function render() {
     const root = box();
+    const toggle=el("plan-backup-toggle");
+    toggle.textContent=w("備份","Backup","保存・復元");
+    toggle.setAttribute("aria-expanded",String(root.open));
     root.querySelector("summary").textContent = w(
       "行程備份與還原",
       "Trip backup and restore",
@@ -525,6 +528,11 @@ const planBackup = (() => {
     };
     el("planner").addEventListener("close", () => toggleCode(false));
     connect();
+    el("plan-backup-toggle").onclick=()=>{
+      box().open=!box().open;
+      el("planner").scrollTop=0;
+    };
+    el("planner").addEventListener("close",()=>{box().open=false});
     box().ontoggle = render;
     el("backup-export").onclick = () => {
       try {

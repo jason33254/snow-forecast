@@ -174,19 +174,20 @@ const drivePlan=(()=>{
     if(key==="stay")return stay;
     return pins[key]?{name:locations()[key],confirmed:true,pin:pins[key]}:null;
   }
-  function controls(ctx){
+  function controls(ctx,applyMode=""){
     const {s,ready,due}=ctx,names=locations();
     const select=(k,label)=>`<label>${label}<select data-car="${k}">${Object.entries(names).map(([id,name])=>
       `<option value="${id}" ${id===s[k]?"selected":""}>${name}</option>`).join("")}</select></label>`;
     const field=(k,label,max)=>`<label>${label}<input data-car="${k}" value="${s[k]}" ${max?'type="number" min="0" required max="'+max+'"':'type="time"'+(["start","end"].includes(k)?" required":"")}></label>`;
     const limits=[(s.pickup||s.landing)&&w("最早開車 ","Drive from ","運転開始 ")+fmt(ready),
       Number.isFinite(due)&&w("最遲抵達終點 ","Destination by ","目的地着期限 ")+fmt(due)].filter(Boolean);
-    return `<details class="car-controls"><summary>${w("自駕 · 取還車及航班","Driving · rental & flights","車・貸出返却とフライト")} · JST
-      <small>${limits.join(" · ")||w("按日設定時間限制","Set daily limits","日別に設定")}</small></summary>
+    return `<details class="car-controls"><summary>${s.start} – ${s.end} JST
+      ${limits.length?`<small>${limits.join(" · ")}</small>`:""}</summary>
       <div class="daily-controls">
       ${ctx.rental?"":`${select("origin",w("出發點","Start","出発地"))}${select("destination",w("終點","Finish","目的地"))}`}
       ${field("start",w("最遲到雪場","Arrive at resort by","スキー場着期限"))}${field("end",w("最早離開雪場","Leave resort from","スキー場出発可能時刻"))}
       ${ctx.autoStart||ctx.autoEnd?`<small>${w("已按取還車時間調整預設時段。","Default window adjusts for pickup and return.","貸出・返却に合わせて標準時間を調整します。")}</small>`:""}
+      <strong style="grid-column:1/-1">${w("取還車及航班","Rental & flights","貸出返却とフライト")}</strong>
       ${ctx.rental?"":`${field("pickup",w("取車可開走時間","Car ready","貸出後の出発時刻"))}${field("drop",w("最遲還車到店","Reach rental office by","返却店到着期限"))}`}
       ${field("landing",w("航班抵達","Flight lands","到着便"))}${field("flight",w("航班起飛","Flight departs","出発便"))}
       ${field("after",w("落機至開車（分）","Landing to drive (min)","到着から運転まで（分）"),720)}
@@ -194,9 +195,10 @@ const drivePlan=(()=>{
       ${field("buffer",w("每程冬季預留（分）","Extra per leg (min)","冬季の余裕・片道（分）"),180)}
       </div><small>${w("只限當日。還車至起飛請計入接駁、寄艙及安檢；終點須自行選定。","Same day only. Select the finish and allow for rental return, shuttle, bags and security.","当日のみ。目的地を指定し、返却・送迎・荷物・保安検査の時間を含めてください。")}</small>
       <button class="icon-btn" type="button" data-car-save>${w("套用","Apply","適用")}</button>
-      <button class="icon-btn" type="button" data-car-reset>${w("重設時間","Reset times","時刻をリセット")}</button></details>
-      <small class="pick-explain">${w("一般路網估算，另加每程","Road estimates plus","経路の目安＋片道")} ${s.buffer} ${w("分鐘。雪場天氣只供參考，非即時路況。請查封路。","min per leg. Resort weather only. Check closures.","分。スキー場予報のみ。通行規制を確認。")}
-      <a target="_blank" rel="noreferrer" href="https://www.jartic.or.jp/">JARTIC ↗</a> · OSRM · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></small>`;
+      <button class="icon-btn" type="button" data-car-reset>${w("重設時間","Reset times","時刻をリセット")}</button>
+      ${applyMode}
+      <small class="pick-explain">${w("一般路網估算，另加每程","Road estimates plus","経路の目安＋片道")} ${s.buffer} ${w("分鐘。雪場天氣只供參考，非即時路況。請查封路。","min per leg. Resort weather only. Check closures.","分。スキー場予報のみ。通行規制を確認。")}</small></details>
+      <small class="pick-explain road-source"><a target="_blank" rel="noreferrer" href="https://www.jartic.or.jp/">${w("查路況","Road alerts","道路情報")} ↗</a> · OSRM · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></small>`;
   }
   function notes(v){
     const labels={

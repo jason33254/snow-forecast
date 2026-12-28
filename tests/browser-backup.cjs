@@ -122,8 +122,9 @@ const trips = [
       await q.evaluate(() => {
         applyLanguage("zh");
         openPlanner("trip");
-        document.getElementById("plan-backups").open = true;
       });
+      const toggle = q.locator("#plan-backup-toggle");
+      if (!(await q.locator("#plan-backups").evaluate(el => el.open))) await toggle.tap();
       await q.waitForSelector("#backup-history button");
       assert.ok(
         await q.evaluate(() => planner.scrollWidth <= planner.clientWidth + 1),

@@ -263,3 +263,23 @@
 .tomorrow-metrics span {display:grid;gap:3px;grid-template-rows:1fr auto}
 .tomorrow-metrics b {font-size:15px;font-variant-numeric:tabular-nums}
 .tomorrow-metrics [data-risk="2"] {color:var(--danger)}
+
+/* Keep trip selection on one line. Management opens in the flow. */
+#planner #journey-tools .trip-switcher {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:start;margin:4px 0 10px}
+#planner #journey-tools .trip-switcher select {min-width:0;width:100%;font-size:16px;text-overflow:ellipsis;height:44px}
+#planner .trip-switcher>button {margin:0;min-height:44px;padding-inline:9px}
+#planner .trip-manage {margin:0;padding:0}
+#planner .trip-manage summary {display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--border);border-radius:10px;min-height:44px;padding:0 9px;font-weight:600;font-size:13px;color:var(--accent);cursor:pointer}
+#planner .trip-manage summary::-webkit-details-marker {display:none}
+#planner .trip-manage summary::after {content:"⌄";transform:translateY(-2px)}
+#planner .trip-manage[open] summary::after {transform:rotate(180deg)}
+#planner .trip-switcher:has(.trip-manage[open]) {position:relative;padding-bottom:52px}
+#planner .trip-manage>div {position:absolute;bottom:0;left:0;right:0;display:flex;gap:6px}
+#planner .trip-manage>div button {flex:1;min-height:44px}
+#planner .day-transport .car-controls {padding:0 8px}
+#planner .day-transport .car-controls summary {font-size:14px}
+#planner #manage-rentals {align-items:center;justify-content:space-between;background:transparent}
+#planner #manage-rentals small {font-variant-numeric:tabular-nums}
+#planner .day-transport:has(.road-source) {row-gap:0}
+#planner .road-source a {display:inline-block;color:var(--accent);padding:6px 0}
+#planner .car-controls .apply-mode {margin-right:0}

@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="data/mountain.css?v=11" />
   <link rel="stylesheet" href="data/dashboard-mountain.css?v=10" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css?v=14" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=15" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
   <style>
     /* =========================================================================
@@ -2902,6 +2902,10 @@
     #smart-plan .opening-caution { margin:0 0 10px; }
     #month-grid button.check-opening { border-bottom-color:var(--peak); }
     #plan-backups { margin:4px 0 10px; font-size:14px; color:var(--text-muted); }
+    #plan-title {margin-inline-end:auto}
+    #planner #plan-backup-toggle {color:var(--accent); background:none; border-color:transparent; font-size:14px; padding-inline:7px; min-height:44px}
+    #planner #plan-backup-toggle[aria-expanded=true] {background:var(--accent-soft)}
+    #planner #plan-backups:not([open]) {display:none}
     #plan-backups summary { cursor:pointer; padding:10px 0; color:var(--accent); font-weight:600; }
     #plan-backups button { min-height:44px; max-width:100%; white-space:normal; margin-block:3px; }
     #backup-code { display:block; box-sizing:border-box; width:100%; min-height:100px; padding:10px; font-size:16px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; }
@@ -3773,7 +3777,8 @@
   <dialog id="planner" aria-labelledby="plan-title">
     <div class="trip-header">
       <h2 id="plan-title"></h2>
-      <button class="icon-btn" id="plan-close" data-i18n="planClose"></button>
+      <button type="button" class="icon-btn" id="plan-backup-toggle" aria-expanded="false" aria-controls="plan-backups" hidden></button>
+      <button class="icon-btn" id="plan-close" autofocus data-i18n="planClose"></button>
     </div>
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
       <details id="plan-backups">
@@ -3875,12 +3880,12 @@
   <script src="data/lodging.js?v=12"></script>
   <script src="data/course-map.js?v=2"></script>
   <script src="data/course-preview.js?v=1"></script>
-  <script src="data/drive-plan.js?v=3"></script>
+  <script src="data/drive-plan.js?v=4"></script>
   <script src="data/lift-hours.js?v=2"></script>
   <script src="data/daily-picks.js?v=10"></script>
   <script src="data/merge-plans.js?v=1"></script>
-  <script src="data/plan-backup.js?v=2"></script>
-  <script src="data/journey-planner.js?v=18"></script>
+  <script src="data/plan-backup.js?v=3"></script>
+  <script src="data/journey-planner.js?v=19"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=12"></script>
@@ -13295,6 +13300,7 @@
       smartBox.replaceChildren();
       const calendar = panel === "trip" && !calendarEditing;
       tripCalendar.hidden = !calendar;
+      document.getElementById("plan-backup-toggle").hidden=!calendar;
       if(calendar) planBackup.render();
       planForm.classList.toggle("hidden", panel !== "trip" || calendar);
       document.getElementById("plan-cancel").classList.toggle("hidden", !editing && !calendarEditing);
