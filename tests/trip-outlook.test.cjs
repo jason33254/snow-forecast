@@ -48,3 +48,17 @@ test("deterioration, missing winds and high risk prevent a keep verdict",()=>{
   assert.equal(review(a,[],2).action,"reconsider");
   assert.equal(review(a).after.risk,2);
 });
+
+test("A delayed afternoon forecast fills a missing morning, never displacing an actual morning",()=>{
+  const archive={};
+  save(archive,prev+"T19:00");
+  save(archive,day+"T12:00",4,75);
+  const read=time=>morningReview(archive,day,"amihari_onsen",at(day+"T"+time),[],2,true);
+  assert.equal(read("11:59").action,"pending");
+  assert.equal(read("12:02").after?.key,"afternoon");
+  assert.equal(read("12:02").action,"reconsider");
+  save(archive,day+"T06:30");
+  assert.equal(read("15:00").after.key,"morning");
+  save(archive,day+"T18:00");
+  assert.equal(read("18:30").after.time,"06:30");
+});

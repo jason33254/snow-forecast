@@ -295,10 +295,14 @@ const leaflet =
     assert.ok(await p.locator("#region-tabs button").evaluateAll(buttons=>
       buttons.length>0 && buttons.every(b=>b.getAttribute("aria-pressed")===String(b.classList.contains("active")))));
     assert.equal(await p.evaluate(()=>Object.keys(GERENDE_MAPS).length),343);
-    for(const [id,match] of [["hakuba_cortina","hakunori_gelande"],["hakuba_tsugaike","course-map.pdf"],
+    for(const [id,match] of [["hakuba_cortina","hakunori_gelande"],["hakuba_tsugaike","/snow/slopes/"],
         ["katashina_kogen",".jpeg"],["oze_hinoemata","oze-info.jp/news/"],["sahoro","/ski/course-info"]]){
       await p.evaluate(k=>selectResort(k,false),id);
       assert.ok((await p.locator("#btn-gerende-map").getAttribute("href")).includes(match),id);
+      if(id==="hakuba_tsugaike"){
+        assert.match(await p.locator("#map-language-options").innerText(),/Past season 2024-2025/);
+        assert.equal(await p.locator('#map-language-options a[href$="/course-map.pdf"]').count(),1);
+      }
     }
     await p.evaluate(()=>selectResort("sapporo_kokusai",false));
     for(const [lang,path] of [["zh","/tw/slopes/"],["ja","/slopes/"],["en","/en/slopes/"]]){

@@ -108,6 +108,13 @@ const dailyPicks = (() => {
   }
 
   const minutesOf=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+  function conditionalNote(note){
+    const text=(note||"").normalize("NFKC");
+    // Waiving reservations does not waive eligibility or capacity restrictions.
+    const remaining=text.replace(/(?:事前)?予約(?:は|が)?(?:不要|必要ありません)|(?:毋須|無需|免)預約|\bno (?:advance )?(?:reservation|booking)s? (?:is |are )?(?:required|needed)\b|\b(?:reservation|booking)s? (?:is |are )?not (?:required|needed)\b/gi,"");
+    if(remaining!==text&&/除く|除き|ただし|但し|限定|のみ|例外|平日|週末|土日|休日|祝日|只限|先着|定員|除外|except|unless|only|weekend|weekday|holiday|first.come|subject to/i.test(remaining))return true;
+    return /予約|預約|住客|宿泊者|guest|reserv|book|要確認|核對|confirm/i.test(remaining);
+  }
   function feasibility({service,reason}){
     if(!service){
       if(["missed","walk","window","early","late"].includes(reason))return "blocked";
@@ -119,7 +126,7 @@ const dailyPicks = (() => {
     if(legs.some(l=>l.far||(!l.out&&l.ride[0]===l.last)||
       (l.ride[4]&&minutesOf(l.ride[4][1])-minutesOf(l.ride[4][0])<10)))return "risk";
     if(service.check)return "unknown";
-    if(legs.some(l=>l.approx||l.ride[4]||l.confirm||/予約|預約|住客|宿泊者|guest|reserv|book|要確認|核對|confirm/i.test(l.note||"")))return "conditional";
+    if(legs.some(l=>l.approx||l.ride[4]||l.confirm||conditionalNote(l.note)))return "conditional";
     return "matched";
   }
   // Keep event times numeric until rendering. Never fabricate hotel arrival from a stop.
@@ -205,7 +212,7 @@ const dailyPicks = (() => {
       return {key,at,time:v.stamp.slice(11),snow,wind,gust,risk:[0,1,2].includes(risk)?risk:-1};
     }
     const before=read("evening",-6,0)||read("overnight",0,5);
-    const after=read("morning",5,12);
+    const after=read("morning",5,12)||read("afternoon",12,18);
     if(!before||!after)return {before,after,action:"pending"};
     const complete=[before,after].every(v=>v.risk>=0&&[v.snow,v.wind,v.gust].every(n=>Number.isFinite(n)&&n>=0));
     const worse=complete&&(before.snow-after.snow>=5||after.wind-before.wind>=10||after.gust-before.gust>=10);

@@ -21,13 +21,20 @@ const liftEvidence=(()=>{
     if(/営業終了|営業時間外|営業期間外|Season Closed/i.test(text))return "closed";
     if(/営業準備中|Opening Delayed|オープン日調整中/i.test(note))return "pending";
     if(/運休|運転見合わせ|運行見合わせ/.test(raw)){
-      if(/可能性|場合|予報|予想|強風時|大雪時|強風の場合|恐れ|おそれ|解除|再開|ではなく|ではありません|ことがあります|ことがございます|なし|によらず|not due|no wind|may |if |forecast/i.test(text))return "unspecified";
-      if(/強風|暴風|風の影響|風のため|high winds?|strong winds?/i.test(text))return "wind";
-      if(/積雪不足|雪不足|insufficient snow/i.test(text))return "lowSnow";
-      if(/大雪|豪雪|heavy snow/i.test(text))return "heavySnow";
-      if(/故障|機械トラブル|mechanical failure/i.test(text))return "mechanical";
-      if(/点検|整備|maintenance/i.test(text))return "maintenance";
-      return "unspecified";
+      // A pending restart time does not invalidate a confirmed stop.
+      const report=text.normalize("NFKC").replace(/(?:運転|運行)?再開(?:の)?(?:予定|時刻|時間|日時|見通し)?(?:は|が)?(?:未定|不明|未確定|立っていません)/g,"");
+      if(/可能性|場合|予報|予想|強風時|大雪時|恐れ|おそれ|解除|再開|ことがあります|ことがございます|may |if |forecast/i.test(report))return "unspecified";
+      const causes=new Set();
+      for(const sentence of report.split(/[。！？;\n]/)){
+        const clause=sentence.split(/ではなく(?:て)?/).at(-1);
+        if(/ではない|ではありません|ではございません|ありません|なし|によらず|ないため|not due|no wind/i.test(clause))continue;
+        if(/強風|暴風|風の影響|風のため|high winds?|strong winds?/i.test(clause))causes.add("wind");
+        if(/積雪不足|雪不足|insufficient snow/i.test(clause))causes.add("lowSnow");
+        if(/大雪|豪雪|heavy snow/i.test(clause))causes.add("heavySnow");
+        if(/故障|機械トラブル|mechanical failure/i.test(clause))causes.add("mechanical");
+        if(/点検|整備|maintenance/i.test(clause))causes.add("maintenance");
+      }
+      return causes.size===1?[...causes][0]:"unspecified";
     }
     if(/減速|一時運休|見合わせ|下山のみ/.test(text))return "restricted";
     return raw==="運行中"?"running":"unknown";

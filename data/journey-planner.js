@@ -898,12 +898,14 @@ const journeys=(()=>{
         if(!result)return "";
         const {before,after,action}=result;
         const title=getResortTitle(r);
+        const period=key=>key==="evening"?w("昨晚","Last night","昨夜"):key==="overnight"?w("凌晨","Overnight","未明"):
+          key==="afternoon"?w("下午","Afternoon","午後"):w("今早","Morning","今朝");
         if(!before||!after){
           const msg=!archive?w("暫時無法讀取預報紀錄","Forecast history unavailable","予報履歴を取得できません"):
             !after&&now<"12:00"?w("等候今早預報","Morning forecast pending","朝の予報待ち"):
             w("缺少可比較的預報","No comparable forecasts","比較できる予報がありません");
           const one=before||after;
-          const available=one?` · ${one.key==="evening"?w("昨晚","Last night","昨夜"):one.key==="overnight"?w("凌晨","Overnight","未明"):w("今早","Morning","今朝")} ${one.time} JST · ${t("planSnow")} ${fmtSnow(one.snow)} · ${gustLabel()} ${fmtWind(one.gust)}`:"";
+          const available=one?` · ${period(one.key)} ${one.time} JST · ${t("planSnow")} ${fmtSnow(one.snow)} · ${gustLabel()} ${fmtWind(one.gust)}`:"";
           return `<small>${title} · ${msg}${available}</small>`;
         }
         const stale=state.forecastExpired||after.at>Date.parse(SNAPSHOT_META.generated_at_jst.replace(" JST","+09:00").replace(" ","T"));
@@ -912,9 +914,9 @@ const journeys=(()=>{
           action==="keep"?w("可維持原定行程","Keep the plan","予定どおりで可"):
           w("出發前再核對","Check before leaving","出発前に再確認");
         const row=(label,render)=>`<tr><th scope="row">${label}</th><td>${render(before)}</td><td>${render(after)}</td></tr>`;
-        const night=before.key==="evening"?w("昨晚","Last night","昨夜"):w("凌晨","Overnight","未明");
+        const night=period(before.key);
         return `<article><strong>${title} · ${verdict}</strong>
-          <table><thead><tr><th>JST</th><th>${night}<br>${before.time}</th><th>${w("今早","Morning","今朝")}<br>${after.time}</th></tr></thead>
+          <table><thead><tr><th>JST</th><th>${night}<br>${before.time}</th><th>${period(after.key)}<br>${after.time}</th></tr></thead>
           <tbody>${row(t("planSnow"),v=>fmtSnow(v.snow))}${row(t("planWind"),v=>fmtWind(v.wind))}
           ${row(gustLabel(),v=>fmtWind(v.gust))}${row(w("停駛風險","Lift risk","運休リスク"),v=>riskBadge(v.risk))}</tbody></table>
           <small>${w("同一滑雪日的兩版預報。出發前請查官方運行公告。","Two forecasts for the same ski day. Check official lift reports.","同じ滑走日の予報比較。公式運行情報もご確認ください。")}</small></article>`;

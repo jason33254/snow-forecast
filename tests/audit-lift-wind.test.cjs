@@ -84,3 +84,13 @@ test("weekly audit excludes the open JST day and deduplicates shared weather obs
   assert.equal(v.excludedByReason.unknownCause,1);
   assert.equal(report(records,midnight+7*86400000).summary.liftDays,0);
 });
+
+test("Negated wind causes and pending restart times stay distinct",()=>{
+  for(const [note,cause] of [
+    ["強風が原因ではない","unspecified"],["強風が原因ではありません","unspecified"],
+    ["強風の影響はありません。設備故障のため運休","mechanical"],
+    ["強風ではなく設備故障","mechanical"],["強風のため運休。再開未定","wind"],
+    ["強風のため運休。運転再開の時刻は未定","wind"],["強風のため運休。再開しました","unspecified"],
+    ["強風と設備故障","unspecified"],["強風のため運休の可能性","unspecified"]
+  ])assert.equal(classify("運休",note),cause,note);
+});

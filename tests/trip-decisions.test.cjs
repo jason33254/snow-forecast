@@ -93,3 +93,13 @@ test("Sahoro wind backups cannot promise one-way, last-bus or conditional transf
     [{...out,confirm:true},back],[{...out,approx:true},back],[{...out,note:"要予約"},back]])
     assert.equal(choose(legs).length,0);
 });
+
+test("Explicit booking waivers preserve guest, exception and return requirements",()=>{
+  const check=(note,extra={})=>p.feasibility({service:{legs:[{...out,note,...extra},back]}});
+  for(const note of ["予約不要","事前予約は不要","No reservation required","No booking needed today.","毋須預約"])
+    assert.equal(check(note),"matched",note);
+  for(const note of ["要予約","宿泊者限定・予約不要","予約不要（土日を除く）","Guests only. No reservation required",
+    "No reservation required except on weekends","No reservation required. Book return.","住客免預約","予約不要・先着順座席定員制"])
+    assert.equal(check(note),"conditional",note);
+  assert.equal(check("予約不要",{confirm:true}),"conditional");
+});

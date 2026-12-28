@@ -83,3 +83,36 @@ node tests/browser-smoke.cjs webkit _site
 - Browser engines cannot establish delivery to a real phone. Check an installed iOS home-screen app with permission granted and verify a test notification opens its intended day.
 - The Maps resolver and reminder Worker are separate deployments from Pages. Test the deployed resolver with a shared Maps place link after updating it.
 - Iroha uses the [hotel's published pin](https://goo.gl/maps/ud1ho) for proximity. Confirm the boarding point on site and consult the [official winter timetable](https://www.niseko.ne.jp/en/niseko/getting-to-niseko3/#shuttle). Scheduled times do not account for delays.
+
+## Extended regression coverage
+
+Run the following after the build, using the browser dependencies above.
+
+```sh
+for engine in chromium firefox webkit
+do
+  node tests/browser-smoke.cjs "$engine" _site || exit 1
+  node tests/browser-itineraries.cjs "$engine" _site || exit 1
+  node tests/browser-map-grid.cjs "$engine" _site || exit 1
+done
+```
+
+The itineraries use synthetic local records and a fixed JST clock. They check flexible planning, selection, deadlines and a delayed forecast across January in Iwate and February at Sahoro. The map grid checks the local directory in three languages and four viewport sizes. It does not fetch third-party files or establish their current contents.
+
+| Issue | Regression evidence and limits |
+|---|---|
+| QA-053–055 | Review localized refresh text and pipeline documentation in source. Browser smoke checks trail theme changes. |
+| QA-056–060 | Poster peak tests, theme contrast and narrow layout smoke checks. Review imperial freezing labels, JMA wording and exported artwork visually. |
+| QA-061–062 | Intentional winner artwork without the national watermark. The ranking code in index.html uses Fuji for cross-region ties and zero snowfall. |
+| QA-063–064 | Daily picks and lodging search tests cover localization and punctuation. |
+| QA-065–067 | Browser smoke checks weather, layers and theme reversal. Check translated panels and floating search overlap on native devices. |
+| QA-068–071 | Browser smoke and drive plan tests cover flight persistence, transit review, short rentals and mode changes. |
+| QA-072–074 | Location search and browser smoke cover hotel identity, address and future lodging navigation. |
+| QA-075–079 | Transport, timeline and reminder tests cover holiday service, boarding direction, transfer feasibility, Niki and date limits. |
+| QA-080–082 | Lift wind, forecast and ski window tests cover risk freshness, expired forecasts and summit visibility. |
+| QA-083–086 | Forecast and live refresh tests cover incomplete MET days, null observations, missing gusts and negative snow. |
+| QA-087–088 | Lift observation and wind tests cover timestamp selection and displayed risk thresholds. |
+| QA-089–094 | Course map tests and browser smoke cover Cortina, Oze, Katashina, Tsugaike, Zao and Nayoro. Keep expired editions accessible with a season warning. |
+| QA-095 | Browser smoke checks selected controls for contrast. Other foregrounds still need visual review. |
+
+The later lift and itinerary findings overlap Round 4 numbering. Track them separately by test name in audit-lift-wind, trip-decisions and trip-outlook. These cover negated causes, pending restarts, explicit reservation waivers, remaining restrictions, delayed snapshots and morning precedence.

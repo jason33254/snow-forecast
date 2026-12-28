@@ -11,11 +11,10 @@ function capture(days,snow,profile,committed){
   const issued=Date.parse(snow.generated_at_jst.replace(" JST","+09:00").replace(" ","T"));
   if(!Number.isFinite(issued)||issued>committed||committed-issued>2*3600000)return;
   const stamp=jst(issued),hour=Number(stamp.slice(11,13));
-  if(hour>=12&&hour<18)return;
   const day=jst(issued+(hour>=18?dayMs:0)).slice(0,10);
   const i=snow.all_dates.indexOf(day);
   if(i<snow.past_days||i<0)return;
-  const slot=hour>=18?"evening":hour<5?"overnight":"morning";
+  const slot=hour>=18?"evening":hour<5?"overnight":hour<12?"morning":"afternoon";
   const pair=days[day]??={};
   if(pair[slot]?.stamp>=stamp)return;
   const generated=Date.parse(profile?.generated);
