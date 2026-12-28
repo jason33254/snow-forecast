@@ -334,6 +334,39 @@ const leaflet =
     await p.locator("[data-car=flight]").fill("17:15");
     await p.locator("[data-car-save]").click();
     assert.deepEqual(await p.evaluate(()=>[readPlans().driveDays[calendarDay].flight,drivePlan.forDate(calendarDay,-1).ctx.due]),["17:15",855]);
+    // Round 4. Preferences must survive reloading a built site with deferred models.
+    await p.evaluate(async () => {
+      if (planner.open) planner.close();
+      applyLanguage("zh");
+      document.getElementById("unit-imperial").click();
+      await setWeatherSource("ecmwf");
+    });
+    await p.reload();
+    await p.waitForFunction(() => state.weatherSource === "ecmwf");
+    assert.deepEqual(await p.evaluate(() => [state.unit,t("elevation").freezing]),["imperial","結冰線 (32°F)"]);
+    const refreshLabel = await p.evaluate(async () => {
+      applyLanguage("ja");
+      const pending = refreshLiveFromOpenMeteo();
+      const text = document.getElementById("refresh-label").textContent;
+      await pending;
+      return text;
+    });
+    assert.equal(refreshLabel,"更新中…");
+    // Synthetic rankings isolate the tie rule from live snow and opening data.
+    const peaks = await p.evaluate(() => {
+      state.openOnly=false;
+      state.forecastExpired=false;
+      state.posterMode="7day";
+      return ["all","regions"].flatMap(scope => {
+        state.posterScope=scope;
+        return [0,1].map(amount => {
+          for (const r of state.allResorts) r.raw_all_17d_cm=state.allDates.map(()=>amount);
+          const data=getPosterData();
+          return [data.rows.length>1,data.scope.peak];
+        });
+      });
+    });
+    assert.deepEqual(peaks, Array(4).fill([true,"Fuji"]));
     console.log(errors);
     assert.equal(errors.length, 0);
   } finally {

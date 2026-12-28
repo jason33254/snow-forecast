@@ -70,6 +70,19 @@ const trips=[
         assert.match(text,morning?/06:15/:/12:01/);
         if(morning)assert.doesNotMatch(text,/12:01/);
         assert.equal(await q.evaluate(()=>readPlans().trips[0].resort),trip.resort);
+        if(mode==="driving"){
+          // A rental exception must never rewrite the visit's own travel preference.
+          await q.locator('[data-rental-mode="transit"]').click();
+          assert.equal(await q.locator('[data-rental-mode="transit"]').getAttribute("aria-pressed"),"true");
+          await q.locator("#manage-rentals").click();
+          q.once("dialog",dialog=>dialog.accept());
+          await q.locator("#rental-editor [data-remove]").click();
+          const restored=await q.evaluate(()=>{
+            const data=readPlans(), visit=data.trips[0];
+            return [drivePlan.rentals(data).length,data.transport[visit.date+"/"+visit.resort].mode];
+          });
+          assert.deepEqual(restored,[0,"driving"]);
+        }
         await q.evaluate(()=>planner.close());
         if(mode==="driving"){
           const result=await q.evaluate(async()=>{

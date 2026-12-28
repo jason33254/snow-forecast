@@ -39,6 +39,7 @@
       --accent-soft: rgba(56, 189, 248, 0.14);
 
       --past: #818cf8;
+      --past-ink: #a5b4fc;
       --past-strong: #6366f1;
       --past-contrast: #ffffff;
       --past-soft: rgba(129, 140, 248, 0.16);
@@ -89,6 +90,7 @@
       --accent-soft: rgba(2, 132, 199, 0.11);
 
       --past: #4f46e5;
+      --past-ink: var(--past);
       --past-strong: #4338ca;
       --past-contrast: #ffffff;
       --past-soft: rgba(79, 70, 229, 0.11);
@@ -1030,8 +1032,9 @@
     [data-grade="1"] { --snow-ink:var(--accent); }
     [data-grade="2"] { --snow-ink:var(--past); }
     [data-grade="3"] { --snow-ink:#fdba74; }
-    [data-theme="light"] [data-grade="3"] { --snow-ink:#b45309; }
+    [data-theme="light"] [data-grade="3"] { --snow-ink:#984307; }
     [data-grade="4"] { --snow-ink:var(--danger); }
+    [data-theme="light"] [data-grade="4"] { --snow-ink:#b91c1c; }
     [data-grade="5"] { --snow-ink:#f0abfc; }
     [data-theme="light"] [data-grade="5"] { --snow-ink:#a21caf; }
     .snow-grade[data-grade] { color:var(--snow-ink,var(--text-muted)); }
@@ -1066,7 +1069,7 @@
       padding: 0 12px;
       border-radius: 999px;
       background: var(--accent);
-      color: #ffffff;
+      color: var(--accent-contrast);
       border: 1px solid transparent;
       font-size: 11.5px;
       font-weight: 700;
@@ -1806,7 +1809,7 @@
       padding: 1px 5px;
       border-radius: 4px;
     }
-    .day-tag.past { background: var(--past-soft); color: var(--past); }
+    .day-tag.past { background: var(--past-soft); color: var(--past-ink); }
     .day-tag.today { background: var(--accent-soft); color: var(--accent); }
     .day-tag.fcst { color: var(--text-muted); }
     .day-date { font-size: 11px; font-weight: 700; color: var(--text); }
@@ -1958,7 +1961,7 @@
     .filter-pill.active-sub-past {
       background: var(--past-soft);
       border-color: var(--past);
-      color: var(--past);
+      color: var(--past-ink);
     }
 
     .search-sort-group {
@@ -2142,7 +2145,10 @@
       border-radius: 6px;
       white-space: nowrap;
     }
-    .comp-pill.past { background: var(--past-soft); color: var(--past); }
+    .snow-neutral { color: var(--text-muted); }
+    .snow-gain { color: var(--success); }
+    [data-theme="light"] .snow-gain { color: #047857; }
+    .comp-pill.past { background: var(--past-soft); color: var(--past-ink); }
     .comp-pill.forecast { background: var(--accent-soft); color: var(--accent); }
 
     .snow-cell {
@@ -2343,7 +2349,7 @@
     }
 
     /* Footer */
-    @media(min-width:761px){ .site-footer { margin-bottom:76px; } }
+    @media(min-width:761px){ .site-footer { margin-bottom:76px; padding-inline-end:136px; } }
     .site-footer {
       display: flex;
       flex-wrap: wrap;
@@ -10769,12 +10775,12 @@
           ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
           : (state.region === reg.id);
         const primaryReg = getRegionDisplayLabel(reg);
-        const secondaryReg = state.lang === "en" ? "" : `<span style="opacity:0.72;">${reg.label}</span>`;
+        const secondaryReg = state.lang === "en" ? "" : `<span>${reg.label}</span>`;
         return `
           <button type="button" data-region="${reg.id}" aria-pressed="${active}" class="filter-pill ${active ? "active" : ""}">
             <span>${primaryReg}</span>
             ${secondaryReg}
-            <span class="num" style="opacity:0.72;">${state.resorts.filter(r => inRegion(r, reg.id)).length}</span>
+            <span class="num">${state.resorts.filter(r => inRegion(r, reg.id)).length}</span>
           </button>
         `;
       }).join("");
@@ -11010,7 +11016,7 @@
             }).join("")}
             <td class="right num" style="padding-right:14px; white-space:nowrap;">
               <div style="font-weight:700; color:var(--text);">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r), false)}</div>
-              <div style="font-size:11px; color:${windowGain(r) > 0 ? "var(--success)" : "var(--text-muted)"};">${gainTxt}</div>
+              <div class="${windowGain(r) > 0 ? "snow-gain" : "snow-neutral"}" style="font-size:11px;">${gainTxt}</div>
             </td>
           </tr>
         `;

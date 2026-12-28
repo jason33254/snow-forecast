@@ -1,6 +1,6 @@
 # Snow Forecast QA review
 
-This checklist covers QA-001 through QA-095. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
+This checklist covers QA-001 through QA-098. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
 
 ## Reproduction
 
@@ -97,6 +97,7 @@ Run the following after the build, using the browser dependencies above.
 ```sh
 for engine in chromium firefox webkit
 do
+  node tests/browser-contrast.cjs "$engine" _site || exit 1
   node tests/browser-smoke.cjs "$engine" _site || exit 1
   node tests/browser-itineraries.cjs "$engine" _site || exit 1
   node tests/browser-mobile-planner.cjs "$engine" _site || exit 1
@@ -120,6 +121,43 @@ The itineraries use synthetic local records and a fixed JST clock. They check fl
 | QA-083–086 | Forecast and live refresh tests cover incomplete MET days, null observations, missing gusts and negative snow. |
 | QA-087–088 | Lift observation and wind tests cover timestamp selection and displayed risk thresholds. |
 | QA-089–094 | Course map tests and browser smoke cover Cortina, Oze, Katashina, Tsugaike, Zao and Nayoro. Keep expired editions accessible with a season warning. |
-| QA-095 | Browser smoke checks selected controls for contrast. Other foregrounds still need visual review. |
+| QA-095 | browser-contrast samples the play control, active and inactive region labels and counts, snow legend, depth gain and history against a 4.5:1 threshold in both themes. Browser smoke also checks compare, settings and favourites. This sample does not establish full WCAG compliance. |
+| QA-096 | Region controls use a labelled group and pressed buttons. browser-map-grid checks for one selected button. |
+| QA-097 | Footer links have a persistent underline and a focus outline. |
+| QA-098 | Browser smoke compares the accessible name prefix with the visible weekday and date across the 21-day strip. |
+
+Browser smoke also reloads the selected unit and ECMWF source, checks the Traditional Chinese imperial freezing label and Japanese loading text, and forces zero and tied snowfall in both rankings. The itinerary suite switches one rental day to transit, removes the rental and checks the saved visit’s original transport mode.
 
 The later lift and itinerary findings overlap Round 4 numbering. Track them separately by test name in audit-lift-wind, trip-decisions and trip-outlook. These cover negated causes, pending restarts, explicit reservation waivers, remaining restrictions, delayed snapshots and morning precedence.
+
+## Supplementary regression checks for the 26 open review items
+
+Use the same snapshot for the build and snow_data.json. Install Noto Sans CJK for the synthetic calendar. Serve the build on loopback so the Firefox OCR worker can load its own language files.
+
+```sh
+python3 tools/build_dashboard.py _site
+node tools/trip-outlook.cjs _site/data/trip-outlook.json
+python3 -m http.server 8876 --bind 127.0.0.1 --directory _site &
+server=$!
+trap 'kill "$server"' EXIT
+for engine in chromium firefox webkit; do
+  QA_LOCAL_URL=http://127.0.0.1:8876 node tests/browser-regression.cjs "$engine" _site || exit 1
+done
+```
+
+The 2026-12-28 local review closed 18 items within their tested scope. QA-013, 017, 022, 026, 027, 030, 032 and 060 remain partially verified. The browser suite exercises simulated wind updates, missing values, stale forecasts, ranking artwork, touch controls, lodging OCR and mocked push requests. Real iOS delivery, device layout, the original phone screenshot, winter access at Iroha, long-session resource use and footer overlap across scroll positions remain open. Pipeline counts and the previous deployment were checked separately.
+
+## Cloud follow-up for QA-026 and QA-060
+
+Use the build and browser dependencies above. Run the two checks separately.
+
+```sh
+for engine in chromium firefox webkit; do
+  node tests/browser-endurance.cjs "$engine" _site || exit 1
+done
+STRESS=1 node tests/browser-endurance.cjs chromium _site
+```
+
+- QA-060 reproduced at 1366 × 768 in all three languages and engines. The floating search control overlapped the resort count while scrolling. Reserving inline space in the desktop footer passed eight viewport sizes, three languages and eight scroll positions per engine. The 320 px check also measures Compare padding.
+- QA-026 used a warm-up sample at cycle 10 and a final sample at cycle 60 in Chromium. After forced collection the JS heap rose from 13,366,224 to 13,696,700 bytes (+2.47%). DOM nodes stayed at 51,828, event listeners at 1,279 and observer targets at four. The trail observer disconnected after map initialization. This bounded test excludes native and GPU memory and cannot rule out slower leaks.
+- Six partial items remain. QA-013, 017, 022, 030 and 032 need device or original capture evidence. QA-027 requires an on-site check at Iroha.

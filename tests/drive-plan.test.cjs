@@ -105,6 +105,7 @@ test("Iwate rental starts and ends at Morioka, uses stays in between and preserv
   assert.equal(drive.travel(day(20),{},data).mode,"driving");
   assert.ok(drive.saveRental(data,data.rentals[0],null));
   assert.equal(drive.daySettings(day(20),data).origin,"cts");
+  assert.equal(drive.travel(day(19),{mode:"driving"},data).mode,"driving");
 });
 test("Reject overlap, invalid times and reversed returns. Support a separate one-day rental",()=>{
   const data={rentals:[car]};
