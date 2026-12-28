@@ -2,11 +2,11 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const vm=require("node:vm");
 const html=require("node:fs").readFileSync(require.resolve("../index.html"),"utf8");
-const source=html.match(/function readPlans\(\) {[\s\S]*?\n    }/)[0];
+const source=html.slice(html.indexOf("function decodePlans("),html.indexOf("function applyPlans("));
 function load(raw) {
   const db=new Map([["plans",raw]]);
   const localStorage={getItem:key=>db.get(key),setItem:(key,val)=>db.set(key,val)};
-  const read=vm.runInNewContext("("+source+")",{localStorage,storageKey:"plans",tripTransport:require("../data/trip-transport.js"),stayLocation:require("../data/stay-location.js")});
+  const read=vm.runInNewContext(source+"\nreadPlans",{localStorage,storageKey:"plans",tripTransport:require("../data/trip-transport.js"),stayLocation:require("../data/stay-location.js")});
   return {db,read};
 }
 test("malformed plans are backed up once and no longer block saving",()=>{
@@ -52,4 +52,56 @@ test("recover malformed daily shortlists without losing valid dates",()=>{
     "2027-01-20":["appi"],"2027-02-30":["x"],bad:[], "2027-02-19":["a","a"],"2027-02-20":[null]
   }}));
   assert.equal(JSON.stringify(read().shortlists),'{"2027-01-20":["appi"]}');
+});
+
+const backupSource=require("node:fs").readFileSync(require.resolve("../data/plan-backup.js"),"utf8");
+function storageFixture(){
+  const db=new Map();
+  const localStorage={
+    getItem:k=>db.get(k)??null,
+    setItem:(k,v)=>db.set(k,v)
+  };
+  const vault=vm.runInNewContext(source+"\n"+backupSource+"\nplanBackup",{
+    storageKey:"plans",localStorage,wording:s=>s,document:{getElementById:()=>({})}
+  });
+  return {db,vault,localStorage};
+}
+test("a missing key recovers the last good snapshot but a deliberate deletion survives",()=>{
+  const {db,vault}=storageFixture();
+  const plan={saved:["appi"],trips:[]};
+  vault.save(plan,null);
+  db.delete("plans");
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),plan);
+  const empty={saved:[],trips:[]};
+  vault.save(empty,db.get("plans"));
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),empty);
+  db.set("plans","{broken");
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),empty);
+  assert.ok([...db.values()].includes("{broken"));
+});
+test("five distinct versions survive reloads and stale restore cannot overwrite a newer save",()=>{
+  const {db,vault}=storageFixture();
+  for(let i=0;i<8;i++){
+    vault.save({saved:[String(i)],trips:[]},db.get("plans")??null);
+    vault.remember(db.get("plans"));
+  }
+  assert.deepEqual(JSON.parse(db.get("plans-versions")).map(v=>JSON.parse(v.raw).saved[0]),["7","6","5","4","3"]);
+  const latest=db.get("plans");
+  assert.throws(()=>vault.save({saved:[],trips:[]},null));
+  assert.equal(db.get("plans"),latest);
+});
+test("storage failures keep the original and block edits until a successful read",()=>{
+  const {db,vault,localStorage}=storageFixture();
+  vault.save({saved:["appi"],trips:[]},null);
+  const original=db.get("plans");
+  vault.unavailable();
+  assert.throws(()=>vault.guard());
+  vault.remember(original);
+  vault.guard();
+  localStorage.setItem=()=>{throw new Error("quota")};
+  assert.throws(()=>vault.save({saved:[],trips:[]},original));
+  assert.equal(db.get("plans"),original);
 });

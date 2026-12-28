@@ -1,0 +1,247 @@
+// Optional regression against a local Pages build. No external requests.
+const pw = require("playwright"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+const [engine, root = "_site"] = process.argv.slice(2);
+const stay = (name, start, end, pin) => ({
+  id: name,
+  name,
+  start,
+  end,
+  pin,
+  confirmed: true,
+});
+const trips = [
+  {
+    start: "2027-01-16",
+    count: 8,
+    selected: "2027-01-18",
+    resort: "amihari_onsen",
+    stays: [
+      stay("Route Inn", "2027-01-16", "2027-01-17", [39.70069, 141.1385]),
+      stay("ゆこたんの森", "2027-01-17", "2027-01-20", [39.794563, 140.951055]),
+      stay("八幡平", "2027-01-20", "2027-01-23", [39.8969006, 140.9676586]),
+    ],
+  },
+  {
+    start: "2027-02-19",
+    count: 5,
+    selected: "2027-02-21",
+    resort: "sahoro",
+    stays: [
+      stay(
+        "Sahoro Resort Hotel",
+        "2027-02-19",
+        "2027-02-23",
+        [43.166868, 142.813247],
+      ),
+    ],
+  },
+];
+(async () => {
+  const b = await pw[engine].launch({
+    executablePath:
+      engine === "chromium" ? process.env.CHROMIUM_PATH : undefined,
+  });
+  try {
+    const q = await b.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    let version = root;
+    const errors = [];
+    q.on("pageerror", (e) => errors.push(e.message));
+    await q.route("**/*", (r) => {
+      const u = new URL(r.request().url()),
+        file = version + (u.pathname === "/" ? "/index.html" : u.pathname);
+      return u.host === "site.test" && fs.existsSync(file)
+        ? r.fulfill({ path: file })
+        : r.abort();
+    });
+    await q.clock.setFixedTime(new Date("2026-12-28T15:00:00+09:00"));
+    await q.goto("https://site.test/");
+    const raw = await q.evaluate((ts) => {
+      if (
+        !changePlans((p) => {
+          p.saved = ["appi"];
+          p.stays = ts.flatMap((t) => t.stays);
+          p.journeys = ts.map((t, i) => ({
+            id: "j" + i,
+            days: Array.from({ length: t.count }, (_, j) =>
+              new Date(Date.parse(t.start) + j * 86400000)
+                .toISOString()
+                .slice(0, 10),
+            ),
+            areas: [i ? "Hokkaido" : "Iwate"],
+          }));
+          p.trips = ts.map((t) => ({
+            id: t.resort,
+            resort: t.resort,
+            date: t.selected,
+          }));
+          return true;
+        })
+      )
+        throw Error("save");
+      return localStorage.getItem(storageKey);
+    }, trips);
+    version = process.argv[4] || version;
+    for (let i = 0; i < 3; i++) {
+      await q.reload();
+      const res = await q.evaluate(
+        (old) => [
+          localStorage.getItem(storageKey) === old,
+          personal.journeys?.length,
+          personal.stays?.length,
+          personal.trips.length,
+          personal.saved.length,
+        ],
+        raw,
+      );
+      console.log(engine, i, res);
+      assert.deepEqual(res, [true, 2, 4, 2, 1]);
+    }
+    const status = () =>
+      q.evaluate(() => [
+        personal.trips.length,
+        personal.stays.length,
+        personal.journeys.length,
+      ]);
+    for (const corrupt of [null, "{broken"]) {
+      await q.evaluate(
+        (v) =>
+          v === null
+            ? localStorage.removeItem(storageKey)
+            : localStorage.setItem(storageKey, v),
+        corrupt,
+      );
+      await q.reload();
+      assert.deepEqual(await status(), [2, 4, 2]);
+    }
+    const open = async () => {
+      await q.evaluate(() => {
+        applyLanguage("zh");
+        openPlanner("trip");
+        document.getElementById("plan-backups").open = true;
+      });
+      await q.waitForSelector("#backup-history button");
+      assert.ok(
+        await q.evaluate(() => planner.scrollWidth <= planner.clientWidth + 1),
+      );
+    };
+    await open();
+    const download = q.waitForEvent("download");
+    await q.locator("#backup-export").click();
+    const json = fs.readFileSync(await (await download).path());
+    assert.deepEqual(JSON.parse(json).plans, JSON.parse(raw));
+    const dialogs = [];
+    let allow = true;
+    q.on("dialog", async (d) => {
+      dialogs.push(d.type());
+      if (allow) await d.accept();
+      else await d.dismiss();
+    });
+    await q.evaluate(() => {
+      planner.close();
+      for (let i = 0; i < 6; i++)
+        changePlans((p) => {
+          p.trips[0].notes = "note" + i;
+          return true;
+        });
+      changePlans((p) => {
+        p.trips = [];
+        return true;
+      });
+    });
+    await q.reload();
+    assert.deepEqual(await status(), [0, 4, 2]);
+    await open();
+    assert.equal(await q.locator("#backup-history button").count(), 5);
+    await q.locator("#backup-history button").nth(1).click();
+    await q.waitForFunction(() => personal.trips[0]?.notes === "note5");
+    const upload = (buffer) =>
+      q.setInputFiles("#backup-file", {
+        name: "test.json",
+        mimeType: "application/json",
+        buffer,
+      });
+    await upload(
+      Buffer.from(
+        '{"format":"japan-snow-plans-v1","plans":{"trips":[null],"saved":[]}}',
+      ),
+    );
+    await q.waitForFunction(
+      () => !document.getElementById("backup-file").value,
+    );
+    await q.waitForTimeout(250);
+    assert.equal(dialogs.at(-1), "alert");
+    assert.equal(await q.evaluate(() => personal.trips[0].notes), "note5");
+    allow = false;
+    await upload(json);
+    await q.waitForTimeout(300);
+    assert.equal(dialogs.at(-1), "confirm");
+    assert.equal(await q.evaluate(() => personal.trips[0].notes), "note5");
+    allow = true;
+    await upload(json);
+    await q.waitForFunction(() => personal.trips[0]?.notes === undefined);
+    assert.deepEqual(
+      await q.evaluate(() => JSON.parse(localStorage.getItem(storageKey))),
+      JSON.parse(raw),
+    );
+    // Losing localStorage leaves the independent IndexedDB copy.
+    await q.evaluate(() => localStorage.clear());
+    await q.reload();
+    await q.waitForFunction(() => personal.stays?.length === 4);
+    assert.deepEqual(await status(), [2, 4, 2]);
+    const result = await q.evaluate(() => {
+      openPlanner("trip");
+      const original = Storage.prototype.setItem;
+      const before = localStorage.getItem(storageKey);
+      Storage.prototype.setItem = () => {
+        throw new DOMException("quota", "QuotaExceededError");
+      };
+      const saved = changePlans((data) => {
+        data.trips = [];
+        return true;
+      });
+      Storage.prototype.setItem = original;
+      return [
+        saved,
+        localStorage.getItem(storageKey) === before,
+        personal.trips.length,
+      ];
+    });
+    assert.deepEqual(result, [false, true, 2]);
+    await q.evaluate(() => {
+      const other = readPlans();
+      other.saved = ["sahoro"];
+      localStorage.setItem(storageKey, JSON.stringify(other));
+      dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    assert.deepEqual(await q.evaluate(() => personal.saved), ["sahoro"]);
+    assert.deepEqual(errors, []);
+    await q.evaluate(() => {
+      localStorage.setItem(
+        storageKey + "-recovery-123456",
+        JSON.stringify({
+          saved: ["appi"],
+          trips: [null],
+          stays: personal.stays,
+        }),
+      );
+      planner.close();
+    });
+    await open();
+    await q.getByRole("button", { name: /舊紀錄/ }).click();
+    await q.waitForFunction(
+      () =>
+        personal.trips.length === 0 &&
+        personal.stays.length === 4 &&
+        personal.saved[0] === "appi",
+    );
+    assert.deepEqual(errors, []);
+    console.log(engine, "PASS");
+  } finally {
+    await b.close();
+  }
+})();

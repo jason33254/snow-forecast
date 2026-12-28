@@ -2901,6 +2901,10 @@
     .opening-caution small { display:block; margin-top:3px; font-size:12px; color:var(--text-secondary); }
     #smart-plan .opening-caution { margin:0 0 10px; }
     #month-grid button.check-opening { border-bottom-color:var(--peak); }
+    #plan-backups { margin:4px 0 10px; font-size:14px; color:var(--text-muted); }
+    #plan-backups summary { cursor:pointer; padding:10px 0; color:var(--accent); font-weight:600; }
+    #plan-backups button { min-height:44px; max-width:100%; white-space:normal; margin-block:3px; }
+    #backup-history button { display:block; width:100%; text-align:start; overflow-wrap:anywhere; }
     #plan-message { color:var(--danger); font-weight:600; }
     .plan-date { color:var(--accent); font-weight:700; margin:18px 0 0; font-size:14px; }
     .plan-note { flex-basis:100%; overflow-wrap:anywhere; color:var(--text-secondary); }
@@ -3769,6 +3773,14 @@
       <button class="icon-btn" id="plan-close" data-i18n="planClose"></button>
     </div>
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
+      <details id="plan-backups">
+        <summary></summary>
+        <p id="backup-help"></p>
+        <button type="button" class="icon-btn" id="backup-export"></button>
+        <button type="button" class="icon-btn" id="backup-import"></button>
+        <input hidden type="file" accept=".json,application/json" id="backup-file">
+        <div id="backup-history"></div>
+      </details>
       <div id="journey-tools"></div>
       <div id="trip-date-nav" hidden>
         <button type="button" id="trip-earlier" aria-controls="trip-days">‹</button>
@@ -3857,6 +3869,7 @@
   <script src="data/drive-plan.js?v=3"></script>
   <script src="data/lift-hours.js?v=2"></script>
   <script src="data/daily-picks.js?v=10"></script>
+  <script src="data/plan-backup.js?v=1"></script>
   <script src="data/journey-planner.js?v=18"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
@@ -12293,9 +12306,7 @@
     let personal = { saved: [], trips: [] };
 
     let recoveredPlans = false;
-    function readPlans() {
-      const raw = localStorage.getItem(storageKey);
-      if (raw === null) return { saved: [], trips: [] };
+    function decodePlans(raw) {
       let data;
       try { data = JSON.parse(raw); } catch {}
       const valid = data && Array.isArray(data.saved) && Array.isArray(data.trips);
@@ -12371,6 +12382,13 @@
         if(days.join()!==journey.days.join())damaged=true;
         journey.days=days;
       }
+      return {data, damaged};
+    }
+
+    function readPlans() {
+      const raw = localStorage.getItem(storageKey);
+      if (raw === null) return { saved: [], trips: [] };
+      const {data,damaged}=decodePlans(raw);
       if (damaged) {
         // Never overwrite the only copy if backup fails (e.g. storage quota).
         localStorage.setItem(storageKey+"-recovery-"+Date.now(), raw);
@@ -12396,12 +12414,14 @@
 
     function changePlans(update) {
       try {
+        planBackup.guard();
         const next = readPlans();
+        const previous = localStorage.getItem(storageKey);
         const before=next.trips.map(({id,date,resort})=>({id,date,resort}));
         if (!update(next)) return false;
         if(next.transport)next.transport=tripTransport.remap(next.transport,before,next.trips,true);
         next.lockedDays = (next.lockedDays || []).filter(date=>next.trips.some(trip=>trip.date===date));
-        localStorage.setItem(storageKey, JSON.stringify(next));
+        planBackup.save(next,previous);
         applyPlans(next);
         busReminders.refresh(before,next.trips);
         checkForecastChanges();
@@ -13265,6 +13285,7 @@
       smartBox.replaceChildren();
       const calendar = panel === "trip" && !calendarEditing;
       tripCalendar.hidden = !calendar;
+      if(calendar) planBackup.render();
       planForm.classList.toggle("hidden", panel !== "trip" || calendar);
       document.getElementById("plan-cancel").classList.toggle("hidden", !editing && !calendarEditing);
       const list = document.getElementById("plan-list");
@@ -13485,7 +13506,15 @@
     }, true);
 
     function syncPlans() {
-      try { applyPlans(readPlans()); } catch { return; }
+      try {
+        planBackup.recover();
+        const data=readPlans();
+        applyPlans(data);
+        planBackup.remember(localStorage.getItem(storageKey));
+      } catch {
+        planBackup.unavailable();
+        return;
+      }
       updateHearts();
       checkForecastChanges();
       if (planner.open) renderPlans();
@@ -13493,7 +13522,12 @@
     window.addEventListener("storage", event => {
       if (!event.key || event.key === storageKey) syncPlans();
     });
+    planBackup.install();
     syncPlans();
+    window.addEventListener("pageshow", event => { if (event.persisted) syncPlans(); });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) planBackup.resume();
+    });
 
     // Keep relative dates and the upcoming trip list aligned with midnight in Japan.
     function scheduleNewDay() {
@@ -13877,7 +13911,7 @@
     syncViewTabs();
     if (preferredSource !== "consensus" && Object.hasOwn(SOURCE_INFO,preferredSource))
       setWeatherSource(preferredSource);
-    busReminders.refresh();
+    if(planBackup.ready())busReminders.refresh();
     const notificationParams=new URLSearchParams(location.search);
     if(notificationParams.get("open")==="my-trips"){
       const day=notificationParams.get("day");

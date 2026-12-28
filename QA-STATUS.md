@@ -161,3 +161,17 @@ STRESS=1 node tests/browser-endurance.cjs chromium _site
 - QA-060 reproduced at 1366 × 768 in all three languages and engines. The floating search control overlapped the resort count while scrolling. Reserving inline space in the desktop footer passed eight viewport sizes, three languages and eight scroll positions per engine. The 320 px check also measures Compare padding.
 - QA-026 used a warm-up sample at cycle 10 and a final sample at cycle 60 in Chromium. After forced collection the JS heap rose from 13,366,224 to 13,696,700 bytes (+2.47%). DOM nodes stayed at 51,828, event listeners at 1,279 and observer targets at four. The trail observer disconnected after map initialization. This bounded test excludes native and GPU memory and cannot rule out slower leaks.
 - Six partial items remain. QA-013, 017, 022, 030 and 032 need device or original capture evidence. QA-027 requires an on-site check at Iroha.
+
+## Safari trip persistence
+
+The Pages build continues to read and write japan-snow-plans-v1. Opening an existing plan seeds device-local version history and a separate IndexedDB copy. Importing a file or restoring a prior version requires confirmation. Clearing website data can remove both stores. Export a private JSON copy to Files for independent recovery. The file contains lodging and notes, and excludes notification subscriptions.
+
+Run the optional test with two build directories to exercise an upgrade on one origin. With one directory it tests reloads on the same build.
+
+```sh
+for engine in webkit chromium firefox; do
+  node tests/browser-backup.cjs "$engine" previous-site _site || exit 1
+done
+```
+
+The 74ce434 upgrade test used January Iwate and February Sahoro fixtures. It exercised missing and malformed primary data, deliberate removal, five-version retention, confirmation and rejection of file imports, localStorage loss with IndexedDB intact, simulated quota errors, page restoration and recovery of surviving rows from legacy quarantine. WebKit in Cloud does not reproduce iOS storage eviction policies. The original phone issue has no confirmed root cause.
