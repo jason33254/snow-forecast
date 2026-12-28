@@ -232,3 +232,8 @@
 #planner .morning-review table{width:100%;min-width:0;table-layout:fixed;margin:6px 0;font-size:13px}
 #planner .morning-review :is(th,td){position:static;padding:5px 2px;white-space:normal;text-align:center;font-variant-numeric:tabular-nums}
 #planner .morning-review th:first-child{text-align:start}
+#trip-lodging .stay-confirmation {color:var(--accent);font-size:13px;font-weight:650;margin:6px 0;overflow-wrap:anywhere}
+#journey-choices .route-reason {display:block;line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
+.day-compare .compare-expand {position:sticky;left:4px;max-width:65vw;text-align:left}
+.day-compare .compare-expand::before {content:"▸ ";display:inline-block;margin-right:5px}
+.day-compare .compare-expand[aria-expanded=true]::before {transform:rotate(90deg)}

@@ -2054,6 +2054,18 @@
     .snow-table tbody td.center { text-align: center; }
     .snow-table tbody td.right { text-align: right; }
 
+    @media(max-width:700px){
+      #resort-table:not([data-chart="axis"]) tr > :nth-child(2){
+        position:sticky;left:0;z-index:2;box-shadow:1px 0 var(--border);
+        width:clamp(112px,36vw,158px);max-width:clamp(112px,36vw,158px);
+        min-width:0!important;overflow-wrap:anywhere;white-space:normal;
+      }
+      #resort-table:not([data-chart="axis"]) td:nth-child(2){background:var(--bg)}
+      #resort-table:not([data-chart="axis"]) tr.selected td:nth-child(2){background:var(--bg-subtle)}
+      #resort-table:not([data-chart="axis"]) .resort-cell-meta span{display:none}
+      #resort-table:not([data-chart="axis"]) .resort-cell-meta button{max-width:100%;white-space:normal}
+    }
+
     /* Rank Medallions */
     .rank-badge {
       display: inline-flex;
@@ -10850,6 +10862,28 @@
       return {mode,step,percent:cm=>100*cm/(4*step*unit)};
     }
 
+    // A clipped leading digit can turn 19.6 into 9.6. Measure one row, not every resort.
+    const matrixScroller=document.getElementById("resort-table").parentElement;
+    const clippedColumns=document.head.appendChild(document.createElement("style"));
+    function maskPartialReadings(){
+      const row=document.querySelector("#resort-tbody tr[data-resort-id]");
+      const hidden=[];
+      if(row && innerWidth<=700 && row.closest("table").dataset.chart!=="axis" && matrixScroller.clientWidth){
+        const edge=matrixScroller.getBoundingClientRect();
+        const left=row.cells[1].getBoundingClientRect().right;
+        for(let i=2;i<row.cells.length;i++){
+          const rect=row.cells[i].getBoundingClientRect();
+          if((rect.left<left-1 && rect.right>left)||(rect.left<edge.right && rect.right>edge.right+1))
+            hidden.push("#resort-tbody td:nth-child("+(i+1)+")","#day-subheader-row th:nth-child("+(i+1)+")");
+        }
+      }
+      const rule=hidden.length?hidden.join(",")+"{opacity:0!important;pointer-events:none}":"";
+      if(clippedColumns.textContent!==rule)clippedColumns.textContent=rule;
+    }
+    matrixScroller.addEventListener("scroll",maskPartialReadings,{passive:true});
+    if(typeof ResizeObserver==="function")new ResizeObserver(()=>requestAnimationFrame(maskPartialReadings)).observe(matrixScroller);
+    window.addEventListener("resize",maskPartialReadings);
+
     function renderTable() {
       // syncViewTabs renders the matrix on entry, with the latest filters.
       if (state.view !== "matrix") return;
@@ -10977,6 +11011,7 @@
         `;
       }).join("");
 
+      requestAnimationFrame(maskPartialReadings);
       delete document.getElementById("day-subheader-row").dataset.currentDay;
       dashboardMountain.highlightDate();
       document.querySelectorAll("#resort-tbody tr[data-resort-id]").forEach(tr => {
@@ -13183,6 +13218,7 @@
 
     function chooseDay(date) {
       calendarDay = date;
+      try{localStorage.setItem("japan-snow-last-trip-day",date);}catch{}
       renderPlans();
     }
     function shiftMonth(step) {

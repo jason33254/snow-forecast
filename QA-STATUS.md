@@ -93,6 +93,7 @@ for engine in chromium firefox webkit
 do
   node tests/browser-smoke.cjs "$engine" _site || exit 1
   node tests/browser-itineraries.cjs "$engine" _site || exit 1
+  node tests/browser-mobile-planner.cjs "$engine" _site || exit 1
   node tests/browser-map-grid.cjs "$engine" _site || exit 1
 done
 ```

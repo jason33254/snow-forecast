@@ -266,8 +266,10 @@ const lodging = (() => {
           const status=document.createElement("div");
           status.setAttribute("role","status");
           status.textContent=wording("已儲存住宿","Lodging saved","宿泊先を保存しました")+" · "+item.start+" → "+item.end;
-          byId("stay-summary").prepend(status);
-          status.scrollIntoView({block:"nearest"});
+          status.className="stay-confirmation";
+          byId("trip-lodging").prepend(status);
+          planner.scrollTop=0;
+          byId("manage-stays").focus({preventScroll:true});
         }
       }
     }
