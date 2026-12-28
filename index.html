@@ -2904,6 +2904,9 @@
     #plan-backups { margin:4px 0 10px; font-size:14px; color:var(--text-muted); }
     #plan-backups summary { cursor:pointer; padding:10px 0; color:var(--accent); font-weight:600; }
     #plan-backups button { min-height:44px; max-width:100%; white-space:normal; margin-block:3px; }
+    #backup-code { display:block; box-sizing:border-box; width:100%; min-height:100px; padding:10px; font-size:16px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; }
+    #backup-code-panel { margin-block:8px; }
+    #backup-code-status { overflow-wrap:anywhere; }
     #backup-history button { display:block; width:100%; text-align:start; overflow-wrap:anywhere; }
     #plan-message { color:var(--danger); font-weight:600; }
     .plan-date { color:var(--accent); font-weight:700; margin:18px 0 0; font-size:14px; }
@@ -3775,6 +3778,12 @@
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
       <details id="plan-backups">
         <summary></summary>
+        <button type="button" class="icon-btn" aria-controls="backup-code-panel" aria-expanded="false" id="backup-paste"></button>
+        <div id="backup-code-panel" hidden>
+          <textarea id="backup-code" aria-labelledby="backup-paste" rows="4" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
+          <button type="button" class="plan-submit" id="backup-merge"></button>
+          <div role="status" id="backup-code-status"></div>
+        </div>
         <p id="backup-help"></p>
         <button type="button" class="icon-btn" id="backup-export"></button>
         <button type="button" class="icon-btn" id="backup-import"></button>
@@ -3869,7 +3878,8 @@
   <script src="data/drive-plan.js?v=3"></script>
   <script src="data/lift-hours.js?v=2"></script>
   <script src="data/daily-picks.js?v=10"></script>
-  <script src="data/plan-backup.js?v=1"></script>
+  <script src="data/merge-plans.js?v=1"></script>
+  <script src="data/plan-backup.js?v=2"></script>
   <script src="data/journey-planner.js?v=18"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>

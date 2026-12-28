@@ -288,19 +288,29 @@ const planBackup = (() => {
       )
     )
       return;
+    commit(data, expected);
+  }
+  function commit(data, expected, merged = false) {
     guard();
     save(data, expected);
+    toggleCode(false);
     box().open = false;
     syncPlans();
     openPlanner("trip");
     personalDashboard.render();
     busReminders.refresh();
     alert(
-      w(
-        "已還原。請重新核對班次及提醒。",
-        "Restored. Check schedules and alerts.",
-        "復元しました。時刻と通知を再確認してください。",
-      ),
+      merged
+        ? w(
+            "已合併。請核對住宿、交通及提醒。",
+            "Merged. Check stays, travel and reminders.",
+            "統合しました。宿泊・交通・通知を確認してください。",
+          )
+        : w(
+            "已還原。請重新核對班次及提醒。",
+            "Restored. Check schedules and alerts.",
+            "復元しました。時刻と通知を再確認してください。",
+          ),
     );
   }
   function failed() {
@@ -334,6 +344,17 @@ const planBackup = (() => {
       "Restore file",
       "ファイルから復元",
     );
+    el("backup-paste").textContent = w(
+      "貼上行程代碼",
+      "Paste trip code",
+      "旅程コードを貼り付け",
+    );
+    el("backup-code").placeholder = w(
+      "在此長按並貼上完整代碼",
+      "Paste the full code here",
+      "ここにコード全体を貼り付け",
+    );
+    el("backup-merge").textContent = w("合併行程", "Merge trips", "旅程を統合");
     if (!root.open) return;
     const list = el("backup-history");
     list.replaceChildren();
@@ -426,7 +447,83 @@ const planBackup = (() => {
     }
     return check(p, "", 0);
   }
+  function parseBackup(text) {
+    if (text.length > 10 * 1024 * 1024) throw Error();
+    const { format, plans } = JSON.parse(text.trim());
+    if (format !== storageKey || !safeImport(plans)) throw Error();
+    const { data, damaged } = decodePlans(JSON.stringify(plans));
+    if (damaged) throw Error();
+    return data;
+  }
+  function toggleCode(show) {
+    el("backup-code-panel").hidden = !show;
+    el("backup-paste").setAttribute("aria-expanded", String(show));
+    el("backup-code-status").textContent = "";
+    if (show) el("backup-code").focus();
+    else el("backup-code").value = "";
+  }
+  function mergeCode() {
+    const status = el("backup-code-status");
+    let incoming;
+    try {
+      incoming = parseBackup(el("backup-code").value);
+    } catch {
+      status.textContent = w(
+        "代碼無效或不完整，請重新複製整段。",
+        "Invalid or incomplete code. Copy the entire block.",
+        "コードが無効です。全体をコピーしてください。",
+      );
+      return;
+    }
+    try {
+      const expected = localStorage.getItem(storageKey);
+      if (expected !== last) {
+        syncPlans();
+        throw Error();
+      }
+      const { data, added, conflicts } = mergeTripPlans(personal, incoming);
+      const skipped = conflicts.length
+        ? "\n" +
+          w(
+            "已略過重複或重疊項目，開始日期為 ",
+            "Skipped duplicate or overlapping entries starting ",
+            "重複する項目の開始日 ",
+          ) +
+          conflicts.join(", ")
+        : "";
+      if (!added) {
+        status.textContent =
+          w(
+            "沒有新項目，原有行程未變。",
+            "Nothing new. Trips unchanged.",
+            "追加なし。変更はありません。",
+          ) + skipped;
+        return;
+      }
+      if (!valid(JSON.stringify(data))) throw Error();
+      const msg =
+        w("合併後共 ", "After merging · ", "統合後 ") +
+        count(data) +
+        skipped +
+        "\n" +
+        w(
+          "保留現有紀錄及收藏，確認合併？",
+          "Keep existing records and favourites and merge?",
+          "既存の記録とお気に入りを残して統合しますか？",
+        );
+      if (confirm(msg)) commit(data, expected, true);
+    } catch {
+      failed();
+    }
+  }
   function install() {
+    el("backup-paste").onclick = () =>
+      toggleCode(el("backup-code-panel").hidden);
+    el("backup-merge").onclick = mergeCode;
+    el("backup-code").oninput = () => {
+      el("backup-code-status").textContent = "";
+    };
+    el("planner").addEventListener("close", () => toggleCode(false));
     connect();
     box().ontoggle = render;
     el("backup-export").onclick = () => {
@@ -462,8 +559,7 @@ const planBackup = (() => {
       input.value = "";
       try {
         if (file.size > 10 * 1024 * 1024) throw Error();
-        const { format, plans } = JSON.parse(await file.text());
-        if (format !== storageKey || !safeImport(plans)) throw Error();
+        const plans = parseBackup(await file.text());
         restore(JSON.stringify(plans), expected);
       } catch {
         failed();
