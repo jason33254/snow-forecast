@@ -3250,6 +3250,7 @@
         <button class="icon-btn" data-panel="trip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><span data-i18n="navTrip"></span></button>
       </div>
       <div id="quick-results" class="thin-scroll" hidden></div>
+      <button type="button" id="tomorrow-card" data-panel="trip" hidden></button>
       <button type="button" id="trip-entry" data-panel="trip" hidden>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18M8 15l3 3 5-5"/></svg>
         <span><strong></strong><small></small></span><b aria-hidden="true">›</b>
@@ -11484,6 +11485,7 @@
       } catch (err) {
         state.refreshFailed=true;
         updateForecastNotice(japanDate());
+        journeys.home(state.view==="explorer");
         status.textContent=document.getElementById("forecast-age").textContent;
         status.classList.remove("hidden");
       } finally {
@@ -13425,6 +13427,10 @@
         if (comparison.open) comparison.close();
         const date = button.dataset.skiDate || (plan && isSingleDay() ? state.allDates[state.dayIndex] : undefined);
         openPlanner(mode || "trip", plan, date);
+        if(button.id==="tomorrow-card"&&!personal.trips.some(v=>v.date===date)){
+          const choices=planner.querySelector(".ski-decisions");
+          if(choices)planner.scrollTop+=choices.getBoundingClientRect().top-planner.getBoundingClientRect().top-80;
+        }
         if (button.hasAttribute("data-show-changes")) {
           const changes = planner.querySelector(".change-card");
           if (changes) {
@@ -13875,7 +13881,10 @@
       if(document.hidden)return;
       const today=japanDate();
       if(state.allDates[state.pastDays]!==today)renderAll(false);
-      else updateForecastNotice(today);
+      else {
+        updateForecastNotice(today);
+        if(state.view==="explorer"&&!planner.open)journeys.home(true);
+      }
     }
     setInterval(checkForecastClock,60000);
     document.addEventListener("visibilitychange",checkForecastClock);

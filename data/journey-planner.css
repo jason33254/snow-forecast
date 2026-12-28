@@ -254,3 +254,12 @@
   }
   #planner summary, #stay-editor summary {min-height:44px;padding-block:11px;line-height:1.45}
 }
+#tomorrow-card:not([hidden]) {display:grid;gap:6px;width:100%;border-radius:14px;padding:12px 14px;border:1px solid var(--accent);background:linear-gradient(120deg,var(--accent-soft),var(--surface));color:var(--text);text-align:start;overflow-wrap:anywhere}
+#tomorrow-card .tomorrow-date {font-size:13px;font-weight:700;color:var(--accent)}
+#tomorrow-card .tomorrow-date::after {content:"›";float:right;font-size:20px;line-height:16px}
+#tomorrow-card strong {font-size:17px}
+#tomorrow-card small {font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.tomorrow-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-block:1px solid var(--border);padding-block:8px}
+.tomorrow-metrics span {display:grid;gap:3px;grid-template-rows:1fr auto}
+.tomorrow-metrics b {font-size:15px;font-variant-numeric:tabular-nums}
+.tomorrow-metrics [data-risk="2"] {color:var(--danger)}

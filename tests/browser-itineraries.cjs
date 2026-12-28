@@ -84,6 +84,56 @@ const trips=[
         console.log(engine,mode,trip.start,count,"days OK");
       }
     }
+    // Exercise the home card with a fresh forecast, independent of the season of the build.
+    const issued=JSON.parse(fs.readFileSync("snow_data.json")).generated_at_jst;
+    await q.clock.setFixedTime(new Date(issued.slice(0,16).replace(" ","T")+":00+09:00"));
+    await q.goto("https://site.test/");
+    const card=q.locator("#tomorrow-card");
+    for(const trip of trips)for(const mode of ["driving","transit"]){
+      await q.evaluate(({trip,mode})=>{
+        const d=japanDate(1),hotel=trip.stays[trip.stays.length===1?0:1];
+        personal={trips:[],saved:[],stays:[{...hotel,start:japanDate(),end:japanDate(3)}],flexTravel:{[d]:{mode}}};
+        localStorage.setItem(storageKey,JSON.stringify(personal));
+        applyLanguage("zh");
+        journeys.home(true);
+      },{trip,mode});
+      if(mode==="driving")await q.reload();
+      await card.waitFor({timeout:5000});
+      assert.match(await card.innerText(),mode==="driving"?/自駕/:/公共交通/);
+      assert.ok(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+      await card.tap({timeout:5000});
+      assert.ok(await q.evaluate(()=>calendarDay===japanDate(1)&&!personal.trips.length));
+      await q.evaluate(()=>planner.close());
+    }
+    // Isolate display semantics from changing resort opening reports and wind.
+    const samples=await q.evaluate(()=>{
+      applyLanguage("en");
+      const card=document.getElementById("tomorrow-card"),date=japanDate(1);
+      const r=state.allResorts.find(r=>r.id==="sahoro");
+      const out={out:true,ride:["08:20","08:40"]};
+      const row={r,status:"open",risk:1,window:{minutes:360,start:540,end:900},
+        service:{legs:[out,{out:false,ride:["15:30","15:50"]}]}};
+      const original=dailyPicks.compare;
+      dailyPicks.compare=(pool,d,travel,anchor,drives,review)=>{review.push(row);return [row]};
+      const read=()=>{journeys.home(true);return card.innerText};
+      try{
+        const board=read();
+        out.leave=480;
+        const leave=read();
+        personal.trips=[{id:"one",date,resort:r.id}];
+        row.risk=2;
+        read();
+        const high=!!card.querySelector('[data-risk="2"]');
+        state.refreshFailed=true;
+        read();
+        return {board,leave,high,stale:!!card.querySelector(".tomorrow-metrics")};
+      }finally{dailyPicks.compare=original}
+    });
+    assert.match(samples.board,/Board JST\s+08:20/);
+    assert.match(samples.leave,/Leave by JST\s+08:00/);
+    assert.match(samples.leave,/6h 00m/);
+    assert.ok(samples.high&&!samples.stale);
+    console.log(engine,"tomorrow card OK");
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
 })();
