@@ -40,9 +40,32 @@ const [engine,root="_site"]=process.argv.slice(2);
       });
       await tap('[data-view=explorer]');
       await tap("#trip-entry");
+      const checkStrip=async()=>{
+        const widths=await q("#trip-days").evaluate(strip=>{
+          const rect=strip.getBoundingClientRect();
+          return [...strip.children].map(el=>el.getBoundingClientRect())
+            .filter(r=>r.right>rect.left+1&&r.left<rect.right-1)
+            .map(r=>Math.min(rect.right,r.right)-Math.max(rect.left,r.left));
+        });
+        assert.ok(widths.length>=3&&widths.every(w=>w>=43.9),JSON.stringify(widths));
+      };
+      await checkStrip();
+      const selected=q("#trip-days [aria-pressed=true]");
+      const before=await selected.getAttribute("aria-label");
+      await tap("#trip-later");
+      await page.waitForFunction(()=>document.getElementById("trip-days").querySelector("[aria-pressed=true]").getBoundingClientRect().right<=document.getElementById("trip-days").getBoundingClientRect().left+1);
+      await checkStrip();
+      assert.equal(await selected.getAttribute("aria-label"),before);
+      await tap("#trip-earlier");
+      await checkStrip();
       await tap("#manage-stays");
       await q("#stay-link").fill(hotel);
       await tap("#read-link");
+      await q("#find-results button").waitFor();
+      for(const selector of ["#stay-official","#find-maps","#stay-editor summary"]){
+        // Firefox returns fractional screen coordinates even for a 44 CSS pixel box.
+        assert.ok(await q(selector).evaluate(el=>el.offsetHeight>=44&&el.offsetWidth>=44),selector);
+      }
       await tap("#find-results button");
       await tap("#confirm-pin");
       await q("#stay-start").fill(start);
@@ -69,6 +92,10 @@ const [engine,root="_site"]=process.argv.slice(2);
       assert.equal(await page.locator(".day-compare [data-visit]").count(),2);
       assert.equal(await q("[data-daily=mode]").inputValue(),"transit");
       assert.ok(await q("#planner").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await page.evaluate(()=>chooseDay("2027-01-01"));
+      await checkStrip();
+      assert.ok(await page.locator("#trip-days .other-month").evaluateAll(days=>
+        days.some(b=>b.innerText.includes("12/31"))&&days.every(b=>b.scrollWidth<=b.clientWidth)));
       assert.deepEqual(errors,[]);
       console.log(engine,width,lang,day,"OK");
       await page.close();

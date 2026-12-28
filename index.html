@@ -3763,7 +3763,11 @@
     </div>
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
       <div id="journey-tools"></div>
-      <div id="trip-days" class="thin-scroll"></div>
+      <div id="trip-date-nav" hidden>
+        <button type="button" id="trip-earlier" aria-controls="trip-days">‹</button>
+        <div id="trip-days" class="thin-scroll"></div>
+        <button type="button" id="trip-later" aria-controls="trip-days">›</button>
+      </div>
       <div id="journey-month">
       <div class="month-bar">
         <button class="icon-btn" id="month-prev">‹</button>

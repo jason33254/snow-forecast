@@ -72,9 +72,27 @@ const journeys=(()=>{
   }
 
   let expanded=false;
+  const strip=el("trip-days"),earlier=el("trip-earlier"),later=el("trip-later");
+  function dateEdges(){
+    earlier.disabled=strip.scrollLeft<=1;
+    later.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;
+  }
+  function centerDate(){
+    const active=strip.querySelector('[aria-pressed=true]');
+    if(!active||!strip.clientWidth)return;
+    strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-active.offsetWidth)/2;
+    dateEdges();
+  }
+  strip.addEventListener("scroll",dateEdges,{passive:true});
+  earlier.onclick=()=>strip.scrollBy({left:-strip.clientWidth});
+  later.onclick=()=>strip.scrollBy({left:strip.clientWidth});
+  if(typeof ResizeObserver==="function")new ResizeObserver(()=>requestAnimationFrame(centerDate)).observe(strip);
+  else window.addEventListener("resize",centerDate);
   function dateStrip(){
-    const strip=el("trip-days"),month=el("journey-month");
-    strip.hidden=!!draft;
+    const month=el("journey-month");
+    el("trip-date-nav").hidden=!!draft||expanded;
+    earlier.setAttribute("aria-label",wording("顯示較早日期","Show earlier dates","前の日付を表示"));
+    later.setAttribute("aria-label",wording("顯示較後日期","Show later dates","後の日付を表示"));
     if(draft)return;
     month.hidden=!expanded;
     const toggle=el("trip-month-toggle");
@@ -87,18 +105,17 @@ const journeys=(()=>{
       if(value.getUTCFullYear()<1||value.getUTCFullYear()>9999)continue;
       const iso=value.toISOString().slice(0,10),btn=document.createElement("button");
       btn.type="button";
-      btn.setAttribute("aria-label",fmt.format(value)+" "+value.getUTCDate()+" · "+iso);
+      const number=iso.slice(0,7)===calendarDay.slice(0,7)?value.getUTCDate():(value.getUTCMonth()+1)+"/"+value.getUTCDate();
+      if(typeof number==="string")btn.classList.add("other-month");
+      btn.setAttribute("aria-label",fmt.format(value)+" "+number+" · "+iso);
       btn.setAttribute("aria-pressed",String(!delta));
-      btn.innerHTML=`<small>${fmt.format(value)}</small><b>${value.getUTCDate()}</b>`;
+      btn.innerHTML=`<small>${fmt.format(value)}</small><b>${number}</b>`;
       if(personal.trips.some(v=>v.date===iso))btn.className="planned-day";
       if(drivePlan.rental(iso))btn.classList.add("rental-date");
       btn.onclick=()=>{select(iso);chooseDay(iso);el("trip-days").querySelector('[aria-pressed=true]').focus({preventScroll:true});};
       strip.append(btn);
     }
-    requestAnimationFrame(()=>{
-      const active=strip.querySelector('[aria-pressed=true]');
-      if(active)strip.scrollLeft=active.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft-(strip.clientWidth-active.offsetWidth)/2;
-    });
+    requestAnimationFrame(centerDate);
   }
   function reset(date) {
     expanded=false;

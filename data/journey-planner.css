@@ -92,9 +92,18 @@
 #trip-entry small {font-size:13px;color:var(--text-secondary);line-height:1.45}
 #trip-entry b {font-size:24px}
 #trip-entry:hover {box-shadow:inset 0 0 0 1px var(--accent)}
-#trip-days:not([hidden]) {display:flex;overflow-x:auto;gap:5px;padding:3px 0;overscroll-behavior-inline:contain}
-#trip-days button {flex:none;display:grid;place-items:center;gap:2px;background:var(--bg-subtle);color:var(--text);width:48px;min-height:56px;border:1px solid var(--border);border-radius:12px;font-size:16px}
+#trip-date-nav:not([hidden]) {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:3px;container-type:inline-size}
+#trip-date-nav>button {width:44px;height:44px;color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:24px;line-height:1}
+#trip-date-nav>button:disabled {opacity:.4}
+#trip-days {--count:3;display:flex;overflow-x:auto;gap:2px;padding:3px 0;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+#trip-days::-webkit-scrollbar {display:none}
+@container (min-width:322px){#trip-days {--count:5}}
+@container (min-width:414px){#trip-days {--count:7}}
+@container (min-width:506px){#trip-days {--count:9}}
+@container (min-width:598px){#trip-days {--count:11}}
+#trip-days button {flex:none;scroll-snap-align:start;padding:2px;display:grid;place-items:center;gap:2px;background:var(--bg-subtle);color:var(--text);width:calc((100% + 2px)/var(--count) - 2px);min-height:56px;border:1px solid var(--border);border-radius:12px;font-size:16px}
 #trip-days small {font-size:11px}
+#trip-days .other-month b {font-size:13px}
 #trip-days .planned-day {border-bottom:3px solid var(--accent)}
 #trip-days button[aria-pressed=true] {background:var(--accent);color:var(--bg)}
 #trip-calendar {display:flex;flex-direction:column}
@@ -237,3 +246,11 @@
 .day-compare .compare-expand {position:sticky;left:4px;max-width:65vw;text-align:left}
 .day-compare .compare-expand::before {content:"▸ ";display:inline-block;margin-right:5px}
 .day-compare .compare-expand[aria-expanded=true]::before {transform:rotate(90deg)}
+
+@media (pointer:coarse), (max-width:700px){
+  #planner a:not([hidden],.hidden), #stay-editor a:not([hidden],.hidden,#stay-map a), #opening-info a,
+  .map-choices a, .gerende-cta-btn:not(.hidden,[hidden]) {
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;overflow-wrap:anywhere;
+  }
+  #planner summary, #stay-editor summary {min-height:44px;padding-block:11px;line-height:1.45}
+}
