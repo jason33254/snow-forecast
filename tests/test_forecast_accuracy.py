@@ -10,6 +10,25 @@ import fetch_snow_data as weather
 
 
 class ForecastAccuracy(unittest.TestCase):
+    def test_transient_outage_retries_same_request_and_respects_server_wait(self):
+        from io import BytesIO
+        error = weather.urllib.error.HTTPError("https://example.org", 503, "busy", {"Retry-After": "30"}, None)
+        with patch.object(weather.urllib.request, "urlopen", side_effect=[error, BytesIO(b"[]")]) as fetch, \
+                patch.object(weather.time, "sleep") as sleep:
+            self.assertEqual(weather.open_meteo_json("https://example.org"), [])
+            sleep.assert_called_once_with(30)
+            self.assertEqual(fetch.call_args_list[0], fetch.call_args_list[1])
+
+    def test_permanent_error_or_exhausted_outage_stops(self):
+        for code, count in [(400, 1), (502, weather.OPEN_METEO_MAX_RETRIES + 1)]:
+            errors = [weather.urllib.error.HTTPError("https://example.org", code, "error", {}, None)
+                      for _ in range(count)]
+            with patch.object(weather.urllib.request, "urlopen", side_effect=errors) as fetch, \
+                    patch.object(weather.time, "sleep"):
+                with self.assertRaises(weather.urllib.error.HTTPError):
+                    weather.open_meteo_json("https://example.org")
+                self.assertEqual(fetch.call_count, count)
+
     def setUp(self):
         self.now = datetime(2026, 12, 31, 15, 1, tzinfo=timezone.utc)
         self.days = weather.forecast_dates_jst(self.now)

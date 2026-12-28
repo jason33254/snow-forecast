@@ -486,28 +486,28 @@ def open_meteo_retry_after(value):
 
 
 def open_meteo_json(req):
-    """Retry this request with independent limits for timeouts and rate limiting."""
-    rate_retries = 0
+    """Bound retries per request without splitting a throttled or unavailable API."""
+    http_retries = 0
     timeout_retries = 0
     while True:
         try:
             with urllib.request.urlopen(req, timeout=45) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            if exc.code != 429:
+            if exc.code not in (429, 500, 502, 503, 504):
                 raise
             with exc:
                 retry_after = open_meteo_retry_after(exc.headers.get("Retry-After") if exc.headers else None)
-                reason = exc.read(500).decode("utf-8", errors="replace")
-            if rate_retries == OPEN_METEO_MAX_RETRIES:
-                print(f"Open-Meteo 429: retry limit reached; {reason}", flush=True)
+            if http_retries >= OPEN_METEO_MAX_RETRIES:
+                print(f"Open-Meteo {exc.code}: retry limit reached", flush=True)
                 raise
-            delay = max(60 * 2 ** rate_retries, retry_after)
+            backoff = 60 if exc.code == 429 else 10
+            delay = max(backoff * 2 ** http_retries, retry_after)
             if delay > OPEN_METEO_MAX_RETRY_WAIT:
-                print(f"Open-Meteo 429: requested wait {delay:.0f}s exceeds retry budget; {reason}", flush=True)
+                print(f"Open-Meteo {exc.code}: requested wait {delay:.0f}s exceeds retry budget", flush=True)
                 raise
-            print(f"Open-Meteo 429: retry {rate_retries + 1}/{OPEN_METEO_MAX_RETRIES} in {delay:.0f}s; {reason}", flush=True)
-            rate_retries += 1
+            http_retries += 1
+            print(f"Open-Meteo {exc.code}: retry {http_retries}/{OPEN_METEO_MAX_RETRIES} in {delay:.0f}s", flush=True)
             time.sleep(delay)
         except (TimeoutError, urllib.error.URLError) as exc:
             # urllib wraps TLS handshake timeouts, while reads can time out directly.
