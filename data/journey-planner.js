@@ -42,7 +42,8 @@ const journeys=(()=>{
     return {pool,travel,transit,drives,review,ranked,top};
   }
 
-  function tomorrowCard(date){
+  function decisionCard(date){
+    const today=date===japanDate();
     const card=el("tomorrow-card"),w=wording;
     const visits=personal.trips.filter(t=>t.date===date);
     const anchor=state.allResorts.find(r=>r.id===visits[0]?.resort);
@@ -50,7 +51,7 @@ const journeys=(()=>{
     if(!anchor&&!stay&&!j)return;
     const legs=lodging.legs(personal.stays||[],date);
     const unconfirmed=[legs.from,legs.to].some(s=>s&&!stayLocation.confirmed(s));
-    if(unconfirmed)return;
+    if(unconfirmed||(today&&!anchor&&!j&&!legs.from))return;
     card.hidden=false;
     card.dataset.skiDate=date;
     card.replaceChildren();
@@ -61,14 +62,19 @@ const journeys=(()=>{
       parent.append(node);
       return node;
     };
-    const heading=w("明天","Tomorrow","明日")+" · "+date.slice(5).replace("-","/");
+    const heading=(today?t("today"):w("明天","Tomorrow","明日"))+" · "+date.slice(5).replace("-","/");
     const kicker=add(card,"span",heading,"tomorrow-date");
-    const title=add(card,"strong",anchor?getResortTitle(anchor):w("明天去哪滑？","Where to ski?","どこで滑る？"));
+    const title=add(card,"strong",anchor?getResortTitle(anchor):today?w("今天去哪滑？","Where to ski today?","今日はどこで滑る？"):w("明天去哪滑？","Where to ski?","どこで滑る？"));
     const note=text=>add(card,"small",text);
     if(legs.from?.name)note(legs.from.name);
     if(i<state.pastDays||state.forecastExpired||state.forecastDelayed||state.refreshFailed)
       return note(w("最新預報未確認，請更新後再決定","Check for a fresh forecast before deciding","最新予報を確認してから決めてください"));
     const {top,review,transit,drives}=dayOptions(date,j,visits,anchor,!anchor&&stay);
+    if(today&&[anchor,...review.map(v=>v.r)].some(r=>r&&(r.id==="sahoro"||northLiftRoutes[r.id]))){
+      goryuLifts.north().then(report=>{
+        if(!card.hidden&&card.dataset.skiDate===date&&!planner.open&&dailyPicks.setReport(report))home(true);
+      });
+    }
     const pick=anchor?review.find(v=>v.r.id===anchor.id):top.find(v=>v.window?.minutes>0);
     const mode=transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車");
     kicker.textContent+=" · "+mode;
@@ -86,6 +92,8 @@ const journeys=(()=>{
     const plan=dailyPicks.liftPlan(r.id,date,focus);
     const events=dailyPicks.timeline(service,drive,drives?.ctx.s,slot,plan);
     const start=events.find(e=>e.key==="leave"||e.key==="depart")||events.find(e=>e.key==="board");
+    const now=new Date(Date.now()+32400000);
+    const minute=now.getUTCHours()*60+now.getUTCMinutes();
     const grid=add(card,"span","","tomorrow-metrics");
     const metric=(label,value)=>{
       const item=add(grid,"span","");
@@ -94,21 +102,35 @@ const journeys=(()=>{
     };
     const timing=start?.key==="board"?w("上車","Board","乗車"):start?.key==="leave"?w("最遲離店","Leave by","宿出発目安"):w("建議出發","Depart","出発目安");
     const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-    metric(timing+" JST",start?clock(start.at):"—");
+    const departure=today&&start?.key==="depart"?Math.max(minute,start.at):start?.at;
+    metric(timing+" JST",departure!=null&&(!today||slot?.minutes>0&&departure>=minute)?clock(departure):"—");
     const usable=slot?.minutes>0&&!service?.check&&!drive?.reason&&!pick.liftBlocked;
     metric(w("預計可滑","Ski time","滑走目安"),usable?Math.floor(slot.minutes/60)+"h "+String(slot.minutes%60).padStart(2,"0")+"m":"—");
     metric(w("停駛風險","Lift risk","運休リスク"),t(["windLow","windWatch","windHigh"][risk]||"windUnknown")).dataset.risk=risk;
     const flags=[];
     if(!["open","partial"].includes(pick.status))flags.push(w("請核對營業狀態","Check opening status","営業状況を確認"));
-    if(pick.liftBlocked)flags.push(w("目標纜車未有服務","Target lift unavailable","対象リフト運休"));
-    else if(!usable)flags.push(w("請核對來回交通","Check round trip","往復交通を確認"));
-    else if(!plan?.hours)flags.push(w("只計交通，請核對末班纜車","Travel estimate only. Check last lift.","移動のみ。最終リフトを確認"));
+    if(today&&plan?.live){
+      const status={running:w("運行中","Running","運行中"),waiting:w("準備中","Preparing","準備中"),
+        restricted:w("運行受限","Restricted","運行制限"),stopped:w("停駛","Stopped","運休")};
+      flags.push(plan.name+" · "+(status[plan.live.kind]||w("待確認","Unconfirmed","未確認"))+" · "+
+        new Date(Date.parse(plan.live.updated)+32400000).toISOString().slice(11,16)+" JST");
+    }else if(today)flags.push(w("纜車實況待確認","Check live lift status","リフト運行状況を確認"));
+    if(today&&transit&&!service)flags.push(w("未能確認餘下來回班次","No confirmed remaining round trip","残りの往復便は未確認"));
+    else if(pick.liftBlocked&&!plan?.live)flags.push(w("目標纜車未有服務","Target lift unavailable","対象リフト運休"));
+    else if(!usable&&!pick.liftBlocked)flags.push(w("請核對來回交通","Check round trip","往復交通を確認"));
+    else if(usable&&!plan?.hours)flags.push(w("只計交通，請核對末班纜車","Travel estimate only. Check last lift.","移動のみ。最終リフトを確認"));
     if(service&&dailyPicks.feasibility({service})!=="matched")flags.push(w("核對預約及班次","Check booking and buses","予約・時刻を確認"));
     if(drive?.hazards?.length)flags.push(drivePlan.notes(drive));
     if(pick.incompleteWind)flags.push(w("風況資料不完整","Wind data incomplete","風のデータ不足"));
     const snow=r.models.consensus[i];
     if(Number.isFinite(snow))flags.unshift(t("planSnow")+" "+fmtSnow(snow));
     if(flags.length)note(flags.join(" · "));
+    if(today&&anchor&&(!usable||risk===2||!["open","partial"].includes(pick.status))){
+      const backup=top.find(v=>v.r.id!==anchor.id&&v.window?.minutes>0&&!v.drive?.hazards?.length&&
+        (!transit||dailyPicks.feasibility(v)==="matched"));
+      note(backup?w("比較其他雪場","Compare alternative","別の候補を比較")+" · "+getResortTitle(backup.r)+" ›":
+        w("暫未找到合適替代，請核對行程","No confirmed alternative. Check trip.","代替候補なし。旅程を確認"));
+    }
   }
 
   function home(visible){
@@ -151,8 +173,9 @@ const journeys=(()=>{
       heading=day.slice(5)+" · "+draftStay.name;
       note=w("住宿草稿 · 請確認位置","Stay draft · Confirm location","宿の下書き · 位置を確認");
     }
-    tomorrowCard(tomorrow);
-    if(day===tomorrow&&!card.hidden&&!draftStay)entry.hidden=true;
+    if(!evening)decisionCard(today);
+    if(card.hidden)decisionCard(tomorrow);
+    if(day===card.dataset.skiDate&&!card.hidden&&!draftStay)entry.hidden=true;
     entry.querySelector("strong").textContent=heading;
     entry.querySelector("small").textContent=note;
   }

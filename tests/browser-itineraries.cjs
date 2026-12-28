@@ -92,7 +92,7 @@ const trips=[
     for(const trip of trips)for(const mode of ["driving","transit"]){
       await q.evaluate(({trip,mode})=>{
         const d=japanDate(1),hotel=trip.stays[trip.stays.length===1?0:1];
-        personal={trips:[],saved:[],stays:[{...hotel,start:japanDate(),end:japanDate(3)}],flexTravel:{[d]:{mode}}};
+        personal={trips:[],saved:[],stays:[{...hotel,start:d,end:japanDate(3)}],flexTravel:{[d]:{mode}}};
         localStorage.setItem(storageKey,JSON.stringify(personal));
         applyLanguage("zh");
         journeys.home(true);
@@ -134,6 +134,41 @@ const trips=[
     assert.match(samples.leave,/6h 00m/);
     assert.ok(samples.high&&!samples.stale);
     console.log(engine,"tomorrow card OK");
+    await q.clock.setFixedTime(new Date(issued.slice(0,10)+"T10:12:00+09:00"));
+    const result=await q.evaluate(({stays})=>{
+      const date=japanDate(),stamp=new Date().toISOString(),name="サホロゴンドラ";
+      state.refreshFailed=state.forecastExpired=state.forecastDelayed=false;
+      personal={saved:[],trips:[{id:"visit",resort:"sahoro",date}],liftFocus:"summit",
+        stays:[{...stays[0],start:japanDate(-1),end:japanDate(2)}]};
+      const r=state.allResorts.find(r=>r.id==="sahoro");
+      const alt=state.allResorts.find(r=>r.id==="tomamu");
+      const original=dailyPicks.compare;
+      const card=document.getElementById("tomorrow-card");
+      try{
+        dailyPicks.compare=(pool,d,travel,anchor,drives,review)=>{
+          const plan=dailyPicks.liftPlan(r.id,d,"summit");
+          const drive={total:30,earliest:540,out:{minutes:15},back:{minutes:15}};
+          const row={r,drive,status:"open",risk:0,liftBlocked:plan.blocked,
+            window:dailyPicks.windowFor(null,drive,drives.ctx.s,"10:12",plan)};
+          const backup={...row,r:alt,liftBlocked:false,window:{minutes:180}};
+          review.push(row,backup);
+          return plan.blocked?[backup]:[row,backup];
+        };
+        const show=raw=>{
+          dailyPicks.setReport({checked:stamp,areas:[{id:r.id,updated:stamp,
+            timestamps:{[name]:stamp},rows:[[name,raw,""]]}]});
+          journeys.home(true);
+          return card.innerText;
+        };
+        return [show("運行中"),show("運休"),personal.trips[0].resort,card.dataset.skiDate===date];
+      }finally{dailyPicks.compare=original}
+    },trips[1]);
+    assert.match(result[0],/Running/);
+    assert.match(result[0],/Depart JST\s+10:12/);
+    assert.match(result[1],/Stopped/);
+    assert.match(result[1],/Compare alternative/);
+    assert.deepEqual(result.slice(2),["sahoro",true]);
+    console.log(engine,"departure card OK");
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
 })();

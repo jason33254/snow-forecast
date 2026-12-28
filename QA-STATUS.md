@@ -1,6 +1,6 @@
 # Snow Forecast QA review
 
-This checklist tracks the 52 issues in the supplied master list. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
+This checklist covers QA-001 through QA-095. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
 
 ## Reproduction
 
@@ -77,6 +77,12 @@ node tests/browser-smoke.cjs webkit _site
 | QA-051 | Reviewed separate mobile navigation row and scrolling app container. Checked narrow layouts in browser tests. |
 | QA-052 | Browser tests measure calendar and planner overflow. Reviewed grid exceptions for calendar, timeline and mountain buttons. |
 
+## Outstanding verification
+
+- QA-013, QA-017, QA-030 and QA-065–067 need native-device checks for notification permissions and delivery, input zoom, translated panels and floating controls.
+- QA-056–060 and QA-095 still need visual checks of translations, exported artwork, imperial labels and contrast outside the sampled controls.
+- QA-089–094 cover specific map regressions. The local grid tests language selection against the directory. They cannot verify what an external PDF or image currently shows. The 2026-12-27 directory records direct maps for 254 of 343 resorts, with 45 confirmed for 2026–27. A missing direct map can still have a link to an official page.
+
 ## Operational checks
 
 - The updated MET calculation runs on the next data refresh. Existing forecast snapshots retain their original values.
@@ -98,7 +104,7 @@ do
 done
 ```
 
-The itineraries use synthetic local records and a fixed JST clock. They check flexible planning, selection, deadlines and a delayed forecast across January in Iwate and February at Sahoro. The map grid checks the local directory in three languages and four viewport sizes. It does not fetch third-party files or establish their current contents.
+The itineraries use synthetic local records and a fixed JST clock. They check flexible planning, selection, deadlines and a delayed forecast across January in Iwate and February at Sahoro. The home decision card tests also simulate current-day operation and suspension, a backup resort without changing the saved visit, tomorrow’s boarding and leave-by times, and failed refreshes. The map grid checks the local directory in three languages and four viewport sizes. It does not fetch third-party files or establish their current contents.
 
 | Issue | Regression evidence and limits |
 |---|---|

@@ -22,6 +22,8 @@ const [engine,root="_site"]=process.argv.slice(2);
       const q=s=>page.locator(s).first(),tap=s=>q(s).tap();
       await page.goto("https://site.test/");
       await tap("[data-lang="+lang+"]");
+      // The fixed test date can precede the bundled opening report. Test layout on all resorts.
+      await tap('#resort-filter [data-filter=all]');
       await tap('[data-view=matrix]');
       await q("#resort-table tbody tr[data-resort-id]").waitFor();
       const matrix=await q("#view-matrix .table-scroll").evaluate(el=>{

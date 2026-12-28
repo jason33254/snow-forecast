@@ -322,6 +322,11 @@ const dailyPicks = (() => {
   }
   function liftPlan(id,date,focus){
     const name=calendar.targets[id]?.[focus]||(id==="appi"?"安比ゴンドラ":"");
+    // With no terrain preference, surface a reported summit disruption today only.
+    if(!name&&!focus&&report&&calendar.targets[id]?.summit&&date===japanDate()){
+      const summit=liftPlan(id,date,"summit");
+      return summit?.live?summit:null;
+    }
     if(!name)return null;
     const rows=calendar.schedule(id,date);
     const line=liftLine(id,date,name,rows.find(row=>row.name===name));
