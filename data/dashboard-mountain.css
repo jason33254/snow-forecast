@@ -14,6 +14,7 @@
 .mountain-toolbar [hidden],#elevation-data[hidden] {display:none}
 #mountain-view:not(:empty) {padding:0 8px 8px}
 #mountain-view snow-mountain {margin:0}
+#mountain-view snow-mountain[data-scene=lifts]:not(.mt-full) .mt-head {display:none}
 #mountain-view .mt-view {height:clamp(390px,96cqw,530px)}
 /* Switching render resolution during a drag must not resize the desktop grid. */
 #mountain-view .mt-view canvas {position:absolute;inset:0;max-width:none}
@@ -90,7 +91,7 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
 #mountain-card .card-title-wrap {min-width:0;overflow-wrap:anywhere}
 @media(max-width:620px) {
   #resort-map-switch {align-self:stretch;margin:0 10px 10px}
-  #resort-map-switch button {min-width:0;min-height:40px;font-size:13px}
+  #resort-map-switch button {min-width:0;min-height:40px;font-size:13px;white-space:normal;padding-inline:3px}
   #resort-trail-section .card-header {padding:0 10px 9px;border:0}
   #resort-trail-section :is(.card-title-wrap,.crumb-active-pref,.trail-map-meta > .num) {display:none}
   #resort-trail-section .trail-resort-summary {gap:5px}

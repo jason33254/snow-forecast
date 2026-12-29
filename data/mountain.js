@@ -2,6 +2,15 @@
 // All DEM and track files are static. Only the forecast changes with the timeline.
 (() => {
   const terrainURL=new URL("terrain/", document.currentScript.src);
+  // Tracks, bounds and elevation sheets must use the same projection revision.
+  const terrainFile=name=>new URL(name+"?v=lift1",terrainURL);
+  let liftCatalog;
+  function loadLiftCatalog(){
+    return liftCatalog??=fetch(terrainFile("lifts.json")).then(response=>{
+      if(!response.ok)throw Error("Lift catalog unavailable");
+      return response.json();
+    }).catch(error=>{liftCatalog=null;throw error;});
+  }
   const N = 161, last = N - 1, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo,v));
   const labels = {
     zh: {
@@ -62,11 +71,11 @@
   }
   async function loadTerrain(id) {
     const files = window.mountainPreview;
-    if (!routes) routes = files ? Promise.resolve(files.routes) : fetch(new URL("routes.json",terrainURL))
+    if (!routes) routes = files ? Promise.resolve(files.routes) : fetch(terrainFile("routes.json"))
       .then(r => r.json()).catch(err => { routes = null; throw err; });
     const [tile, size, paths] = (await routes)[id];
     const sheet = Math.floor(tile/20);
-    const img = await terrainSheet(files ? files.sheets[sheet] : new URL(sheet+".png",terrainURL).href);
+    const img = await terrainSheet(files ? files.sheets[sheet] : terrainFile(sheet+".png").href);
     const tmp = document.createElement("canvas");
     tmp.width = tmp.height = N;
     const ctx = tmp.getContext("2d");
@@ -279,7 +288,8 @@
           if(name)labels.push({name,x,y});
         }
       }else if(view.mode==="lifts"&&!focus){
-        for(const [x,y,line] of view.liftMarkers||[])labels.push({name:goryuLifts.displayName(line.route),x,y:y-14});
+        for(const [x,y,line] of view.liftMarkers||[])if(line.route[0]||line.route[3])
+          labels.push({name:goryuLifts.displayName(line.route),x,y:y-14});
       }
       // Labels use screen pixels and stay outside the control strips.
       ctx.save();ctx.scale(dpr,dpr);ctx.font="600 11px sans-serif";ctx.textAlign="center";
@@ -428,16 +438,17 @@
     async connectedCallback() {
       const id=this.dataset.id;
       let copy=labels[state.lang], e=t("elevation");
-      const {days,resort}=elevationCache.get(id)||{};
+      const standalone=this.hasAttribute("data-lift-only");
+      const {days=[],resort}=elevationCache.get(id)||{};
       const levels=this.dataset.heights.split(",").map(Number);
-      if(!days)return;
+      if(!days.length&&!standalone)return;
       const now=()=>Number(this.dataset.start)||Date.now();
       let hours=hourlyFrames(days,now());
       this.innerHTML=`<span class="mt-status">${copy.loading}</span>`;
       let mesh, bounds;
       try {
         const coverage=this.hasAttribute("data-matrix-link")
-          ? trailForecast.loadCoverage(new URL("coverage.csv",terrainURL)).catch(()=>null) : null;
+          ? trailForecast.loadCoverage(terrainFile("coverage.csv")).catch(()=>null) : null;
         mesh=await terrainMesh(id);
         bounds=(await coverage)?.get(id);
       }
@@ -493,17 +504,18 @@
           <div class="mt-scale">${[2,1,0].map(k=>`<div class="mt-level" style="--band:${["#75ead6","#89d5ff","#e5efff"][k]}">
             <b>${e.levels[k]}<i></i></b> <small>${fmtElev(levels[k])}</small><strong></strong><span></span><span></span><em></em>
           </div>`).join("")}</div>
-          ${liftRoutes?`<div class="mt-lift-tools">
+          <div class="mt-lift-tools" hidden>
             <button class="mt-cables" type="button"></button>
             <a href="${goryuLifts.official(id)}" target="_blank" rel="noopener noreferrer" aria-label="${wording("官方公告","Official reports","公式情報")}">↗</a>
-          </div>`:""}
+          </div>
           <div class="mt-compass"><i>↑</i>N</div>
         </div>
-        ${liftRoutes?`<section class="mt-lift-panel">
+        <section class="mt-lift-panel" hidden>
           <div class="mt-lift-filters" role="group" aria-label="${wording('纜車類型','Lift type','リフトの種類')}">
             <button type="button" data-type="all"></button>
             <button type="button" data-type="gondola"></button>
             <button type="button" data-type="chair"></button>
+            <button type="button" data-type="surface"></button>
           </div>
           <div class="mt-lift-row"><select class="mt-lift-picker"></select>
             <button type="button" class="mt-motion" hidden></button></div>
@@ -514,7 +526,7 @@
             <small class="mt-lift-note"></small>
             <div class="mt-route-risk"></div>
           </div>
-        </section>`:""}
+        </section>
         <div class="mt-sheet">
           <button class="mt-grip" type="button" aria-expanded="true"></button>
           <div class="mt-body"></div>
@@ -600,7 +612,7 @@
         cancelAnimationFrame(this.pending);
         this.pending=requestAnimationFrame(()=>{
           if(view.flat)this.flatLayer?.paint(frames[index],frames===hours);
-          else paint(view,mesh,frames[index],levels,frames===hours,fast);
+          else paint(view,mesh,frames[index]||{values:[]},levels,frames===hours,fast);
         });
       };
       const fmtSnowfall=v=>{
@@ -630,6 +642,7 @@
           wording("風速","Wind","風速")+" "+range(along("speed"),fmtWind)+"\n";
       }
       let following=true;
+      let liftForecast;
       const update=()=>{
         const f=frames[index], hourly=frames===hours;
         const stamp=f.date.slice(5).replace("-","/").replace("T"," ")+(hourly?"":" "+getDowLabel(parseDateInfo(f.date)));
@@ -665,7 +678,8 @@
         const lift=hourly ? liftWind.assess(f.values.map(v=>v.speed),f.values[0].gust,
           f.values.reduce((mask,v,k)=>mask | (v.surfaceFallback?1<<k:0),0))
           : liftDetails(resort,state.allDates.indexOf(f.date),f);
-        view.lifts?.forecast(lift,levels,stamp+" JST"+(hourly?"":" · "+wording("每日最高","Daily peaks","日最大")));
+        liftForecast=[lift,levels,stamp+" JST"+(hourly?"":" · "+wording("每日最高","Daily peaks","日最大"))];
+        view.lifts?.forecast(...liftForecast);
         $(".mt-lift-risk").innerHTML=`<strong>${t("liftRisk")} · ${hourly?stamp:wording("每日最高","Daily peaks","日最大")}</strong>
           ${liftBreakdown(lift,levels)}`;
         const available=f.values.map(v=>Number.isFinite(v.speed));
@@ -755,7 +769,7 @@
         updateTrail();draw();
       };
       // A new forecast for the same resort keeps its selected trail.
-      if(lastTrail?.id===id && lines[lastTrail.index])choose(lastTrail.index);
+      if(!standalone&&lastTrail?.id===id && lines[lastTrail.index])choose(lastTrail.index);
       else if(lastTrail?.id!==id)lastTrail=null;
       picker.onchange=()=>{
         choose(Number(picker.value));
@@ -849,7 +863,21 @@
         drawerPreference=body.hidden;
         setSheet(drawerPreference);
       };
-      let mode=view.selected>=0?"trails":"weather",flatLines=true,trailLines=true;
+      let mode=standalone?"lifts":view.selected>=0?"trails":"weather",flatLines=true,trailLines=true;
+      let catalogState="idle";
+      const fetchLifts=async()=>{
+        catalogState="loading";
+        try{
+          const catalog=await loadLiftCatalog();
+          if(!this.isConnected||$("canvas")!==canvas)return;
+          catalogState="ready";
+          if(catalog[id]?.length)mountLifts(catalog[id]);
+        }catch{
+          if(!this.isConnected||$("canvas")!==canvas)return;
+          catalogState="error";
+        }
+        syncMode();
+      };
       const syncMode=()=>{
         const flat=view.flat;
         const oldMode=view.mode;
@@ -868,21 +896,44 @@
             view.lifts.enabled=!flat&&mode==="lifts";
             view.lifts.initialized=true;
             view.lifts.select(null);
+            if(view.lifts.enabled)view.lifts.refresh();
           }
           view.lifts.update();
+          if(view.lifts.enabled&&this.dataset.initialLift){
+            const selected=view.lifts.lines.find(line=>line.route[1]===this.dataset.initialLift);
+            delete this.dataset.initialLift;
+            if(selected)view.lifts.select(selected);
+          }
         }
-        $(".mt-empty").textContent=mode==="lifts"&&!view.lifts
-          ? wording("暫無纜車路線資料","Lift routes unavailable","リフト路線データなし")
-          : mode==="trails"&&!lines.length?copy.none:"";
+        const empty=$(".mt-empty");
+        empty.textContent=mode==="trails"&&!lines.length?copy.none:"";
+        if(view.mode==="lifts"&&!view.lifts){
+          if(catalogState==="idle")fetchLifts();
+          if(catalogState==="error"){
+            empty.textContent=wording("纜車路線載入失敗。","Lift routes failed to load. ","リフト路線の読み込み失敗。");
+            const retry=document.createElement("button");
+            retry.type="button";
+            retry.textContent=t("openRetry");
+            retry.onclick=()=>{catalogState="idle";syncMode();};
+            empty.append(retry);
+          }else empty.textContent=catalogState==="loading"
+            ? wording("正在載入纜車路線…","Loading lifts…","リフト路線を読み込み中…")
+            : wording("暫無纜車路線資料","Lift routes unavailable","リフト路線データなし");
+        }
         updateTrail();
         draw();
       };
 
-      $(".mt-modes").onclick=ev=>{
-        if(!ev.target.dataset.mode)return;
-        mode=ev.target.dataset.mode;
+      this.setScene=next=>{
+        if(!next||standalone)return;
+        mode=next;
         if(mode==="lifts")pause();
         syncMode();
+      };
+      $(".mt-modes").onclick=ev=>{
+        if(!ev.target.dataset.mode)return;
+        this.setScene(ev.target.dataset.mode);
+        this.dispatchEvent(new CustomEvent("mountain-scene",{bubbles:true,detail:mode}));
       };
       $(".mt-notes").append($(".mt-wind-note"));
       body.append(scale);
@@ -929,7 +980,6 @@
         syncMode();
         if(view.lifts){
           $(".mt-lift-tools").hidden=flat;
-          if(!flat)view.lifts.refresh();
         }
         if(flat && !this.flatLayer){view.projection=null;view.wind.schedule();}
         this.classList.toggle("mt-no-projection",flat && !this.flatLayer);
@@ -983,12 +1033,12 @@
         viewport.after($(".mt-description"));
         $(".mt-description").setAttribute("aria-live","polite");
       }
-      if(liftRoutes){
-        const cables=liftRoutes.map(route=>{
+      const mountLifts=routes=>{
+        const cables=routes.map(route=>{
           const xyz=[],coords=route[2];
           for(let i=2;i<coords.length;i+=2){
             const x=coords[i-2],y=coords[i-1],dx=coords[i]-x,dy=coords[i+1]-y;
-            const steps=Math.ceil(Math.hypot(dx,dy)/20);
+            const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/20));
             for(let j=0;j<=steps;j++){
               const u=(x+dx*j/steps)/10000,v=(y+dy*j/steps)/10000;
               xyz.push([u,v,sample(mesh.heights,u,v)]);
@@ -998,7 +1048,11 @@
           return {route,xyz,range:[Math.min(...elevations),Math.max(...elevations)]};
         });
         this.detachLifts=goryuLifts.attach(this,view,cables,draw,id);
-      }
+        $(".mt-lift-tools").hidden=!!view.flat;
+        $(".mt-lift-panel").hidden=false;
+        if(liftForecast)view.lifts.forecast(...liftForecast);
+      };
+      if(liftRoutes)mountLifts(liftRoutes);
       syncMode();
       this.observer=new ResizeObserver(()=>draw());
       this.observer.observe(viewport);
@@ -1008,7 +1062,7 @@
       if(hours.length && !dailySelection){
         index=Math.max(0,hours.findIndex(h=>h.date===state.elevationStamp));
         period(hours);
-      }else period(days);
+      }else if(!standalone)period(days);
       following=false;
       this.dispatchEvent(new CustomEvent("mountain-ready",{bubbles:true}));
     }

@@ -1,0 +1,147 @@
+const pw = require("playwright"),
+  fs = require("fs"),
+  assert = require("node:assert/strict");
+// Optional integration test. See QA-STATUS.md for dependency and build instructions.
+const pathUtil = require("node:path");
+const root = pathUtil.resolve(process.argv[3] || "_site");
+const leaflet =
+  process.env.LEAFLET_DIST || pathUtil.dirname(require.resolve("leaflet"));
+(async () => {
+  const engine = process.argv[2],
+    browser = pw[engine];
+  const b = await browser.launch({
+    executablePath:
+      (engine === "chromium" && process.env.CHROMIUM_PATH) ||
+      browser.executablePath(),
+    timeout: 30000,
+  });
+  try {
+    console.log(engine, b.version());
+    const p = await b.newPage({
+      hasTouch: true,
+      viewport: { width: 320, height: 568 },
+    });
+    const errors = [];
+    p.on("pageerror", (e) => {
+      errors.push(e.message);
+      console.log(e.stack||e.message);
+    });
+    await p.route("**/*", (r) => {
+      const u = new URL(r.request().url());
+      if (u.hostname === "cdn.jsdelivr.net" && u.pathname.includes("/leaflet@"))
+        return r.fulfill({
+          path: pathUtil.join(
+            leaflet,
+            u.pathname.endsWith(".css") ? "leaflet.css" : "leaflet.js",
+          ),
+        });
+      const path = root + (u.pathname === "/" ? "/index.html" : u.pathname);
+      if (u.host !== "site.test" || !fs.existsSync(path)) return r.abort();
+      return r.fulfill({ path });
+    });
+    const checked="2027-02-21T10:00:00+09:00";
+    await p.clock.setFixedTime(new Date(checked));
+    p.setDefaultTimeout(30000);
+    await p.goto("https://site.test/", {waitUntil:"domcontentloaded",timeout:60000});
+    const dates = await p.evaluate(()=>Array.from({length:7},(_,i)=>japanDate(i)));
+    await p.route("https://api.open-meteo.com/v1/forecast?*",route=>{
+      const params=new URL(route.request().url()).searchParams;
+      if(!params.has("elevation"))return route.fallback();
+      const time=dates.flatMap(d=>Array.from({length:24},(_,h)=>d+"T"+String(h).padStart(2,"0")+":00"));
+      return route.fulfill({json:params.get("elevation").split(",").map(m=>({
+        elevation:Number(m),utc_offset_seconds:32400,
+        daily:{time:dates,snowfall_sum:dates.map(()=>0)},
+        hourly:{time,snowfall:time.map(()=>0),temperature_2m:time.map(()=>-5)}
+      }))});
+    });
+    const names=await p.evaluate(()=>liftHours.sahoro);
+    const rows=names.map(n=>[n,"運行中",""]);
+    const timestamps=Object.fromEntries(names.map((n,i)=>[n,i===0?checked:"2027-02-20T10:00:00+09:00"]));
+    const area={id:"sahoro",rows,updated:checked,timestamps,asOfCheck:true};
+    await p.route("**/lift-reports/north.json*",r=>r.fulfill({json:{checked,areas:[area]}}));
+    let attempts=0;
+    await p.route("**/terrain/lifts.json*",r=>++attempts===1?r.abort():r.fallback());
+    const open=async id=>{
+      await p.evaluate(id=>selectResort(id,false),id);
+      return p.locator('#mountain-view snow-mountain[data-id="'+id+'"]');
+    };
+    const tab=mode=>p.locator('[data-resort-map="'+mode+'"]');
+    const panel=(m,n)=>m.locator(".mt-lift-picker option").nth(n).waitFor({state:"attached"});
+    const width=async m=>assert.deepEqual(await m.evaluate(el=>{
+      const controls=[el,el.querySelector(".mt-lift-panel"),document.querySelector("#resort-map-switch")];
+      return controls.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className);
+    }),[]);
+    await p.evaluate(()=>{setOpeningFilter(false);applyLanguage("zh");});
+    let m=await open("sahoro");
+    await tab("lifts").click();
+    await panel(m,8);
+    await m.locator(".mt-vehicles animateMotion").first().waitFor({state:"attached"});
+    assert.equal(await m.locator(".mt-vehicles animateMotion").count(),1);
+    assert.equal(attempts,0);
+    await width(m);
+    await m.locator(".mt-lift-picker").selectOption("way/327561018");
+    assert.equal(await m.locator(".mt-lift-state").getAttribute("data-kind"),"running");
+    assert.match(await m.locator(".mt-route-risk").textContent(),/強風/);
+    if(process.env.LIFT_SCREENSHOT){
+      await p.setViewportSize({width:320,height:1400});
+      await p.locator("#mountain-card").screenshot({path:process.env.LIFT_SCREENSHOT});
+      await p.setViewportSize({width:320,height:568});
+    }
+    await m.locator(".mt-lift-filters [data-type=surface]").click();
+    assert.equal(await m.locator(".mt-lift-picker option").count(),2);
+    await m.locator(".mt-lift-picker").selectOption("way/967692900");
+    assert.match(await m.locator(".mt-lift-state").textContent(),/過期.*2027-02-20 10:00 JST/);
+    await tab("3d").click();
+    assert.equal(await m.getAttribute("data-scene"),"weather");
+    await m.locator(".mt-modes [data-mode=lifts]").click();
+    assert.equal(await tab("lifts").getAttribute("aria-pressed"),"true");
+    console.log("Sahoro fresh, expired and independent tow OK");
+    await p.setViewportSize({width:390,height:844});
+    m=await open("rusutsu");
+    await m.locator(".mt-empty button").click();
+    await panel(m,18);
+    await m.locator(".mt-lift-picker").selectOption({index:1});
+    assert.match(await m.locator(".mt-lift-state").textContent(),/未接入/);
+    assert.equal(await m.locator(".mt-lift-tools a").isVisible(),false);
+    assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
+    await width(m);
+    await p.evaluate(()=>applyLanguage("en"));
+    assert.match(await m.locator(".mt-cables").textContent(),/Routes only/);
+    await tab("2d").click();
+    await tab("lifts").click();
+    assert.equal(await m.getAttribute("data-scene"),"lifts");
+    console.log("Rusutsu map only, retry, language, 2D round trip OK");
+    await p.setViewportSize({width:1280,height:900});
+    let release;
+    const delayed=new Promise(resolve=>{release=resolve;});
+    await p.route("https://api.open-meteo.com/v1/forecast?*",async route=>{
+      await delayed;
+      await route.fallback();
+    });
+    m=await open("hunter_mt");
+    await panel(m,7);
+    const [choice]=await m.locator(".mt-lift-picker").selectOption({index:1});
+    assert.equal(await m.getAttribute("data-lift-only"),"");
+    release();
+    await p.waitForFunction(way=>{
+      const host=document.querySelector('#mountain-view snow-mountain[data-id=hunter_mt]:not([data-lift-only])');
+      return host?.querySelector(".mt-lift-picker")?.value===way && !!host.querySelector(".mt-route-risk").textContent;
+    },choice);
+    assert.equal(attempts,2);
+    m=await open("kunimidaira");
+    await m.locator(".mt-empty").filter({hasText:"Lift routes unavailable"}).waitFor();
+    assert.equal(await m.locator(".mt-lift-panel").isVisible(),false);
+    await p.route("https://api.open-meteo.com/v1/forecast?*",r=>r.abort());
+    m=await open("appi");
+    await m.locator(".mt-lift-picker").waitFor();
+    await panel(m,8);
+    await m.locator(".mt-lift-picker").selectOption({index:1});
+    assert.equal(await m.getAttribute("data-lift-only"),"");
+    assert.equal(await m.locator(".mt-route-risk").textContent(),"");
+    await width(m);
+    console.log("Hunter, missing geometry and Appi without weather OK");
+    assert.deepEqual(errors,[]);
+  } finally {
+    await b.close();
+  }
+})();

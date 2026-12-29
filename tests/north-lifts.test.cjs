@@ -7,9 +7,9 @@ const {routes,api}=vm.runInNewContext(code+"\n({routes:northLiftRoutes,api:goryu
   wording:(zh,en)=>en, japanDate:(_,n)=>new Date(n+9*3600000).toISOString().slice(0,10)
 });
 
-test("Niseko and Iwate paths belong to one resort and have two distinct stations",()=>{
+test("Hokkaido and Iwate paths belong to one resort and have two distinct stations",()=>{
   const ways=new Set();
-  assert.equal(Object.keys(routes).length,17);
+  assert.equal(Object.keys(routes).length,18);
   for(const [id,lines] of Object.entries(routes)){
     assert.equal(api.routesFor(id),lines);
     assert.doesNotMatch(api.official(id),/hakuba/);
@@ -22,7 +22,7 @@ test("Niseko and Iwate paths belong to one resort and have two distinct stations
       assert.ok(api.displayName(route));
     }
   }
-  assert.equal(ways.size,77);
+  assert.equal(ways.size,85);
 });
 
 test("reports respect resort, scope of use, cache age and boarding hours",()=>{

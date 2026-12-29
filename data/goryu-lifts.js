@@ -15,8 +15,11 @@ const goryuLifts = (() => {
       const url=address+"?window="+Math.floor(attempt/(3*minute));
       pending = fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"})
         .then(r=>r.ok?r.json():null).then(report=>{
-          if (Array.isArray(report?.areas) && valid(report.areas) && fresh(report.checked,45,Date.now()) &&
-            (!last || Date.parse(report.checked)>Date.parse(last.checked))) last=report;
+          if(!Array.isArray(report?.areas)||!valid(report.areas))return;
+          if(last&&!(Date.parse(report.checked)>Date.parse(last.checked)))return;
+          if(fresh(report.checked,45,Date.now()))last=report;
+          // Retain just the age of a stale initial download, never its status rows.
+          else if(!last&&Date.parse(report.checked)<Date.now())last={checked:report.checked,areas:[]};
         }).catch(()=>{}).finally(()=>{clearTimeout(timer);pending=null;});
       await pending;
       return last;
@@ -26,18 +29,22 @@ const goryuLifts = (() => {
   const valley=loader(feed.replace("goryu.json","hakuba.json"),areas=>
     areas.length>0 && areas.every(a=>a?.id) && new Set(areas.map(a=>a.id)).size===areas.length);
   const north=loader(feed.replace("goryu.json","north.json"),areas=>
-    areas.length>0 && areas.every(a=>a?.id==="sahoro"||northern(a?.id)) && new Set(areas.map(a=>a.id)).size===areas.length);
+    areas.length>0 && areas.every(a=>northern(a?.id)) && new Set(areas.map(a=>a.id)).size===areas.length);
   const northern=id=>typeof northLiftRoutes!=="undefined"&&Object.hasOwn(northLiftRoutes,id);
   function official(id){
     if(northern(id))return northLiftSources[id.startsWith("niseko")?"niseko":id]||"";
     if(id==="hakuba_goryu"||id==="hakuba47")return source+(id==="hakuba47"?"#hakuba47":"");
     if(id==="hakuba_iwatake")return "https://iwatake-mountain-resort.com/";
+    if(typeof hakubaLiftRoutes==="undefined"||!Object.hasOwn(hakubaLiftRoutes,id))return "";
     return "https://www.hakubavalley.com/weather/detail_"+id.replace(/^hakuba_/,"")+"/";
   }
   function routesFor(id){
-    return id==="hakuba_goryu"?routes:northern(id)?northLiftRoutes[id]:hakubaLiftRoutes[id];
+    return id==="hakuba_goryu"?routes:northern(id)?northLiftRoutes[id]:
+      typeof hakubaLiftRoutes!=="undefined"&&Object.hasOwn(hakubaLiftRoutes,id)?hakubaLiftRoutes[id]:undefined;
   }
   const isGondola=route=>route[1]==="way/309911071"||["gondola","mixed_lift","ropeway"].includes(route[4]);
+  const isSurface=route=>["platter","t-bar","j-bar","rope_tow","drag_lift","magic_carpet"].includes(route[4]);
+  const group=route=>isGondola(route)?"gondola":isSurface(route)?"surface":"chair";
   function fresh(stamp, minutes, now) {
     const time=Date.parse(stamp);
     return Number.isFinite(time) && time<=now+5*minute && now-time<minutes*minute &&
@@ -78,17 +85,19 @@ const goryuLifts = (() => {
     78:"Iimori High Speed 1",79:"Alps 4",80:"Alps 2",81:"Alps 3"
   };
   function displayName([name,way,,english,,suffix]){
+    if(!name)return english||wording("未命名纜車","Unnamed lift","名称不明");
     if(english){
       const local=name+(suffix?" "+suffix:"");
       return wording(local,english,local);
     }
+    if(!routes.some(r=>r[1]===way))return name;
     const id=Number(way.slice(-2));
     const ja=name.replace("第2・第4",id===80?"第2":"第4");
     return wording(id===71?"五龍 Gondola":ja,names[id],ja);
   }
   function reading(report,[name,way],now,id="hakuba_goryu") {
     const unknown={name,kind:"unknown",raw:"",note:""};
-    if(!fresh(report?.checked,45,now))return unknown;
+    if(!fresh(report?.checked,45,now))return Date.parse(report?.checked)<now?{...unknown,expired:true}:unknown;
     const jst=new Date(now+540*minute);
     const hour=jst.getUTCHours(),time=jst.toISOString().slice(11,16);
     if(hour>=18 && /^とおみ(スカイフォー|第2ペア)/.test(name))name+="（ナイター営業時）";
@@ -99,8 +108,13 @@ const goryuLifts = (() => {
       }else if(area?.id && area.id!==(/いいもり|ミルキー|コスモ/.test(name)?"iimori":"toomi"))continue;
       if(!Array.isArray(area?.rows))continue;
       const updated=id==="sahoro"?area.timestamps?.[name]:area.updated;
-      if(id==="sahoro"&&!fresh(area.updated,45,now))continue;
-      if(!fresh(updated,area.asOfCheck&&id!=="sahoro"?45:360,now))continue;
+      if((id==="sahoro"&&!fresh(area.updated,45,now))||!fresh(updated,area.asOfCheck&&id!=="sahoro"?45:360,now)){
+        if(Date.parse(updated)<now && area.rows.some(row=>row?.[0]===name)){
+          unknown.expired=true;
+          if(!area.asOfCheck||id==="sahoro")unknown.expiredAt=updated;
+        }
+        continue;
+      }
       const matching=area.rows.filter(row=>Array.isArray(row)&&row[0]===name);
       if(matching.length!==1||matching[0].length!==3||!matching[0].every(v=>typeof v==="string"))continue;
       const found=matching[0];
@@ -124,6 +138,7 @@ const goryuLifts = (() => {
     return unknown;
   }
   const styles={
+    mapped:["#80eaff","·",[]],
     running:["#39f5ac","✓",[]],waiting:["#ffd256","Ⅱ",[6,3]],
     stopped:["#ff657c","×",[3,4]],restricted:["#ffab47","!",[5,3]],unknown:["#c0cedc","?",[1,4]]
   };
@@ -148,7 +163,7 @@ const goryuLifts = (() => {
   }
   function filtered(lines,type){
     if(type==="all")return lines;
-    return lines.filter(line=>isGondola(line.route)===(type==="gondola"));
+    return lines.filter(line=>group(line.route)===type);
   }
   // Project once per camera change. SVG moves independently of the DEM renderer.
   function vehicle(segment,gondola){
@@ -197,7 +212,7 @@ const goryuLifts = (() => {
       ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=gondola?6:subtle?4:4.5;ctx.stroke(path);
       ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=gondola?4:subtle?2:2.5;ctx.stroke(path);
       ctx.globalAlpha=1;
-      if(line.info.kind==="running"){
+      if(line.info.kind==="running"&&!isSurface(line.route)){
         const symbol=vehicle(longest,gondola);
         if(symbol)canMove=true;
         if(!view.lifts.paused)vehicles+=symbol;
@@ -260,7 +275,9 @@ const goryuLifts = (() => {
   }
   function attach(host,view,lines,draw,id="hakuba_goryu"){
     const getReport=id==="hakuba_goryu"?load:northern(id)?north:valley;
-    const mapOnly=northern(id)&&(!official(id)||id==="geto");
+    const mapOnly=!official(id)||id==="geto";
+    const routesLabel=()=>wording("只供查看路線，未接入即時狀態","Routes only · No live status","路線のみ・運行情報なし");
+    const expiredLabel=()=>wording("官方資料已過期","Report expired","公式情報の期限切れ");
     let last;
     const $=selector=>host.querySelector(selector);
     const toggle=$(".mt-cables"),picker=$(".mt-lift-picker"),detail=$(".mt-lift-detail");
@@ -285,8 +302,8 @@ const goryuLifts = (() => {
     }
     const ordered=[...lines].sort((a,b)=>Number(isGondola(b.route))-Number(isGondola(a.route)));
     const filters=$(".mt-lift-filters");
-    const groups={all:ordered,gondola:filtered(ordered,"gondola"),chair:filtered(ordered,"chair")};
-    filters.hidden=!groups.gondola.length||!groups.chair.length;
+    const groups={all:ordered,gondola:filtered(ordered,"gondola"),chair:filtered(ordered,"chair"),surface:filtered(ordered,"surface")};
+    filters.hidden=Object.values(groups).filter(g=>g.length).length<=2;
     function setFilter(type){
       layer.filter=type;
       layer.lines=groups[type];
@@ -335,6 +352,12 @@ const goryuLifts = (() => {
       const badge=$(".mt-lift-state");
       badge.dataset.kind=kind;
       let label=raw?status(raw):wording("未確認","Unconfirmed","未確認");
+      if(mapOnly)label=routesLabel();
+      if(line.info.expired)label=expiredLabel();
+      if(line.info.expiredAt){
+        const stamp=line.info.expiredAt;
+        label+=" · "+japanDate(0,Date.parse(stamp))+" "+clock(stamp)+" JST";
+      }
       if(kind==="restricted")label=/一時運休/.test(raw+note)?status("一時運休"):wording("運行受限","Restricted","運行制限");
       badge.textContent=[label,hours?.join(" – "),updated&&(line.info.asOfCheck?wording("查核 ","Checked ","確認 "):wording("官方更新 ","Updated ","公式更新 "))+clock(updated)+" JST"].filter(Boolean).join(" · ");
       const reason=kind==="stopped"&&/運休/.test(raw)?liftEvidence.labels[liftEvidence.classify(raw,note)]:null;
@@ -365,7 +388,7 @@ const goryuLifts = (() => {
     picker.onchange=()=>select(layer.lines.find(l=>l.route[1]===picker.value)||null);
     function update(){
       const now=Date.now();
-      for(const line of lines)line.info=reading(last,line.route,now,id);
+      for(const line of lines)line.info=mapOnly?{kind:"mapped"}:reading(last,line.route,now,id);
       if(extra){
         extra.firstChild.textContent=wording("未標示路線的纜車","Lifts without mapped routes","地図未掲載のリフト");
         const rows=unmapped.map(([name,en])=>{
@@ -377,20 +400,24 @@ const goryuLifts = (() => {
         extra.lastChild.replaceChildren(...rows);
       }
       const recent=fresh(last?.checked,45,now) && lines.some(l=>l.info.updated);
-      toggle.textContent=mapOnly?wording("🚡 路線","🚡 Routes","🚡 路線"):recent ? "🚡 "+wording("查核","Checked","確認")+" "+clock(last.checked)+" JST"
+      const expired=lines.some(l=>l.info.expired);
+      toggle.textContent=mapOnly?wording("僅路線","Routes only","路線のみ"):recent ? "🚡 "+wording("查核","Checked","確認")+" "+clock(last.checked)+" JST"
+        : expired?expiredLabel()
         : "🚡 "+wording("待更新","Pending","更新待ち");
       const link=host.querySelector(".mt-lift-tools a");
       if(link)link.hidden=!official(id);
-      if(link)link.textContent=recent?"↗":wording("官網 ↗","Official ↗","公式 ↗");
-      toggle.title=wording("查核時間 · 點纜車查看公告","Check time · Tap a lift for its report","取得時刻 · リフトをタップ");
+      if(link)link.textContent=wording("官網 ↗","Official ↗","公式 ↗");
+      toggle.title=mapOnly?routesLabel():wording("查核時間 · 點纜車查看公告","Check time · Tap a lift for its report","取得時刻 · リフトをタップ");
       toggle.setAttribute("aria-pressed",layer.enabled);
       picker.disabled=!layer.enabled;
       picker.setAttribute("aria-label",wording("選擇纜車","Select lift","リフト選択"));
       layer.pauseButton.textContent=layer.paused?wording("播放動畫","Play motion","再生"):wording("暫停動畫","Pause motion","一時停止");
       filters.setAttribute("aria-label",wording("纜車類型","Lift type","リフトの種類"));
-      const names={all:wording("全部","All","すべて"),gondola:wording("Gondola","Gondola","ゴンドラ"),chair:wording("Chairlift","Chairlift","リフト")};
+      const names={all:wording("全部","All","すべて"),gondola:wording("吊廂","Gondola","ゴンドラ"),chair:wording("吊椅","Chairlift","リフト"),surface:wording("拖牽／魔毯","Surface","地上式")};
+      filters.classList.toggle("mt-four-types",Object.values(groups).every(g=>g.length));
       for(const button of filters.children){
         const type=button.dataset.type;
+        button.hidden=!groups[type].length;
         button.textContent=names[type]+" · "+groups[type].length;
         button.setAttribute("aria-pressed",type===layer.filter);
         button.disabled=!layer.enabled;
@@ -399,9 +426,10 @@ const goryuLifts = (() => {
         wording("黃圈 · 強風預測　單圈留意，雙圈高風險","Wind forecast · One yellow ring for caution, two for high risk","強風予測 · 黄色の一重丸は注意、二重丸は高リスク")+" · "+layer.stamp:"";
       picker.options[0].textContent=(layer.filter==="all"?wording("全部纜車","All lifts","全リフト"):names[layer.filter])+" · "+layer.lines.length;
       layer.lines.forEach((line,i)=>{
-        const type=line.route[4]==="mixed_lift"?"Chondola":line.route[4]==="ropeway"?"Ropeway":isGondola(line.route)?"Gondola":"Chairlift";
-        const title=displayName(line.route);
-        picker.options[i+1].textContent=wording(title,title+" · "+type,title)+
+        const type=line.route[4]==="mixed_lift"?"Chondola":line.route[4]==="ropeway"?"Ropeway":names[group(line.route)];
+        const title=line.route[0]||line.route[3]?displayName(line.route):
+          type+" · ≈ "+line.range.map(n=>fmtElev(Math.round(n))).join(" – ");
+        picker.options[i+1].textContent=wording(title,line.route[0]?title+" · "+type:title,title)+
           (line.wind?.risk>0?" · "+(line.wind.risk===2?"◎ ":"○ ")+t(line.wind.risk===2?"windHigh":"windWatch"):"");
       });
       render();
@@ -411,15 +439,15 @@ const goryuLifts = (() => {
 
     layer.update=update;
     const refresh=async()=>{
-      if(mapOnly||document.hidden||view.flat||!host.isConnected)return;
+      if(mapOnly||document.hidden||view.mode!=="lifts"||!host.isConnected)return;
       update();
       last=await getReport();
       if(view.lifts===layer)update();
     };
     layer.refresh=refresh;
-    update();refresh();
-    const timer=setInterval(refresh,minute);
-    document.addEventListener("visibilitychange",refresh);
+    update();
+    const timer=mapOnly?null:setInterval(refresh,minute);
+    if(!mapOnly)document.addEventListener("visibilitychange",refresh);
     return ()=>{
       clearInterval(timer);
       document.removeEventListener("visibilitychange",refresh);

@@ -1,12 +1,12 @@
 # Mountain terrain and ski runs
 
-This snapshot was prepared on 2026-12-15. The website loads the route index and one terrain sheet when a resort's 3D forecast opens. The normal weather refresh leaves these files in place.
+The original snapshot was prepared on 2026-12-15. In the December 2026 lift update, 21 terrain squares were expanded to include lift terminals. Their existing ski tracks were reprojected into the new bounds. The website loads the route index and one terrain sheet when a resort's 3D forecast opens. The normal weather refresh leaves these files in place.
 
 ## Terrain
 
-The 14 PNG sheets contain processed [Geospatial Information Authority of Japan elevation tiles](https://maps.gsi.go.jp/development/ichiran.html#dem) (出典：国土地理院「標高タイル」を加工して作成). The source URL is `https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png`. See [GSI terms](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html).
+The 18 PNG sheets contain processed [Geospatial Information Authority of Japan elevation tiles](https://maps.gsi.go.jp/development/ichiran.html#dem) (出典：国土地理院「標高タイル」を加工して作成). The source URL is `https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png`. See [GSI terms](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html).
 
-Each square covers the ski run bounding box with 28% extra width, or an area centered on the resort if no runs were matched. The minimum width is 1,050 m with lines and 2,000 m without. Coordinates in [coverage.csv](coverage.csv) are fractional XYZ tile coordinates for the northwest corner and width at the indicated zoom. North is up in the grid. The source heights are bilinearly sampled at 161 × 161 grid points including both edges, with missing pixels filled from the closest valid pixel. Heights are rounded to metres. The viewer exaggerates vertical relief.
+Before any lift extensions, each square covers the ski run bounding box with 28% extra width, or an area centered on the resort if no runs were matched. The minimum width is 1,050 m with lines and 2,000 m without. Coordinates in [coverage.csv](coverage.csv) are fractional XYZ tile coordinates for the northwest corner and width at the indicated zoom. North is up in the grid. The source heights are bilinearly sampled at 161 × 161 grid points including both edges, with missing pixels filled from the closest valid pixel. Heights are rounded to metres. The viewer exaggerates vertical relief.
 
 For slot `s`, read sheet `floor(s / 20).png`, column `s % 5`, row `floor(s / 5) % 4`, starting at zero. Each pixel stores `height_m = 256 * red + green - 1000`. Avoid lossy compression, color correction or image resizing.
 
@@ -26,7 +26,7 @@ Eve sections #1 and #2 share the Shirakaba station at 137.8607604 E, 36.7542514 
 
 Reports use the named lift rows from [Hakuba Valley](https://www.hakubavalley.com/weather/#lift), [Iwatake](https://iwatake-mountain-resort.com/) and [Goryu and Hakuba47](https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/). A check expires after 45 minutes, an operator timestamp after six hours, and both at midnight JST. Missing or unmatched rows do not imply closure.
 
-### Niseko and Iwate lift overlay
+## Hokkaido and Iwate lift overlay
 
 `north-lifts.js` uses OpenSkiMap lifts.geojson (OpenStreetMap contributors,
 ODbL, December 2026 snapshot). Coordinates are projected into each resort's
@@ -42,3 +42,35 @@ tools/fetch_north_lifts.py. Grand Hirafu publishes all four Niseko areas.
 For Niseko and Shizukuishi only the time of checking the page is available.
 Geto publishes image overlays, so link to its official board directly.
 Namari, Tayama, Hiraniwa, Yuda and Matsurube are geometry-only.
+
+Sahoro binds eight named ways to the resort's [embedded lift board](https://sahoro-resort.com/winter/ski/course-info).
+The tow and pair numbered 6 have distinct operator IDs and geometry. The
+check time only dates the download. Each lift also needs its own fresh
+operator timestamp. The older No. 4 has no matching row and is excluded.
+
+## Additional mapped lifts
+
+[lifts.json](lifts.json) uses the 2026-12-24 [OpenSkiMap lift extract](https://tiles.openskimap.org/geojson/lifts.geojson)
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+The browser requests this file on demand in lift mode. The 1,301 paths
+across 310 additional resorts carry no operating reports. Counts refer to
+mapped sections, including surface lifts. They do not measure the number
+of lifts open, or guarantee that every lift at a resort is mapped.
+
+To rebuild from the same line-delimited GeoJSON snapshot, run
+`python3 tools/build_lift_routes.py /path/to/lifts.geojson` at the repository root.
+Input SHA-256 is `b651b79b8e0734ffd8a6d27d38f7fd0d6bbec682a4e93d406c5512a44023f011`.
+Rows contain the local name or reference, OSM way ID, coordinates in the
+same 0–10,000 square as the runs, English label or local fallback, and
+type. Missing names stay empty. The first and last points approximate
+the lower and upper stations. Review changed matches before replacing
+the snapshot, especially shared areas and renamed resorts. If a path falls
+outside the square, resample the DEM and reproject all paths together.
+
+The 28 hand-matched resorts use the three JS route tables described above.
+Of 343 resorts, 338 have at least one line. Only the No. 1 quad and No. 2
+triple matched the [Kijima map](https://kijima.snowpark.jp/snow/images/coursemap.jpg)
+without conflicting evidence. Otoifuji, Usujiri, Kunimidaira
+and Yunodai have no unambiguous eligible lift in this
+snapshot. The indoor Sayama area has no terrain square.

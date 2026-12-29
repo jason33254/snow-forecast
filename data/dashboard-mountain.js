@@ -137,7 +137,8 @@ const dashboardMountain = (() => {
 
   function draw(target,r,part){
     const entry=elevationCache.get(r.id);
-    const key=[r.id,state.lang,state.unit,openingStatus(r.id),entry?.started,entry?.status].join("|");
+    const liftOnly=part==="map"&&mode==="lifts"&&!entry?.days;
+    const key=[r.id,state.lang,state.unit,openingStatus(r.id),entry?.started,entry?.status,liftOnly].join("|");
     if(target.dataset.key===key)return;
     target.dataset.key=key;
     const mountain=part==="map" && target.querySelector("snow-mountain");
@@ -147,9 +148,17 @@ const dashboardMountain = (() => {
       if(warning)warning.outerHTML=profileWarning();
       return;
     }
-    target.innerHTML=elevationPanel(r,part);
+    // A slow forecast fills the existing cache entry in place. Rebuild a
+    // geometry-only viewer with real frames and keep the selected lift.
+    const carry=mountain && mountain.dataset.id===r.id && mode==="lifts"
+      ? mountain.querySelector(".mt-lift-picker")?.value : "";
+    const fallback=liftOnly?`<snow-mountain data-lift-only data-id="${r.id}" data-heights="${resortHeights(r)}"></snow-mountain>`:"";
+    target.innerHTML=fallback+elevationPanel(r,part);
     const created=target.querySelector("snow-mountain");
-    if(created)created.forecastEntry=entry;
+    if(created){
+      if(!liftOnly)created.forecastEntry=entry;
+      if(carry)created.dataset.initialLift=carry;
+    }
     if(part==="table" && entry?.days){
       table.querySelectorAll('tbody[data-date] th').forEach(cell=>{
         const button=document.createElement("button");
@@ -207,17 +216,11 @@ const dashboardMountain = (() => {
     details.hidden=!r;
     switcher.hidden=!r;
     const can3d=!!r&&!!resortHeights(r);
-    const show3d=mode==="3d"&&can3d;
+    const show3d=mode!=="2d"&&can3d;
     trails.hidden=!r||show3d;
     terrain.hidden=!can3d;
     card.dataset.mode=show3d?"3d":"2d";
-    for(const btn of switcher.children){
-      const is3d=btn.dataset.resortMap==="3d";
-      btn.textContent=is3d?wording("3D 海拔預報","3D forecast","3D 予報"):wording("2D 雪道圖","2D trails","2D コース");
-      btn.disabled=is3d&&!can3d;
-      btn.setAttribute("aria-pressed",String(is3d===show3d));
-      btn.classList.toggle("active",is3d===show3d);
-    }
+    paintModes(can3d);
     if(!can3d)return;
     ensureElevationForecast(r);
     draw(map,r,"map");
@@ -225,14 +228,31 @@ const dashboardMountain = (() => {
     syncMatrixLink(r);
   }
 
+  function paintModes(can3d){
+    const labels={"2d":wording("2D 雪道圖","2D trails","2D コース"),
+      "3d":wording("3D 海拔預報","3D forecast","3D 予報"),lifts:wording("3D 纜車","3D lifts","3D リフト")};
+    for(const btn of switcher.children){
+      const key=btn.dataset.resortMap,active=key===(can3d?mode:"2d");
+      btn.textContent=labels[key];
+      btn.disabled=key!=="2d"&&!can3d;
+      btn.setAttribute("aria-pressed",String(active));
+      btn.classList.toggle("active",active);
+    }
+  }
   function syncView(){
     const mountain=map.querySelector("snow-mountain");
     if(!mountain?.setFlat)return;
     if(!trails.hidden && !trailMapCtrl.map)renderResortTrailMap();
     mountain.setFlat(!trails.hidden,trailMapCtrl.map);
+    if(mode==="lifts"&&mountain.dataset.scene!=="lifts")mountain.setScene("lifts");
+    if(mode==="3d"&&mountain.dataset.scene==="lifts")mountain.setScene("weather");
     if(!trails.hidden)fitTrailNetwork(mountain);
   }
   map.addEventListener("mountain-ready",syncView);
+  map.addEventListener("mountain-scene",event=>{
+    mode=event.detail==="lifts"?"lifts":"3d";
+    paintModes(true);
+  });
 
   function openElevation(id){
     expanded=true;
@@ -260,12 +280,12 @@ const dashboardMountain = (() => {
   function showMode(next){
     // Reserve the current trail panel while the forecast and terrain load in sequence.
     // Otherwise scroll anchoring follows the cameras as the panel briefly collapses.
-    if(next==="3d" && !map.querySelector(".mt-view") && !trails.hidden && trails.offsetHeight){
+    if(next!=="2d" && !map.querySelector(".mt-view") && !trails.hidden && trails.offsetHeight){
       terrain.style.minHeight=trails.offsetHeight+"px";
     }else if(next==="2d"){
       terrain.style.minHeight="";
     }
-    mode=next==="3d"?"3d":"2d";
+    mode=next==="lifts"?"lifts":next==="3d"?"3d":"2d";
     render();
     if(!trails.hidden){
       renderResortTrailMap();
