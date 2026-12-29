@@ -74,6 +74,11 @@ module.exports=async function testAerial(page,mountain,tab){
   assert.match(await status.textContent(),/現在の積雪/);
   await tab("2d").click();
   await page.waitForFunction(()=>!!document.querySelector(".trail-aerial .leaflet-tile-loaded"));
+  // Leaflet fades each tile in over 200ms using Date. The lift fixture
+  // freezes that clock, so make an actual rendered tile part of this check.
+  await page.clock.setFixedTime(new Date(await page.evaluate(()=>Date.now()+300)));
+  await page.waitForFunction(()=>[...document.querySelectorAll(".trail-aerial img")]
+    .some(img=>img.naturalWidth===256&&getComputedStyle(img).opacity==="1"));
   await size();
   assert.equal(await aerial.getAttribute("aria-pressed"),"true");
   await page.evaluate(()=>applyLanguage("zh"));
