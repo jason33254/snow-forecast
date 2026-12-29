@@ -202,6 +202,7 @@ const northLiftBindings = {
   },
 };
 const northAreaBoards = {
+  amihari_onsen:"02_amihari",
   geto:"08_geto", namari_onsen:"12_namari", hiraniwa:"15_hiraniwa",
   matsurube:"16_matsurube", tayama:"11_tayama"
 };

@@ -81,3 +81,6 @@ class RegionalLiftBoards(unittest.TestCase):
                          [dict(id="geto", updated=STAMP, summary="一部リフト可", rows=[])])
         self.assertFalse(parse("tayama", page.replace("一部リフト可", "－"), STAMP))
         self.assertFalse(parse("namari_onsen", page.replace("update:", "other:"), STAMP))
+        fallback = parse("amihari_summary", page, STAMP)[0]
+        self.assertEqual(fallback["id"], "amihari_onsen")
+        self.assertEqual(fallback["rows"], [])

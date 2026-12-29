@@ -42,6 +42,11 @@ const goryuLifts = (() => {
     const unique=extra.filter(a=>extra.filter(b=>b.id===a.id).length===1&&!report.areas.some(b=>b?.id===a.id));
     return {...report,areas:report.areas.concat(unique)};
   }
+  function useBulletin(report,id){
+    if(!areaSource(id))return false;
+    // Amihari also has its own named report whenever the resort is reachable.
+    return id!=="amihari_onsen"||!!report?.areas?.some(a=>a?.id===id&&a.summary);
+  }
   function areaReading(report,id,now){
     if(!areaSource(id))return null;
     const area=report?.areas?.find(a=>a.id===id);
@@ -123,7 +128,7 @@ const goryuLifts = (() => {
   }
   function reading(report,[name,way],now,id="hakuba_goryu") {
     // An area bulletin or an unbound way can never animate a vehicle.
-    if(areaSource(id))return {kind:"mapped"};
+    if(useBulletin(report,id))return {kind:"mapped"};
     const names=bindings(id);
     if(names&&way){
       if(!Object.hasOwn(names,way))return {kind:"mapped"};
@@ -444,6 +449,7 @@ const goryuLifts = (() => {
       }
       const summary=areaReading(last,id,now);
       if(bulletin){
+        bulletin.hidden=!useBulletin(last,id);
         const label=wording("全場公告","Resort bulletin","全体情報");
         const source=document.createElement("a");
         source.href=summaryUrl;

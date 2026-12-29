@@ -41,7 +41,7 @@ HOKKAIDO = {
     "sapporo_moiwa": "https://sapporo-moiwa.jp/skiareainformation/",
     "sapporo_kokusai": "https://www.sapporo-kokusai.jp/slopes/",
 }
-IWATE_SUMMARIES = {"geto": "geto", "namari_onsen": "namari",
+IWATE_SUMMARIES = {"geto": "geto", "namari_onsen": "namari", "amihari_summary": "amihari",
                    "hiraniwa": "hiraniwa", "matsurube": "matsurube", "tayama": "tayama"}
 URLS.update(HOKKAIDO)
 URLS.update({k: "https://www.iwate-ski.gr.jp/cgi-bin/introduction.cgi?c=" + code
@@ -179,7 +179,8 @@ def extended_board(key, page, checked):
         summary, stamp = text(info[1]), published(info[2])
         if not stamp or summary not in ("運行停止", "一部リフト可", "全リフト可"):
             return None
-        return dict(id=key, updated=stamp, summary=summary, rows=[])
+        resort = "amihari_onsen" if key == "amihari_summary" else key
+        return dict(id=resort, updated=stamp, summary=summary, rows=[])
 
     if key == "sapporo_kokusai":
         # The SVG classes are the resort's status key. The table alone is a
@@ -369,6 +370,10 @@ if __name__ == "__main__":
                         print("Empty board", area["id"], file=sys.stderr)
             except Exception as exc:
                 print(key, exc, file=sys.stderr)
+    # The association is a fallback when the resort declines requests from
+    # hosted runners. Send one source per resort, preferring individual rows.
+    reported = {area["id"] for area in areas}
+    regional = [area for area in regional if area["id"] not in reported]
     if not areas and not regional:
         raise SystemExit("No lift reports available")
     print(json.dumps(dict(checked=datetime.now(JST).isoformat(timespec="seconds"), areas=areas, regional=regional), ensure_ascii=False))

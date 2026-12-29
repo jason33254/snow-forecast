@@ -52,7 +52,9 @@ No. 1 bulletin appear in the list only.
 The Iwate lift association publishes resort-wide bulletins for Geto,
 Namari, Hiraniwa, Matsurube and Tayama. Only dated, explicit statuses
 are accepted. An area bulletin never sets an individual lift's status.
-Geto retains a direct link to its illustrated board. Yuda has geometry only.
+Geto retains a direct link to its illustrated board. Amihari uses the
+association bulletin only if the resort's own individual feed is missing.
+Yuda has geometry only.
 
 Sahoro binds eight named ways to the resort's [embedded lift board](https://sahoro-resort.com/winter/ski/course-info).
 The tow and pair numbered 6 have distinct operator IDs and geometry. The

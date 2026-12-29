@@ -124,3 +124,15 @@ test("Iwate whole-resort summaries never become lift status and expire at JST mi
   area.summary="不明";
   assert.equal(api.areaReading(report,"geto",now),null);
 });
+
+test("Amihari retains named reports and never applies a fallback to a chair",()=>{
+  const id="amihari_onsen",checked="2027-01-18T10:04:00+09:00",now=Date.parse(checked);
+  const line=api.routesFor(id)[0],area={id,updated:checked,rows:[[line[0],"運行中",""]]};
+  const report={checked,areas:[area]};
+  assert.equal(api.reading(report,line,now,id).kind,"running");
+  assert.equal(api.areaReading(report,id,now),null);
+  report.areas=[{id,updated:checked,summary:"一部リフト可",rows:[]}];
+  assert.equal(api.areaReading(report,id,now).summary,"一部リフト可");
+  assert.equal(api.reading(report,line,now,id).kind,"mapped");
+  assert.match(api.official(id),/qkamura/);
+});
