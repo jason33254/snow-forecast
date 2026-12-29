@@ -29,6 +29,17 @@ const journeys=(()=>{
         drivePlan.rentals(personal).some(covers)||personal.shortlists?.[day]?.length)return day;
     }catch{} // Storage can be disabled.
   }
+  // Airport transfers are separate from the hotel–resort public transport match.
+  // Use only structured flight times, never infer a connection from the stay notes.
+  function flightNotice(date,transit){
+    if(!transit)return "";
+    const {landing,flight}=drivePlan.settings(personal.driveDays?.[date]),w=wording;
+    if(!landing&&!flight)return "";
+    const times=[landing&&w("降落","Landing","到着便")+" "+landing,flight&&w("起飛","Departure","出発便")+" "+flight].filter(Boolean);
+    return times.join(" · ")+" JST · "+w("可滑時間未計機場交通，請核對接駁班次及預約。",
+      "Ski time excludes airport transfers. Check shuttle times and booking.",
+      "滑走時間に空港への移動は含みません。送迎時刻と予約をご確認ください。");
+  }
   // Both the home card and the planner use the same eligible resorts and travel window.
   function dayOptions(date,j,visits,anchor,hotel){
     const trip=visits[0],i=state.allDates.indexOf(date);
@@ -78,6 +89,8 @@ const journeys=(()=>{
     const pick=anchor?review.find(v=>v.r.id===anchor.id):top.find(v=>v.window?.minutes>0);
     const mode=transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車");
     kicker.textContent+=" · "+mode;
+    const flight=flightNotice(date,transit);
+    if(flight)note(flight);
     if(!pick){
       if(anchor&&liftRisk(anchor,i)>=2)return note(w("強風停駛風險高，請核對交通及纜車","High lift wind risk. Check transport and lifts.","強風運休リスク高。交通・運行を確認"));
       if(anchor)return note(w("請核對營業狀態及交通","Check opening and transport","営業・交通を確認"));
@@ -585,7 +598,8 @@ const journeys=(()=>{
         if(!forDay(day))scope.push(day);
       }
     }
-    const flexible=scope.filter(day=>day>=japanDate()&&!personal.trips.some(v=>v.date===day));
+    const flexible=scope.filter(day=>day>=japanDate()&&!personal.trips.some(v=>v.date===day)&&!drivePlan.rental(day));
+    const flight=flightNotice(date,transit);
     const adjustment=drives&&!top.some(v=>v.window)&&drivePlan.adjustment(drives.ctx,
       review.filter(v=>Number.isFinite(v.score)&&v.risk>=0&&v.risk<2&&["open","partial"].includes(v.status)),drives.now);
     const mode=prefs().mode;
@@ -1134,6 +1148,8 @@ const journeys=(()=>{
         const {mode,index,move,ranked}=days[k];
         const transitDay=mode.mode==="transit";
         const bits=[transitDay?w("公共交通","Transit","公共交通"):w("自駕","Drive","車")];
+        const airport=flightNotice(day,transitDay);
+        if(airport)bits.push(airport);
         if(move)bits.push(w("換酒店","Hotel change","宿変更"));
         if(option?.fixed)bits.push(w("已選","Chosen","選択済み"));
         if(option&&!option.fixed){
@@ -1161,6 +1177,8 @@ const journeys=(()=>{
     const applyMode=!rental&&controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
     const expandedStrategy=choices.querySelector(".multi-days")?.open;
     choices.innerHTML=`${riskPanel()}
+      ${flight&&date>=today?`<aside class="trip-risk flight-notice" role="status">${flight}</aside>`:""}
+      ${hasForecast&&(state.forecastExpired||state.forecastDelayed||state.refreshFailed)?`<aside class="trip-risk forecast-notice" role="status">${w("最新預報未確認，請更新後再決定","Check for a fresh forecast before deciding","最新予報を確認してから決めてください")}</aside>`:""}
       ${reviews.length?'<section class="morning-review"></section>':""}
       ${date<japanDate()?"":`
       ${controls?`<div class="day-transport">${controls}
@@ -1281,6 +1299,7 @@ const journeys=(()=>{
           return true;
         })){
           apply.textContent="✓ "+w("已套用，個別日期可再調整","Applied. Change individual days as needed","適用済み・日別に変更可能");
+          if(panel?.open)panel.querySelector("[data-days]").innerHTML=multiDay();
           personalDashboard.render();
         }
         return;

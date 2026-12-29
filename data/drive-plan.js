@@ -155,7 +155,10 @@ const drivePlan=(()=>{
   function forDate(date,i){
     const raw=daySettings(date);
     const ctx=context(raw,lodging.legs(personal.stays||[],date));
-    const now=raw&&date===japanDate()?clock(new Date(Date.now()+32400000).toISOString().slice(11,16)):0;
+    // With no saved drive settings the default start is a target, not a deadline.
+    // Use the same current departure for the timeline and the remaining ski window.
+    if(!raw&&date===japanDate())ctx.autoStart=true;
+    const now=date===japanDate()?clock(new Date(Date.now()+32400000).toISOString().slice(11,16)):0;
     const cache=new Map();
     const get=r=>{
       if(!cache.has(r.id))cache.set(r.id,evaluate(ctx,r,i>=state.pastDays?i:-1,now));
@@ -186,7 +189,7 @@ const drivePlan=(()=>{
       <div class="daily-controls">
       ${ctx.rental?"":`${select("origin",w("出發點","Start","出発地"))}${select("destination",w("終點","Finish","目的地"))}`}
       ${field("start",w("最遲到雪場","Arrive at resort by","スキー場着期限"))}${field("end",w("最早離開雪場","Leave resort from","スキー場出発可能時刻"))}
-      ${ctx.autoStart||ctx.autoEnd?`<small>${w("已按取還車時間調整預設時段。","Default window adjusts for pickup and return.","貸出・返却に合わせて標準時間を調整します。")}</small>`:""}
+      ${ctx.rental&&(ctx.autoStart||ctx.autoEnd)?`<small>${w("已按取還車時間調整預設時段。","Default window adjusts for pickup and return.","貸出・返却に合わせて標準時間を調整します。")}</small>`:""}
       <strong style="grid-column:1/-1">${w("取還車及航班","Rental & flights","貸出返却とフライト")}</strong>
       ${ctx.rental?"":`${field("pickup",w("取車可開走時間","Car ready","貸出後の出発時刻"))}${field("drop",w("最遲還車到店","Reach rental office by","返却店到着期限"))}`}
       ${field("landing",w("航班抵達","Flight lands","到着便"))}${field("flight",w("航班起飛","Flight departs","出発便"))}

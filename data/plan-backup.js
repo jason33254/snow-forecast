@@ -240,37 +240,13 @@ const planBackup = (() => {
     }
   }
   function count(p) {
-    const n = [
-      p.journeys?.length || 0,
-      p.trips.length,
-      p.stays?.length || 0,
-      p.saved.length,
-    ];
+    const journeys = p.journeys?.length || 0, stays = p.stays?.length || 0;
+    const rentals = drivePlan.rentals(p).length;
+    const visits = p.trips.length, saved = p.saved.length;
     return w(
-      n[0] +
-        " 行程 · " +
-        n[1] +
-        " 滑雪日 · " +
-        n[2] +
-        " 住宿 · " +
-        n[3] +
-        " 收藏",
-      n[0] +
-        " trips · " +
-        n[1] +
-        " ski days · " +
-        n[2] +
-        " stays · " +
-        n[3] +
-        " favourites",
-      "旅程 " +
-        n[0] +
-        " · 滑走日 " +
-        n[1] +
-        " · 宿泊 " +
-        n[2] +
-        " · お気に入り " +
-        n[3],
+      `${journeys} 行程 · ${stays} 住宿 · ${rentals} 租車 · 已安排滑雪 ${visits} 次 · ${saved} 收藏`,
+      `${journeys} trips · ${stays} stays · ${rentals} rentals · ${visits} resort visits · ${saved} favourites`,
+      `旅程 ${journeys} · 宿泊 ${stays} · レンタカー ${rentals} · スキー場の予定 ${visits} · お気に入り ${saved}`,
     );
   }
   function restore(raw, expected) {

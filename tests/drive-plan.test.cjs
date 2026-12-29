@@ -130,3 +130,24 @@ test("A 15 minute rental cannot produce a ski timeline, but a Sahoro flight perm
   const ski=drive.evaluate(flight,{id:"sahoro"},-1);
   assert.deepEqual([flight.due,ski.leave,ski.reason],[855,707,""]);
 });
+
+test("default driving timeline starts now, without relaxing an explicit deadline",()=>{
+  const day="2027-02-21", personal={stays}, r={id:"sahoro"};
+  const source=require("node:fs").readFileSync(require.resolve("../data/drive-plan.js"),"utf8");
+  const api=require("node:vm").runInNewContext(source+"\ndrivePlan",{
+    personal, lodging, japanDate:()=>day, state:{pastDays:3},
+    Date:class extends Date {static now(){return Date.parse(day+"T11:00:00+09:00")}}
+  });
+  const today=api.forDate(day,-1);
+  const ride=today.get(r);
+  assert.equal(ride.reason,"");
+  assert.equal(ride.earliest,11*60+2+30);
+  const picks=require("../data/daily-picks.js");
+  const slot=picks.windowFor(null,ride,today.ctx.s,"11:00");
+  const events=picks.timeline(null,ride,today.ctx.s,slot);
+  assert.equal(events.find(e=>e.key==="depart").at,660);
+  assert.equal(events.find(e=>e.key==="park").at,692);
+  assert.equal(api.forDate("2027-02-22",-1).now,0);
+  personal.driveDays={[day]:{start:"09:00"}};
+  assert.equal(api.forDate(day,-1).get(r).reason,"late");
+});

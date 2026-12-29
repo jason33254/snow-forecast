@@ -135,10 +135,8 @@ const trips = [
     await q.locator("#backup-export").click();
     const json = fs.readFileSync(await (await download).path());
     assert.deepEqual(JSON.parse(json).plans, JSON.parse(raw));
-    const dialogs = [];
     let allow = true;
     q.on("dialog", async (d) => {
-      dialogs.push(d.type());
       if (allow) await d.accept();
       else await d.dismiss();
     });
@@ -166,6 +164,7 @@ const trips = [
         mimeType: "application/json",
         buffer,
       });
+    const rejected = q.waitForEvent("dialog");
     await upload(
       Buffer.from(
         '{"format":"japan-snow-plans-v1","plans":{"trips":[null],"saved":[]}}',
@@ -174,13 +173,12 @@ const trips = [
     await q.waitForFunction(
       () => !document.getElementById("backup-file").value,
     );
-    await q.waitForTimeout(250);
-    assert.equal(dialogs.at(-1), "alert");
+    assert.equal((await rejected).type(), "alert");
     assert.equal(await q.evaluate(() => personal.trips[0].notes), "note5");
     allow = false;
+    const confirmation = q.waitForEvent("dialog");
     await upload(json);
-    await q.waitForTimeout(300);
-    assert.equal(dialogs.at(-1), "confirm");
+    assert.equal((await confirmation).type(), "confirm");
     assert.equal(await q.evaluate(() => personal.trips[0].notes), "note5");
     allow = true;
     await upload(json);
@@ -240,6 +238,40 @@ const trips = [
         personal.stays.length === 4 &&
         personal.saved[0] === "appi",
     );
+    assert.deepEqual(errors, []);
+    // Paste a flexible itinerary into the recovered stays. A car takes
+    // precedence over the underlying transit days, except on an opt-out date.
+    const plans = JSON.parse(raw);
+    plans.trips = [];
+    plans.saved = [];
+    plans.stays = [];
+    plans.rentals = [{
+      id: "rental", start: "2027-01-17", end: "2027-01-23",
+      pickup: "09:00", drop: "19:15", origin: "morioka", destination: "morioka",
+      transit: ["2027-01-18"],
+    }];
+    for (const j of plans.journeys)
+      j.travel = Object.fromEntries(j.days.map(day => [day, { mode: "transit" }]));
+    plans.driveDays = { "2027-02-23": { flight: "17:15" } };
+    await open();
+    await q.locator("#backup-paste").tap();
+    await q.locator("#backup-code").fill(JSON.stringify({format:"japan-snow-plans-v1", plans}));
+    await q.locator("#backup-merge").tap();
+    await q.reload();
+    await open();
+    assert.match(await q.innerText("#backup-history p"), /2 行程 · 4 住宿 · 1 租車/);
+    const readback = await q.evaluate(() => {
+      chooseDay("2027-01-16");
+      const bulk = !!document.querySelector("[data-apply-mode]");
+      const modes = personal.journeys[0].days.map(d => journeys.travelFor(d).mode);
+      chooseDay("2027-02-23");
+      const notice = document.querySelector(".flight-notice")?.innerText;
+      return { bulk, modes, notice, saved: personal.saved };
+    });
+    assert.equal(readback.bulk, false);
+    assert.deepEqual(readback.modes, ["transit", "driving", "transit", ...Array(5).fill("driving")]);
+    assert.match(readback.notice, /17:15 JST.*機場/);
+    assert.deepEqual(readback.saved, ["appi"]);
     assert.deepEqual(errors, []);
     console.log(engine, "PASS");
   } finally {
