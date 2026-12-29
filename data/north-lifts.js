@@ -122,8 +122,101 @@ const northLiftRoutes = {
     ["リフト ≈ 421–545 m","way/1568666320",[7399,6026,7052,5833,6879,5737,6705,5640,6411,5477,6072,5288,5438,4936,4911,4643,4553,4444,4138,4213,3492,3854,2958,3557,2657,3390,2585,3350],"Chair ≈ 421–545 m","chair_lift",""],
   ],
 };
-const northLiftExtra = {"niseko_village":[["新森のゴンドラ","Shin Mori Gondola"]],"iwate_kogen":[["第1ペア パラレルリフトA","Parallel 1A"],["第1ペア パラレルリフトB","Parallel 1B"]]};
+// Official rows for on-demand geometry. Pin each match to a reviewed OSM
+// way, independent of localization, schedule, order or similar lift names.
+// The former West gondola and the two Shirakaba corridors have no
+// unambiguous individual row. Show their operator reports separately.
+const northLiftBindings = {
+  furano: {
+    "way/507273148": "富良野ダウンヒル第2ロマンスリフト",
+    "way/475431615": "富良野ダウンヒル第3ロマンスリフト",
+    "way/507273151": "プリンスロマンスリフト",
+    "way/475619375": "北の峰第2ロマンスリフト",
+    "way/475418178": "北の峰ゴンドラ",
+    "way/303769182": "北の峰第1高速リフト",
+    "way/507273152": "富良野ダウンヒル第1高速リフト",
+    "way/475431614": "富良野ロープウェー",
+    "way/475418179": "連絡リフト",
+  },
+  rusutsu: {
+    "way/282842342": "アクロス第1ペアリフト",
+    "way/282842309": "アクロス第2ペアリフト",
+    "way/207179786": "イゾラゴンドラ",
+    "way/207179784": "イゾラ第1クワッド",
+    "way/207179789": "イゾラ第2クワッド",
+    "way/207179790": "イゾラ第3クワッド",
+    "way/207179788": "イゾラ第4超高速クワッド",
+    "way/282842880": "イゾラ第5ペアリフト",
+    "way/207179787": "イーストクワッド",
+    "way/282842135": "イーストゴンドラ1号線",
+    "way/207179785": "イーストゴンドラ2号線",
+    "way/282842431": "イースト第1ペアリフト",
+    "way/282842265": "イースト第2ペアリフト",
+    "way/282842056": "ウエストタイガーペアリフト",
+    "way/207464653": "ウエスト第1クワッド",
+    "way/207464651": "ウエスト第2クワッド",
+    "way/282842138": "タワーペアリフト",
+  },
+  kiroro: {
+    "way/264453834": "キロロゴンドラ",
+    "way/1037700107": "ゲートウェイエクスプレス",
+    "way/264453842": "センターエクスプレス",
+    "way/327029525": "ファミリーリフト",
+    "way/264453844": "余市第1エクスプレス",
+    "way/278755619": "余市第2リフト",
+    "way/278755617": "朝里第2エクスプレス",
+    "way/264453835": "長峰第1エクスプレス",
+    "way/264453839": "長峰第2エクスプレス",
+  },
+  sapporo_kokusai: {
+    "way/279650753": "ウッディーペアリフト",
+    "way/1084139721": "エコークワッドリフト",
+    "way/279650752": "スカイキャビン8",
+    "way/279650750": "メルヘンクワッドリフト",
+  },
+  teine: {
+    "way/342422045": "エイトゴンドラ",
+    "way/331945091": "サミットエクスプレス",
+    "way/331943619": "パノラマ1号",
+    "way/331945092": "パノラマ2号",
+    "way/506729406": "パラダイスリフト",
+    "way/342421951": "白樺第2リフト",
+    "way/342421879": "白樺第3リフト",
+    "way/342422195": "聖火台第1リフト",
+    "way/1445314815": "スノーエスカレーター",
+  },
+  tomamu: {
+    "way/441157575": "タワーエキスプレス",
+    "way/441164004": "トマムエキスプレス",
+    "way/441161650": "ニポチェア",
+    "way/441164003": "パウダーエキスプレス",
+    "way/441161653": "ロマンスチェア",
+    "way/303766870": "雲海ゴンドラ",
+  },
+  sapporo_moiwa: {
+    "way/282843383": "第1ペアリフトA線",
+    "way/282843406": "第1ペアリフトB線",
+    "way/282843418": "第2トリプルリフト",
+    "way/282843489": "第3ペアリフト",
+    "way/282843547": "第4トリプルリフト",
+  },
+};
+const northAreaBoards = {
+  geto:"08_geto", namari_onsen:"12_namari", hiraniwa:"15_hiraniwa",
+  matsurube:"16_matsurube", tayama:"11_tayama"
+};
+const northLiftExtra = {
+  rusutsu:[["羊蹄ゴンドラ","Yotei Gondola"]],
+  teine:[["白樺第1リフト","Shirakaba No. 1"]],
+  "niseko_village":[["新森のゴンドラ","Shin Mori Gondola"]],"iwate_kogen":[["第1ペア パラレルリフトA","Parallel 1A"],["第1ペア パラレルリフトB","Parallel 1B"]]};
 const northLiftSources = {
+  furano: "https://www.princehotels.co.jp/ski/furano/winter/coursemap/#menu03",
+  rusutsu: "https://rusutsu.com/lift-and-trail-status/",
+  kiroro: "https://www.kiroro.co.jp/ja/dashboard/",
+  teine: "https://sapporo-teine.com/snow/gelande-report",
+  sapporo_kokusai: "https://www.sapporo-kokusai.jp/slopes/",
+  sapporo_moiwa: "https://sapporo-moiwa.jp/skiareainformation/#lift-status",
+  tomamu: "https://www.snowtomamu.jp/winter/ski/ski-slope/condition/#lift-condition",
   sahoro: "https://sahoro-resort.com/winter/ski/course-info",
   niseko: "https://www.grand-hirafu.jp/snow/status/",
   appi: "https://www.appi.co.jp/snow-mountain-resort/info/#LIFT",

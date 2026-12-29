@@ -58,7 +58,11 @@ const leaflet =
     const rows=names.map(n=>[n,"運行中",""]);
     const timestamps=Object.fromEntries(names.map((n,i)=>[n,i===0?checked:"2027-02-20T10:00:00+09:00"]));
     const area={id:"sahoro",rows,updated:checked,timestamps,asOfCheck:true};
-    await p.route("**/lift-reports/north.json*",r=>r.fulfill({json:{checked,areas:[area]}}));
+    const regional=[
+      {id:"rusutsu",updated:checked,rows:[["イゾラゴンドラ","運行中",""],["羊蹄ゴンドラ","運休",""]]},
+      {id:"geto",updated:checked,rows:[],summary:"一部リフト可"}
+    ];
+    await p.route("**/lift-reports/north.json*",r=>r.fulfill({json:{checked,areas:[area],regional}}));
     let attempts=0;
     await p.route("**/terrain/lifts.json*",r=>++attempts===1?r.abort():r.fallback());
     const open=async id=>{
@@ -100,17 +104,26 @@ const leaflet =
     m=await open("rusutsu");
     await m.locator(".mt-empty button").click();
     await panel(m,18);
-    await m.locator(".mt-lift-picker").selectOption({index:1});
+    await m.locator(".mt-lift-picker").selectOption("way/207179786");
+    await m.locator('.mt-lift-state[data-kind="running"]').waitFor();
+    assert.match(await m.locator(".mt-lift-tools a").getAttribute("href"),/rusutsu\.com/);
+    await m.locator(".mt-lift-picker").selectOption("way/207464652");
     assert.match(await m.locator(".mt-lift-state").textContent(),/未接入/);
-    assert.equal(await m.locator(".mt-lift-tools a").isVisible(),false);
+    await p.waitForFunction(()=>!document.querySelector("#mountain-view .mt-vehicles animateMotion"));
     assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
     await width(m);
     await p.evaluate(()=>applyLanguage("en"));
-    assert.match(await m.locator(".mt-cables").textContent(),/Routes only/);
+    assert.match(await m.locator(".mt-cables").textContent(),/Checked/);
     await tab("2d").click();
     await tab("lifts").click();
     assert.equal(await m.getAttribute("data-scene"),"lifts");
-    console.log("Rusutsu map only, retry, language, 2D round trip OK");
+    console.log("Rusutsu individual report, unbound route, retry, language, 2D round trip OK");
+    m=await open("geto");
+    await m.locator(".mt-lift-bulletin").filter({hasText:"Some lifts available"}).waitFor();
+    await m.locator(".mt-lift-picker").selectOption({index:1});
+    assert.match(await m.locator(".mt-lift-state").textContent(),/No individual/);
+    assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
+    console.log("Geto resort-wide advisory without inferred vehicles OK");
     await p.setViewportSize({width:1280,height:900});
     let release;
     const delayed=new Promise(resolve=>{release=resolve;});
@@ -120,6 +133,7 @@ const leaflet =
     });
     m=await open("hunter_mt");
     await panel(m,7);
+    assert.match(await m.locator(".mt-cables").textContent(),/Routes only/);
     const [choice]=await m.locator(".mt-lift-picker").selectOption({index:1});
     assert.equal(await m.getAttribute("data-lift-only"),"");
     release();

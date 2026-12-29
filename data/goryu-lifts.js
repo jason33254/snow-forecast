@@ -3,7 +3,7 @@ const goryuLifts = (() => {
   const source = "https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/";
   const feed = "https://raw.githubusercontent.com/jason33254/snow-forecast/lift-reports/goryu.json";
   const minute = 60000;
-  function loader(address,valid) {
+  function loader(address,valid,prepare=report=>report) {
     let pending, last, attempt = 0;
     return async function load() {
       if (pending) {await pending;return last;}
@@ -14,7 +14,7 @@ const goryuLifts = (() => {
       // A cached raw response can outlive a newer lift-reports commit.
       const url=address+"?window="+Math.floor(attempt/(3*minute));
       pending = fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"})
-        .then(r=>r.ok?r.json():null).then(report=>{
+        .then(r=>r.ok?r.json():null).then(prepare).then(report=>{
           if(!Array.isArray(report?.areas)||!valid(report.areas))return;
           if(last&&!(Date.parse(report.checked)>Date.parse(last.checked)))return;
           if(fresh(report.checked,45,Date.now()))last=report;
@@ -29,10 +29,28 @@ const goryuLifts = (() => {
   const valley=loader(feed.replace("goryu.json","hakuba.json"),areas=>
     areas.length>0 && areas.every(a=>a?.id) && new Set(areas.map(a=>a.id)).size===areas.length);
   const north=loader(feed.replace("goryu.json","north.json"),areas=>
-    areas.length>0 && areas.every(a=>northern(a?.id)) && new Set(areas.map(a=>a.id)).size===areas.length);
-  const northern=id=>typeof northLiftRoutes!=="undefined"&&Object.hasOwn(northLiftRoutes,id);
+    areas.length>0 && areas.every(a=>northern(a?.id)) && new Set(areas.map(a=>a.id)).size===areas.length,withRegional);
+  const bindings=id=>typeof northLiftBindings!=="undefined"&&Object.hasOwn(northLiftBindings,id)?northLiftBindings[id]:null;
+  const areaSource=id=>typeof northAreaBoards!=="undefined"&&Object.hasOwn(northAreaBoards,id)
+    ?"https://www.iwate-ski.gr.jp/"+northAreaBoards[id]+"/index.html#snow_info":"";
+  const northern=id=>!!bindings(id)||(typeof northLiftRoutes!=="undefined"&&Object.hasOwn(northLiftRoutes,id));
+  // Older tabs validate the original area IDs strictly. New boards travel
+  // separately, and can't replace a previously supported individual report.
+  function withRegional(report){
+    if(!Array.isArray(report?.areas)||!Array.isArray(report.regional))return report;
+    const extra=report.regional.filter(a=>bindings(a?.id)||areaSource(a?.id));
+    const unique=extra.filter(a=>extra.filter(b=>b.id===a.id).length===1&&!report.areas.some(b=>b?.id===a.id));
+    return {...report,areas:report.areas.concat(unique)};
+  }
+  function areaReading(report,id,now){
+    if(!areaSource(id))return null;
+    const area=report?.areas?.find(a=>a.id===id);
+    if(!area||!["全リフト可","一部リフト可","運行停止"].includes(area.summary))return null;
+    if(!fresh(report.checked,45,now)||!fresh(area.updated,360,now))return {expired:true};
+    return {summary:area.summary,updated:area.updated};
+  }
   function official(id){
-    if(northern(id))return northLiftSources[id.startsWith("niseko")?"niseko":id]||"";
+    if(northern(id))return northLiftSources[id.startsWith("niseko")?"niseko":id]||areaSource(id);
     if(id==="hakuba_goryu"||id==="hakuba47")return source+(id==="hakuba47"?"#hakuba47":"");
     if(id==="hakuba_iwatake")return "https://iwatake-mountain-resort.com/";
     if(typeof hakubaLiftRoutes==="undefined"||!Object.hasOwn(hakubaLiftRoutes,id))return "";
@@ -58,6 +76,14 @@ const goryuLifts = (() => {
       case "運休":
       case "運休中": return wording("停駛","Suspended","運休中");
       case "準備中": return wording("準備中","Preparing","準備中");
+      case "運行予定": return wording("預定運行","Scheduled","運行予定");
+      case "天候調査中": return wording("評估天氣中","Weather check","天候調査中");
+      case "天候調査中/一時運休中": return wording("評估天氣或暫停運行","Weather check or temporary hold","天候調査中／一時運休中");
+      case "運休/営業終了": return wording("停駛或已結束營業","Suspended or closed for the day","運休／営業終了");
+      case "運休/営業時間外": return wording("停駛或非營運時間","Suspended or outside hours","運休／営業時間外");
+      case "全リフト可": return wording("全部纜車可用","All lifts available","全リフト可");
+      case "一部リフト可": return wording("部分纜車可用","Some lifts available","一部リフト可");
+      case "運行停止": return wording("纜車停駛","Lifts suspended","運行停止");
       case "一時運休": return wording("暫停運行","Temporarily suspended","一時運休");
       case "営業終了": return wording("已結束營業","Closed for the day","営業終了");
       default: return raw;
@@ -96,6 +122,13 @@ const goryuLifts = (() => {
     return wording(id===71?"五龍 Gondola":ja,names[id],ja);
   }
   function reading(report,[name,way],now,id="hakuba_goryu") {
+    // An area bulletin or an unbound way can never animate a vehicle.
+    if(areaSource(id))return {kind:"mapped"};
+    const names=bindings(id);
+    if(names&&way){
+      if(!Object.hasOwn(names,way))return {kind:"mapped"};
+      name=names[way];
+    }
     const unknown={name,kind:"unknown",raw:"",note:""};
     if(!fresh(report?.checked,45,now))return Date.parse(report?.checked)<now?{...unknown,expired:true}:unknown;
     const jst=new Date(now+540*minute);
@@ -123,9 +156,13 @@ const goryuLifts = (() => {
         times.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) ? times:null;
       const details={updated,hours,...(area.asOfCheck&&id!=="sahoro"?{asOfCheck:true}:{})};
       const [,raw,note]=found;
+      // An undated open icon can remain visible overnight. A schedule can
+      // rule out boarding, but cannot establish that the lift is running.
+      if((id==="furano"||id==="shizukuishi")&&raw==="運行中"&&!hours)return {...unknown,...details};
       let kind=raw==="運行中"?"running":raw==="準備中"?"waiting":
         raw.includes("運休")||raw==="営業終了"||raw==="営業時間外"?"stopped":"unknown";
-      if(kind!=="stopped"&&/一時運休|下山のみ|減速|見合わせ|輸送用|遊覧運行/.test(raw+note))kind="restricted";
+      if(raw==="運行予定"||raw.startsWith("天候調査中"))kind="waiting";
+      else if(kind!=="stopped"&&/一時運休|下山のみ|減速|見合わせ|輸送用|遊覧運行/.test(raw+note))kind="restricted";
       // An old running row must not imply boarding outside published hours.
       if(hours && (kind==="running"||kind==="restricted") && (time<hours[0]||time>=hours[1]))
         return {...unknown,...details,note};
@@ -275,12 +312,18 @@ const goryuLifts = (() => {
   }
   function attach(host,view,lines,draw,id="hakuba_goryu"){
     const getReport=id==="hakuba_goryu"?load:northern(id)?north:valley;
-    const mapOnly=!official(id)||id==="geto";
+    const mapOnly=!official(id),summaryUrl=areaSource(id);
     const routesLabel=()=>wording("只供查看路線，未接入即時狀態","Routes only · No live status","路線のみ・運行情報なし");
     const expiredLabel=()=>wording("官方資料已過期","Report expired","公式情報の期限切れ");
     let last;
     const $=selector=>host.querySelector(selector);
     const toggle=$(".mt-cables"),picker=$(".mt-lift-picker"),detail=$(".mt-lift-detail");
+    const bulletin=summaryUrl?document.createElement("div"):null;
+    if(bulletin){
+      bulletin.className="mt-lift-bulletin";
+      bulletin.setAttribute("aria-live","polite");
+      $(".mt-lift-panel").prepend(bulletin);
+    }
     const clock=stamp=>new Date(stamp).toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
     const layer=view.lifts={lines,enabled:true,picked:null,filter:"all",
       motion:$(".mt-vehicles"),pauseButton:$(".mt-motion"),
@@ -352,7 +395,7 @@ const goryuLifts = (() => {
       const badge=$(".mt-lift-state");
       badge.dataset.kind=kind;
       let label=raw?status(raw):wording("未確認","Unconfirmed","未確認");
-      if(mapOnly)label=routesLabel();
+      if(kind==="mapped")label=summaryUrl?wording("未有逐條運行公告","No individual lift report","個別の運行情報なし"):routesLabel();
       if(line.info.expired)label=expiredLabel();
       if(line.info.expiredAt){
         const stamp=line.info.expiredAt;
@@ -399,13 +442,25 @@ const goryuLifts = (() => {
         });
         extra.lastChild.replaceChildren(...rows);
       }
-      const recent=fresh(last?.checked,45,now) && lines.some(l=>l.info.updated);
-      const expired=lines.some(l=>l.info.expired);
+      const summary=areaReading(last,id,now);
+      if(bulletin){
+        const label=wording("全場公告","Resort bulletin","全体情報");
+        const source=document.createElement("a");
+        source.href=summaryUrl;
+        source.target="_blank";
+        source.rel="noopener noreferrer";
+        source.textContent=wording("岩手索道協會","Iwate lift association","東北索道協会 岩手地区部会")+" ↗";
+        const message=summary?.updated?status(summary.summary)+" · "+clock(summary.updated)+" JST"
+          :summary?.expired?expiredLabel():wording("暫無更新","No current update","更新待ち");
+        bulletin.replaceChildren(label+" · "+message+"　",source);
+      }
+      const recent=fresh(last?.checked,45,now) && (summary?.updated||lines.some(l=>l.info.updated));
+      const expired=summary?.expired||lines.some(l=>l.info.expired);
       toggle.textContent=mapOnly?wording("僅路線","Routes only","路線のみ"):recent ? "🚡 "+wording("查核","Checked","確認")+" "+clock(last.checked)+" JST"
         : expired?expiredLabel()
         : "🚡 "+wording("待更新","Pending","更新待ち");
       const link=host.querySelector(".mt-lift-tools a");
-      if(link)link.hidden=!official(id);
+      if(link)link.hidden=!official(id)||official(id)===summaryUrl;
       if(link)link.textContent=wording("官網 ↗","Official ↗","公式 ↗");
       toggle.title=mapOnly?routesLabel():wording("查核時間 · 點纜車查看公告","Check time · Tap a lift for its report","取得時刻 · リフトをタップ");
       toggle.setAttribute("aria-pressed",layer.enabled);
@@ -456,12 +511,12 @@ const goryuLifts = (() => {
   }
   async function northernReading(id,name){
     if(!northern(id))return null;
-    const route=northLiftRoutes[id].find(r=>r[0]===name);
+    const route=northLiftRoutes[id]?.find(r=>r[0]===name);
     if(!route)return null;
     const report=await north();
     const now=Date.now(),info=reading(report,route,now,id);
     const day=ms=>new Date(ms+540*minute).toISOString().slice(0,10);
     return info.updated&&day(Date.parse(info.updated))===day(now)?info:null;
   }
-  return {fresh,status,north,northernReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
+  return {fresh,status,north,northernReading,areaReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
 })();

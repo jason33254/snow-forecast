@@ -6,7 +6,7 @@ const terrain = require("../data/terrain/routes.json");
 const catalog = require("../data/terrain/lifts.json");
 const code = ["north-lifts","hakuba-lifts","goryu-lifts","lift-hours"]
   .map(name=>fs.readFileSync("data/"+name+".js","utf8")).join("\n");
-const {api,hours}=vm.runInNewContext(code+"\n({api:goryuLifts,hours:liftHours})",{
+const {api,hours,bindings}=vm.runInNewContext(code+"\n({api:goryuLifts,hours:liftHours,bindings:northLiftBindings})",{
   wording:(zh,en)=>en, japanDate:(_,n)=>new Date(n+9*3600000).toISOString().slice(0,10)
 });
 
@@ -27,7 +27,8 @@ test("lift catalog fills unmapped resorts without overwriting live bindings or c
   assert.deepEqual(catalog.kijima_snow_park.map(row=>row[1]).sort(),["way/955280980","way/955280981"]);
   for(const [id,rows] of Object.entries(catalog)){
     assert.ok(terrain[id]&&rows.length,id);
-    assert.equal(api.official(id),"");
+    if(bindings[id])assert.match(api.official(id),/^https:\/\//);
+    else assert.equal(api.official(id),"");
     const lines=rows.map(route=>({route}));
     const groups=["gondola","chair","surface"].flatMap(type=>api.filtered(lines,type));
     assert.equal(new Set(groups).size,rows.length);
@@ -64,4 +65,62 @@ test("Sahoro uses the operator names, with separate tow and chair 6 and per-lift
   assert.equal(read(0).kind,"unknown");
   area.updated="2027-02-21T09:12:00+09:00";
   assert.equal(read(5).kind,"unknown");
+});
+
+test("seven Hokkaido boards bind only reviewed ways, regardless of display language",()=>{
+  const checked="2027-02-21T10:00:00+09:00", now=Date.parse(checked);
+  let total=0;
+  for(const [id,names] of Object.entries(bindings)){
+    const rows=Object.values(names).map(n=>[n,"運行中",""]);
+    const area={id,updated:checked,rows,hours:Object.fromEntries(rows.map(([name])=>[name,["09:00","15:00"]]))};
+    assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+    let matched=0;
+    for(const [,way] of catalog[id]){
+      const info=api.reading({checked,areas:[area]},["different label",way],now,id);
+      if(!names[way]){
+        assert.equal(info.kind,"mapped");
+        continue;
+      }
+      assert.equal(info.kind,"running",id+" "+way);
+      assert.equal(info.name,names[way]);
+      matched++;
+    }
+    assert.equal(matched,rows.length);
+    total+=matched;
+  }
+  assert.equal(Object.keys(bindings).length,7);
+  assert.equal(total,59);
+});
+
+test("no animation for plans, weather holds, conflicting reports or overnight open icons",()=>{
+  const checked="2027-01-20T09:00:00+09:00",now=Date.parse(checked);
+  const way="way/207179786", area={id:"rusutsu",updated:checked,rows:[["イゾラゴンドラ","運行予定",""]]};
+  const read=()=>api.reading({checked,areas:[area]},["Isola",way],now,area.id);
+  for(const raw of ["運行予定","天候調査中","天候調査中/一時運休中"]){
+    area.rows[0][1]=raw;
+    assert.equal(read().kind,"waiting");
+  }
+  area.rows.push(["イゾラゴンドラ","運行中",""]);
+  assert.equal(read().kind,"unknown");
+  const midnight="2027-01-21T00:01:00+09:00";
+  const prince={id:"furano",asOfCheck:true,updated:midnight,rows:[["富良野ロープウェー","運行中",""]]};
+  const checkIcon=()=>api.reading({checked:midnight,areas:[prince]},["","way/475431614"],Date.parse(midnight),"furano");
+  assert.equal(checkIcon().kind,"unknown");
+  prince.hours={"富良野ロープウェー":["08:30","15:20"]};
+  assert.equal(checkIcon().kind,"unknown");
+});
+
+test("Iwate whole-resort summaries never become lift status and expire at JST midnight",()=>{
+  const checked="2027-01-20T23:56:00+09:00",now=Date.parse(checked);
+  const area={id:"geto",updated:checked,summary:"全リフト可",rows:[]};
+  const report={checked,areas:[area]};
+  assert.equal(api.areaReading(report,"geto",now).summary,"全リフト可");
+  assert.equal(api.areaReading(report,"namari_onsen",now),null);
+  assert.equal(api.areaReading(report,"geto",now+5*60000).expired,true);
+  for(const line of api.routesFor("geto")){
+    area.rows=[[line[0],"運行中",""]];
+    assert.equal(api.reading(report,line,now,"geto").kind,"mapped");
+  }
+  area.summary="不明";
+  assert.equal(api.areaReading(report,"geto",now),null);
 });

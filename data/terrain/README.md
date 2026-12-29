@@ -39,9 +39,20 @@ Unidentified chairs use elevation ranges, without inferred operating status.
 
 The lift-reports branch stores north.json. Source pages are listed in
 tools/fetch_north_lifts.py. Grand Hirafu publishes all four Niseko areas.
-For Niseko and Shizukuishi only the time of checking the page is available.
-Geto publishes image overlays, so link to its official board directly.
-Namari, Tayama, Hiraniwa, Yuda and Matsurube are geometry-only.
+Niseko, Shizukuishi, Furano and Sapporo Kokusai use the page check time
+when no operator publication time is available. Furano and Shizukuishi
+also require a matching operating window before animating an open lift.
+
+The optional `regional` array keeps the original `areas` compatible with
+cached clients. It includes lift reports for Furano, Rusutsu, Kiroro, Teine,
+Tomamu, Sapporo Moiwa and Sapporo Kokusai. The map binds 59 operator names
+to specific way IDs. Rusutsu's Yotei gondola and Teine's shared Shirakaba
+No. 1 bulletin appear in the list only.
+
+The Iwate lift association publishes resort-wide bulletins for Geto,
+Namari, Hiraniwa, Matsurube and Tayama. Only dated, explicit statuses
+are accepted. An area bulletin never sets an individual lift's status.
+Geto retains a direct link to its illustrated board. Yuda has geometry only.
 
 Sahoro binds eight named ways to the resort's [embedded lift board](https://sahoro-resort.com/winter/ski/course-info).
 The tow and pair numbered 6 have distinct operator IDs and geometry. The
@@ -53,8 +64,8 @@ operator timestamp. The older No. 4 has no matching row and is excluded.
 [lifts.json](lifts.json) uses the 2026-12-24 [OpenSkiMap lift extract](https://tiles.openskimap.org/geojson/lifts.geojson)
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-The browser requests this file on demand in lift mode. The 1,301 paths
-across 310 additional resorts carry no operating reports. Counts refer to
+The browser requests this file on demand in lift mode. Of the 1,301 paths
+across 310 additional resorts, only those bound above carry reports. Counts refer to
 mapped sections, including surface lifts. They do not measure the number
 of lifts open, or guarantee that every lift at a resort is mapped.
 

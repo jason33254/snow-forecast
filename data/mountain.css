@@ -378,6 +378,8 @@ snow-mountain.mt-full:not([data-scene=flat]) .mt-view {flex:1 0 225px;height:aut
 /* Keep the selected route unobstructed, including on a narrow phone. */
 snow-mountain:not([data-scene=lifts]) .mt-lift-panel {display:none}
 .mt-lift-panel {padding:9px;min-width:0;border-top:1px solid var(--edge);align-self:start}
+.mt-lift-bulletin {font-size:13px;line-height:1.6;margin-bottom:7px;overflow-wrap:anywhere}
+.mt-lift-bulletin a {color:var(--ice);text-decoration:underline}
 .mt-lift-picker {width:100%;min-height:42px;text-overflow:ellipsis}
 .mt-stations {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .mt-stations span {background:var(--panel);border:1px solid var(--edge);padding:7px;border-radius:9px;font-weight:650}

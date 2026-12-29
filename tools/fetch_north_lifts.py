@@ -28,6 +28,25 @@ URLS = {
     "shizukuishi": "https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/",
     "okunakayama": "https://www.okunakayamakogen.jp/winter-season/lift-status/",
 }
+
+# These are the operator boards used by the ski areas' public lift pages.
+# Rusutsu's /lift-and-trail-status/ reads get-front.php. The Iwate association
+# pages embed a separate introduction.cgi response for each member resort.
+HOKKAIDO = {
+    "furano": "https://www.princehotels.co.jp/ski/furano/winter/coursemap/",
+    "rusutsu": "https://rusutsu.com/assets/partial/ajax/trail-and-lift/get-front.php",
+    "kiroro": "https://www.kiroro.co.jp/ja/dashboard/",
+    "teine": "https://sapporo-teine.com/snow/gelande-report",
+    "tomamu": "https://www.snowtomamu.jp/winter/ski/ski-slope/condition/",
+    "sapporo_moiwa": "https://sapporo-moiwa.jp/skiareainformation/",
+    "sapporo_kokusai": "https://www.sapporo-kokusai.jp/slopes/",
+}
+IWATE_SUMMARIES = {"geto": "geto", "namari_onsen": "namari",
+                   "hiraniwa": "hiraniwa", "matsurube": "matsurube", "tayama": "tayama"}
+URLS.update(HOKKAIDO)
+URLS.update({k: "https://www.iwate-ski.gr.jp/cgi-bin/introduction.cgi?c=" + code
+             for k, code in IWATE_SUMMARIES.items()})
+
 NISEKO = {
     "niseko": (
         "エースゴンドラ(10人乗り)",
@@ -66,6 +85,9 @@ NISEKO = {
     ),
 }
 STATES = {
+    "運行予定": "運行予定", "運行待ち": "準備中", "待機調査中": "天候調査中",
+    "天候調査中": "天候調査中", "天候調査中/一時運休中": "天候調査中/一時運休中",
+    "運休/本日営業終了": "運休/営業終了", "運休/営業時間外": "運休/営業時間外",
     "運行中": "運行中", "運転中": "運行中", "営業中": "運行中", "運行": "運行中",
     "○": "運行中", "〇": "運行中", "×": "運休", "運休": "運休", "運休中": "運休",
     "運休/閉鎖中": "運休", "一時運休": "一時運休", "準備中": "準備中",
@@ -80,6 +102,7 @@ def text(value):
 def board(key, stamp, records, checked=False):
     rows, hours = {}, {}
     for name, raw, span, note in records:
+        raw = raw or ""
         state = STATES.get(raw, "未確認")
         # Some operators put the cause in the status rather than the note.
         # Require a complete statement so conditional notices remain unknown.
@@ -101,7 +124,124 @@ def board(key, stamp, records, checked=False):
                 rows=[[k, v[0], v[1]] for k, v in rows.items()])
 
 
+def published(value):
+    match = re.fullmatch(r"(\d{4})[./](\d{1,2})[./](\d{1,2})\.?\s+(\d{1,2}):(\d{2})(?:\s*更新)?", text(value))
+    if not match:
+        return None
+    return datetime(*map(int, match.groups()), tzinfo=JST).isoformat()
+
+
+def prince_board(key, page, checked):
+    # The course and activity sections reuse the same status icons. Require
+    # both a lift name and the adjacent status cell for that specific lift.
+    page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
+    icons = {"open": "運行中", "part": "準備中", "close": "運休"}
+    rows = []
+    pattern = (r"""<p\s+class=["']?name["']?\s*>\s*<span\s+class=["']?num["']?\s*>\s*[A-Z]\s*</span>([^<]+)</p>\s*"""
+               r"""<p\s+class=["']?status["']?\s*>\s*<img\b[^>]*?\bsrc=["']?[^\s"'<>]*/ski_status_([a-z]+)(?:_02)?\.png""")
+    for match in re.finditer(pattern, page, re.I):
+        name = "".join(text(match[1]).split())
+        if not name.endswith(("リフト", "ロープウェー", "ゴンドラ")):
+            continue
+        state = icons.get(match[2])
+        section = page[match.end():match.end()+512].split('<p class=')[0]
+        hours = re.search(r"営業時間\s*<span>([^<]*)</span>", section)
+        clocks = re.findall(r"([01]?\d):([0-5]\d)\s*([AP])\.?M", hours[1], re.I) if hours else []
+        times = [f"{int(h)%12+(12 if ap.upper()=='P' else 0):02}:{m}"
+                 for h, m, ap in clocks if 1 <= int(h) <= 12]
+        if len(times) == 3 and "平日" in hours[1]:
+            # Apply the shorter cutoff on weekdays including uncertain holidays.
+            times = [times[0], times[2] if datetime.fromisoformat(checked).weekday() < 5 else times[1]]
+        span = "-".join(times) if len(times) == 2 else ""
+        rows.append((name, state, span, ""))
+    return board(key, checked, rows, True)
+
+
+def extended_board(key, page, checked):
+    records = []
+    if key == "rusutsu":
+        data = json.loads(page)
+        stamp = datetime.fromtimestamp(int(data["other"]["update"]), JST).isoformat()
+        for row in data["lift"]:
+            def clock(prefix):
+                return f'{int(row[prefix+"h"]):02}:{int(row[prefix+"m"]):02}'
+            span = clock("s") + "-" + clock("e") if row["stat"] in ("運転中", "運行待ち", "減速運転") else ""
+            records.append((text(row["nm"]), row["stat"], span, text(row.get("remark") or "")))
+        return board(key, stamp, records)
+
+    page = unicodedata.normalize("NFKC", re.sub(r"<!--.*?-->", "", page, flags=re.S))
+    if key in IWATE_SUMMARIES:
+        # This is a resort-wide operating bulletin. Never copy it to lift rows.
+        info = re.search(r"<dt>\s*リフト運行状況:\s*</dt>\s*<dd>(.*?)</dd>\s*</dl>\s*"
+                         r'<p class="date">\s*update:(.*?)</p>', page, re.S)
+        if not info:
+            return None
+        summary, stamp = text(info[1]), published(info[2])
+        if not stamp or summary not in ("運行停止", "一部リフト可", "全リフト可"):
+            return None
+        return dict(id=key, updated=stamp, summary=summary, rows=[])
+
+    if key == "sapporo_kokusai":
+        # The SVG classes are the resort's status key. The table alone is a
+        # schedule and cannot be used to announce an opening.
+        states = {"service": "運行中", "scheduled": "運行予定", "stop": "運休",
+                  "suspend": "天候調査中/一時運休中"}
+        spans = {}
+        for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", page, re.S):
+            cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)
+            if len(cells) == 4:
+                spans[text(cells[0])] = text(cells[3])
+        for name, code in re.findall(r'<g\s+id="[^"]+"\s+data-name="([^"]+)"\s+class="(\w+)">', page):
+            if name not in spans or code not in states:
+                continue
+            span = spans[name]
+            state = "" if "運休" in span and code == "service" else states[code]
+            records.append((name, state, span, ""))
+        return board(key, checked, records, True)
+
+    if key == "kiroro":
+        date = re.search(r"Lift and Trail Status\s*<br\s*/?>([^<]+)</p>", page)
+        items = re.findall(r'<div class="operation-status-item ico-lift [^"]+" data-lift-id="\d+">([^<]+)'
+                           r'<span class="status [^"]+">([^<]+)</span>', page)
+        for name, info in items:
+            raw = re.split(r"\s*\d{1,2}:\d\d", info, 1)[0].strip()
+            records.append((text(name), raw, info, ""))
+    elif key == "teine":
+        date = re.search(r'<dd class="greport__update__content">([^<]+)</dd>', page)
+        for item in re.findall(r'<li class="list-label__item"[^>]*>(.*?)</li>', page, re.S):
+            fields = re.findall(r'<p class="list-label__(?:title|text|status)[^"]*">(.*?)</p>', item, re.S)
+            if len(fields) == 3 and "icon-" in item:
+                name, span, state = map(text, fields)
+                records.append((name, state, span, ""))
+    elif key == "tomamu":
+        # The course map below has another js-lift-updated clock.
+        part = re.search(r'<section[^>]+id="lift-condition"[^>]*>(.*?)</section>', page, re.S)
+        section = part[1] if part else ""
+        date = re.search(r'<div class="condition-update js-lift-updated">([^<]+)</div>', section)
+        states = {"running": "運行中", "tempstop": "一時運休", "stopped": "運休/営業時間外",
+                  "schedule": "運行予定", "survey": "天候調査中"}
+        for code, name in re.findall(r'<div class="lift-name [\w-]+ is-([\w-]+)">([^<]+)</div>', section):
+            records.append((text(name), states.get(code), "", ""))
+    elif key == "sapporo_moiwa":
+        date = re.search(r'<p class="update">(.*?)</p>', page, re.S)
+        for name, span, state, note in re.findall(
+                r'<p class="left">([^<]+)</p>\s*<p class="time">([^<]*)</p>\s*'
+                r'<p class="right">([^<]*)</p>\s*<p class="text-area">(.*?)</p>', page, re.S):
+            if "リフト" in name:
+                raw = re.sub(r"^[○〇×△]\s+(?=\S)", "", text(state))
+                records.append((text(name), raw, text(span), "" if text(note) == "-" else text(note)))
+    else:
+        return None
+    stamp = published(date[1]) if date else None
+    return board(key, stamp, records) if stamp and records else None
+
+
 def parse(key, page, checked):
+    if key in ("shizukuishi", "furano"):
+        return [prince_board(key, page, checked)]
+    if key in HOKKAIDO or key in IWATE_SUMMARIES:
+        area = extended_board(key, page, checked)
+        return [area] if area else []
     if key == "sahoro":
         names = {355: "サホロゴンドラ", 356: "第1高速リフト", 357: "第2高速リフト",
                  359: "第6リフト", 360: "第6ペアリフト", 361: "第7リフト",
@@ -158,13 +298,6 @@ def parse(key, page, checked):
                 note = "遊覧運行"
             records.append((aliases.get(name, name), states.get(icon[1]) if icon else "", text(cells[1]), note))
         return [board(key, stamp.isoformat(), records)]
-    if key == "shizukuishi":
-        icons = {"open": "運行中", "part": "準備中", "close": "運休"}
-        pairs = re.findall(r'<p class="?name"?><span class="?num"?>[A-ER]</span>([^<]+)</p>\s*'
-                           r'<p class="?status"?><img src="[^"]*/ski_status_(\w+?)(?:_02)?\.png"', page)
-        return [board(key, checked, [(text(n), icons.get(i), "", "") for n, i in pairs
-                                     if "リフト" in n or "ロープウェー" in n], True)]
-
     page = unicodedata.normalize("NFKC", page)
     pattern = {
         "okunakayama": r"(\d{4})/(\d+)/(\d+)\s+(\d+)時(\d+)分\s*現在",
@@ -205,12 +338,14 @@ def collect(key):
             raw = gzip.decompress(raw)
         now = datetime.now(JST)
         # No lift-specific publication clock on these pages. Respect HTTP cache age.
-        if key in ("niseko", "shizukuishi", "sahoro"):
+        if key in ("niseko", "shizukuishi", "furano", "sahoro", "sapporo_kokusai"):
             now -= timedelta(seconds=max(0, int(response.headers.get("Age", 0))))
             if response.headers.get("Date"):
                 now = min(now, parsedate_to_datetime(response.headers["Date"]).astimezone(JST))
         page = raw.decode("utf-8")
     areas = parse(key, page, now.isoformat(timespec="seconds"))
+    if key in ("shizukuishi", "furano") and not areas[0]["rows"]:
+        raise OSError("No lift status cells on operator page")
     if key == "appi":
         optional_notice(key, areas, now, page)
     if key == "niseko":
@@ -219,18 +354,21 @@ def collect(key):
 
 
 if __name__ == "__main__":
-    areas = []
+    areas, regional = [], []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         jobs = {pool.submit(retry_read, collect, key): key for key in URLS}
         for job, key in jobs.items():
             try:
                 for area in job.result():
-                    if area["rows"]:
-                        areas.append(area)
+                    if area["rows"] or area.get("summary"):
+                        # Keep the existing feed compatible with cached clients
+                        # that reject any unfamiliar resort in the areas array.
+                        target = regional if key in HOKKAIDO or key in IWATE_SUMMARIES else areas
+                        target.append(area)
                     else:
                         print("Empty board", area["id"], file=sys.stderr)
             except Exception as exc:
                 print(key, exc, file=sys.stderr)
-    if not areas:
+    if not areas and not regional:
         raise SystemExit("No lift reports available")
-    print(json.dumps(dict(checked=datetime.now(JST).isoformat(timespec="seconds"), areas=areas), ensure_ascii=False))
+    print(json.dumps(dict(checked=datetime.now(JST).isoformat(timespec="seconds"), areas=areas, regional=regional), ensure_ascii=False))
