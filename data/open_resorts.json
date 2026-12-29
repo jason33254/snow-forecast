@@ -38,7 +38,6 @@
     "hakuba_goryu",
     "hakuba_happo",
     "hakuba_iwatake",
-    "hakuba_norikura",
     "hakuba_sanosaka",
     "hakuba_tsugaike",
     "hakusan_seymour",
@@ -471,8 +470,7 @@
     "shichinohe": "closed",
     "greenpia_onuma": "closed",
     "soma_romantopia": "closed",
-    "toyotomi_onsen": "closed",
-    "hakuba_norikura": "partial"
+    "toyotomi_onsen": "closed"
   },
   "sources": {
     "kagura": [
@@ -1299,9 +1297,6 @@
     ],
     "toyotomi_onsen": [
       "/season/ski/1/1/10158/index.html"
-    ],
-    "hakuba_norikura": [
-      "https://www.hakunori.com/"
     ]
   }
 }
