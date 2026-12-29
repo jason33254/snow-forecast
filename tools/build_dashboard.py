@@ -135,7 +135,17 @@ def build(source, output):
             shutil.copytree(path, target, dirs_exist_ok=True)
         else:
             shutil.copyfile(path, target)
-    for name in ("bus-sw.js", "bus-icon.png", "bus-small.png", "manifest.webmanifest"):
+    # Each deployment stages a matching document, stylesheet and script.
+    # The worker also continues handling the existing bus notification scope.
+    shell_id = hashlib.sha256(html.encode()).hexdigest()[:16]
+    html = html.replace("<html ", f'<html data-trip-shell="{shell_id}" ', 1)
+    worker = (source / "bus-sw.js").read_text(encoding="utf-8")
+    shell = compact({"id": shell_id, "assets": [app, css]})
+    (output / "bus-sw.js").write_text(
+        worker.replace("const tripShell = null;", f"const tripShell = {shell};"),
+        encoding="utf-8",
+    )
+    for name in ("bus-icon.png", "bus-small.png", "manifest.webmanifest"):
         (output / name).write_bytes((source / name).read_bytes())
     (output / "index.html").write_text(html, encoding="utf-8")
 

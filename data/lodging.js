@@ -270,6 +270,7 @@ const lodging = (() => {
           byId("trip-lodging").prepend(status);
           planner.scrollTop=0;
           byId("manage-stays").focus({preventScroll:true});
+          byId("manage-stays").scrollIntoView({block:"nearest",behavior:"instant"});
         }
       }
     }

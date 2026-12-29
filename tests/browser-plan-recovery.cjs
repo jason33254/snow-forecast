@@ -107,6 +107,7 @@ async function verify(q) {
     await q.waitForSelector("#backup-recover");
     assert.equal(await q.locator("#backup-history button").count(),5);
     await q.locator("#backup-protected button").first().tap();
+    await q.locator("#review-apply").tap();
     await verify(q);
     console.log(from,"restored independently protected itinerary after seven edits");
     await cloud(q);

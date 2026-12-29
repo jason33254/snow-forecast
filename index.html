@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css?v=16" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
+  <link rel="stylesheet" href="data/trip-care.css?v=1" />
   <style>
     /* =========================================================================
        ALPINE EDITORIAL DESIGN SYSTEM — VANILLA CSS
@@ -2883,8 +2884,8 @@
     .ski-status.partial { --dot:var(--peak); }
     .ski-status.suspended { --dot:#f97316; }
     .ski-status.closed { --dot:var(--danger); }
-    :is(#planner, #comparison) { background:var(--surface); color:var(--text); padding:22px; width:min(680px,94vw); max-height:88dvh; border-radius:var(--radius-lg); border:1px solid var(--border-strong); box-shadow:var(--shadow-lg); overscroll-behavior:contain; }
-    :is(#planner, #comparison)::backdrop { background:rgba(4,14,30,.68); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+    :is(#planner, #comparison, #trip-review) { background:var(--surface); color:var(--text); padding:22px; width:min(680px,94vw); max-height:88dvh; border-radius:var(--radius-lg); border:1px solid var(--border-strong); box-shadow:var(--shadow-lg); overscroll-behavior:contain; }
+    :is(#planner, #comparison, #trip-review)::backdrop { background:rgba(4,14,30,.68); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
     body:has(dialog[open]) { overflow:hidden; }
     .trip-header { display:flex; justify-content:space-between; align-items:center; gap:8px;
       position:sticky; top:-1px; background:var(--surface); padding:6px 0; z-index:1; }
@@ -2926,8 +2927,8 @@
     .plan-submit { border-radius:9px; padding:8px 14px; }
     .trip-remove { color:var(--danger); }
     #mobile-nav { display:none; }
-    :is(#planner, #comparison) { scroll-padding-top:68px; }
-    :is(#planner, #comparison) .trip-header { box-shadow:0 -22px var(--surface); }
+    :is(#planner, #comparison, #trip-review) { scroll-padding-top:68px; }
+    :is(#planner, #comparison, #trip-review) .trip-header { box-shadow:0 -22px var(--surface); }
     #plan-upcoming { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
     #plan-export { min-height:38px; color:var(--text-secondary); }
     .plan-forecast {
@@ -3035,7 +3036,7 @@
       #mobile-nav button[aria-current=true] { color:var(--accent); background:var(--accent-soft); }
       .shell { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
       html { scroll-padding-bottom:82px; }
-      :is(#planner, #comparison) { padding:15px; }
+      :is(#planner, #comparison, #trip-review) { padding:15px; }
       #plan-form { grid-template-columns:minmax(0,1fr); padding:12px; }
       #plan-form :is(input,select), .quick-tools .search-input { font-size:16px; }
       .masthead { gap:8px; padding:11px; }
@@ -3185,6 +3186,7 @@
 </head>
 <body>
   <div class="shell" id="app">
+    <div class="bus-alert" id="trip-offline-notice" role="status" hidden></div>
 
     <!-- =====================================================================
          MASTHEAD
@@ -3782,6 +3784,13 @@
       <div id="compare-data" aria-live="polite"></div>
     </div>
   </dialog>
+  <dialog id="trip-review" aria-labelledby="review-title">
+    <div class="trip-header"><h2 id="review-title"></h2><button type="button" class="icon-btn" id="review-cancel"></button></div>
+    <p id="review-help"></p>
+    <div id="review-rows"></div>
+    <div id="review-actions"><p id="review-count" role="status"></p>
+      <button type="button" class="plan-submit" id="review-apply"></button></div>
+  </dialog>
   <dialog id="planner" aria-labelledby="plan-title">
     <div class="trip-header">
       <h2 id="plan-title"></h2>
@@ -3789,10 +3798,15 @@
       <button class="icon-btn" id="plan-close" autofocus data-i18n="planClose"></button>
     </div>
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
-      <div id="backup-state" role="status"></div>
+      <div class="trip-storage-row">
+        <div id="backup-state" role="status"></div>
+        <button type="button" id="trip-reminder" hidden></button>
+      </div>
+      <div id="trip-offline-status"></div>
       <button type="button" class="icon-btn" id="backup-recover" hidden></button>
       <details id="plan-backups">
         <summary></summary>
+        <p id="trip-cloud-time" hidden></p>
         <div id="backup-protected"></div>
         <details id="cloud-panel">
           <summary id="cloud-title"></summary>
@@ -3811,6 +3825,7 @@
             <button type="button" id="cloud-download" class="icon-btn"></button>
             <button type="button" id="cloud-copy" class="icon-btn"></button>
           </div>
+          <button type="button" class="icon-btn" id="cloud-confirm" hidden></button>
           <div id="cloud-preview" class="cloud-actions" hidden>
             <button type="button" id="cloud-merge" class="plan-submit"></button>
             <button type="button" id="cloud-replace" class="icon-btn"></button>
@@ -3837,7 +3852,18 @@
         <button type="button" class="icon-btn" id="backup-export"></button>
         <button type="button" class="icon-btn" id="backup-import"></button>
         <input hidden type="file" accept=".json,application/json" id="backup-file">
+        <details id="trip-diagnostic">
+          <summary id="trip-diagnostic-title"></summary>
+          <p id="trip-diagnostic-info"></p>
+          <pre id="trip-log"></pre>
+          <button type="button" class="icon-btn" id="trip-persist"></button>
+          <button type="button" class="icon-btn" id="trip-copy-log"></button>
+        </details>
         <div id="backup-history"></div>
+      </details>
+      <details id="trip-overview-panel" hidden>
+        <summary id="trip-overview-title"></summary>
+        <div id="trip-overview-list"></div>
       </details>
       <div id="journey-tools"></div>
       <div id="trip-date-nav" hidden>
@@ -3921,7 +3947,7 @@
   <script src="data/shuttle-guide.js?v=23"></script>
   <script src="data/hotel-walks.js?v=1"></script>
   <script src="data/trip-transport.js?v=35"></script>
-  <script src="data/lodging.js?v=12"></script>
+  <script src="data/lodging.js?v=13"></script>
   <script src="data/course-map.js?v=2"></script>
   <script src="data/course-preview.js?v=1"></script>
   <script src="data/drive-plan.js?v=6"></script>
@@ -3929,8 +3955,11 @@
   <script src="data/airport-plan.js?v=1"></script>
   <script src="data/daily-picks.js?v=11"></script>
   <script src="data/merge-plans.js?v=1"></script>
-  <script src="data/plan-cloud.js?v=1"></script>
-  <script src="data/plan-backup.js?v=5"></script>
+  <script src="data/trip-health.js?v=1"></script>
+  <script src="data/trip-checks.js?v=1"></script>
+  <script src="data/plan-review.js?v=1"></script>
+  <script src="data/plan-cloud.js?v=2"></script>
+  <script src="data/plan-backup.js?v=6"></script>
   <script src="data/journey-planner.js?v=21"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
@@ -5999,6 +6028,7 @@
     function applyLanguage(lang, rerender = true) {
       if (!I18N[lang]) lang = "en";
       state.lang = lang;
+      tripHealth.render();
       document.documentElement.lang = lang === "ja" ? "ja" : lang === "zh" ? "zh-Hant" : "en";
       document.querySelectorAll("#lang-switcher button").forEach(btn => {
         const active = btn.getAttribute("data-lang") === lang;
@@ -12475,6 +12505,7 @@
 
     function changePlans(update) {
       if (planBackup.loading()) {
+        tripHealth.record("busy");
         const msg = wording("正在檢查備份，請稍後再試。","Checking backups. Try again shortly.","バックアップを確認中です。しばらくしてから再試行してください。");
         if (planner.open) planMessage.textContent = msg;
         else window.alert(msg);
@@ -12493,7 +12524,8 @@
         busReminders.refresh(before,next.trips);
         checkForecastChanges();
         return true;
-      } catch {
+      } catch (error) {
+        tripHealth.record(error.message==="Changed in another tab"?"clash":"write", error);
         if (planner.open) planMessage.textContent = t("storageError");
         else window.alert(t("storageError"));
         return false;
@@ -13381,6 +13413,7 @@
       const analysis = upcoming.length && !journeys.editing() ? renderSmart(upcoming) : null;
       renderMonth(visits, today, analysis);
       journeys.render();
+      tripChecks.render();
       if (!journeys.editing()) {
         for (const {trip, resort} of visits) {
           if (trip.date === calendarDay) list.append(resortLine(resort, trip));
@@ -13586,7 +13619,8 @@
         applyPlans(data);
         showRecoveredPlans();
         planBackup.remember(localStorage.getItem(storageKey));
-      } catch {
+      } catch (error) {
+        tripHealth.record("read",error);
         planBackup.unavailable();
         return;
       }
@@ -13597,6 +13631,7 @@
     window.addEventListener("storage", event => {
       if (!event.key || event.key === storageKey) syncPlans();
     });
+    tripHealth.init();
     planBackup.install();
     syncPlans();
     window.addEventListener("pageshow", event => { if (event.persisted) syncPlans(); });
@@ -13974,6 +14009,7 @@
     function showRecoveredPlans() {
       if (!recoveredPlans) return;
       recoveredPlans=false;
+      tripHealth.record("repaired");
       const notice=document.createElement("div");
       notice.setAttribute("role","status");
       notice.className="bus-alert";

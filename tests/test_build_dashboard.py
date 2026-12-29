@@ -43,6 +43,11 @@ class DashboardBuildTest(unittest.TestCase):
             self.assertEqual(rows, embedded(original, "RAW_ROWS"))
             bundles = re.findall(r'(?:src|href)="(data/(?:app|dashboard)-[a-f0-9]+\.(?:js|css))"', html)
             self.assertEqual(len(set(bundles)), 2)
+            worker = (site / "bus-sw.js").read_text(encoding="utf-8")
+            shell = embedded(worker, "tripShell")
+            self.assertRegex(shell["id"], r"^[0-9a-f]{16}$")
+            self.assertIn(f'data-trip-shell="{shell["id"]}"', html)
+            self.assertCountEqual(shell["assets"], set(bundles))
             script = re.search(r'id="dashboard-app" src="([^"]+)"', html)[1]
             self.assertIn(f'id="dashboard-app" src="{script}" defer', html)
             self.assertNotIn("<style>", html.split("</head>", 1)[0])

@@ -164,6 +164,7 @@ const trips = [
     await open();
     assert.equal(await q.locator("#backup-history button").count(), 5);
     await q.locator("#backup-history button").nth(1).click();
+    await q.locator("#review-apply").tap();
     await q.waitForFunction(() => personal.trips[0]?.notes === "note5");
     const upload = (buffer) =>
       q.setInputFiles("#backup-file", {
@@ -185,10 +186,35 @@ const trips = [
     allow = false;
     const confirmation = q.waitForEvent("dialog");
     await upload(json);
+    await q.locator("#review-apply").tap();
     assert.equal((await confirmation).type(), "confirm");
+    await q.locator("#review-cancel").tap();
     assert.equal(await q.evaluate(() => personal.trips[0].notes), "note5");
     allow = true;
+    // A newer save while the comparison is open must win.
     await upload(json);
+    await q.waitForSelector("#review-apply");
+    await q.evaluate(() => changePlans(p => {
+      p.stays[0].notes = "newer";
+      p.stays[1].notes = "keep";
+      return true;
+    }));
+    await q.locator("#review-apply").tap();
+    await q.waitForSelector("#trip-review", {state:"hidden"});
+    assert.equal(await q.evaluate(() => personal.stays[0].notes), "newer");
+    // Restore only the first stay. Keep the second stay and local ski notes.
+    await upload(json);
+    await q.waitForSelector("#review-apply");
+    await q.locator('#review-rows [data-part="stays"] input').nth(1).uncheck();
+    await q.locator('#review-rows [data-part="trips"] input').first().uncheck();
+    await q.locator("#review-apply").tap();
+    await q.waitForSelector("#trip-review", {state:"hidden"});
+    assert.deepEqual(await q.evaluate(() => [
+      personal.stays[0].notes || "", personal.stays[1].notes, personal.trips[0].notes,
+    ]), ["", "keep", "note5"]);
+    await open();
+    await upload(json);
+    await q.locator("#review-apply").tap();
     await q.waitForFunction(() => personal.trips[0]?.notes === undefined);
     assert.deepEqual(
       await q.evaluate(() => JSON.parse(localStorage.getItem(storageKey))),
@@ -240,6 +266,7 @@ const trips = [
     });
     await open();
     await q.getByRole("button", { name: /舊紀錄/ }).click();
+    await q.locator("#review-apply").tap();
     await q.waitForFunction(
       () =>
         personal.trips.length === 0 &&
@@ -265,6 +292,7 @@ const trips = [
     await q.locator("#backup-paste").tap();
     await q.locator("#backup-code").fill(JSON.stringify({format:"japan-snow-plans-v1", plans}));
     await q.locator("#backup-merge").tap();
+    await q.locator("#review-apply").tap();
     await q.reload();
     await ready();
     await open();

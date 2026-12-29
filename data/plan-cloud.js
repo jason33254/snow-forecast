@@ -47,6 +47,7 @@ const planCloud = (() => {
     title:["雲端備份與還原","Cloud backup and restore","クラウド保存・復元"],
     help:["先加密，再選「儲存到檔案」→ iCloud Drive 或 Google Drive。還原時輸入相同密碼，再選雲端檔案。密碼不會上傳，遺失無法重設。","Encrypt, then choose Save to Files → iCloud Drive or Google Drive. To restore, enter the same password and choose the file. The password stays on this device and cannot be reset.","暗号化後に「ファイルに保存」から iCloud Drive または Google Drive を選択。復元時は同じパスワードを入力してファイルを選びます。パスワードは送信されず、再設定できません。"],
     label:["備份密碼（最少 10 個字元）","Backup password (10+ characters)","保存用パスワード（10文字以上）"],
+    confirm:["我已確認雲端存有這個版本","I verified this copy in my cloud drive","クラウドへの保存を確認しました"],
     prepare:["加密行程","Encrypt trips","旅程を暗号化"],
     open:["選取雲端備份","Choose cloud file","クラウドから選択"],
     share:["儲存到檔案或雲端","Save to Files or Drive","ファイル・クラウドに保存"],
@@ -69,7 +70,7 @@ const planCloud = (() => {
   function clearPreview() {
     generation++;
     prepared = encryptedText = incoming = expected = null;
-    el("save").hidden = el("preview").hidden = true;
+    el("confirm").hidden = el("save").hidden = el("preview").hidden = true;
     report("");
   }
   function reset() {
@@ -149,6 +150,7 @@ const planCloud = (() => {
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       }
+      if (run === generation) el("confirm").hidden = false;
       if (run === generation) report(action === "copy"
         ? w("已複製，請貼到私人雲端備忘錄。","Copied. Paste into a private synced note.","コピーしました。非公開の同期メモに貼り付けてください。")
         : w("請在雲端硬碟確認檔案已同步。","Check your cloud drive to confirm sync.","クラウドで同期を確認してください。"));
@@ -204,6 +206,13 @@ const planCloud = (() => {
     document.getElementById("planner").addEventListener("close", reset);
     el("panel").ontoggle = () => { if (!el("panel").open) reset(); };
     el("password").oninput = el("code").oninput = clearPreview;
+    el("confirm").onclick = async () => {
+      if (!currentFile()) return;
+      try {
+        if (!await tripHealth.acknowledge(expected)) throw Error();
+        reset();
+      } catch { report(changed()); }
+    };
     el("prepare").onclick = () => processFile();
     el("open").onclick = () => { if (passwordOK()) el("file").click(); };
     el("file").onchange = () => {

@@ -3,6 +3,7 @@
 const planBackup = (() => {
   const el = (id) => document.getElementById(id),
     w = (...args) => wording(...args);
+  const health = typeof tripHealth === "undefined" ? null : tripHealth;
   const key = () => storageKey + "-versions";
   let last,
     blocked = false,
@@ -118,6 +119,7 @@ const planBackup = (() => {
   function protect(item) {
     if (!item || !tripCopy(item.raw)) return;
     protectedCopy = item;
+    health?.record("blank");
     try {
       localStorage.setItem(protectedKey(), JSON.stringify(item));
     } catch { warn(); }
@@ -133,6 +135,7 @@ const planBackup = (() => {
     if (raw === last && (!raw || list[0]?.raw === raw)) return;
     const previous = last;
     last = raw;
+    health?.update(useful(raw) ? raw : null);
     if (!raw) return;
     if (!tripCopy(raw)) {
       const good = [previous && {raw:previous, at:savedAt ?? Date.now()}, ...list, ...archive]
@@ -152,12 +155,13 @@ const planBackup = (() => {
           break;
         } catch { count--; }
       }
-      if (!count) warn();
+      if (!count) { health?.record("write"); warn(); }
     }
     mirror(item);
     status();
   }
-  function mirrorError() {
+  function mirrorError(error) {
+    health?.record("mirror",error);
     mirrorFailed = true;
     status();
   }
@@ -172,7 +176,7 @@ const planBackup = (() => {
       const old = store.get("latest"), history = store.get("archive");
       let next;
       writing++;
-      tx.onabort = () => { writing--; mirrorError(); };
+      tx.onabort = () => { writing--; mirrorError(tx.error); };
       tx.oncomplete = () => {
         writing--;
         if (next) {
@@ -196,35 +200,38 @@ const planBackup = (() => {
           store.put(next, "archive");
         if (item.raw !== old.result) store.put(item.raw, "latest");
       };
-    } catch { mirrorError(); }
+    } catch (error) { mirrorError(error); }
   }
   function connect() {
     pending = true;
     let request, timer;
-    function finish(ok) {
+    function finish(ok, error) {
       if (!pending) return;
       clearTimeout(timer);
       pending = false;
       if (!ok) {
+        health?.record(error === "timeout" ? "timeout" : "mirror",error);
         db?.close();
         db = null;
         mirrorFailed = true;
       }
       syncPlans();
+      if (!blocked && !restored) health?.record(ready() ? "load" : "empty");
       if (ready()) busReminders.refresh();
       status();
     }
     // A late open must never copy a new, empty plan over a database we
     // couldn't read. Fall back to local-only storage until the next reload.
-    timer = setTimeout(() => finish(false), 8000);
+    timer = setTimeout(() => finish(false,"timeout"), 8000);
     try {
       request = indexedDB.open("japan-snow-plans-backup", 1);
-    } catch {
-      queueMicrotask(() => finish(false));
+    } catch (e) {
+      queueMicrotask(() => finish(false,e));
       return;
     }
     request.onupgradeneeded = () => request.result.createObjectStore("plans");
-    request.onerror = request.onblocked = () => finish(false);
+    request.onerror = () => finish(false,request.error);
+    request.onblocked = () => finish(false);
     request.onsuccess = () => {
       if (!pending) { request.result.close(); return; }
       db = request.result;
@@ -236,7 +243,7 @@ const planBackup = (() => {
       try {
         const tx = db.transaction("plans"), store = tx.objectStore("plans");
         const latest = store.get("latest"), older = store.get("archive");
-        tx.onabort = () => finish(false);
+        tx.onabort = () => finish(false,tx.error);
         tx.oncomplete = () => {
           if (!pending) return;
           if (Array.isArray(older.result)) archive = older.result.filter(snapshot).slice(0, 5);
@@ -266,7 +273,9 @@ const planBackup = (() => {
           return;
       } catch {}
     }
-    const raw = history()[0]?.raw ?? head ?? archive[0]?.raw ?? protectedCopy?.raw;
+    // A resumed tab may be the sole owner of a save when storage was
+    // evicted before the independent transaction could finish.
+    const raw = history()[0]?.raw ?? (tripCopy(last) ? last : null) ?? head ?? archive[0]?.raw ?? protectedCopy?.raw ?? last;
     if (!raw) {
       if (current === null && last) throw Error("Missing primary");
       return;
@@ -275,6 +284,7 @@ const planBackup = (() => {
       localStorage.setItem(storageKey + "-recovery-" + Date.now(), current);
     localStorage.setItem(storageKey, raw);
     restored = true;
+    health?.record("recovered");
     notify(
       w(
         "已從此裝置的自動備份還原行程。",
@@ -293,8 +303,10 @@ const planBackup = (() => {
   function save(data, previous) {
     guard();
     const raw = JSON.stringify(data);
-    if (localStorage.getItem(storageKey) !== previous)
+    if (localStorage.getItem(storageKey) !== previous) {
+      health?.record("clash");
       throw Error("Changed in another tab");
+    }
     if (previous !== null && previous !== last) remember(previous);
     try {
       localStorage.setItem(storageKey, raw);
@@ -307,6 +319,7 @@ const planBackup = (() => {
       localStorage.setItem(storageKey, raw);
     }
     remember(raw);
+    health?.record("stored");
     if (installed) planCloud.saved();
   }
   function resume() {
@@ -330,19 +343,20 @@ const planBackup = (() => {
   function restore(raw, expected) {
     const { data, damaged } = decodePlans(raw);
     if (damaged) throw Error("Invalid backup");
-    if (
-      !confirm(
-        count(data) +
-          "\n" +
-          w(
-            "還原會取代目前的行程、住宿及收藏。繼續？",
-            "Replace current trips, stays and favourites?",
-            "現在の旅程・宿泊・お気に入りを置き換えますか？",
-          ),
-      )
-    )
-      return;
-    commit(data, expected);
+    review(data,expected,false);
+  }
+  function review(data,expected,merging) {
+    guard();
+    if (last !== expected || localStorage.getItem(storageKey)!==expected)
+      throw Error("Changed in another tab");
+    planReview.show(personal,data,merging,count,result=>{
+      try {
+        if (!valid(JSON.stringify(result))) throw Error("Invalid selection");
+        if (!confirm(count(result)+"\n"+w("套用所選變更？","Apply these changes?","選択した変更を適用しますか？")))return false;
+        commit(result,expected,merging);
+        return true;
+      } catch { failed(); return true; }
+    });
   }
   function commit(data, expected, merged = false) {
     guard();
@@ -441,6 +455,7 @@ const planBackup = (() => {
       "ここにコード全体を貼り付け",
     );
     el("backup-merge").textContent = w("合併行程", "Merge trips", "旅程を統合");
+    health?.render();
     planCloud.translate();
     for (const id of ["backup-export", "backup-import", "backup-merge", "cloud-prepare", "cloud-open", "cloud-folder", "cloud-read"])
       el(id).disabled = pending;
@@ -466,9 +481,9 @@ const planBackup = (() => {
     const extra = el("backup-protected");
     extra.replaceChildren();
     const recovery = recoveryCopy();
-    const seen = new Set(copies.map(v => v.raw));
+    const seen = new Set(copies.map(v => v.raw).filter(raw => raw !== recovery?.raw));
     for (const item of [recovery, protectedCopy, ...archive]) {
-      if (!item || (item !== recovery && seen.has(item.raw))) continue;
+      if (!item || seen.has(item.raw)) continue;
       seen.add(item.raw);
       copies.push({...item, separate:true});
     }
@@ -587,37 +602,18 @@ const planBackup = (() => {
         syncPlans();
         throw Error();
       }
-      const { data, added, conflicts } = mergeTripPlans(personal, incoming);
-      const skipped = conflicts.length
-        ? "\n" +
-          w(
-            "已略過重複或重疊項目，開始日期為 ",
-            "Skipped duplicate or overlapping entries starting ",
-            "重複する項目の開始日 ",
-          ) +
-          conflicts.join(", ")
-        : "";
-      if (!added) {
-        status.textContent =
-          w(
-            "沒有新項目，原有行程未變。",
-            "Nothing new. Trips unchanged.",
-            "追加なし。変更はありません。",
-          ) + skipped;
+      if (useful(last)) {
+        review(incoming,expected,true);
         return;
       }
-      if (!valid(JSON.stringify(data))) throw Error();
-      const msg =
-        w("合併後共 ", "After merging · ", "統合後 ") +
-        count(data) +
-        skipped +
-        "\n" +
-        w(
-          "保留現有紀錄及收藏，確認合併？",
-          "Keep existing records and favourites and merge?",
-          "既存の記録とお気に入りを残して統合しますか？",
-        );
-      if (confirm(msg)) commit(data, expected, true);
+      const {data,added}=mergeTripPlans(personal,incoming);
+      if (!added) {
+        status.textContent=w("沒有新項目。","No new items.","新しい項目はありません。");
+        return;
+      }
+      if (!valid(JSON.stringify(data)) || !planReview.valid(data)) throw Error();
+      if (confirm(count(data)+"\n"+w("確認匯入？","Import trips?","旅程を取り込みますか？")))
+        commit(data,expected,true);
     } catch {
       failed();
     }

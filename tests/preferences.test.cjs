@@ -82,6 +82,15 @@ test("a missing key recovers the last good snapshot but a deliberate deletion su
   assert.deepEqual(JSON.parse(db.get("plans")),empty);
   assert.ok([...db.values()].includes("{broken"));
 });
+test("a resumed tab recovers its itinerary if both local keys were evicted before the mirror finished",()=>{
+  const {db,vault}=storageFixture();
+  const plan={saved:[],trips:[],journeys:[{id:"x",days:["2027-01-16"],areas:["Iwate"]}]};
+  vault.save(plan,null);
+  db.clear();
+  assert.throws(()=>vault.save({saved:[],trips:[]},null));
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),plan);
+});
 test("five distinct versions survive reloads and stale restore cannot overwrite a newer save",()=>{
   const {db,vault}=storageFixture();
   for(let i=0;i<8;i++){

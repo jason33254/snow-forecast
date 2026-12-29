@@ -1,0 +1,33 @@
+.trip-storage-row {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 8px}
+#manage-stays {scroll-margin-block-end:10px}
+#planner .trip-storage-row #backup-state {margin:0; font-size:12px}
+#trip-reminder {color:var(--accent); font-size:12px; font-weight:650; padding:6px 0; min-height:40px; text-align:start}
+#trip-offline-status {font-size:12px; color:var(--text-secondary); margin:0 0 9px}
+#trip-offline-notice[hidden], #trip-overview-panel[hidden], #trip-reminder[hidden], #trip-persist[hidden], #trip-copy-log[hidden] {display:none}
+#trip-log {white-space:pre-wrap; font-size:12px; max-height:190px; overflow:auto; overflow-wrap:anywhere; user-select:text; padding:9px; background:var(--bg-subtle)}
+#planner #trip-diagnostic {margin:8px 0}
+#planner #trip-overview-panel {border:1px solid var(--border); border-radius:12px; margin:0 0 12px; font-size:14px; background:var(--bg-subtle)}
+#planner #trip-overview-title {padding:12px 14px; color:var(--accent); font-weight:700; line-height:1.4}
+#trip-overview-list {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); align-items:start; gap:10px; padding:0 10px 10px}
+.trip-summary {background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:0 12px 12px; min-width:0; line-height:1.5; overflow-wrap:anywhere}
+.trip-summary.is-active {border-color:var(--accent)}
+.trip-summary strong,.trip-summary small {display:block; font-size:13px; color:var(--text-secondary); margin:4px 0}
+.trip-summary p {margin:9px 0; font-size:13px}
+#planner .trip-summary .summary-stay {margin:0; border-top:1px solid var(--border)}
+#planner .summary-stay summary {padding:11px 0; color:var(--text)}
+.summary-stay div {white-space:pre-wrap; color:var(--text-secondary); font-size:13px; margin-bottom:12px; user-select:text}
+#planner .trip-summary button {display:block; width:100%; min-height:44px; text-align:start; border:0; white-space:normal; font-weight:700; font-size:16px; padding:8px 0; color:var(--accent)}
+#planner .trip-summary .trip-issue {margin-top:6px; background:var(--accent-soft); border-radius:8px; padding:9px; font-size:13px; line-height:1.45}
+#trip-review {font-size:14px; overflow-y:auto; overscroll-behavior:contain; padding:0 15px; line-height:1.5}
+#trip-review .trip-header {top:0; border-bottom:1px solid var(--border)}
+#review-help {color:var(--text-secondary)}
+#review-rows label {display:flex; gap:10px; padding:11px; background:var(--bg-subtle); border:1px solid var(--border); margin:8px 0; border-radius:12px; cursor:pointer}
+#review-rows label:has(input:checked) {background:var(--accent-soft); border-color:var(--accent)}
+#review-rows input {flex:none; width:20px; height:20px; margin:0; accent-color:var(--accent)}
+#review-rows span {display:block; white-space:pre-wrap; overflow-wrap:anywhere; min-width:0}
+#review-rows span span {margin-top:5px; color:var(--text-secondary)}
+#review-rows input:not(:checked)+span span:first-of-type, #review-rows input:checked+span span:last-of-type {color:var(--text); font-weight:650}
+#review-actions {position:sticky; bottom:0; z-index:1; background:var(--surface); border-top:1px solid var(--border); padding:9px 0 12px}
+#review-actions p {margin:0 0 8px; font-size:13px}
+#review-apply {width:100%; min-height:44px}
+#review-apply:disabled {opacity:.55}
