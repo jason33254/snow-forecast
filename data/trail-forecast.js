@@ -120,9 +120,12 @@ const trailForecast = (() => {
 
     function paint(frame,hourly){
       if(zooming || !flat.clientWidth || !flat.clientHeight)return;
-      const dpr=Math.min(2,window.devicePixelRatio||1);
-      const W=flat.width=Math.round(flat.clientWidth*dpr),H=flat.height=Math.round(flat.clientHeight*dpr);
+      const dpr=Math.min(view.aerial?1.5:2,window.devicePixelRatio||1);
+      const W=Math.round(flat.clientWidth*dpr),H=Math.round(flat.clientHeight*dpr);
+      if(flat.width!==W||flat.height!==H){flat.width=W;flat.height=H;}
       const ctx=flat.getContext("2d");
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,W,H);
       const {left,top,size}=position();
       const unit=size*dpr;
       if(lastFrame!==frame || lastField!==view.field){
@@ -139,7 +142,9 @@ const trailForecast = (() => {
         source.putImageData(pixels,0,0);
       }
       ctx.scale(dpr,dpr);
+      if(view.aerial)ctx.globalAlpha=.62;
       ctx.drawImage(raster,left,top,size,size);
+      ctx.globalAlpha=1;
       host.classList.toggle("mt-hide-runs",!view.showLines);
       if(view.showLines){
         ctx.lineJoin=ctx.lineCap="round";

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="data/mountain.css?v=13" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css?v=11" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=12" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css?v=16" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
@@ -3519,6 +3519,15 @@
             <button type="button" class="seg-btn" data-resort-map="3d" aria-pressed="false" aria-controls="mountain-3d">3D</button>
             <button type="button" class="seg-btn" data-resort-map="lifts" aria-pressed="false" aria-controls="mountain-3d">3D 纜車</button>
           </div>
+          <div id="map-surface" hidden>
+            <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Base map">
+              <button type="button" data-layer="topo" class="seg-btn">Terrain</button>
+              <button type="button" data-layer="aerial" class="seg-btn">Aerial</button>
+              <button type="button" data-layer="satellite" class="seg-btn" data-i18n="layerSat">Satellite</button>
+              <button type="button" data-layer="dark" class="seg-btn" data-i18n="layerDark">Dark</button>
+            </div>
+            <div id="aerial-status" role="status" hidden></div>
+          </div>
           <div id="mountain-3d" hidden>
             <div id="mountain-sync" role="status" hidden></div>
             <div id="mountain-view"></div>
@@ -3537,11 +3546,6 @@
                   <span aria-hidden="true">↗</span>
                 </a>
                 <div id="map-language-options"></div>
-                <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Trail map base layer">
-                  <button type="button" data-layer="topo" class="seg-btn active" style="padding:4px 9px;" data-i18n="layerTopo">Topo + Pistes</button>
-                  <button type="button" data-layer="satellite" class="seg-btn" style="padding:4px 9px;" data-i18n="layerSat">Satellite</button>
-                  <button type="button" data-layer="dark" class="seg-btn" style="padding:4px 9px;" data-i18n="layerDark">Dark</button>
-                </div>
                 <button type="button" id="btn-recenter-trail" class="icon-btn" style="padding:5px 10px;">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
                   <span data-i18n="recenter">Re-center</span>
@@ -3927,15 +3931,16 @@
   <script src="data/north-lifts.js?v=4"></script>
   <script src="data/hakuba-lifts.js?v=1"></script>
   <script src="data/lift-evidence.js?v=1"></script>
-  <script src="data/goryu-lifts.js?v=12"></script>
+  <script src="data/goryu-lifts.js?v=13"></script>
   <script src="data/lift-wind-snapshot.js"></script>
   <script src="data/ski-forecast.js?v=7"></script>
   <script src="data/elevation.js?v=7"></script>
-  <script src="data/trail-forecast.js?v=2"></script>
+  <script src="data/aerial.js?v=1"></script>
+  <script src="data/trail-forecast.js?v=3"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/timeline.js?v=1"></script>
-  <script src="data/mountain.js?v=16"></script>
-  <script src="data/dashboard-mountain.js?v=11"></script>
+  <script src="data/mountain.js?v=17"></script>
+  <script src="data/dashboard-mountain.js?v=12"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/poster-peaks.js"></script>
@@ -5674,7 +5679,7 @@
         sortGain: "7日間積雪増加順",
         tableFooterHint: "行をクリックすると詳細グラフと下のゲレンデマップが切り替わります・都道府県バッジで地図を拡大。",
         layerTopo: "地形図＋コース",
-        layerSat: "航空写真",
+        layerSat: "衛星画像",
         layerDark: "ダーク",
         recenter: "中心に戻す",
         pisteLegendTitle: "コース・リフト:",
@@ -11692,6 +11697,7 @@
       baseLayers: {},
       pisteLayer: null,
       activeLayerKey: "topo",
+      aerial: false,
       layerChosen: false,
       markersLayer: null,
       fittedResortId: null,
@@ -11747,9 +11753,8 @@
 
       // Dark mode styles the topo tiles only, preserving pistes and weather overlays.
       trailMapCtrl.baseLayers.dark = trailMapCtrl.baseLayers.topo;
-      el.classList.toggle("trail-dark", trailMapCtrl.activeLayerKey === "dark");
       for (const layer of new Set(Object.values(trailMapCtrl.baseLayers))) trackTrailTiles(layer,map);
-      trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey].addTo(map);
+      applyTrailBase(map);
 
       // OpenSnowMap ski pistes, slopes, chairlifts & gondolas overlay
       trailMapCtrl.pisteLayer = L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
@@ -11784,24 +11789,31 @@
       return true;
     }
 
-    function setTrailBaseLayer(layerKey) {
-      if (!["topo","satellite","dark"].includes(layerKey)) return;
-      if (trailMapCtrl.map) {
-        const prev = trailMapCtrl.baseLayers[trailMapCtrl.activeLayerKey];
-        const next = trailMapCtrl.baseLayers[layerKey];
-        trailMapCtrl.map.getContainer().classList.toggle("trail-dark", layerKey === "dark");
-        if (prev !== next) {
-          if (prev) trailMapCtrl.map.removeLayer(prev);
-          next.addTo(trailMapCtrl.map);
-          trailMapCtrl.pisteLayer?.bringToFront();
-        }
+    // Keep the last non-aerial choice, including automatic dark mode, for
+    // return and failure. Never leave a photo layer on the hidden flat map.
+    function applyTrailBase(map) {
+      if (!map) return;
+      const layers = trailMapCtrl.baseLayers;
+      const key = trailMapCtrl.aerial ? "aerial" : trailMapCtrl.activeLayerKey;
+      if (key === "aerial" && !layers.aerial) {
+        const quality = resortAerial.quality();
+        const layer = layers.aerial = L.tileLayer(resortAerial.tiles, {
+          minNativeZoom: 2, maxNativeZoom: quality === 256 ? 15 : quality === 480 ? 16 : 18,
+          maxZoom: 18, keepBuffer: 0, updateWhenIdle: true, updateWhenZooming: false,
+          referrerPolicy: "no-referrer", className: "trail-aerial",
+          attribution: '<a href="' + resortAerial.credit + '" target="_blank" rel="noopener">国土地理院</a>'
+        });
+        layer.on("tileerror", ({tile}) => {
+          if (map.hasLayer(layer) && tile.isConnected) dashboardMountain.aerialFailed();
+        });
       }
-      trailMapCtrl.activeLayerKey = layerKey;
-      document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
-        const active = btn.getAttribute("data-layer") === layerKey;
-        btn.className = active ? "seg-btn active" : "seg-btn";
-        btn.style.padding = "4px 9px";
-      });
+      map.getContainer().classList.toggle("trail-dark", key === "dark");
+      if (map.hasLayer(layers[key])) return;
+      for (const layer of new Set(Object.values(layers))) {
+        if (map.hasLayer(layer)) map.removeLayer(layer);
+      }
+      layers[key].addTo(map);
+      trailMapCtrl.pisteLayer?.bringToFront();
     }
 
     // Label the full day separately from the hourly map frame.
@@ -12191,7 +12203,10 @@
     // =========================================================================
     function applyTheme(theme) {
       state.theme = theme;
-      if (!trailMapCtrl.layerChosen) setTrailBaseLayer(theme === "dark" ? "dark" : "topo");
+      if (!trailMapCtrl.layerChosen) {
+        trailMapCtrl.activeLayerKey = theme === "dark" ? "dark" : "topo";
+        dashboardMountain.syncSurface();
+      }
       document.documentElement.setAttribute("data-theme", theme);
       const icon = document.getElementById("theme-icon");
       const lbl = document.getElementById("theme-label");
@@ -13682,15 +13697,6 @@
     }
 
     document.getElementById("source-switcher").onchange = event => setWeatherSource(event.target.value);
-
-    document.querySelectorAll("#trail-layer-switcher button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const layer = btn.dataset.layer;
-        // Selecting the theme default again restores automatic switching.
-        trailMapCtrl.layerChosen = layer !== (state.theme === "dark" ? "dark" : "topo");
-        setTrailBaseLayer(layer);
-      });
-    });
 
     document.getElementById("btn-recenter-trail").addEventListener("click", () => {
       renderResortTrailMap(true);

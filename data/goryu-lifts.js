@@ -217,7 +217,7 @@ const goryuLifts = (() => {
     return '<g stroke="#071526" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M0 0v5"/>'+body+
       '<animateMotion path="M'+segment.map(p=>p.join(" ")).join(" L")+'" dur="24s" begin="-3s" calcMode="linear" keyPoints="0;1;0" keyTimes="0;0.5;1" rotate="0" repeatCount="indefinite"/></g>';
   }
-  function paint(view,ctx,project,dpr){
+  function paint(view,ctx,project,dpr,dragging=false){
     view.liftHits=[];
     view.liftMarkers=[];
     const motion=view.lifts?.motion;
@@ -254,7 +254,7 @@ const goryuLifts = (() => {
       ctx.setLineDash([]);ctx.strokeStyle="#071526";ctx.lineWidth=gondola?6:subtle?4:4.5;ctx.stroke(path);
       ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=gondola?4:subtle?2:2.5;ctx.stroke(path);
       ctx.globalAlpha=1;
-      if(line.info.kind==="running"&&!isSurface(line.route)){
+      if(!dragging&&line.info.kind==="running"&&!isSurface(line.route)){
         const symbol=vehicle(longest,gondola);
         if(symbol)canMove=true;
         if(!view.lifts.paused)vehicles+=symbol;
@@ -312,7 +312,7 @@ const goryuLifts = (() => {
       motion.setAttribute("viewBox","0 0 "+ctx.canvas.width/dpr+" "+ctx.canvas.height/dpr);
       motion.innerHTML=vehicles;
     }
-    if(motion)view.lifts.pauseButton.hidden=!canMove;
+    if(motion&&!dragging)view.lifts.pauseButton.hidden=!canMove;
     ctx.restore();
   }
   function attach(host,view,lines,draw,id="hakuba_goryu"){

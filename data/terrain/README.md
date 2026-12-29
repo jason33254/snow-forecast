@@ -10,6 +10,20 @@ Before any lift extensions, each square covers the ski run bounding box with 28%
 
 For slot `s`, read sheet `floor(s / 20).png`, column `s % 5`, row `floor(s / 5) % 4`, starting at zero. Each pixel stores `height_m = 256 * red + green - 1000`. Avoid lossy compression, color correction or image resizing.
 
+## Optional aerial layer
+
+The resort map starts with the regular base. Selecting Aerial loads
+[GSI Japan seamless photography](https://maps.gsi.go.jp/development/ichiran.html#seamlessphoto)
+for the visible Leaflet tiles in 2D or the terrain square in 3D.
+The photographs can be from a different season. Weather colors are
+forecast overlays and lift states come from separate operating reports.
+
+The 3D crop uses the same fractional XYZ bounds as the DEM. A low-data
+device uses up to four 256-pixel tiles, a phone up to nine and a desktop
+up to 25. Only one 3D texture is retained for the active resort. Switching
+resorts, leaving the map or deselecting Aerial cancels pending work and
+drops the texture. No photography is bundled with the site.
+
 ## Ski runs
 
 [OpenSkiMap](https://openskimap.org/) provides [ski areas](https://tiles.openskimap.org/geojson/ski_areas.geojson) and [runs](https://tiles.openskimap.org/geojson/runs.geojson) derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived route database in [routes.json](routes.json) and its georeferencing and ski area index in [coverage.csv](coverage.csv) are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

@@ -167,7 +167,9 @@
   function paint(view, mesh, frame, levels, hourly, coarse) {
     const {canvas,yaw,pitch,zoom,selected,showLines}=view;
     const {heights,shade,low,high,scale,lines}=mesh;
-    const dpr=coarse ? 1 : Math.min(2, Math.max(1.5,window.devicePixelRatio));
+    const photo=view.texture,side=photo?.width,small=side<=480;
+    const dpr=small ? (coarse ? (side===256 ? .5 : .58) : side===256?1.25:1.65)
+      : coarse ? 1 : Math.min(2, Math.max(1.5,window.devicePixelRatio));
     const W=Math.round(canvas.clientWidth*dpr),H=Math.round(canvas.clientHeight*dpr);
     if(!W||!H)return;
     const ctx=canvas.getContext("2d");
@@ -194,7 +196,8 @@
     }
     const interval=high-low>450?100:high-low>150?50:20;
     const colors=[], palette=snowScale(hourly,view.field);
-    for(let z=low;z<=high;z++){
+    const blend=photo&&view.mode==="weather" ? .4 : 0;
+    for(let z=low;z<=high&&(!photo||blend);z++){
       colors.push(view.mode==="weather" ? palette.color(forecastAt(z,levels,frame.values,view.field))
         : [142,178,201].map(v=>v+48*(z-low)/Math.max(1,high-low)));
     }
@@ -222,13 +225,23 @@
         const contour=previous!==null && Math.floor(previous/interval)!==Math.floor(z/interval);
         previous=z;
         if(y>=top)continue;
-        const shadeFactor=.57+.54*sample(shade,u,v);
-        const rgb=colors[clamp(Math.round(z-low),0,colors.length-1)];
+        const light=sample(shade,u,v);
+        const shadeFactor=.57+.54*light;
+        const rgb=(!photo||blend)&&colors[clamp(Math.round(z-low),0,colors.length-1)];
+        // Sample the same north-up grid as the relief and lift corridors.
+        // Compute once per visible surface sample, not for every wall pixel.
+        const offset=photo&&4*(clamp(Math.floor(v*side),0,side-1)*side+clamp(Math.floor(u*side),0,side-1));
         for(let yy=y;yy<top;yy++){
           const i=yy*W+X,j=i*4;
           if(wall && yy>y+1) {
             const b=.52+.48*(top-yy)/(top-y);
             pixels[j]=29*b;pixels[j+1]=75*b;pixels[j+2]=101*b;
+          } else if(photo){
+            const f=(.69+.40*light)*(1-blend);
+            pixels[j]=photo.data[offset]*f+(blend?rgb[0]*blend:0);
+            pixels[j+1]=photo.data[offset+1]*f+(blend?rgb[1]*blend:0);
+            pixels[j+2]=photo.data[offset+2]*f+(blend?rgb[2]*blend:0);
+            depth[i]=q;
           } else {
             const f=shadeFactor*(contour && yy===y ? .76 : 1);
             pixels[j]=rgb[0]*f;pixels[j+1]=rgb[1]*f;pixels[j+2]=rgb[2]*f;
@@ -275,7 +288,7 @@
       const y=Math.round(oy+(q*st-(z-mid)*scale*ct)*unit);
       if(x<0||x>=W||y<0||y>=H||depth[y*W+x]>q+3/unit)return null;
       return [x/dpr,y/dpr];
-    },dpr);
+    },dpr,coarse&&small);
     if(zoom>=1.55 && !coarse){
       const labels=[];
       if(view.mode==="trails"){
@@ -306,7 +319,7 @@
       ctx.restore();
     }
     view.projection={W,H,dpr,s,c,st,ct,unit,mid,ox,oy,depth,values:frame.values,
-      moving:view.mode==="weather" && !view.windBlocked && frame.values.some(v=>v.speed>=.5)};
+      moving:!(small&&coarse)&&view.mode==="weather" && !view.windBlocked && frame.values.some(v=>v.speed>=.5)};
     view.wind.schedule();
     view.needle.style.transform="rotate("+yaw+"rad)";
   }
@@ -427,6 +440,7 @@
   }
   class Mountain extends HTMLElement {
     disconnectedCallback(){
+      this.setSurface?.(false,null);
       this.detachLifts?.();
       this.flatLayer?.show(false);
       clearInterval(this.timer);
@@ -447,7 +461,7 @@
       this.innerHTML=`<span class="mt-status">${copy.loading}</span>`;
       let mesh, bounds;
       try {
-        const coverage=this.hasAttribute("data-matrix-link")
+        const coverage=this.hasAttribute("data-matrix-link")||standalone
           ? trailForecast.loadCoverage(terrainFile("coverage.csv")).catch(()=>null) : null;
         mesh=await terrainMesh(id);
         bounds=(await coverage)?.get(id);
@@ -509,6 +523,7 @@
             <a href="${goryuLifts.official(id)}" target="_blank" rel="noopener noreferrer" aria-label="${wording("官方公告","Official reports","公式情報")}">↗</a>
           </div>
           <div class="mt-compass"><i>↑</i>N</div>
+          <div class="mt-surface-full"><button type="button" class="mt-aerial-full"></button><small></small></div>
         </div>
         <section class="mt-lift-panel" hidden>
           <div class="mt-lift-filters" role="group" aria-label="${wording('纜車類型','Lift type','リフトの種類')}">
@@ -611,9 +626,18 @@
       const draw=(fast=false)=>{
         cancelAnimationFrame(this.pending);
         this.pending=requestAnimationFrame(()=>{
+          if(!this.isConnected)return;
           if(view.flat)this.flatLayer?.paint(frames[index],frames===hours);
           else paint(view,mesh,frames[index]||{values:[]},levels,frames===hours,fast);
         });
+      };
+      this.mapBounds=bounds;
+      this.setSurface=(enabled,texture)=>{
+        this.toggleAttribute("data-aerial",!!texture||(enabled&&view.flat));
+        if(view.aerial===enabled&&view.texture===texture)return;
+        view.aerial=enabled;
+        view.texture=texture;
+        if(this.isConnected)draw();
       };
       const fmtSnowfall=v=>{
         if(!Number.isFinite(v))return "—";
@@ -776,7 +800,7 @@
         if(view.flat)this.flatLayer?.focusLine();
       };
       $(".mt-trails").onclick=()=>{view.showLines=!view.showLines;choose(-1);};
-      const zoom=ratio=>{view.zoom=clamp(view.zoom*ratio,.7,3);draw();};
+      const zoom=(ratio,drag=false)=>{view.zoom=clamp(view.zoom*ratio,.7,3);draw(drag);};
       $(".mt-minus").onclick=()=>zoom(1/1.25);
       $(".mt-plus").onclick=()=>zoom(1.25);
       $(".mt-reset").onclick=()=>{view.lifts?.select(null);Object.assign(view,initial);draw();};
@@ -798,7 +822,10 @@
         pointers.set(ev.pointerId,ev);
         const dx=ev.clientX-last.clientX,dy=ev.clientY-last.clientY;
         moved+=Math.hypot(dx,dy);
-        if(dist)zoom(distance()/dist);else rotate(-dx*.009,dy*.006);
+        if(dist)zoom(distance()/dist,!!view.texture);else rotate(-dx*.009,dy*.006);
+      };
+      canvas.onlostpointercapture=ev=>{
+        if(pointers.delete(ev.pointerId))draw();
       };
       canvas.onpointerup=canvas.onpointercancel=ev=>{
         pointers.delete(ev.pointerId);

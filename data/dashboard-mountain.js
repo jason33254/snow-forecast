@@ -17,6 +17,106 @@ const dashboardMountain = (() => {
   const selected=()=>state.resorts.find(r=>r.id===state.selectedId);
   const scroll=target=>target.scrollIntoView({block:"start",behavior:"smooth"});
   let expanded=false, currentId=null;
+  const surface=byId("map-surface"),layers=byId("trail-layer-switcher"),notice=byId("aerial-status");
+  // Opt in for this resort only. Keep a single texture across scene and
+  // language changes, separate from the shared, longer-lived terrain cache.
+  let aerial=false,failed=false,texture=null,download=null;
+  function cancelPhoto(){
+    download?.abort();
+    download=null;
+  }
+  function resetPhoto(){
+    cancelPhoto();
+    texture=null;
+    aerial=failed=false;
+  }
+  function aerialFailed(){
+    if(!aerial)return;
+    resetPhoto();
+    failed=true;
+    syncSurface();
+  }
+  async function loadPhoto(bounds){
+    const request=download=new AbortController();
+    try{
+      const pixels=await resortAerial.load(bounds,resortAerial.quality(),request);
+      if(download!==request)return;
+      texture=pixels;
+      download=null;
+      syncSurface();
+    }catch{
+      if(download===request)aerialFailed();
+    }
+  }
+  function syncSurface(){
+    const flat=card.dataset.mode!=="3d";
+    const mountain=map.querySelector("snow-mountain");
+    const ready=!!mountain?.setSurface;
+    surface.hidden=!currentId;
+    trailMapCtrl.aerial=aerial&&flat;
+    applyTrailBase(trailMapCtrl.map);
+    if(!aerial||flat)cancelPhoto();
+    else if(ready&&!texture&&!download)loadPhoto(mountain.mapBounds);
+    mountain?.setSurface?.(aerial,flat?null:texture);
+    const selected=aerial?"aerial":flat?trailMapCtrl.activeLayerKey:"topo";
+    const photoLabel=wording("航拍","Aerial","航空写真");
+    const terrainLabel=wording("地形","Terrain","地形");
+    layers.setAttribute("aria-label",wording("地圖底圖","Base map","背景地図"));
+    for(const button of layers.children){
+      const key=button.dataset.layer;
+      button.hidden=!flat&&(key==="satellite"||key==="dark");
+      button.disabled=key==="aerial"&&!flat&&!ready&&!aerial;
+      if(key==="topo")button.textContent=terrainLabel;
+      if(key==="aerial")button.textContent=photoLabel;
+      button.classList.toggle("active",key===selected);
+      button.setAttribute("aria-pressed",String(key===selected));
+    }
+    const loading=aerial&&!flat&&!texture;
+    const message=failed?wording("航拍未能載入，已還原底圖。點選「航拍」重試。","Aerial imagery unavailable. Base map restored. Tap Aerial to retry.","航空写真を読み込めないため元の地図に戻しました。再試行できます。")
+      :loading?wording("正在載入航拍…","Loading aerial imagery…","航空写真を読み込み中…")
+      :aerial?wording("航拍並非即時雪況。","Season may vary. Imagery is not live.","現在の積雪状況ではありません。"):"";
+    notice.hidden=!message;
+    if(notice.dataset.value!==message){
+      notice.dataset.value=message;
+      notice.replaceChildren(message);
+      if(aerial&&!loading){
+        const credit=document.createElement("a");
+        credit.href=resortAerial.credit;
+        credit.target="_blank";
+        credit.rel="noopener";
+        credit.textContent=wording("日本國土地理院影像加工","Imagery adapted from GSI Japan","国土地理院の写真を加工");
+        notice.append(" ",credit);
+      }
+    }
+    const full=mountain?.querySelector(".mt-aerial-full");
+    if(full){
+      full.setAttribute("aria-pressed",String(aerial));
+      full.textContent=loading?photoLabel+"…":photoLabel;
+      full.title=message||photoLabel;
+      full.nextElementSibling.textContent=failed?wording("航拍未能載入","Aerial unavailable","読込失敗")
+        :aerial&&!loading?wording("國土地理院 · 非即時","GSI · Not live","国土地理院 · 撮影画像"):"";
+    }
+  }
+  function chooseSurface(key){
+    if(key==="aerial"){
+      aerial=true;
+      failed=false;
+    }else{
+      resetPhoto();
+      if(card.dataset.mode==="2d"&&key!=="restore"){
+        trailMapCtrl.activeLayerKey=key;
+        trailMapCtrl.layerChosen=key!==(state.theme==="dark"?"dark":"topo");
+      }
+    }
+    syncSurface();
+  }
+  layers.onclick=event=>{
+    const key=event.target.closest("button")?.dataset.layer;
+    if(key)chooseSurface(key);
+  };
+  map.addEventListener("click",event=>{
+    if(event.target.closest(".mt-aerial-full"))chooseSurface(aerial?"restore":"aerial");
+  });
 
   // Keep the floating search shortcut clear of timeline controls and forecast cells.
   const observer=new IntersectionObserver(entries=>{
@@ -182,6 +282,7 @@ const dashboardMountain = (() => {
   function render(list){
     const r=selected();
     if(currentId!==(r?.id||null)){
+      resetPhoto();
       currentId=r?.id||null;
       if(!currentId)syncNote.hidden=true;
       map.replaceChildren();
@@ -189,7 +290,11 @@ const dashboardMountain = (() => {
       delete map.dataset.key;
       delete table.dataset.key;
     }
-    if(state.view!=="explorer")map.querySelector("snow-mountain")?.pauseTimeline?.();
+    if(state.view!=="explorer"){
+      map.querySelector("snow-mountain")?.pauseTimeline?.();
+      resetPhoto();
+      syncSurface();
+    }
     if(state.view==="poster")return;
     if(state.view==="matrix"){
       picker(tableSelect,list||getFilteredResorts(),r);
@@ -221,7 +326,7 @@ const dashboardMountain = (() => {
     terrain.hidden=!can3d;
     card.dataset.mode=show3d?"3d":"2d";
     paintModes(can3d);
-    if(!can3d)return;
+    if(!can3d){syncSurface();return;}
     ensureElevationForecast(r);
     draw(map,r,"map");
     syncView();
@@ -241,9 +346,10 @@ const dashboardMountain = (() => {
   }
   function syncView(){
     const mountain=map.querySelector("snow-mountain");
-    if(!mountain?.setFlat)return;
+    if(!mountain?.setFlat){syncSurface();return;}
     if(!trails.hidden && !trailMapCtrl.map)renderResortTrailMap();
     mountain.setFlat(!trails.hidden,trailMapCtrl.map);
+    syncSurface();
     if(mode==="lifts"&&mountain.dataset.scene!=="lifts")mountain.setScene("lifts");
     if(mode==="3d"&&mountain.dataset.scene==="lifts")mountain.setScene("weather");
     if(!trails.hidden)fitTrailNetwork(mountain);
@@ -328,7 +434,7 @@ const dashboardMountain = (() => {
       }
     });
   }
-  return {render,openElevation,rowControl,mapTime,highlightDate,showMode};
+  return {render,openElevation,rowControl,mapTime,highlightDate,showMode,syncSurface,aerialFailed};
 })();
 
 function onElevationLoaded(){

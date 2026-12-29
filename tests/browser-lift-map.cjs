@@ -100,8 +100,10 @@ const leaflet =
     await m.locator(".mt-modes [data-mode=lifts]").click();
     assert.equal(await tab("lifts").getAttribute("aria-pressed"),"true");
     console.log("Sahoro fresh, expired and independent tow OK");
+    await require("./browser-aerial.cjs")(p,m,tab);
     await p.setViewportSize({width:390,height:844});
     m=await open("rusutsu");
+    assert.equal(await p.locator('[data-layer="aerial"]').getAttribute("aria-pressed"),"false");
     await m.locator(".mt-empty button").click();
     await panel(m,18);
     await m.locator(".mt-lift-picker").selectOption("way/207179786");

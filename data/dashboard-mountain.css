@@ -87,6 +87,24 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
 #resort-map-switch {display:flex;margin:0 14px 10px;align-self:flex-start}
 #resort-map-switch button {flex:1;min-width:120px;min-height:38px}
 #resort-map-switch button:disabled {opacity:.5;cursor:default}
+#map-surface:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 14px 10px}
+#trail-layer-switcher {display:flex;flex-wrap:nowrap;min-width:0}
+#trail-layer-switcher button.seg-btn {flex:1 1 auto;min-height:40px;min-width:0;padding:5px 10px}
+#trail-layer-switcher button[hidden] {display:none}
+#aerial-status {flex:1 1 205px;color:var(--text-secondary);font-size:12px;line-height:1.5}
+#aerial-status a {color:var(--accent);text-decoration:underline}
+.mt-surface-full {display:none}
+#mountain-view .mt-full .mt-surface-full {
+  position:absolute;left:50%;transform:translateX(-50%);bottom:24px;z-index:4;
+  display:flex;flex-direction:column;align-items:center;max-width:48%;color:white;
+}
+.mt-surface-full small:not(:empty) {font-size:10px;background:#081a2ced;border-radius:5px;padding:1px 5px}
+.mt-surface-full .mt-aerial-full {min-height:40px;background:#081a2ced}
+@media(max-width:760px){
+  #map-surface:not([hidden]) {margin:0 10px 9px}
+  #trail-layer-switcher {width:100%}
+  #trail-layer-switcher button.seg-btn {padding:4px 3px;font-size:12px;line-height:1.25;white-space:normal;min-height:44px}
+}
 #mountain-card .card-header {border-top:1px solid var(--border);flex-wrap:wrap}
 #mountain-card .card-title-wrap {min-width:0;overflow-wrap:anywhere}
 @media(max-width:620px) {
