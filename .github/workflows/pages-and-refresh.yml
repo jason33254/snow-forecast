@@ -4,12 +4,13 @@ on:
   push:
     branches: ["main"]
   schedule:
-    # Twice daily: 06:00 JST (21:00 UTC) and 18:00 JST (09:00 UTC)
-    - cron: "0 21 * * *"
-    - cron: "0 9 * * *"
-    # Extra status-only runs Nov–May (UTC). Local 00, 07–10, 12, 14, 16 JST.
-    - cron: "0 0,1,3,5,7,22,23 * 1-5,11,12 *"
-    - cron: "0 15 * 1-5,11,12 *"
+    # Off the hour. For each 06:00/18:00 JST slot check at +5, +41,
+    # +77, +137 and +257 minutes. Any late run checks the current slot.
+    - cron: "5,41 9,21 * * *"
+    - cron: "17 1,10,11,13,22,23 * * *"
+    # Extra winter operating reports (UTC months).
+    - cron: "17 0,3,5,7 * 1-5,11,12 *"
+    - cron: "17 15 * 1-5,11,12 *"
   workflow_dispatch:
 
 permissions:
@@ -19,19 +20,56 @@ permissions:
 
 concurrency:
   group: "pages-snow-forecast"
-  cancel-in-progress: false
+  # A later no-op check must not displace a queued push or manual refresh.
+  queue: max
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      snow: ${{ steps.check.outputs.snow }}
+      wind: ${{ steps.check.outputs.wind }}
+      opening: ${{ steps.check.outputs.opening }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/refresh_due.py
+            /snow_data.json
+            /data/lift-wind-snapshot.js
+            /data/open_resorts.json
+      - name: Check current snapshot times
+        id: check
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [[ "$GITHUB_REPOSITORY" == "jason33254/snow-forecast" ]]; then
+            export PAGES_REVISION_URL="https://jason33254.github.io/snow-forecast/revision.txt?run=$GITHUB_RUN_ID"
+          fi
+          python3 tools/refresh_due.py --plan | tee -a "$GITHUB_OUTPUT"
+          echo "Trigger $GITHUB_EVENT_NAME $SCHEDULE at $(TZ=Asia/Tokyo date '+%F %R JST')" >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
   # Also check the lift page when the independent 15-minute cron is delayed.
   # This job has no dependency on forecast downloads or Pages deployment.
   lift-backup:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     permissions:
       contents: write
     uses: ./.github/workflows/goryu-lifts.yml
 
   # Reuse the midnight JST refresh and keep historical replay off the deploy path.
   lift-wind-audit:
-    if: github.event.schedule == '0 15 * 1-5,11,12 *' || github.event_name != 'schedule'
+    if: github.event.schedule == '17 15 * 1-5,11,12 *' || github.event_name != 'schedule'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -52,6 +90,9 @@ jobs:
           retention-days: 30
 
   build-and-refresh:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    timeout-minutes: 50
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -66,20 +107,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check for a missed forecast run
-        id: recovery
-        if: github.event_name == 'schedule'
-        run: |
-          due=$(python3 tools/refresh_due.py)
-          echo "due=$due" >> "$GITHUB_OUTPUT"
-
-      - name: Refresh Open-Meteo past 72h + 7-day snow data
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *' || github.event.schedule == '0 9 * * *' || steps.recovery.outputs.due == 'true'
+      - name: Refresh snowfall and hourly forecasts
+        if: needs.plan.outputs.snow == 'true'
         run: python3 fetch_snow_data.py
 
       - name: Refresh confirmed open resorts
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        continue-on-error: ${{ github.event.schedule == '0 21 * * *' || github.event.schedule == '0 9 * * *' || github.event_name == 'workflow_dispatch' }}
+        id: reports
+        timeout-minutes: 4
+        if: needs.plan.outputs.opening == 'true'
+        continue-on-error: ${{ needs.plan.outputs.snow == 'true' || needs.plan.outputs.wind == 'true' }}
         run: python3 fetch_open_resorts.py
 
       - uses: actions/setup-node@v4
@@ -87,9 +123,16 @@ jobs:
           node-version: '22'
 
       - name: Refresh seven-day GFS lift wind profiles
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 21 * * *' || github.event.schedule == '0 9 * * *'
-        continue-on-error: true
+        id: profiles
+        timeout-minutes: 16
+        if: needs.plan.outputs.wind == 'true'
+        continue-on-error: ${{ needs.plan.outputs.snow == 'true' || steps.reports.outcome == 'success' }}
         run: python3 tools/fetch_lift_wind.py
+
+      - name: Report partial refresh
+        if: steps.reports.outcome == 'failure' || steps.profiles.outcome == 'failure'
+        run: |
+          echo "::warning::Incomplete update. Operating reports ${{ steps.reports.outcome }}, lift wind ${{ steps.profiles.outcome }}. Next scheduled check will retry stale data."
 
       - name: Test dashboard and push before publishing
         run: |
@@ -127,6 +170,7 @@ jobs:
           mkdir -p _site
           cp snow_data.json japan_prefectures.json _site/
           python3 tools/build_dashboard.py _site
+          git rev-parse HEAD > _site/revision.txt
           node tools/trip-outlook.cjs _site/data/trip-outlook.json
           if [[ -z "$MAPS_RESOLVER_URL" && "$GITHUB_REPOSITORY" == "jason33254/snow-forecast" ]]; then
             MAPS_RESOLVER_URL="https://snow-forecast-maps.ming30257814.workers.dev/maps-place"

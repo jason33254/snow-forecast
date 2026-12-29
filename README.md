@@ -109,9 +109,11 @@ Hourly playback uses Open-Meteo Best Match at each resort’s forecast elevation
 
 ## Automated Updates
 
-GitHub Actions (`.github/workflows/pages-and-refresh.yml`) runs `python3 fetch_snow_data.py` (Python 3 stdlib only) twice daily at **06:00 & 18:00 JST**, updates `snow_data.json`, `data/windy_hourly.json` and the embedded snapshot in `index.html`, and redeploys GitHub Pages automatically.
+GitHub Actions (`.github/workflows/pages-and-refresh.yml`) targets the **06:00 and 18:00 JST** forecast windows. Checks run at 06:05, 06:41, 07:17, 08:17 and 10:17 JST and again 12 hours later. GitHub may delay or skip scheduled runs. Each check reads the latest branch snapshots when it starts, so a delayed run can recover a missed window without repeating a completed forecast.
 
-Operating reports refresh alongside both weather runs. Extra status-only runs in November–May (UTC months) target 00:00, 07:00, 08:00, 09:00, 10:00, 12:00, 14:00 and 16:00 JST. GitHub scheduling and publication can be delayed. Visible pages check for new reports every 15 minutes and on resume when overdue. Reports expire after 24 hours. These are published snapshots and cannot guarantee live lift operations.
+A full refresh updates snowfall, hourly weather, lift wind profiles and operating reports. Checks can retry stale wind profiles or reports independently. When the snapshots are current, the production workflow compares the published `revision.txt` with the checked-out commit and retries a missed Pages deployment if needed. A push builds and tests the checked-in data. A manual workflow dispatch forces a full refresh.
+
+In November–May (UTC months), operating reports also have checks at 00:17, 07:17, 08:17, 09:17, 10:17, 12:17, 14:17 and 16:17 JST. Visible pages check for new reports every 15 minutes and on resume when overdue. Reports expire after 24 hours. These are published snapshots and cannot guarantee live lift operations.
 
 ### Review winter transport batches
 
