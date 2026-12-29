@@ -24,6 +24,9 @@ const dailyPicks = (() => {
   }
   function service(...args){ return assess(...args).service || null; }
   function assess(transport, date, r, plan, now="") {
+    const airport=plan.airport;
+    if(airport?.reason)return {reason:airport.reason};
+    if(airport?.due<=540||airport?.ready>=960)return {reason:"airportConflict"};
     if (transport.guestsOnly?.(r.id)) return {reason:"guests"};
     if ((plan.direction==="both" || plan.returnPlan) && plan.start>=plan.end) return {reason:"window"};
     const title = typeof getResortTitle==="function" ? getResortTitle(r) : r.name_ja || r.id;
@@ -46,16 +49,30 @@ const dailyPicks = (() => {
       const leave=out&&p.manual<0&&p.near?.arrive===minutesOf(ride[1])&&!p.miss[0]?p.near.leave:null;
       if (out && now && (leave??p.near?.leave) < minutesOf(now) && p.manual<0 && !p.miss[0])
         return {reason:"walk"};
+      // Check at the hotel, never at a remote bus stop. Only use the walk
+      // corresponding to the actual matched ride and direction.
+      if(out&&airport?.ready!=null){
+        if(minutesOf(ride[0])<airport.ready)return {reason:"airportConflict"};
+        if(leave==null)return {reason:"airportUnknown"};
+        if(leave<airport.ready)return {reason:"airportConflict"};
+      }
+      if(!out&&airport?.due!=null){
+        const arrival=minutesOf(ride[1]);
+        if(arrival>airport.due)return {reason:"airportConflict"};
+        if(p.manual>=0||!Number.isInteger(p.near?.walkBack))return {reason:"airportUnknown"};
+        if(arrival+p.near.walkBack>airport.due)return {reason:"airportConflict"};
+      }
       const stop=out?from:transport.returnStopName?.(r.id,from,p.station,date)??from;
       legs.push({out,ride,from:stop,to,src,note,approx,last,leave,
         far:p.manual<0&&p.near?.m>1000,confirm:!!p.needsConfirmation,
         check:p.manual<0 && (!p.near || p.near.m>1000)});
     }
+    if(airport&&legs.length!==2)return {reason:"airportUnknown"};
     if (!legs.length) return {reason:"missing"};
     const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
     const duration=legs.reduce((sum,{ride})=>sum+minutes(ride[1])-minutes(ride[0]),0);
     const check=legs.some(l=>l.check);
-    return {service:{legs,duration,check},reason:check?"check":""};
+    return {service:{legs,duration,check,...(airport?{airport}:{})},reason:check?"check":""};
   }
 
   // Day-specific new snow, never the weekly peak. A missing freezing level
@@ -117,7 +134,7 @@ const dailyPicks = (() => {
   }
   function feasibility({service,reason}){
     if(!service){
-      if(["missed","walk","window","early","late"].includes(reason))return "blocked";
+      if(["missed","walk","window","early","late","airportConflict"].includes(reason))return "blocked";
       if(reason==="guests")return "conditional";
       return "unknown";
     }
@@ -126,7 +143,7 @@ const dailyPicks = (() => {
     if(legs.some(l=>l.far||(!l.out&&l.ride[0]===l.last)||
       (l.ride[4]&&minutesOf(l.ride[4][1])-minutesOf(l.ride[4][0])<10)))return "risk";
     if(service.check)return "unknown";
-    if(legs.some(l=>l.approx||l.ride[4]||l.confirm||conditionalNote(l.note)))return "conditional";
+    if(service.airport||legs.some(l=>l.approx||l.ride[4]||l.confirm||conditionalNote(l.note)))return "conditional";
     return "matched";
   }
   // Keep event times numeric until rendering. Never fabricate hotel arrival from a stop.
@@ -134,6 +151,15 @@ const dailyPicks = (() => {
     const events=[];
     const add=(at,key,leg)=>{if(Number.isInteger(at)&&at>=0&&at<1440)events.push({at,key,leg});};
     if(service){
+      for(const row of service.airport?.rows||[]){
+        add(row.flight,row.incoming?"landing":"flight");
+        add(row.hotel,row.incoming?"atHotel":row.direct?"reception":"toAirport");
+        if(row.selected){
+          if(row.incoming)add(row.selected.meet,"airportCheck");
+          add(row.selected.depart,"airportBus");
+          if(!row.incoming)add(row.selected.arrive,"airportArrival");
+        }else add(row.limit,row.incoming?"airportStart":"airportArrival");
+      }
       for(const leg of service.legs){
         const [a,b,,,via]=leg.ride;
         if(leg.out)add(leg.leave,"leave");
@@ -151,6 +177,7 @@ const dailyPicks = (() => {
       add(arrive,"park");
       add(depart,"driveBack");
       add(depart+drive.back.minutes+s.buffer,"destination");
+      if(s.landing)add(minutesOf(s.landing),"landing");
       if(s.pickup)add(minutesOf(s.pickup),"pickup");
       if(s.drop)add(minutesOf(s.drop),"drop");
       if(s.flight)add(minutesOf(s.flight),"flight");

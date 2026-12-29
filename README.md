@@ -60,6 +60,14 @@ Search by hotel name or address, pin the entrance on the map, or paste coordinat
 
 Check the branch and entrance before confirming the location. A display name is optional. If a pin has no name, the app uses the address or “My stay”. Renaming a stay preserves its pin. Changing the address or location requires confirmation again. Unconfirmed stays are drafts with no driving links. Once confirmed, you can preview drives for scheduled visits before saving. Opening a route sends the hotel coordinates and the resort's Japanese name and prefecture to Google Maps. Check the route, travel time and winter road closures separately. The dashboard does not verify road access.
 
+### Airport transfers
+
+Open a day in **My Trips** and expand **Flights & airport transfers** under public transport. Flight times are local to Japan and shared with driving. Enter only the flight on that day. Airport travel uses separate transit buffers (90 minutes after landing and 180 before departure by default). For manual transfers, include walking, waiting and connections to or from the hotel.
+
+For a confirmed Sahoro Resort Hotel stay, the planner checks the [2026–27 New Chitose express](https://sahoro-resort.com/access/bus_chitose) on check-in and checkout days. Select the domestic terminal or a manual transfer if the international terminal does not apply. The suggested bus must meet both your buffer and the operator’s minimum. Guests must reserve by phone at least ten days ahead. A match does not confirm a booking. Enter a one-way hotel–slope allowance including waiting and luggage for a ski time estimate. The hotel shuttle frequency alone cannot confirm a departure.
+
+Driving uses road times, the winter margin and the earlier of the rental deadline and the flight limit. Check the selected endpoint and include the rental office transfer in your airport buffer. All calculations are for the same calendar day.
+
 ### Find a place from a screenshot
 
 In Lodging, select **Find in screenshot** and choose a PNG, JPEG or WebP (up to 20 MB). A crop of the name or address works best. Choose a suggestion, correct any misread characters and press **Find place**. Trip-area matches appear first. Dates stay as selected in the calendar. Selecting another suggestion clears the old pin and requires confirmation again.

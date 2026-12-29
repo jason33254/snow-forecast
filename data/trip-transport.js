@@ -216,7 +216,8 @@ const tripTransport = (() => {
       const distance = back && f.returnPin ? Math.max(m, metres(stay.pin, f.returnPin)) : m;
       // Longer approaches are reference-only until the rider confirms.
       if (distance > (extras.includes(f) ? 2500 : 1000)) return [];
-      return [{ i: -1 - index, m: distance, ...stopFit(runs,p,out && approach(stay.pin,f.pin,walkEstimate(id,day,f,stay.pin,false)),m), gtfs: true }];
+      const walkBack=back&&approach(stay.pin,f.returnPin||f.pin,walkEstimate(id,day,f,stay.pin,true))?.walk;
+      return [{ i: -1 - index, m: distance, walkBack, ...stopFit(runs,p,out && approach(stay.pin,f.pin,walkEstimate(id,day,f,stay.pin,false)),m), gtfs: true }];
     });
     const local = options.filter(x => x.m <= 1000);
     return (local.length ? local : options).sort(rankStops)[0];
@@ -246,7 +247,7 @@ const tripTransport = (() => {
       const free = chooseFree(day,id,{...p,station:i,miss:["",""]});
       const [min,max,,,runs] = lookup(id,id,day,i,free);
       if (day < min || day > max) return [];
-      return [{i,m,...stopFit(runs,p,out && !free && approach(stay.pin,platform(i,n,false)),m)}];
+      return [{i,m,walkBack:back&&approach(stay.pin,platform(i,n,true))?.walk,...stopFit(runs,p,out && !free && approach(stay.pin,platform(i,n,false)),m)}];
     });
     // Never promote a distant transfer ahead of a local stop.
     const local = choices.filter(x => x.m <= 1000);
@@ -1484,13 +1485,19 @@ const tripTransport = (() => {
   }
   function preferences(day, id, raw = personal.transport?.[key(day, id)] || {}) {
     if(typeof drivePlan!=="undefined")raw=drivePlan.travel(day,raw);
-    const { from, to } = (
+    let { from, to } = (
       typeof module === "undefined" ? lodging : require("./lodging.js")
     ).legs(personal.stays || [], day);
-    // Without lodging, keep the independent stop-to-resort timetable.
-    if (from === to) return leg(day, id, raw, from, "both");
-    if (!from) return leg(day, id, raw, to, "back");
-    const out = leg(day, id, raw, from, "out");
+    // Airport transfers connect via the hotel, including the checkout morning.
+    const flights=personal.driveDays?.[day];
+    const airport=raw.mode==="transit"&&(flights?.flight||flights?.landing)&&typeof airportPlan!=="undefined"
+      ?airportPlan.forDate(day):null;
+    if(airport?.s.landing&&!from)from=to;
+    if(airport?.s.flight&&!to)to=from;
+    const first=direction=>({...leg(day,id,raw,from||to,direction),...(airport?.rows.length?{airport}:{})});
+    if (from === to) return first("both");
+    if (!from) return first("back");
+    const out = first("out");
     if (to) {
       const info = out.mode === "transit" && lookup(id, id, day, out.station, out.free);
       const arrival = info && day >= info[0] && day <= info[1]

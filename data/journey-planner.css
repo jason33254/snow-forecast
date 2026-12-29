@@ -283,3 +283,12 @@
 #planner .day-transport:has(.road-source) {row-gap:0}
 #planner .road-source a {display:inline-block;color:var(--accent);padding:6px 0}
 #planner .car-controls .apply-mode {margin-right:0}
+
+#planner .air-controls{margin:6px 0 10px;padding:0 10px;border:1px solid var(--border);border-radius:10px;line-height:1.5}
+#planner .air-controls summary{color:var(--accent);padding:11px 0;font-size:14px;cursor:pointer;font-weight:650}
+#planner .air-controls button{margin:8px 0}
+#planner .air-controls .air-wide{grid-column:1/-1}
+#planner .air-controls [hidden]{display:none}
+#planner .air-controls small,#planner .flight-notice small{display:block;color:var(--text-secondary);margin-top:5px}
+#planner .flight-run{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-variant-numeric:tabular-nums}
+#planner .flight-notice a{display:inline-block;margin-top:6px}

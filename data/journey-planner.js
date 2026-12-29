@@ -29,16 +29,8 @@ const journeys=(()=>{
         drivePlan.rentals(personal).some(covers)||personal.shortlists?.[day]?.length)return day;
     }catch{} // Storage can be disabled.
   }
-  // Airport transfers are separate from the hotel–resort public transport match.
-  // Use only structured flight times, never infer a connection from the stay notes.
   function flightNotice(date,transit){
-    if(!transit)return "";
-    const {landing,flight}=drivePlan.settings(personal.driveDays?.[date]),w=wording;
-    if(!landing&&!flight)return "";
-    const times=[landing&&w("降落","Landing","到着便")+" "+landing,flight&&w("起飛","Departure","出発便")+" "+flight].filter(Boolean);
-    return times.join(" · ")+" JST · "+w("可滑時間未計機場交通，請核對接駁班次及預約。",
-      "Ski time excludes airport transfers. Check shuttle times and booking.",
-      "滑走時間に空港への移動は含みません。送迎時刻と予約をご確認ください。");
+    return transit?airportPlan.summary(airportPlan.forDate(date)):"";
   }
   // Both the home card and the planner use the same eligible resorts and travel window.
   function dayOptions(date,j,visits,anchor,hotel){
@@ -540,6 +532,8 @@ const journeys=(()=>{
   const travelFor=date=>drivePlan.travel(date,baseTravel(date));
   function transitReasons(w){
     return {
+      airportConflict:w("滑雪時段與機場交通有衝突","Airport connection conflicts with this trip","空港への接続時間が不足"),
+      airportUnknown:w("機場至住宿或車站步程待確認","Check the airport transfer and hotel walk","空港送迎・徒歩時間を確認"),
       guests:w("住客專車，請向酒店確認資格及預約","Guest shuttle, confirm eligibility and booking","宿泊者専用・予約条件を確認"),
       reference:w("只供參考，請確認營運條件","Reference only, check service conditions","運行条件を要確認"),
       departures:w("只列開車時間，未能確認到達時間","Departures only, arrival unknown","出発時刻のみ・到着時刻不明"),
@@ -567,7 +561,7 @@ const journeys=(()=>{
   }
   function updateVisible(){
     if(document.hidden||!planner.open||calendarEditing||draft||!choices.firstChild)return;
-    const editing=choices.querySelector(".car-controls[open],.car-trip details[open],.travel-times[open],input:focus,select:focus");
+    const editing=choices.querySelector(".air-controls[open],.car-controls[open],.car-trip details[open],.travel-times[open],input:focus,select:focus");
     if(editing){clearTimeout(watch);watch=setTimeout(updateVisible,60000);return;}
     const open=[...choices.querySelectorAll("details[open]")].map(d=>[d.closest("[data-lift-id]")?.dataset.liftId,d.className,d.closest(".day-option")?.querySelector("[data-decision]")?.dataset.decision]);
     const scroll=planner.scrollTop;
@@ -599,7 +593,7 @@ const journeys=(()=>{
       }
     }
     const flexible=scope.filter(day=>day>=japanDate()&&!personal.trips.some(v=>v.date===day)&&!drivePlan.rental(day));
-    const flight=flightNotice(date,transit);
+    const air=transit?airportPlan.forDate(date):null;
     const adjustment=drives&&!top.some(v=>v.window)&&drivePlan.adjustment(drives.ctx,
       review.filter(v=>Number.isFinite(v.score)&&v.risk>=0&&v.risk<2&&["open","partial"].includes(v.status)),drives.now);
     const mode=prefs().mode;
@@ -853,7 +847,11 @@ const journeys=(()=>{
         transfer:w("到達轉車站","Transfer stop","乗換地点着"),connect:w("轉車出發","Connection","乗換便発"),
         depart:w("建議出發","Suggested departure","出発目安"),park:w("到場（含緩衝）","Arrival incl. buffer","到着（余裕込み）"),
         driveBack:w("開車離場","Drive back","車で出発"),destination:w("抵達目的地（含緩衝）","Destination incl. buffer","目的地着（余裕込み）"),
-        pickup:w("取車","Rental pickup","貸出"),drop:w("還車期限","Return car by","返却期限"),flight:w("航班起飛","Flight","出発便"),
+        atHotel:w("抵達酒店","At hotel","ホテル着"),reception:w("酒店前台集合","Meet at reception","フロント集合"),
+        toAirport:w("最遲離店往機場","Leave hotel for airport by","ホテル出発期限"),
+        airportCheck:w("機場巴士報到","Airport bus check-in","空港バス受付"),airportBus:w("機場巴士開出","Airport bus departs","空港バス発"),
+        airportArrival:w("抵達機場","Airport arrival","空港着"),airportStart:w("最早離開機場","Leave airport from","空港出発可能時刻"),
+        landing:w("航班抵達","Flight lands","到着便"),pickup:w("取車","Rental pickup","貸出"),drop:w("還車期限","Return car by","返却期限"),flight:w("航班起飛","Flight","出発便"),
         start:w("預計開始滑雪","Estimated ski start","滑走開始目安"),finish:w("建議結束滑雪","Finish skiing by","滑走終了目安"),
         cutoff:w("最後上車 · 結束滑雪","Last boarding · finish","最終乗車・滑走終了")
       };
@@ -1177,7 +1175,7 @@ const journeys=(()=>{
     const applyMode=!rental&&controls&&flexible.length>1?`<button type="button" class="apply-mode" data-apply-mode>${transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車")} · ${w("套用至未定雪場日","Apply to flexible days","未決定日に適用")} (${flexible.length}) <span>${flexible[0].slice(5)} – ${flexible.at(-1).slice(5)}</span></button>`:"";
     const expandedStrategy=choices.querySelector(".multi-days")?.open;
     choices.innerHTML=`${riskPanel()}
-      ${flight&&date>=today?`<aside class="trip-risk flight-notice" role="status">${flight}</aside>`:""}
+      ${air&&date>=today?airportPlan.detail(air,date):""}
       ${hasForecast&&(state.forecastExpired||state.forecastDelayed||state.refreshFailed)?`<aside class="trip-risk forecast-notice" role="status">${w("最新預報未確認，請更新後再決定","Check for a fresh forecast before deciding","最新予報を確認してから決めてください")}</aside>`:""}
       ${reviews.length?'<section class="morning-review"></section>':""}
       ${date<japanDate()?"":`
@@ -1185,6 +1183,7 @@ const journeys=(()=>{
         ${transit?`<details class="travel-times"><summary>${travel.start} – ${travel.end} JST</summary>
           <div class="daily-controls">${times}</div>${applyMode}</details>`:drivePlan.controls(drives.ctx,applyMode)}
       </div>`:drives?drivePlan.controls(drives.ctx):""}
+      ${air?airportPlan.controls(air):""}
       ${adjustment?`<aside class="drive-adjust">${w("目前時段與車程有衝突。保留取還車及航班限制，調整到場及離場時間。","Drive time conflicts with the ski window. Keep rental and flight limits.","移動時間と競合。レンタカー・航空便の制限は維持します。")}
         <button class="icon-btn" type="button" data-adjust-drive>${w("改為","Use","変更")} ${adjustment.start} – ${adjustment.end} · ${adjustment.count} ${w("個選擇","options","件")}</button></aside>`:""}
       ${anchor&&date>=japanDate()?`<section class="selected-day"><strong>${getResortTitle(anchor)}</strong>${transit?tierBadge(anchor):""}${liftHint(anchor)}${timeline(anchor,true)}</section>`:""}
@@ -1239,6 +1238,10 @@ const journeys=(()=>{
         (from&&to&&from!==to?" · "+w("回程","Return","復路")+" → "+label(to):"");
     }
     choices.onchange=e=>{
+      if(e.target.dataset.air==="route"){
+        choices.querySelector("[data-air-manual]").hidden=e.target.value!=="manual";
+        return;
+      }
       const k=e.target.dataset.daily, value=e.target.value;
       if(!k)return;
       if(changePlans(data=>{
@@ -1323,6 +1326,17 @@ const journeys=(()=>{
         item.scrollIntoView({block:"center"});
         return;
       }
+      if(air&&e.target.closest("[data-air-save]")){
+        const fields=[...choices.querySelectorAll("[data-air]")];
+        if(fields.some(f=>!f.closest("[hidden]")&&!f.reportValidity()))return;
+        const values=Object.fromEntries(fields.map(f=>[f.dataset.air,f.value]));
+        if(changePlans(data=>airportPlan.save(data,date,values))){
+          renderPlans();
+          personalDashboard.render();
+          choices.querySelector(".flight-notice,.air-controls")?.scrollIntoView({block:"nearest"});
+        }
+        return;
+      }
       const button=e.target.closest("[data-car-save],[data-car-time],[data-car-reset]");
       if(drives && button){
         const reset=button.hasAttribute("data-car-reset"),id=button.dataset.carTime;
@@ -1352,6 +1366,7 @@ const journeys=(()=>{
           if(drivePlan.rental(date,data)&&!id){
             for(const field of ["origin","destination","pickup","drop"])next[field]=drivePlan.settings(raw)[field];
           }
+          if(raw?.airport)next.airport=raw.airport;
           next.manual={...raw?.manual};
           if(id){
             const {from,to}=drives.ctx;

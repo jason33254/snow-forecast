@@ -595,15 +595,22 @@ const shuttleGuide = (() => {
     inbound:"09200935 10151030 11251138 13051320 14001415 16001615 18101825 19451958 20502103 21552210",
     outbound:"06500705 08000815 08550910 09400955 11051120 12501305 13351350 15101525 17501805"
   };
+  // [service, first departure, intermediate stop, final arrival] in route order.
+  const sahoroExpress={
+    url:"https://sahoro-resort.com/access/bus_chitose",bookDays:10,
+    inbound:{start:"2026-12-05",end:"2027-03-30",meet:30,minGap:45,
+      runs:[["SAH03","12:00","12:15","14:55"],["SAH07","16:00","16:15","18:55"]]},
+    outbound:{start:"2026-12-06",end:"2027-03-31",meet:10,minGap:50,
+      runs:[["SAH06","08:20","10:40","10:50"],["SAH10","12:30","14:50","15:00"]]}
+  };
   function sahoroAccess(day,arriving,card){
     const hotel=w("佐幌度假村酒店","Sahoro Resort Hotel","サホロリゾートホテル");
     const title=stop=>arriving?stop+" → "+hotel:hotel+" → "+stop;
     const contact=phone("0156-64-5151");
     let html="";
-    if(day>=(arriving?"2026-12-05":"2026-12-06") && day<=(arriving?"2027-03-30":"2027-03-31")){
-      const times=arriving?
-        [["SAH03","12:00","12:15","14:55"],["SAH07","16:00","16:15","18:55"]]:
-        [["SAH06","08:20","10:40","10:50"],["SAH10","12:30","14:50","15:00"]];
+    const line=arriving?sahoroExpress.inbound:sahoroExpress.outbound;
+    if(day>=line.start&&day<=line.end){
+      const times=line.runs;
       const columns=arriving?w("國內線發 → 國際線發 → 酒店到","Domestic → International → Hotel","国内線発 → 国際線発 → ホテル着"):
         w("酒店發 → 國際線到 → 國內線到","Hotel → International → Domestic","ホテル発 → 国際線着 → 国内線着");
       const meet=arriving?w("提前 30 分鐘到機場 Club Med 櫃位報到。航班抵達至巴士開出至少相隔 45 分鐘。",
@@ -612,10 +619,10 @@ const shuttleGuide = (() => {
         w("提前 10 分鐘到酒店前台集合。巴士到達機場至航班起飛至少相隔 50 分鐘，另請核對航空公司要求。",
           "Meet at reception 10 min early. Allow at least 50 min before departure and check airline deadlines.",
           "10分前にフロント集合。航空便出発まで50分以上必要。航空会社の締切も確認。");
-      html+=card(title(w("新千歲機場","New Chitose Airport","新千歳空港")),"https://sahoro-resort.com/access/bus_chitose",
+      html+=card(title(w("新千歲機場","New Chitose Airport","新千歳空港")),sahoroExpress.url,
         w("單程每座 成人 ¥11,300，11 歲或以下 ¥9,100","One way per seat ¥11,300 adult, ¥9,100 age 11 and under","片道1席 大人 ¥11,300、11歳以下 ¥9,100"),
         '<p>'+columns+'</p>'+times.map(([code,...row])=>'<div><b>'+code+'</b> '+row.join(" → ")+'</div>').join("")+
-        '<p>'+meet+'</p>'+by(day,10,"",arriving?"CTS → Sahoro":"Sahoro → CTS")+contact+" ",
+        '<p>'+meet+'</p>'+by(day,sahoroExpress.bookDays,"",arriving?"CTS → Sahoro":"Sahoro → CTS")+contact+" ",
         w("機場直達 · 提前 10 日","Airport express · 10 days ahead","空港直行・10日前まで"));
     }
     if(day>="2026-12-01" && day<=(arriving?"2027-03-31":"2027-04-01")){
@@ -1150,6 +1157,6 @@ const shuttleGuide = (() => {
         service(w("上毛高原站","Jomo-Kogen Station","上毛高原駅")+" · "+free+" · "+by(day,4),"10:30 → 11:00 · 15:00 → 15:30","10:00 → 10:30 · 14:30 → 15:00")+phone("0278-72-2521")+" ");
     return "";
   }
-  return {sahoroRail,bookingStatus,foldCalendar,installBookingAlerts,render,transfer,stayAdvice,amihari,minakami,moriokaBays};
+  return {sahoroRail,sahoroExpress,identify,bookingStatus,foldCalendar,installBookingAlerts,render,transfer,stayAdvice,amihari,minakami,moriokaBays};
 })();
 if(typeof module!=="undefined")module.exports=shuttleGuide;

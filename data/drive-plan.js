@@ -69,7 +69,20 @@ const drivePlan=(()=>{
   }
   function daySettings(date,data=personal){
     const raw=data.driveDays?.[date],r=rental(date,data);
-    if(!r)return raw;
+    if(!r){
+      // Match the default CTS international terminal only for a recognised
+      // Sahoro stay. Explicit rental points and manual endpoints take priority.
+      if((raw?.flight||raw?.landing)&&typeof airportPlan!=="undefined"){
+        const {s,guest}=airportPlan.calculate(date,raw,data.stays||[]);
+        if(guest&&s.route==="intl"){
+          const defaults={};
+          if(s.flight&&guest.end===date&&!raw.destination)defaults.destination="cts";
+          if(s.landing&&guest.start===date&&!raw.origin)defaults.origin="cts";
+          return {...raw,...defaults};
+        }
+      }
+      return raw;
+    }
     const first=r.start===date,last=r.end===date;
     return {...raw,rental:r,origin:first?r.origin:"stay",destination:last?r.destination:"stay",
       pickup:first?r.pickup:"",drop:last?r.drop:""};
@@ -126,6 +139,7 @@ const drivePlan=(()=>{
     let reason="";
     if(clock(s.start)>=clock(s.end))reason="window";
     else if(due<ready)reason="conflict";
+    else if((s.landing&&s.origin==="stay")||(s.flight&&s.destination==="stay"))reason="airport";
     else if((s.pickup||s.landing||now)&&!out)reason="needOut";
     else if(Number.isFinite(due)&&!back)reason="needBack";
     else if(earliest!=null && earliest>clock(s.start)&&!ctx.autoStart)reason="late";
@@ -157,7 +171,8 @@ const drivePlan=(()=>{
     const ctx=context(raw,lodging.legs(personal.stays||[],date));
     // With no saved drive settings the default start is a target, not a deadline.
     // Use the same current departure for the timeline and the remaining ski window.
-    if(!raw&&date===japanDate())ctx.autoStart=true;
+    if((!raw&&date===japanDate())||(ctx.s.landing&&!raw?.start))ctx.autoStart=true;
+    if(ctx.s.flight&&!raw?.end)ctx.autoEnd=true;
     const now=date===japanDate()?clock(new Date(Date.now()+32400000).toISOString().slice(11,16)):0;
     const cache=new Map();
     const get=r=>{
@@ -184,6 +199,10 @@ const drivePlan=(()=>{
     const field=(k,label,max)=>`<label>${label}<input data-car="${k}" value="${s[k]}" ${max?'type="number" min="0" required max="'+max+'"':'type="time"'+(["start","end"].includes(k)?" required":"")}></label>`;
     const limits=[(s.pickup||s.landing)&&w("最早開車 ","Drive from ","運転開始 ")+fmt(ready),
       Number.isFinite(due)&&w("最遲抵達終點 ","Destination by ","目的地着期限 ")+fmt(due)].filter(Boolean);
+    if(s.flight||s.landing){
+      if(s.landing)limits.push(w("抵達","Landing","到着便")+" "+s.landing+" · "+names[s.origin]);
+      if(s.flight)limits.push(names[s.destination]+" · "+w("起飛","Flight","出発便")+" "+s.flight);
+    }
     return `<details class="car-controls"><summary>${s.start} – ${s.end} JST
       ${limits.length?`<small>${limits.join(" · ")}</small>`:""}</summary>
       <div class="daily-controls">
@@ -206,6 +225,7 @@ const drivePlan=(()=>{
   function notes(v){
     const labels={
       window:w("離場須晚於到場","Leave after arrival","出発時刻を確認"),
+      airport:w("請設定機場或租車接駁點","Set an airport or rental transfer point","空港またはレンタカー拠点を設定"),
       conflict:w("時間限制衝突","Conflicting limits","時間指定が矛盾"),
       needOut:w("去程時間未核實","Outbound unknown","往路不明"),
       needBack:w("回程時間未核實","Return unknown","復路不明"),
