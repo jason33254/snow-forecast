@@ -2911,7 +2911,15 @@
     #backup-code { display:block; box-sizing:border-box; width:100%; min-height:100px; padding:10px; font-size:16px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; }
     #backup-code-panel { margin-block:8px; }
     #backup-code-status { overflow-wrap:anywhere; }
-    #backup-history button { display:block; width:100%; text-align:start; overflow-wrap:anywhere; }
+    #backup-state {font-size:12px; color:var(--text-muted); line-height:1.4; margin-block:0 6px}
+    #backup-state.backup-warning, #planner #backup-recover {color:var(--danger)}
+    #backup-recover {max-width:100%; white-space:normal; margin-bottom:8px}
+    #cloud-panel {background:var(--accent-soft); padding:4px 12px; margin-bottom:10px; border-radius:12px}
+    #cloud-panel p {margin:0 0 10px; line-height:1.5; overflow-wrap:anywhere}
+    #cloud-password, #cloud-code {box-sizing:border-box; font:inherit; font-size:16px; background:var(--surface); color:var(--text); width:100%; border:1px solid var(--border); border-radius:10px; padding:10px; margin:4px 0 10px}
+    .cloud-actions:not([hidden]) {display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+    #cloud-panel [hidden], #backup-recover[hidden] {display:none}
+    #backup-protected button, #backup-history button { display:block; width:100%; text-align:start; overflow-wrap:anywhere; }
     #plan-message { color:var(--danger); font-weight:600; }
     .plan-date { color:var(--accent); font-weight:700; margin:18px 0 0; font-size:14px; }
     .plan-note { flex-basis:100%; overflow-wrap:anywhere; color:var(--text-secondary); }
@@ -3781,8 +3789,44 @@
       <button class="icon-btn" id="plan-close" autofocus data-i18n="planClose"></button>
     </div>
     <section id="trip-calendar" hidden aria-labelledby="plan-title">
+      <div id="backup-state" role="status"></div>
+      <button type="button" class="icon-btn" id="backup-recover" hidden></button>
       <details id="plan-backups">
         <summary></summary>
+        <div id="backup-protected"></div>
+        <details id="cloud-panel">
+          <summary id="cloud-title"></summary>
+          <p id="cloud-help"></p>
+          <label><span id="cloud-label"></span>
+            <input id="cloud-password" type="password" autocomplete="off" minlength="10" maxlength="256" spellcheck="false">
+          </label>
+          <div class="cloud-actions">
+            <button type="button" id="cloud-prepare" class="plan-submit"></button>
+            <button type="button" id="cloud-open" class="icon-btn"></button>
+            <input hidden type="file" id="cloud-file" accept=".txt,text/plain">
+          </div>
+          <p id="cloud-status" role="status"></p>
+          <div id="cloud-save" class="cloud-actions" hidden>
+            <button type="button" id="cloud-share" class="plan-submit"></button>
+            <button type="button" id="cloud-download" class="icon-btn"></button>
+            <button type="button" id="cloud-copy" class="icon-btn"></button>
+          </div>
+          <div id="cloud-preview" class="cloud-actions" hidden>
+            <button type="button" id="cloud-merge" class="plan-submit"></button>
+            <button type="button" id="cloud-replace" class="icon-btn"></button>
+          </div>
+          <div id="cloud-auto" hidden>
+            <p id="cloud-folderHelp"></p>
+            <button type="button" class="icon-btn" id="cloud-folder"></button>
+            <button type="button" class="icon-btn" id="cloud-stop" hidden></button>
+            <p id="cloud-activity" role="status"></p>
+          </div>
+          <details id="cloud-text">
+            <summary id="cloud-paste"></summary>
+            <textarea id="cloud-code" aria-labelledby="cloud-paste" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <button type="button" class="icon-btn" id="cloud-read"></button>
+          </details>
+        </details>
         <button type="button" class="icon-btn" aria-controls="backup-code-panel" aria-expanded="false" id="backup-paste"></button>
         <div id="backup-code-panel" hidden>
           <textarea id="backup-code" aria-labelledby="backup-paste" rows="4" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
@@ -3885,7 +3929,8 @@
   <script src="data/airport-plan.js?v=1"></script>
   <script src="data/daily-picks.js?v=11"></script>
   <script src="data/merge-plans.js?v=1"></script>
-  <script src="data/plan-backup.js?v=4"></script>
+  <script src="data/plan-cloud.js?v=1"></script>
+  <script src="data/plan-backup.js?v=5"></script>
   <script src="data/journey-planner.js?v=21"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
@@ -12429,6 +12474,12 @@
     }
 
     function changePlans(update) {
+      if (planBackup.loading()) {
+        const msg = wording("正在檢查備份，請稍後再試。","Checking backups. Try again shortly.","バックアップを確認中です。しばらくしてから再試行してください。");
+        if (planner.open) planMessage.textContent = msg;
+        else window.alert(msg);
+        return false;
+      }
       try {
         planBackup.guard();
         const next = readPlans();
@@ -13524,9 +13575,16 @@
 
     function syncPlans() {
       try {
+        // No repair writes or blank snapshots until the independent store is read.
+        if (planBackup.loading()) {
+          const raw = localStorage.getItem(storageKey);
+          if (raw) applyPlans(decodePlans(raw).data);
+          return;
+        }
         planBackup.recover();
         const data=readPlans();
         applyPlans(data);
+        showRecoveredPlans();
         planBackup.remember(localStorage.getItem(storageKey));
       } catch {
         planBackup.unavailable();
@@ -13913,7 +13971,9 @@
       if (localStorage.getItem("japan-snow-unit")==="imperial") applyUnit("imperial");
       preferredSource = localStorage.getItem("japan-snow-source");
     } catch {}
-    if (recoveredPlans) {
+    function showRecoveredPlans() {
+      if (!recoveredPlans) return;
+      recoveredPlans=false;
       const notice=document.createElement("div");
       notice.setAttribute("role","status");
       notice.className="bus-alert";

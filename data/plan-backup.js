@@ -23,6 +23,7 @@ const planBackup = (() => {
   }
   function unavailable() {
     blocked = true;
+    status();
     notify(
       w(
         "暫時讀不到行程。請重新載入，勿清除網站資料。",
@@ -94,89 +95,163 @@ const planBackup = (() => {
     } catch {}
     return copies;
   }
+  // A flexible journey has no fixed resort visits. Favourites alone must
+  // never evict the last itinerary, even after many edits in an empty tab.
+  const hasTrip = p => [p.journeys, p.trips, p.stays, p.rentals].some(a => a?.length);
+  const tripCopy = raw => valid(raw) && hasTrip(JSON.parse(raw));
+  function useful(raw) {
+    if (!valid(raw)) return false;
+    const data = JSON.parse(raw);
+    return hasTrip(data) || data.saved.length > 0 ||
+      ["driveDays", "flexTravel", "shortlists"].some(k => Object.keys(data[k] || {}).length);
+  }
+  const protectedKey = () => storageKey + "-protected";
+  let installed = false, pending = false, archive = [], head = null, protectedCopy, savedAt, writing = 0;
+  function snapshot(item) {
+    return item && Number.isFinite(item.at) && valid(item.raw) ? item : null;
+  }
+  function retained() {
+    try {
+      return snapshot(JSON.parse(localStorage.getItem(protectedKey())));
+    } catch { return null; }
+  }
+  function protect(item) {
+    if (!item || !tripCopy(item.raw)) return;
+    protectedCopy = item;
+    try {
+      localStorage.setItem(protectedKey(), JSON.stringify(item));
+    } catch { warn(); }
+  }
+  function recoveryCopy() {
+    if (tripCopy(last)) return;
+    return [protectedCopy, ...archive, ...history()].find(v => v && tripCopy(v.raw));
+  }
   function remember(raw) {
+    if (pending) throw Error("Reading backup");
     blocked = false;
-    if (raw === last) return;
-    last = raw;
-    if (raw === null) return;
     const list = history();
-    if (list[0]?.raw !== raw) {
-      const next = [
-        { raw, at: Date.now() },
-        ...list.filter((v) => v.raw !== raw),
-      ];
+    if (raw === last && (!raw || list[0]?.raw === raw)) return;
+    const previous = last;
+    last = raw;
+    if (!raw) return;
+    if (!tripCopy(raw)) {
+      const good = [previous && {raw:previous, at:savedAt ?? Date.now()}, ...list, ...archive]
+        .find(v => v && tripCopy(v.raw));
+      if (good && good.raw !== protectedCopy?.raw) protect(good);
+    }
+    const original = previous === undefined && archive.find(v => v.raw === raw);
+    const item = list[0]?.raw === raw ? list[0] : { raw, at: original?.at || Date.now() };
+    savedAt = list[0]?.raw === raw ? item.at : null;
+    if (!savedAt) {
+      const next = [item, ...list.filter(v => v.raw !== raw)];
       let count = Math.min(5, next.length);
       while (count) {
         try {
           localStorage.setItem(key(), JSON.stringify(next.slice(0, count)));
+          savedAt = item.at;
           break;
-        } catch {
-          count--;
-        }
+        } catch { count--; }
       }
       if (!count) warn();
     }
-    mirror(raw);
+    mirror(item);
+    status();
   }
-  // IndexedDB is independent of the localStorage quota, but clearing all
-  // website data can remove both. Keep a portable file outside the browser.
-  function mirror(raw) {
-    if (!db) return;
+  function mirrorError() {
+    mirrorFailed = true;
+    status();
+  }
+  // Use one read/write transaction across tabs. Do not replace the legacy
+  // mirror until its contents are preserved in the independent version list.
+  function mirror(item) {
+    if (!db || pending) return;
+    let tx;
     try {
-      const tx = db.transaction("plans", "readwrite");
-      tx.onabort = () => {
-        mirrorFailed = true;
-        warn();
+      tx = db.transaction("plans", "readwrite");
+      const store = tx.objectStore("plans");
+      const old = store.get("latest"), history = store.get("archive");
+      let next;
+      writing++;
+      tx.onabort = () => { writing--; mirrorError(); };
+      tx.oncomplete = () => {
+        writing--;
+        if (next) {
+          archive = next;
+          head = item.raw;
+          mirrorFailed = false;
+          if (last === item.raw) savedAt = item.at;
+        }
+        status();
       };
-      tx.objectStore("plans").put(raw, "latest");
-    } catch {
-      mirrorFailed = true;
-      warn();
-    }
+      history.onsuccess = () => {
+        if (localStorage.getItem(storageKey) !== item.raw) return;
+        const rows = Array.isArray(history.result) ? history.result.filter(snapshot).slice(0,5) : [];
+        // Keep trips independently of the rolling history of favourites.
+        const prior = rows.find(v => v.raw === old.result)
+          || { raw: old.result, at: 0 };
+        next = [item, prior, ...rows, protectedCopy].filter((v, i, all) =>
+          v && tripCopy(v.raw) && all.findIndex(x => x?.raw === v.raw) === i
+        ).slice(0, 5);
+        if (next.some((v,i) => v.raw !== rows[i]?.raw) || next.length !== rows.length)
+          store.put(next, "archive");
+        if (item.raw !== old.result) store.put(item.raw, "latest");
+      };
+    } catch { mirrorError(); }
   }
   function connect() {
-    let request;
+    pending = true;
+    let request, timer;
+    function finish(ok) {
+      if (!pending) return;
+      clearTimeout(timer);
+      pending = false;
+      if (!ok) {
+        db?.close();
+        db = null;
+        mirrorFailed = true;
+      }
+      syncPlans();
+      if (ready()) busReminders.refresh();
+      status();
+    }
+    // A late open must never copy a new, empty plan over a database we
+    // couldn't read. Fall back to local-only storage until the next reload.
+    timer = setTimeout(() => finish(false), 8000);
     try {
       request = indexedDB.open("japan-snow-plans-backup", 1);
     } catch {
-      mirrorFailed = true;
+      queueMicrotask(() => finish(false));
       return;
     }
     request.onupgradeneeded = () => request.result.createObjectStore("plans");
-    request.onerror = request.onblocked = () => {
-      mirrorFailed = true;
-    };
+    request.onerror = request.onblocked = () => finish(false);
     request.onsuccess = () => {
+      if (!pending) { request.result.close(); return; }
       db = request.result;
       db.onversionchange = () => {
-        db.close();
+        db?.close();
         db = null;
-        mirrorFailed = true;
+        mirrorError();
       };
-      const read = db.transaction("plans").objectStore("plans").get("latest");
-      read.onerror = () => {
-        mirrorFailed = true;
-      };
-      read.onsuccess = () => {
-        try {
-          const current = localStorage.getItem(storageKey);
-          if (current === null && valid(read.result)) {
-            recover(read.result);
-            syncPlans();
-            if (!blocked) busReminders.refresh();
-          } else if (
-            current === last &&
-            current !== null &&
-            current !== read.result
-          )
-            mirror(current);
-        } catch {
-          unavailable();
-        }
-      };
+      try {
+        const tx = db.transaction("plans"), store = tx.objectStore("plans");
+        const latest = store.get("latest"), older = store.get("archive");
+        tx.onabort = () => finish(false);
+        tx.oncomplete = () => {
+          if (!pending) return;
+          if (Array.isArray(older.result)) archive = older.result.filter(snapshot).slice(0, 5);
+          if (valid(latest.result)) {
+            head = latest.result;
+            if (tripCopy(head) && !archive.some(v => v.raw === head))
+              archive.unshift({ raw:head, at:0 });
+          }
+          finish(true);
+        };
+      } catch { finish(false); }
     };
   }
-  function recover(fallback) {
+  function recover() {
+    protectedCopy = retained() || protectedCopy;
     const current = localStorage.getItem(storageKey);
     if (current !== null) {
       try {
@@ -191,7 +266,7 @@ const planBackup = (() => {
           return;
       } catch {}
     }
-    const raw = history()[0]?.raw ?? fallback;
+    const raw = history()[0]?.raw ?? head ?? archive[0]?.raw ?? protectedCopy?.raw;
     if (!raw) {
       if (current === null && last) throw Error("Missing primary");
       return;
@@ -209,13 +284,14 @@ const planBackup = (() => {
     );
   }
   function ready() {
-    return !blocked && last != null;
+    return !pending && !blocked && last != null;
   }
   function guard() {
-    if (blocked || (localStorage.getItem(storageKey) === null && last))
+    if (pending || blocked || (localStorage.getItem(storageKey) === null && last))
       throw Error("Reload first");
   }
   function save(data, previous) {
+    guard();
     const raw = JSON.stringify(data);
     if (localStorage.getItem(storageKey) !== previous)
       throw Error("Changed in another tab");
@@ -231,8 +307,10 @@ const planBackup = (() => {
       localStorage.setItem(storageKey, raw);
     }
     remember(raw);
+    if (installed) planCloud.saved();
   }
   function resume() {
+    if (pending) return;
     try {
       if (blocked || localStorage.getItem(storageKey) !== last) syncPlans();
     } catch {
@@ -269,6 +347,7 @@ const planBackup = (() => {
   function commit(data, expected, merged = false) {
     guard();
     save(data, expected);
+    planCloud.reset();
     toggleCode(false);
     box().open = false;
     syncPlans();
@@ -298,7 +377,35 @@ const planBackup = (() => {
       ),
     );
   }
+  function status() {
+    if (!installed) return;
+    const indicator = el("backup-state");
+    const copy = !pending && !blocked && recoveryCopy();
+    const when = savedAt && new Date(savedAt).toLocaleString(undefined, {
+      month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"
+    });
+    const info = pending ? w("正在讀取備份，暫停儲存…", "Checking backups before saving…", "バックアップの確認中は保存できません…")
+      : blocked ? t("storageError")
+      : writing ? w("正在備份…", "Backing up…", "バックアップ中…")
+      : when ? w("上次本機備份 ", "Last local backup ", "前回の端末内保存 ") + when
+      : last ? w("已儲存，備份未完成", "Saved, backup incomplete", "保存済み・バックアップ未完了")
+      : w("此瀏覽器沒有行程", "No trips in this browser", "このブラウザに旅程はありません");
+    indicator.textContent = info + (mirrorFailed
+      ? w(" · 額外副本不可用", " · Secondary copy unavailable", " · 追加コピーは利用不可") : "");
+    indicator.classList.toggle("backup-warning", !!(blocked || mirrorFailed));
+    const offer = el("backup-recover");
+    offer.hidden = !copy;
+    if (copy) {
+      offer.textContent = w("行程已清空，查看保留版本", "Trips empty · Review saved copy", "旅程が空です・保存版を確認");
+      offer.onclick = () => {
+        box().open = true;
+        render();
+        el("backup-protected").scrollIntoView({block:"nearest"});
+      };
+    }
+  }
   function render() {
+    status();
     const root = box();
     const toggle=el("plan-backup-toggle");
     toggle.textContent=w("備份","Backup","保存・復元");
@@ -309,9 +416,9 @@ const planBackup = (() => {
       "旅程のバックアップと復元",
     );
     el("backup-help").textContent = w(
-      "本機最多保留 5 個版本。清除網站資料可能會刪除備份。請將含住宿和備註的私人檔案儲存到「檔案」或 iCloud Drive。",
-      "Up to 5 versions on this device. Clearing site data may erase them. Save a private copy including stays and notes to Files or iCloud Drive.",
-      "この端末に最大5件保存。サイトデータを消すと失われます。宿泊・メモを含むファイルを安全に保管してください。",
+      "本機保留最近 5 個版本，另存最多 5 個行程版本。清除網站資料可能會一併刪除。以下 JSON 檔含私人資料，未加密。",
+      "5 recent versions and up to 5 separate trip copies on this device. Clearing site data may erase both. JSON files below contain unencrypted personal data.",
+      "端末に直近5件と旅程の別コピーを最大5件保存。サイトデータの削除で両方失われる場合があります。下のJSONには暗号化されていない個人情報が含まれます。",
     );
     el("backup-export").textContent = w(
       "匯出備份",
@@ -334,9 +441,13 @@ const planBackup = (() => {
       "ここにコード全体を貼り付け",
     );
     el("backup-merge").textContent = w("合併行程", "Merge trips", "旅程を統合");
+    planCloud.translate();
+    for (const id of ["backup-export", "backup-import", "backup-merge", "cloud-prepare", "cloud-open", "cloud-folder", "cloud-read"])
+      el(id).disabled = pending;
     if (!root.open) return;
     const list = el("backup-history");
     list.replaceChildren();
+    if (pending) return;
     const note = document.createElement("p");
     note.textContent = blocked ? t("storageError") : count(personal);
     if (mirrorFailed)
@@ -351,29 +462,42 @@ const planBackup = (() => {
       note.textContent +=
         " · " + w("已自動還原", "Auto-restored", "自動復元済み");
     list.append(note);
-    for (const { raw, at, salvaged } of [...history(), ...salvage()]) {
+    const copies = [...history(), ...salvage()];
+    const extra = el("backup-protected");
+    extra.replaceChildren();
+    const recovery = recoveryCopy();
+    const seen = new Set(copies.map(v => v.raw));
+    for (const item of [recovery, protectedCopy, ...archive]) {
+      if (!item || (item !== recovery && seen.has(item.raw))) continue;
+      seen.add(item.raw);
+      copies.push({...item, separate:true});
+    }
+    const expected = last;
+    for (const {raw, at, salvaged, separate} of copies) {
+      if (!separate && raw === recovery?.raw) continue;
       const b = document.createElement("button");
       b.className = "icon-btn";
       b.type = "button";
       b.textContent =
-        (salvaged
+        (separate ? w("還原保留版本", "Restore saved copy", "保存版を復元")
+          : salvaged
           ? w("舊紀錄（部分）", "Partial recovery", "旧データ（一部）")
           : raw === last
             ? w("目前", "Current", "現在")
             : w("還原", "Restore", "復元")) +
         " · " +
-        new Date(at).toLocaleString() +
+        (at ? new Date(at).toLocaleString() : w("較早版本","Earlier version","以前の版")) +
         " · " +
         count(JSON.parse(raw));
       b.disabled = raw === last;
       b.onclick = () => {
         try {
-          restore(raw, last);
+          restore(raw, expected);
         } catch {
           failed();
         }
       };
-      list.append(b);
+      (separate ? extra : list).append(b);
     }
   }
   // Imported files are untrusted. Reject unsafe keys and markup in identifiers
@@ -454,6 +578,9 @@ const planBackup = (() => {
       );
       return;
     }
+    merge(incoming, status);
+  }
+  function merge(incoming, status) {
     try {
       const expected = localStorage.getItem(storageKey);
       if (expected !== last) {
@@ -496,6 +623,17 @@ const planBackup = (() => {
     }
   }
   function install() {
+    planCloud.install({
+      read() {
+        guard();
+        if (localStorage.getItem(storageKey) !== last || !useful(last)) return;
+        return last;
+      },
+      parse: parseBackup, count, tripCopy,
+      current: () => last,
+      replace: restore,
+      merge
+    });
     el("backup-paste").onclick = () =>
       toggleCode(el("backup-code-panel").hidden);
     el("backup-merge").onclick = mergeCode;
@@ -503,7 +641,9 @@ const planBackup = (() => {
       el("backup-code-status").textContent = "";
     };
     el("planner").addEventListener("close", () => toggleCode(false));
+    installed = true;
     connect();
+    status();
     el("plan-backup-toggle").onclick=()=>{
       box().open=!box().open;
       el("planner").scrollTop=0;
@@ -512,6 +652,7 @@ const planBackup = (() => {
     box().ontoggle = render;
     el("backup-export").onclick = () => {
       try {
+        if (pending) throw Error("Reading backup");
         let raw = last;
         try {
           raw = localStorage.getItem(storageKey) ?? last;
@@ -552,6 +693,7 @@ const planBackup = (() => {
   }
   return {
     ready,
+    loading: () => pending,
     install,
     render,
     save,

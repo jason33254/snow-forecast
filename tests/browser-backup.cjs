@@ -59,7 +59,11 @@ const trips = [
         : r.abort();
     });
     await q.clock.setFixedTime(new Date("2026-12-28T15:00:00+09:00"));
+    // Older builds don't expose a loading state. On the current build the
+    // first save must wait for IndexedDB even if the page load already fired.
+    const ready = () => q.waitForFunction(() => !planBackup.loading?.());
     await q.goto("https://site.test/");
+    await ready();
     const raw = await q.evaluate((ts) => {
       if (
         !changePlans((p) => {
@@ -88,6 +92,7 @@ const trips = [
     version = process.argv[4] || version;
     for (let i = 0; i < 3; i++) {
       await q.reload();
+      await ready();
       const res = await q.evaluate(
         (old) => [
           localStorage.getItem(storageKey) === old,
@@ -116,6 +121,7 @@ const trips = [
         corrupt,
       );
       await q.reload();
+      await ready();
       assert.deepEqual(await status(), [2, 4, 2]);
     }
     const open = async () => {
@@ -153,6 +159,7 @@ const trips = [
       });
     });
     await q.reload();
+    await ready();
     assert.deepEqual(await status(), [0, 4, 2]);
     await open();
     assert.equal(await q.locator("#backup-history button").count(), 5);
@@ -190,6 +197,7 @@ const trips = [
     // Losing localStorage leaves the independent IndexedDB copy.
     await q.evaluate(() => localStorage.clear());
     await q.reload();
+    await ready();
     await q.waitForFunction(() => personal.stays?.length === 4);
     assert.deepEqual(await status(), [2, 4, 2]);
     const result = await q.evaluate(() => {
@@ -258,6 +266,7 @@ const trips = [
     await q.locator("#backup-code").fill(JSON.stringify({format:"japan-snow-plans-v1", plans}));
     await q.locator("#backup-merge").tap();
     await q.reload();
+    await ready();
     await open();
     assert.match(await q.innerText("#backup-history p"), /2 行程 · 4 住宿 · 1 租車/);
     const readback = await q.evaluate(() => {

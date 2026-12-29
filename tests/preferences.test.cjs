@@ -55,14 +55,14 @@ test("recover malformed daily shortlists without losing valid dates",()=>{
 });
 
 const backupSource=require("node:fs").readFileSync(require.resolve("../data/plan-backup.js"),"utf8");
-function storageFixture(){
+function storageFixture(overrides={}){
   const db=new Map();
   const localStorage={
     getItem:k=>db.get(k)??null,
     setItem:(k,v)=>db.set(k,v)
   };
   const vault=vm.runInNewContext(source+"\n"+backupSource+"\nplanBackup",{
-    storageKey:"plans",localStorage,wording:s=>s,document:{getElementById:()=>({})}
+    storageKey:"plans",localStorage,wording:s=>s,document:{getElementById:()=>({})},...overrides
   });
   return {db,vault,localStorage};
 }
@@ -104,4 +104,48 @@ test("storage failures keep the original and block edits until a successful read
   localStorage.setItem=()=>{throw new Error("quota")};
   assert.throws(()=>vault.save({saved:[],trips:[]},original));
   assert.equal(db.get("plans"),original);
+});
+
+test("a journey with no selected resort is retained beyond five favourite-only saves",()=>{
+  const {db,vault}=storageFixture();
+  const plan={saved:[],trips:[],journeys:[{id:"week",areas:["Iwate"],days:["2027-01-17"]}]};
+  vault.save(plan,null);
+  for(let i=0;i<7;i++){
+    vault.save({saved:[String(i)],trips:[],driveDays:{"2027-02-23":{flight:"17:15"}}},db.get("plans"));
+  }
+  assert.deepEqual(JSON.parse(db.get("plans-protected")).raw,JSON.stringify(plan));
+  assert.ok(JSON.parse(db.get("plans-versions")).every(v=>!JSON.parse(v.raw).journeys));
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")).saved,["6"]);
+  db.delete("plans");
+  db.delete("plans-versions");
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),plan);
+});
+
+test("the first edit waits for IndexedDB and a late connection cannot replace an unread copy",()=>{
+  const req={}, nodes={};
+  let timeout;
+  const {db,vault}=storageFixture({
+    indexedDB:{open:()=>req},
+    document:{getElementById:id=>nodes[id]??={addEventListener(){},classList:{toggle(){}}}},
+    planCloud:{install(){},saved(){}},
+    setTimeout:callback=>{timeout=callback},clearTimeout(){},
+    syncPlans:()=>{vault.recover();vault.remember(db.get("plans")??null)}
+  });
+  vault.install();
+  const saved={saved:["appi"],trips:[]};
+  assert.equal(vault.loading(),true);
+  assert.throws(()=>vault.save(saved,null),/Reload/);
+  assert.throws(()=>vault.remember(JSON.stringify(saved)),/Reading/);
+  assert.equal(db.size,0);
+  timeout();
+  assert.equal(vault.loading(),false);
+  vault.save(saved,null);
+  let closed=false;
+  req.result={close:()=>{closed=true},transaction:()=>assert.fail("late database used")};
+  req.onsuccess();
+  assert.equal(closed,true);
+  assert.deepEqual(JSON.parse(db.get("plans")),saved);
+  assert.match(nodes["backup-state"].textContent,/額外副本不可用/);
 });

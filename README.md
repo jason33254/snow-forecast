@@ -52,13 +52,23 @@ The browser reuses forecasts for up to 30 minutes on the same Japanese calendar 
 
 In **My trips**, choose New trip and tap the first and last ski dates or drag across the calendar. Tap individual dates to add or remove days. Select one or more prefectures and ski areas for the whole trip. You can save a plan before choosing any resorts. Edit the trip to change its scope. Removing a plan or changing its destinations preserves visits already saved.
 
-On a planned day, the calendar suggests up to three currently open or partially open resorts in the selected areas, ranked by your ski preferences and excluding high wind risk. Browse all resorts in those areas to plan beyond the forecast window. The calendar export covers scheduled resort visits only. Dates, areas and visits stay in the current browser.
+On a planned day, the calendar suggests up to three currently open or partially open resorts in the selected areas, ranked by your ski preferences and excluding high wind risk. Browse all resorts in those areas to plan beyond the forecast window. The calendar export covers scheduled resort visits only. Dates, areas and visits are kept in this browser unless you export them.
 
 Trips with one destination expand the area resort list automatically. Use Lodging on the calendar to save a hotel for a range of nights. Check-in starts the first night and check-out ends the last one. On a hotel change day the morning route uses the previous stay and the after-ski route uses the new one. Stays are saved separately by date, including rest days. Removing a calendar plan leaves the stays available on their original dates.
 
-Search by hotel name or address, pin the entrance on the map, or paste coordinates. Running a search sends the selected field to Photon (OpenStreetMap). Expanding the map loads Esri tiles for the visible area. Notes stay in the browser.
+Search by hotel name or address, pin the entrance on the map, or paste coordinates. Running a search sends the selected field to Photon (OpenStreetMap). Expanding the map loads Esri tiles for the visible area. Notes are included in exported backups.
 
 Check the branch and entrance before confirming the location. A display name is optional. If a pin has no name, the app uses the address or “My stay”. Renaming a stay preserves its pin. Changing the address or location requires confirmation again. Unconfirmed stays are drafts with no driving links. Once confirmed, you can preview drives for scheduled visits before saving. Opening a route sends the hotel coordinates and the resort's Japanese name and prefecture to Google Maps. Check the route, travel time and winter road closures separately. The dashboard does not verify road access.
+
+### Keeping My Trips across updates
+
+Open **My trips → Backup** to see the local backup time, review versions or recover a previous plan. The app checks IndexedDB before accepting edits. If the read fails or takes more than eight seconds, it warns that the second copy is unavailable and leaves that store untouched for the rest of the page session. Reload to reconnect. A valid empty plan stays empty until you confirm a restore. The browser keeps up to five recent versions and a separate history of up to five itineraries, including trips without a selected resort. Clearing site data can erase both stores.
+
+For recovery after a device change or browser reset, open **Cloud backup and restore**. Use a unique password of at least ten characters and save it in a password manager. Choose **Encrypt trips**. On iPhone, choose **Save to Files or Drive** and select iCloud Drive or a connected file provider. You can also copy the encrypted text into a private synced note. Check the saved file or note on the other device. Safari requires a new share action after changes. On supported desktop browsers you can select a synced folder for automatic encrypted versions during this page session. Each change after a pause creates a separate file. Stop the session or reload to disconnect. The browser cannot verify the provider's sync status.
+
+To recover, enter the same password and select the encrypted text file or paste the encrypted backup. Check counts before merging or replacing. Merge keeps existing records when dates overlap. Recheck transit, flight times and reminders after recovery. A lost password cannot be reset. The site uses Web Crypto with AES-256-GCM, random nonces and a password-derived key (PBKDF2-SHA-256, 600,000 iterations). The site does not collect passwords or host backups. Original JSON files and pasted trip codes are still supported and contain unencrypted personal information.
+
+For an offline recovery test with Playwright installed, build the site and run `node tests/browser-plan-recovery.cjs webkit chromium _site`. It simulates delayed reads, a blank primary, repeated edits, native file handoff and a clean receiving browser. File-provider sync and the iOS share sheet require separate device checks.
 
 ### Airport transfers
 
