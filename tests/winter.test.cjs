@@ -9,7 +9,8 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   const files=new Set(fs.readdirSync("data/terrain/winter"));
   for(const {id,pref} of require("../snow_data.json").resorts){
     const scene=lookup(id);
-    if(["Hokkaido","Aomori","Iwate","Akita","Yamagata","Miyagi","Saitama"].includes(pref))
+    if(["Hokkaido","Aomori","Iwate","Akita","Yamagata","Miyagi","Fukushima",
+        "Niigata","Nagano","Toyama","Ishikawa","Gifu","Saitama"].includes(pref))
       assert.ok(scene,`Missing winter imagery for ${id} in ${pref}`);
     if(!scene)continue;
     assert.ok(bounds.has(id),id);
@@ -43,6 +44,22 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   assert.equal(lookup("hakuba_goryu").date,"2024-02-14");
   assert.equal(lookup("sayama").date,"2018-01-23");
   for(const id of ["missing_resort","constructor","../appi",null])assert.equal(lookup(id),null);
+});
+
+test("local winter scene reviews match the published crops",()=>{
+  const records=fs.readFileSync("tools/reviews/winter-scenes.csv","utf8").trim().split(/\r?\n/);
+  assert.equal(records.shift(),"id,scene,date_jst,cloud_shadow_invalid_pct,snow_ice_pct,cells");
+  const remaining=new Set([...bounds.keys()].filter(id=>lookup(id)));
+  for(const record of records){
+    const [id,scene,date,obstructionPct,snowPct,cellCount]=record.split(",");
+    const obstructed=Number(obstructionPct),snow=Number(snowPct);
+    assert.ok(remaining.delete(id),id);
+    assert.equal(scene,lookup(id).scene,id);
+    assert.equal(date,lookup(id).date,id);
+    assert.ok(obstructionPct && obstructed>=0 && snow>0 && snow+obstructed<=100.01,id);
+    assert.ok(Number(cellCount)>0 && Number.isInteger(Math.sqrt(Number(cellCount))),id);
+  }
+  assert.deepEqual([...remaining],[]);
 });
 
 test("Leaflet places the winter overlay on the same fractional tile grid as the 3D mesh",()=>{

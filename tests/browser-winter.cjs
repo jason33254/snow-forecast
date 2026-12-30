@@ -100,7 +100,7 @@ module.exports=async function testWinter(page,mountain,tab,open){
   await tab("3d").click();
   await page.waitForSelector('#mountain-view snow-mountain[data-id="amihari_onsen"][data-aerial]');
   // Switch between regions while the previous resort's winter view is active.
-  for(const id of ["tomamu","geto","moya_hills","zao","nekoma","kagura","hakuba_goryu"]){
+  for(const id of ["tomamu","geto","moya_hills","zao","nekoma","kagura","hakuba_goryu","daisen"]){
     const scene=require("../data/winter").lookup(id);
     const before=requests.length;
     const next=await open(id);

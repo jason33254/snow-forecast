@@ -40,6 +40,16 @@ order and apply one display stretch to all channels. Preserve a single
 acquisition per resort. Update the scene ID and dated JPEG together and
 recheck alignment after changing any terrain bounds.
 
+The [winter scene review](../../tools/reviews/winter-scenes.csv) pairs each
+crop with its acquisition date in Japan and local classification totals.
+Sample the scene's SCL band with nearest-neighbour resampling on the same
+square at roughly 20 m per cell. The percentages cover the entire square,
+including woods, buildings and terrain outside the ski runs. Snow/ice is
+class 11. The obstruction column combines cloud shadows, clouds and cirrus
+(3, 8, 9, 10) with missing or defective cells (0, 1). Reject crops with
+missing or defective cells. These estimates cannot establish snow depth
+or whether a run is open.
+
 Rebuild an individual crop with GDAL 3.10 or newer from the repository root,
 for example `python3 tools/build_winter.py sahoro S2B_54TXN_20260225_0_L2A /tmp/winter-review`.
 The site build uses checked-in JPEGs and does not need GDAL or live catalog access.
