@@ -82,7 +82,9 @@ const dashboardMountain = (() => {
     }
     mountain?.setSurface?.(aerial&&!loading,flat?null:texture);
     const selected=aerial?photoKey:flat?trailMapCtrl.activeLayerKey:"topo";
-    const photoLabel=winter?wording("冬季實景","Winter view","冬の衛星画像"):wording("航拍","Aerial","航空写真");
+    const exterior=winter&&currentId==="sayama";
+    const photoLabel=exterior?wording("冬季外景","Winter exterior","冬の外観")
+      :winter?wording("冬季實景","Winter view","冬の衛星画像"):wording("航拍","Aerial","航空写真");
     const terrainLabel=wording("地形","Terrain","地形");
     layers.setAttribute("aria-label",wording("地圖底圖","Base map","背景地図"));
     for(const button of layers.children){
@@ -101,6 +103,7 @@ const dashboardMountain = (() => {
       :loading?wording("正在載入"+photoLabel+"…","Loading "+photoLabel+"…",photoLabel+"を読み込み中…")
       :!aerial?""
       :winter?"Sentinel-2 · "+winter.date+wording(" 拍攝 · 非即時雪況"," · Not live"," 撮影 · 現在の積雪状況ではありません")
+        +(exterior?wording(" · 只顯示場館外圍，室內雪道不可見。"," · Exterior only. The indoor slope is under the roof."," · 施設周辺の画像です。屋内ゲレンデは写っていません。"):"")
       :wording("航拍並非即時雪況。","Season may vary. Imagery is not live.","現在の積雪状況ではありません。");
     notice.hidden=!message;
     if(notice.dataset.value!==message){

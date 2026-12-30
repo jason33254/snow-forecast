@@ -9,7 +9,7 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   const files=new Set(fs.readdirSync("data/terrain/winter"));
   for(const {id,pref} of require("../snow_data.json").resorts){
     const scene=lookup(id);
-    if(pref==="Hokkaido"||pref==="Iwate")
+    if(["Hokkaido","Aomori","Iwate","Akita","Yamagata","Miyagi","Saitama"].includes(pref))
       assert.ok(scene,`Missing winter imagery for ${id} in ${pref}`);
     if(!scene)continue;
     assert.ok(bounds.has(id),id);
@@ -35,7 +35,8 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   assert.equal(lookup("sahoro").date,"2026-02-25");
   assert.equal(lookup("appi").date,"2023-03-08");
   assert.equal(lookup("moya_hills").date,"2026-03-02");
-  for(const id of ["hakuba_goryu","constructor","../appi",null])assert.equal(lookup(id),null);
+  assert.equal(lookup("sayama").date,"2018-01-23");
+  for(const id of ["missing_resort","constructor","../appi",null])assert.equal(lookup(id),null);
 });
 
 test("Leaflet places the winter overlay on the same fractional tile grid as the 3D mesh",()=>{

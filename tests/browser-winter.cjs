@@ -100,7 +100,7 @@ module.exports=async function testWinter(page,mountain,tab,open){
   await tab("3d").click();
   await page.waitForSelector('#mountain-view snow-mountain[data-id="amihari_onsen"][data-aerial]');
   // Switch between regions while the previous resort's winter view is active.
-  for(const id of ["tomamu","geto","moya_hills"]){
+  for(const id of ["tomamu","geto","moya_hills","zao","nekoma"]){
     const scene=require("../data/winter").lookup(id);
     const before=requests.length;
     const next=await open(id);
@@ -118,9 +118,31 @@ module.exports=async function testWinter(page,mountain,tab,open){
     await next.locator(".mt-surface-full small").filter({hasText:scene.date}).waitFor({state:"attached"});
     assert.equal(requests.length,before+1);
   }
+  // Sayama is covered. Its satellite image is for orientation outdoors.
+  const beforeIndoor=requests.length;
+  await open("sayama");
+  assert.equal(await tab("3d").isDisabled(),true);
+  assert.equal(await tab("lifts").isDisabled(),true);
+  assert.equal(await terrain.getAttribute("aria-pressed"),"true");
+  assert.equal(await layer("satellite").isVisible(),false);
+  assert.equal(await layer("aerial").isVisible(),false);
+  assert.equal(requests.length,beforeIndoor);
+  await winter.click();
+  await image.waitFor();
+  for(const [lang,caption,note] of [
+    ["en","Winter exterior","Exterior only"],
+    ["ja","冬の外観","屋内ゲレンデ"],
+    ["zh","冬季外景","室內雪道不可見"]
+  ]){
+    await page.evaluate(lang=>applyLanguage(lang),lang);
+    await notice.filter({hasText:note}).waitFor();
+    assert.equal(await winter.textContent(),caption);
+    assert.match(await notice.textContent(),/2018-01-23/);
+    await size();
+  }
+  assert.equal(requests.length,beforeIndoor+1);
   assert.deepEqual(summer,[]);
   page.off("request",track);
   await page.unroute(path);
-  await page.evaluate(()=>applyLanguage("zh"));
   console.log("Winter on demand, dates, 2D/3D reuse, failure, retry and resort cancellation OK");
 };

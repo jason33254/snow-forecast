@@ -19,12 +19,16 @@ and pistes, leaving surrounding terrain visible beyond the coverage square.
 The 3D and lift views sample the same image. Leaving that resort releases
 the image and its texture. Failed requests return to the regular base.
 
-Contains modified Copernicus Sentinel data 2023, 2024, 2025 and 2026.
+Contains modified Copernicus Sentinel data 2018, 2023, 2024, 2025 and 2026.
 Each entry records its Sentinel-2 L2A scene ID. The credit links to that
 scene in [Earth Search](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a).
 See the [Copernicus legal notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
 The acquisition date identifies historical snow cover. Forecasts, piste
 geometry and lift reports use their own sources and timestamps.
+
+Sayama is an indoor venue. Its 2 km square in `coverage.csv` places a
+January 2018 exterior view on the 2D map. The roof hides the slope.
+There is no corresponding elevation mesh, ski track or 3D forecast.
 
 The images in `winter/` use the visible B04, B03, B02 bands at roughly
 10 metres per pixel. Select by local scene classification (SCL) and inspect
@@ -130,4 +134,4 @@ Of 343 resorts, 338 have at least one line. Only the No. 1 quad and No. 2
 triple matched the [Kijima map](https://kijima.snowpark.jp/snow/images/coursemap.jpg)
 without conflicting evidence. Otoifuji, Usujiri, Kunimidaira
 and Yunodai have no unambiguous eligible lift in this
-snapshot. The indoor Sayama area has no terrain square.
+snapshot. Sayama has only the 2D exterior view described above.

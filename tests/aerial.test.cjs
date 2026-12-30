@@ -26,7 +26,9 @@ test("save-data, slower connections and constrained hardware override pixel dens
 });
 
 test("aerial crops stay inside a bounded grid aligned with every 2D trail square",()=>{
-  assert.equal(bounds.size,Object.keys(require("../data/terrain/routes.json")).length);
+  const meshes=Object.keys(require("../data/terrain/routes.json"));
+  // The indoor Sayama venue has an exterior photo extent but no mountain mesh.
+  assert.deepEqual([...bounds.keys()].sort(),[...meshes,"sayama"].sort());
   for(const area of bounds.values()){
     for(const [side,budget] of [[256,4],[480,9],[960,25]]){
       const grid=plan(area,side);

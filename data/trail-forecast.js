@@ -11,8 +11,9 @@ const trailForecast = (() => {
     }
     return result;
   }
-  function loadCoverage(url){
-    if(!coverage)coverage=fetch(url).then(response=>{
+  function loadCoverage(terrainRoot="data/terrain/"){
+    // Either view can request the shared extent index first.
+    if(!coverage)coverage=fetch(terrainRoot+"coverage.csv?v=winter1").then(response=>{
       if(!response.ok)throw new Error("Terrain coverage unavailable");
       return response.text();
     }).then(readCoverage).catch(error=>{coverage=null;throw error;});

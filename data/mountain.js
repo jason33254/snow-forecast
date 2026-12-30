@@ -462,7 +462,7 @@
       let mesh, bounds;
       try {
         const coverage=this.hasAttribute("data-matrix-link")||standalone
-          ? trailForecast.loadCoverage(terrainFile("coverage.csv")).catch(()=>null) : null;
+          ? trailForecast.loadCoverage(terrainURL).catch(()=>null) : null;
         mesh=await terrainMesh(id);
         bounds=(await coverage)?.get(id);
       }
