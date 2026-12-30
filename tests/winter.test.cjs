@@ -9,6 +9,8 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   const files=new Set(fs.readdirSync("data/terrain/winter"));
   for(const {id,pref} of require("../snow_data.json").resorts){
     const scene=lookup(id);
+    if(pref==="Hokkaido"||pref==="Iwate")
+      assert.ok(scene,`Missing winter imagery for ${id} in ${pref}`);
     if(!scene)continue;
     assert.ok(bounds.has(id),id);
     assert.match(scene.scene,/^S2[ABC]_\d{2}[A-Z]{3}_\d{8}_\d+_L2A$/);

@@ -99,6 +99,25 @@ module.exports=async function testWinter(page,mountain,tab,open){
   assert.match(requests.at(-1),/amihari_onsen-20250106.jpg$/);
   await tab("3d").click();
   await page.waitForSelector('#mountain-view snow-mountain[data-id="amihari_onsen"][data-aerial]');
+  // Switch between regions while the previous resort's winter view is active.
+  for(const id of ["tomamu","geto"]){
+    const scene=require("../data/winter").lookup(id);
+    const before=requests.length;
+    const next=await open(id);
+    assert.equal(await terrain.getAttribute("aria-pressed"),"true");
+    assert.equal(await layer("aerial").isVisible(),false);
+    await tab("2d").click();
+    assert.equal(await layer("satellite").isVisible(),false);
+    assert.equal(requests.length,before);
+    await winter.click();
+    await image.waitFor();
+    await notice.filter({hasText:scene.date}).waitFor();
+    assert.ok(requests.at(-1).endsWith("/"+scene.url));
+    await tab("3d").click();
+    await page.waitForSelector(`#mountain-view snow-mountain[data-id="${id}"][data-aerial]`);
+    await next.locator(".mt-surface-full small").filter({hasText:scene.date}).waitFor({state:"attached"});
+    assert.equal(requests.length,before+1);
+  }
   assert.deepEqual(summer,[]);
   page.off("request",track);
   await page.unroute(path);
