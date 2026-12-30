@@ -126,9 +126,11 @@ const leaflet =
         }
         return getComputedStyle(control).backgroundColor;
       });
-      q('[data-layer="satellite"]').click();
+      if (!q('[data-layer="satellite"]').hidden || q('[data-layer="winter"]').hidden)
+        throw Error("Expected winter imagery in Appi");
+      q('[data-layer="dark"]').click();
       applyTheme("dark");
-      if (trailMapCtrl.activeLayerKey !== "satellite") throw Error("Lost chosen base layer");
+      if (trailMapCtrl.activeLayerKey !== "dark") throw Error("Lost chosen base layer");
       applyTheme("light");
       q('[data-layer="topo"]').click();
       const status = !q("#trail-tile-status").hidden;

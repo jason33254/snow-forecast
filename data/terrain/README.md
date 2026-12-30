@@ -10,9 +10,39 @@ Before any lift extensions, each square covers the ski run bounding box with 28%
 
 For slot `s`, read sheet `floor(s / 20).png`, column `s % 5`, row `floor(s / 5) % 4`, starting at zero. Each pixel stores `height_m = 256 * red + green - 1000`. Avoid lossy compression, color correction or image resizing.
 
+## Optional winter imagery
+
+Resort maps start on terrain. At a resort listed in [winter.js](../winter.js),
+Winter view replaces Aerial and the separate Esri satellite option. A tap
+fetches a single JPEG from this site. Leaflet places it between the terrain
+and pistes, leaving surrounding terrain visible beyond the coverage square.
+The 3D and lift views sample the same image. Leaving that resort releases
+the image and its texture. Failed requests return to the regular base.
+
+Contains modified Copernicus Sentinel data 2023, 2024, 2025 and 2026.
+Each entry records its Sentinel-2 L2A scene ID. The credit links to that
+scene in [Earth Search](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a).
+See the [Copernicus legal notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
+The acquisition date identifies historical snow cover. Forecasts, piste
+geometry and lift reports use their own sources and timestamps.
+
+The images in `winter/` use the visible B04, B03, B02 bands at roughly
+10 metres per pixel. Select by local scene classification (SCL) and inspect
+the runs visually. Cloud cover across the entire satellite tile can be very
+different from the ski area. Use the exact fractional square from
+[coverage.csv](coverage.csv) in EPSG:3857 for both the DEM and imagery.
+Reproject each band with cubic resampling, combine the three bands in RGB
+order and apply one display stretch to all channels. Preserve a single
+acquisition per resort. Update the scene ID and dated JPEG together and
+recheck alignment after changing any terrain bounds.
+
+Rebuild an individual crop with GDAL 3.10 or newer from the repository root,
+for example `python3 tools/build_winter.py sahoro S2B_54TXN_20260225_0_L2A /tmp/winter-review`.
+The site build uses checked-in JPEGs and does not need GDAL or live catalog access.
+
 ## Optional aerial layer
 
-The resort map starts with the regular base. Selecting Aerial loads
+For resorts without a winter scene, selecting Aerial loads
 [GSI Japan seamless photography](https://maps.gsi.go.jp/development/ichiran.html#seamlessphoto)
 for the visible Leaflet tiles in 2D or the terrain square in 3D.
 The photographs can be from a different season. Weather colors are
@@ -22,7 +52,7 @@ The 3D crop uses the same fractional XYZ bounds as the DEM. A low-data
 device uses up to four 256-pixel tiles, a phone up to nine and a desktop
 up to 25. Only one 3D texture is retained for the active resort. Switching
 resorts, leaving the map or deselecting Aerial cancels pending work and
-drops the texture. No photography is bundled with the site.
+drops the texture. GSI photographs are fetched directly from GSI.
 
 ## Ski runs
 

@@ -100,9 +100,18 @@ const leaflet =
     await m.locator(".mt-modes [data-mode=lifts]").click();
     assert.equal(await tab("lifts").getAttribute("aria-pressed"),"true");
     console.log("Sahoro fresh, expired and independent tow OK");
+    await require("./browser-winter.cjs")(p,m,tab,open);
+    m=await open("hakuba_goryu");
+    await tab("lifts").click();
+    await panel(m,1);
     await require("./browser-aerial.cjs")(p,m,tab);
     await p.setViewportSize({width:390,height:844});
+    // Fail the first catalog request on the completed forecast viewer.
+    // The transient lift-only viewer can be replaced before Retry is tapped.
+    await tab("3d").click();
     m=await open("rusutsu");
+    await m.locator(".mt-view").waitFor();
+    await tab("lifts").click();
     assert.equal(await p.locator('[data-layer="aerial"]').getAttribute("aria-pressed"),"false");
     await m.locator(".mt-empty button").click();
     await panel(m,18);

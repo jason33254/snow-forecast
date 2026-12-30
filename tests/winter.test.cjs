@@ -1,0 +1,46 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const {lookup,corners}=require("../data/winter");
+const {readCoverage}=require("../data/trail-forecast");
+const bounds=readCoverage(fs.readFileSync("data/terrain/coverage.csv","utf8"));
+
+test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
+  const files=new Set(fs.readdirSync("data/terrain/winter"));
+  for(const {id,pref} of require("../snow_data.json").resorts){
+    const scene=lookup(id);
+    if(!scene)continue;
+    assert.ok(bounds.has(id),id);
+    assert.match(scene.scene,/^S2[ABC]_\d{2}[A-Z]{3}_\d{8}_\d+_L2A$/);
+    assert.equal(scene.date.replaceAll("-",""),scene.scene.split("_")[2]);
+    assert.equal(new Date(scene.date).toISOString().slice(0,10),scene.date);
+    assert.match(scene.date,/^\d{4}-(12|01|02|03)-/);
+    assert.ok(scene.credit.endsWith("/"+scene.scene));
+    assert.equal(scene.attribution,"Contains modified Copernicus Sentinel data "+scene.date.slice(0,4));
+    assert.ok(files.delete(scene.url.split("/").pop()),id+" "+pref);
+    const jpg=fs.readFileSync(scene.url);
+    assert.equal(jpg.readUInt16BE(0),0xffd8,id);
+    assert.equal(jpg.readUInt16BE(jpg.length-2),0xffd9,id);
+    assert.ok(jpg.length<160*1024,id);
+    // Baseline JPEG SOF0 stores height and width after the precision byte.
+    const start=jpg.indexOf(Buffer.from([0xff,0xc0]));
+    assert.ok(start>0,id);
+    const side=jpg.readUInt16BE(start+5);
+    assert.equal(side,jpg.readUInt16BE(start+7),id);
+    assert.ok(side>=100&&side<=960,id);
+  }
+  assert.deepEqual([...files],[]);
+  assert.equal(lookup("sahoro").date,"2026-02-25");
+  assert.equal(lookup("appi").date,"2023-03-08");
+  for(const id of ["hakuba_goryu","constructor","../appi",null])assert.equal(lookup(id),null);
+});
+
+test("Leaflet places the winter overlay on the same fractional tile grid as the 3D mesh",()=>{
+  const map={unproject:([x,y],z)=>[x/256,y/256,z]};
+  for(const [id,b] of bounds){
+    if(!lookup(id))continue;
+    const [nw,se]=corners(b,map);
+    assert.deepEqual(nw,[b.x,b.y,b.z]);
+    assert.deepEqual(se,[b.x+b.width,b.y+b.width,b.z]);
+  }
+});

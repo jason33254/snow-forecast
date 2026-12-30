@@ -1,4 +1,4 @@
-// Invoked by browser-lift-map.cjs with a loaded Sahoro lift view.
+// Invoked by browser-lift-map.cjs with a loaded Hakuba Goryu lift view.
 const assert=require("node:assert/strict");
 module.exports=async function testAerial(page,mountain,tab){
   const layer=key=>page.locator('#trail-layer-switcher [data-layer="'+key+'"]');
@@ -84,6 +84,11 @@ module.exports=async function testAerial(page,mountain,tab){
   await page.evaluate(()=>applyLanguage("zh"));
   await terrain.click();
   assert.equal(await page.locator(".trail-aerial").count(),0);
+  await layer("satellite").click();
+  await page.evaluate(()=>applyTheme("dark"));
+  assert.equal(await layer("satellite").getAttribute("aria-pressed"),"true");
+  await page.evaluate(()=>applyTheme("light"));
+  await terrain.click();
   // Reusing the first viewport may require no HTTP requests at all.
   await page.evaluate(()=>trailMapCtrl.map.panBy([940,0],{animate:false}));
   fail=true;

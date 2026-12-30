@@ -20,13 +20,15 @@ const dashboardMountain = (() => {
   const surface=byId("map-surface"),layers=byId("trail-layer-switcher"),notice=byId("aerial-status");
   // Opt in for this resort only. Keep a single texture across scene and
   // language changes, separate from the shared, longer-lived terrain cache.
-  let aerial=false,failed=false,texture=null,download=null;
+  let aerial=false,failed=false,texture=null,download=null,winterPhoto=null;
   function cancelPhoto(){
     download?.abort();
     download=null;
   }
   function resetPhoto(){
     cancelPhoto();
+    winterPhoto?.release();
+    winterPhoto=null;
     texture=null;
     aerial=failed=false;
   }
@@ -36,12 +38,18 @@ const dashboardMountain = (() => {
     failed=true;
     syncSurface();
   }
-  async function loadPhoto(bounds){
+  async function loadPhoto(bounds,winter){
     const request=download=new AbortController();
     try{
-      const pixels=await resortAerial.load(bounds,resortAerial.quality(),request);
-      if(download!==request)return;
-      texture=pixels;
+      if(winter){
+        const photo=await resortWinter.load(currentId,winter,bounds,request);
+        if(download!==request){photo.release();return;}
+        winterPhoto=photo;
+      }else{
+        const pixels=await resortAerial.load(bounds,resortAerial.quality(),request);
+        if(download!==request)return;
+        texture=pixels;
+      }
       download=null;
       syncSurface();
     }catch{
@@ -52,39 +60,58 @@ const dashboardMountain = (() => {
     const flat=card.dataset.mode!=="3d";
     const mountain=map.querySelector("snow-mountain");
     const ready=!!mountain?.setSurface;
+    const winter=resortWinter.lookup(currentId);
+    const photoKey=winter?"winter":"aerial";
     surface.hidden=!currentId;
-    trailMapCtrl.aerial=aerial&&flat;
+    // A satellite selection from a different resort must not request summer
+    // tiles under a winter image or on a failed winter download.
+    if(winter&&trailMapCtrl.activeLayerKey==="satellite"){
+      trailMapCtrl.activeLayerKey=state.theme==="dark"?"dark":"topo";
+      trailMapCtrl.layerChosen=false;
+    }
+    trailMapCtrl.aerial=aerial&&flat&&!winter;
     applyTrailBase(trailMapCtrl.map);
-    if(!aerial||flat)cancelPhoto();
-    else if(ready&&!texture&&!download)loadPhoto(mountain.mapBounds);
-    mountain?.setSurface?.(aerial,flat?null:texture);
-    const selected=aerial?"aerial":flat?trailMapCtrl.activeLayerKey:"topo";
-    const photoLabel=wording("航拍","Aerial","航空写真");
+    const loading=aerial&&(winter ? !winterPhoto : !flat&&!texture);
+    if(!loading)cancelPhoto();
+    else if(!download&&(winter||ready))loadPhoto(mountain?.mapBounds,winter);
+    if(winterPhoto){
+      try{
+        winterPhoto.showOn(flat?trailMapCtrl.map:null);
+        if(!flat&&ready)texture??=winterPhoto.pixels(resortAerial.quality());
+      }catch{return aerialFailed();}
+    }
+    mountain?.setSurface?.(aerial&&!loading,flat?null:texture);
+    const selected=aerial?photoKey:flat?trailMapCtrl.activeLayerKey:"topo";
+    const photoLabel=winter?wording("冬季實景","Winter view","冬の衛星画像"):wording("航拍","Aerial","航空写真");
     const terrainLabel=wording("地形","Terrain","地形");
     layers.setAttribute("aria-label",wording("地圖底圖","Base map","背景地図"));
     for(const button of layers.children){
       const key=button.dataset.layer;
-      button.hidden=!flat&&(key==="satellite"||key==="dark");
-      button.disabled=key==="aerial"&&!flat&&!ready&&!aerial;
+      button.hidden=(key==="winter"&&!winter)||(key==="aerial"&&!!winter)||
+        (key==="satellite"&&(!flat||!!winter))||(key==="dark"&&!flat);
+      button.disabled=key===photoKey&&!flat&&!ready&&!aerial;
       if(key==="topo")button.textContent=terrainLabel;
-      if(key==="aerial")button.textContent=photoLabel;
+      if(key===photoKey)button.textContent=photoLabel;
       button.classList.toggle("active",key===selected);
       button.setAttribute("aria-pressed",String(key===selected));
     }
-    const loading=aerial&&!flat&&!texture;
-    const message=failed?wording("航拍未能載入，已還原底圖。點選「航拍」重試。","Aerial imagery unavailable. Base map restored. Tap Aerial to retry.","航空写真を読み込めないため元の地図に戻しました。再試行できます。")
-      :loading?wording("正在載入航拍…","Loading aerial imagery…","航空写真を読み込み中…")
-      :aerial?wording("航拍並非即時雪況。","Season may vary. Imagery is not live.","現在の積雪状況ではありません。"):"";
+    const unavailable=winter?wording("冬季實景未能載入","Winter view unavailable","冬の衛星画像を読み込めません")
+      :wording("航拍未能載入","Aerial imagery unavailable","航空写真を読み込めません");
+    const message=failed?unavailable+wording("，已還原底圖。點選「"+photoLabel+"」重試。",". Base map restored. Tap "+photoLabel+" to retry.","。元の地図に戻しました。再試行できます。")
+      :loading?wording("正在載入"+photoLabel+"…","Loading "+photoLabel+"…",photoLabel+"を読み込み中…")
+      :!aerial?""
+      :winter?"Sentinel-2 · "+winter.date+wording(" 拍攝 · 非即時雪況"," · Not live"," 撮影 · 現在の積雪状況ではありません")
+      :wording("航拍並非即時雪況。","Season may vary. Imagery is not live.","現在の積雪状況ではありません。");
     notice.hidden=!message;
     if(notice.dataset.value!==message){
       notice.dataset.value=message;
       notice.replaceChildren(message);
       if(aerial&&!loading){
         const credit=document.createElement("a");
-        credit.href=resortAerial.credit;
+        credit.href=winter?.credit??resortAerial.credit;
         credit.target="_blank";
         credit.rel="noopener";
-        credit.textContent=wording("日本國土地理院影像加工","Imagery adapted from GSI Japan","国土地理院の写真を加工");
+        credit.textContent=winter?.attribution??wording("日本國土地理院影像加工","Imagery adapted from GSI Japan","国土地理院の写真を加工");
         notice.append(" ",credit);
       }
     }
@@ -93,12 +120,13 @@ const dashboardMountain = (() => {
       full.setAttribute("aria-pressed",String(aerial));
       full.textContent=loading?photoLabel+"…":photoLabel;
       full.title=message||photoLabel;
-      full.nextElementSibling.textContent=failed?wording("航拍未能載入","Aerial unavailable","読込失敗")
-        :aerial&&!loading?wording("國土地理院 · 非即時","GSI · Not live","国土地理院 · 撮影画像"):"";
+      full.nextElementSibling.textContent=failed?unavailable:!aerial||loading?""
+        :winter?winter.date+wording(" · 非即時"," · Not live"," 撮影 · 過去の画像")
+        :wording("國土地理院 · 非即時","GSI · Not live","国土地理院 · 撮影画像");
     }
   }
   function chooseSurface(key){
-    if(key==="aerial"){
+    if(key==="aerial"||key==="winter"){
       aerial=true;
       failed=false;
     }else{
@@ -111,11 +139,11 @@ const dashboardMountain = (() => {
     syncSurface();
   }
   layers.onclick=event=>{
-    const key=event.target.closest("button")?.dataset.layer;
-    if(key)chooseSurface(key);
+    const button=event.target.closest("button");
+    if(button&&!button.hidden)chooseSurface(button.dataset.layer);
   };
   map.addEventListener("click",event=>{
-    if(event.target.closest(".mt-aerial-full"))chooseSurface(aerial?"restore":"aerial");
+    if(event.target.closest(".mt-aerial-full"))chooseSurface(aerial?"restore":resortWinter.lookup(currentId)?"winter":"aerial");
   });
 
   // Keep the floating search shortcut clear of timeline controls and forecast cells.

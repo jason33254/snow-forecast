@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="data/mountain.css?v=13" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css?v=12" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=13" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
   <link rel="stylesheet" href="data/journey-planner.css?v=16" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
@@ -3522,6 +3522,7 @@
           <div id="map-surface" hidden>
             <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Base map">
               <button type="button" data-layer="topo" class="seg-btn">Terrain</button>
+              <button type="button" data-layer="winter" class="seg-btn" hidden>Winter view</button>
               <button type="button" data-layer="aerial" class="seg-btn">Aerial</button>
               <button type="button" data-layer="satellite" class="seg-btn" data-i18n="layerSat">Satellite</button>
               <button type="button" data-layer="dark" class="seg-btn" data-i18n="layerDark">Dark</button>
@@ -3936,11 +3937,12 @@
   <script src="data/ski-forecast.js?v=7"></script>
   <script src="data/elevation.js?v=7"></script>
   <script src="data/aerial.js?v=1"></script>
+  <script src="data/winter.js?v=1"></script>
   <script src="data/trail-forecast.js?v=3"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/timeline.js?v=1"></script>
   <script src="data/mountain.js?v=17"></script>
-  <script src="data/dashboard-mountain.js?v=12"></script>
+  <script src="data/dashboard-mountain.js?v=13"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/poster-peaks.js"></script>
@@ -11736,6 +11738,8 @@
       const map = L.map(el, {
         center: [r.lat, r.lon],
         zoom: 14,
+        // Fit the runs beside the forecast controls without losing a full zoom level on phones.
+        zoomSnap: 0.25,
         scrollWheelZoom: false
       });
 
@@ -11760,7 +11764,7 @@
       trailMapCtrl.pisteLayer = L.tileLayer("https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
         maxZoom: 18,
         opacity: 0.92,
-        className: "piste-tiles",
+        className: "piste-tiles", zIndex: 3,
         attribution: "Ski pistes &copy; <a href='https://www.opensnowmap.org/' target='_blank' rel='noopener'>OpenSnowMap</a> / OSM"
       });
       trackTrailTiles(trailMapCtrl.pisteLayer,map);
@@ -11768,6 +11772,7 @@
 
       trailMapCtrl.markersLayer = L.layerGroup().addTo(map);
       trailMapCtrl.map = map;
+      dashboardMountain.syncSurface();
       trailObserver.disconnect();
       trailNear = true;
 
