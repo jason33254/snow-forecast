@@ -34,6 +34,7 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   assert.deepEqual([...files],[]);
   assert.equal(lookup("sahoro").date,"2026-02-25");
   assert.equal(lookup("appi").date,"2023-03-08");
+  assert.equal(lookup("moya_hills").date,"2026-03-02");
   for(const id of ["hakuba_goryu","constructor","../appi",null])assert.equal(lookup(id),null);
 });
 
