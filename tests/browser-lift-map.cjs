@@ -183,7 +183,24 @@ const leaflet =
     m=await open("kunimidaira");
     await m.locator(".mt-empty").filter({hasText:"Lift routes unavailable"}).waitFor();
     assert.equal(await m.locator(".mt-lift-panel").isVisible(),false);
+    const fallback=m.locator(".mt-empty");
+    assert.match(await fallback.textContent(),/Kunimi No. 1 Pair.*Scheduled 08:30–16:30.*Kunimi No. 2 Lift.*unconfirmed/);
+    assert.equal(await fallback.locator("a").getAttribute("href"),"https://www.kunimidaira.com/assets/images/map.png");
+    assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
+    await p.evaluate(()=>applyLanguage("ja"));
+    assert.match(await fallback.textContent(),/国見第1ペアリフト.*国見第2リフト/);
+    await p.evaluate(()=>applyLanguage("zh"));
+    assert.match(await fallback.textContent(),/國見第 1 雙人吊椅.*國見第 2 纜車/);
     await p.route("https://api.open-meteo.com/v1/forecast?*",r=>r.abort());
+    m=await open("akita_hachimantai");
+    await panel(m,1);
+    for(const [lang,label] of [["zh",/Romance 雙人吊椅/],["ja",/ロマンスリフト（ペアリフト）/],["en",/Romance Pair.*Chairlift/]]){
+      await p.evaluate(l=>applyLanguage(l),lang);
+      await m.locator(".mt-lift-picker").selectOption("way/438255238");
+      assert.match(await m.locator(".mt-lift-picker option:checked").textContent(),label);
+      assert.equal(await m.locator(".mt-lift-state").getAttribute("data-kind"),"mapped");
+    }
+    console.log("Kunimidaira unlocated list and Akita pair chair in three languages OK");
     m=await open("appi");
     await m.locator(".mt-lift-picker").waitFor();
     await panel(m,8);
@@ -229,6 +246,30 @@ const leaflet =
       await width(m);
     }
     console.log("Shizukuishi directional boarding times and no return animation OK");
+    await p.evaluate(()=>{
+      const date=japanDate(1);
+      personal={saved:[],trips:[{id:"hanazono",resort:"niseko_hanazono",date}],stays:[],liftFocus:"green"};
+      localStorage.setItem(storageKey,JSON.stringify(personal));
+      openPlanner("trip","",date);
+      chooseDay(date);
+    });
+    const hint=p.locator('[data-lift-id="niseko_hanazono"]').first();
+    await hint.filter({hasText:/中途站落車.*Juicy Fruit/}).waitFor();
+    await p.locator('dialog[open] [data-visit="niseko_hanazono"][data-trip-date]:visible').first().click();
+    await tab("lifts").click();
+    m=p.locator('#mountain-view snow-mountain[data-id="niseko_hanazono"]');
+    await panel(m,4);
+    await m.locator(".mt-lift-picker").selectOption("way/1109178099");
+    const middle=m.locator(".mt-stations .mt-middle");
+    await middle.filter({hasText:/^M · 中途站下車.*Juicy Fruit/}).waitFor();
+    await width(m);
+    await p.evaluate(()=>applyLanguage("ja"));
+    assert.match(await middle.textContent(),/中間駅下車.*Juicy Fruit/);
+    await p.evaluate(()=>applyLanguage("en"));
+    assert.match(await middle.textContent(),/Exit at mid-station.*Juicy Fruit/);
+    await m.locator(".mt-lift-picker").selectOption("way/22650115");
+    assert.equal(await middle.isVisible(),false);
+    console.log("Beginner My Trips to Hanazono exit-only mid-station OK");
     assert.deepEqual(errors,[]);
   } finally {
     await b.close();

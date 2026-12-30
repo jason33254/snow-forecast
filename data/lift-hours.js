@@ -76,6 +76,7 @@ const liftHours=(()=>{
     if(id==="niseko_hanazono"&&night)return {nightEnd:"19:00",lifts:["HANAZONOシンフォニーゴンドラ"]};
     return null;
   }
+  const kunimidaira=["第1ペアリフト","第2リフト"];
   function schedule(id,date){
     const rows=[];
     const between=(a,b)=>date>=a&&date<=b;
@@ -99,10 +100,9 @@ const liftHours=(()=>{
       add("サンシャインリフト","09:00","16:30");
       add("パラダイスリフト","08:40","16:30");
     }
-    // Only the overlap between the home page and /02service/ is used.
-    if(id==="kunimidaira"&&between("2026-12-21","2027-03-22")){
-      add("第1ペアリフト","08:30","16:30");
-      add("第2リフト","08:30","16:30");
+    // The Kunimidaira opening bulletin supersedes the original December dates.
+    if(id==="kunimidaira"&&between("2026-12-31","2027-03-22")){
+      for(const name of kunimidaira)add(name,"08:30","16:30");
     }
     // https://pippu.ski/course/ and /news/2026/12/553/ (night skiing from 12/28).
     if(id==="pippu"&&between("2026-12-23","2027-02-28")){
@@ -173,6 +173,6 @@ const liftHours=(()=>{
     }
     return rows;
   }
-  return {context,schedule,targets,sources,sahoro};
+  return {context,schedule,targets,sources,sahoro,kunimidaira};
 })();
 if(typeof module!=="undefined")module.exports=liftHours;

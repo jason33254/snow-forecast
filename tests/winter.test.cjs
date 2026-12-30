@@ -5,6 +5,14 @@ const {lookup,corners}=require("../data/winter");
 const {readCoverage}=require("../data/trail-forecast");
 const bounds=readCoverage(fs.readFileSync("data/terrain/coverage.csv","utf8"));
 
+// Match build_winter.extent at the centre latitude, including fractional tiles.
+function winterSide(id){
+  const {width,y,z}=bounds.get(id),tiles=2**z;
+  const centreY=Math.PI*(1-2*(y+width/2)/tiles);
+  const metres=2*Math.PI*6378137*width/tiles/Math.cosh(centreY);
+  return Math.round(metres/10);
+}
+
 test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
   const files=new Set(fs.readdirSync("data/terrain/winter"));
   for(const {id,pref} of require("../snow_data.json").resorts){
@@ -31,17 +39,17 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
     const side=jpg.readUInt16BE(start+5);
     assert.equal(side,jpg.readUInt16BE(start+7),id);
     assert.ok(side>=100&&side<=960,id);
-    // Match build_winter.extent at the centre latitude, including fractional tiles.
-    const {width,y,z}=bounds.get(id),tiles=2**z;
-    const centreY=Math.PI*(1-2*(y+width/2)/tiles);
-    const metres=2*Math.PI*6378137*width/tiles/Math.cosh(centreY);
-    assert.equal(side,Math.round(metres/10),id+" winter grid");
+    assert.equal(side,winterSide(id),id+" winter grid");
   }
   assert.deepEqual([...files],[]);
   assert.equal(lookup("sahoro").date,"2026-02-25");
   assert.equal(lookup("appi").date,"2023-03-08");
   assert.equal(lookup("moya_hills").date,"2026-03-02");
   assert.equal(lookup("hakuba_goryu").date,"2024-02-14");
+  // MAP-016. Recheck local contrast and trail overlays before replacing these scenes.
+  assert.equal(lookup("nakayama_toge").date,"2025-01-26");
+  assert.equal(lookup("bibai").date,"2026-02-25");
+  assert.equal(lookup("taiheizan_opas").date,"2023-03-08");
   assert.equal(lookup("sayama").date,"2018-01-23");
   for(const id of ["missing_resort","constructor","../appi",null])assert.equal(lookup(id),null);
 });
@@ -57,7 +65,9 @@ test("local winter scene reviews match the published crops",()=>{
     assert.equal(scene,lookup(id).scene,id);
     assert.equal(date,lookup(id).date,id);
     assert.ok(obstructionPct && obstructed>=0 && snow>0 && snow+obstructed<=100.01,id);
-    assert.ok(Number(cellCount)>0 && Number.isInteger(Math.sqrt(Number(cellCount))),id);
+    // Each 20 m SCL cell spans two RGB pixels. Side lengths round independently.
+    const cellsAcross=Math.sqrt(Number(cellCount));
+    assert.ok(Number.isInteger(cellsAcross) && Math.abs(2*cellsAcross-winterSide(id))<=1,id+" SCL grid");
   }
   assert.deepEqual([...remaining],[]);
 });

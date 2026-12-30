@@ -15,6 +15,7 @@ const nearbyResorts = (() => {
     Toyama: ["Niigata", "Ishikawa", "Gifu"],
     Ishikawa: ["Gifu", "Fukui"],
     Fukui: ["Gifu", "Shiga"],
+    Aichi: ["Nagano", "Shizuoka", "Gifu", "Mie"],
     Gifu: ["Shiga"],
     Hyogo: ["Tottori"]
   };

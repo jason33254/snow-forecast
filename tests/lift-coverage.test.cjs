@@ -136,3 +136,36 @@ test("Amihari retains named reports and never applies a fallback to a chair",()=
   assert.equal(api.reading(report,line,now,id).kind,"mapped");
   assert.match(api.official(id),/qkamura/);
 });
+
+test("Akita Hachimantai's one lift belongs only in the chairlift filter",()=>{
+  const rows=catalog.akita_hachimantai.map(route=>({route}));
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].route[1],"way/438255238");
+  assert.equal(api.displayName(rows[0].route),"Romance Pair");
+  assert.equal(api.filtered(rows,"chair").length,1);
+  assert.equal(api.filtered(rows,"gondola").length,0);
+});
+
+test("Kunimidaira's revised opening is planning only, with no reused abandoned ways",()=>{
+  const id="kunimidaira";
+  assert.equal(hours.schedule(id,"2026-12-30").length,0);
+  assert.deepEqual([...hours.schedule(id,"2026-12-31")].map(row=>row.name),["第1ペアリフト","第2リフト"]);
+  assert.equal(hours.schedule(id,"2027-03-22").length,2);
+  assert.equal(hours.schedule(id,"2027-03-23").length,0);
+  assert.equal(catalog[id],undefined);
+  assert.equal(api.routesFor(id),undefined);
+});
+
+test("Hanazono mid-station is an interior Symphony vertex and the beginner exit",()=>{
+  const id="niseko_hanazono",route=api.routesFor(id).find(r=>r[1]==="way/1109178099");
+  assert.equal(hours.targets[id].green,route[0]);
+  const mid=route[6].mid;
+  const i=route[2].findIndex((v,i,list)=>!(i%2)&&v===mid[0]&&list[i+1]===mid[1]);
+  assert.ok(i>0&&i<route[2].length-2);
+  // OSM station node 10148686683 projected with the same XYZ coverage as the way.
+  const grid=fs.readFileSync("data/terrain/coverage.csv","utf8").split("\n").find(row=>row.startsWith(id+","));
+  const [,z,x,y,w]=grid.split(",").map(Number);
+  const [lon,lat]=[140.6896627,42.890386];
+  const a=(lon+180)/360*2**z,b=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*2**z;
+  assert.deepEqual([...mid],[Math.round((a-x)*10000/w),Math.round((b-y)*10000/w)]);
+});

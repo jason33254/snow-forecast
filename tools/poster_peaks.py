@@ -11,6 +11,10 @@ import json, sys, tempfile
 
 # Identifier, Chinese, Japanese, summit metres, latitude, longitude,
 # viewing azimuth in degrees and half-width in km.
+# Aichi's skyline uses Mt. Chausu viewed from the south. The slopes are on
+# neighbouring Hagitaro. Toyone gives the summit as 1,415 m on its hiking page.
+# https://www.toyonemura-kanko.jp/spot/detail/5/
+# https://maps.gsi.go.jp/#17/35.22755/137.65554/
 PEAKS = """Fuji 富士山 富士山 3776 35.3606 138.7274 180 12
 Yotei 羊蹄山 羊蹄山 1898 42.8267 140.8114 285 7
 Iwate 岩手山 岩手山 2038 39.8525 141.0011 140 8
@@ -29,6 +33,7 @@ Oyama 立山・雄山 立山・雄山 3003 36.5758 137.6198 255 4
 Hakusan 白山 白山 2702 36.155 136.7714 240 6
 Arashima 荒島岳 荒島岳 1523 35.9342 136.6014 310 4
 Norikura 乘鞍岳 乗鞍岳 3026 36.1064 137.5536 275 8
+Chausu 茶臼山 茶臼山 1415 35.22755 137.65554 180 4
 Ibuki 伊吹山 伊吹山 1377 35.4178 136.4064 235 5
 Hyonosen 冰之山 氷ノ山 1510 35.3539 134.5139 65 5
 Osorakan 恐羅漢山 恐羅漢山 1346 34.5955 132.13 100 4

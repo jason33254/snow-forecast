@@ -3,7 +3,7 @@
 (() => {
   const terrainURL=new URL("terrain/", document.currentScript.src);
   // Tracks, bounds and elevation sheets must use the same projection revision.
-  const terrainFile=name=>new URL(name+"?v=lift1",terrainURL);
+  const terrainFile=name=>new URL(name+(name==="lifts.json"?"?v=lift2":"?v=lift1"),terrainURL);
   let liftCatalog;
   function loadLiftCatalog(){
     return liftCatalog??=fetch(terrainFile("lifts.json")).then(response=>{
@@ -536,7 +536,7 @@
             <button type="button" class="mt-motion" hidden></button></div>
           <small class="mt-ring-key"></small>
           <div class="mt-lift-detail" hidden>
-            <div class="mt-stations"><span></span><span></span></div>
+            <div class="mt-stations"><span></span><span></span><span class="mt-middle" hidden></span></div>
             <div class="mt-lift-state" aria-live="polite"></div>
             <small class="mt-lift-note"></small>
             <div class="mt-route-risk"></div>
@@ -946,6 +946,28 @@
           }else empty.textContent=catalogState==="loading"
             ? wording("正在載入纜車路線…","Loading lifts…","リフト路線を読み込み中…")
             : wording("暫無纜車路線資料","Lift routes unavailable","リフト路線データなし");
+          if(id==="kunimidaira"&&catalogState!=="loading"){
+            // The operator confirms both lifts but all three OSM ways are
+            // marked abandoned. Never turn a schedule into a route or live state.
+            const map=getGerendeMapInfo(id),schedule=liftHours.schedule(id,japanDate());
+            const link=document.createElement("a");
+            link.className="icon-btn primary-outline mt-unmapped-link";
+            link.href=map?.primaryUrl||liftHours.sources[id];
+            link.target="_blank";link.rel="noopener noreferrer";
+            link.textContent=(map?.shortLabel||wording("官方資訊","Official info","公式情報"))+" ↗";
+            empty.append(document.createElement("br"),link);
+            for(const [i,name] of liftHours.kunimidaira.entries()){
+              const row=document.createElement("div");
+              const label=i===0?wording("國見第 1 雙人吊椅","Kunimi No. 1 Pair","国見"+name):
+                wording("國見第 2 纜車","Kunimi No. 2 Lift","国見"+name);
+              const hours=schedule.find(r=>r.name===name)?.hours;
+              row.textContent=label+(hours?" · "+wording("預定 ","Scheduled ","予定 ")+hours.join("–")+" JST":"");
+              empty.append(row);
+            }
+            const note=document.createElement("small");
+            note.textContent=wording("位置及即時運行狀態待確認","Routes and live service unconfirmed","位置・運行状況は未確認");
+            empty.append(note);
+          }
         }
         updateTrail();
         draw();
@@ -1072,7 +1094,9 @@
             }
           }
           const elevations=xyz.map(p=>p[2]);
-          return {route,xyz,range:[Math.min(...elevations),Math.max(...elevations)]};
+          const middle=route[6]?.mid;
+          const mid=middle&&xyz.find(([x,y])=>x===middle[0]/10000&&y===middle[1]/10000);
+          return {route,xyz,mid,range:[Math.min(...elevations),Math.max(...elevations)]};
         });
         this.detachLifts=goryuLifts.attach(this,view,cables,draw,id);
         $(".mt-lift-tools").hidden=!!view.flat;

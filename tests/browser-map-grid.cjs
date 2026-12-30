@@ -25,7 +25,27 @@ try{
  const result=await q.evaluate(l=>{applyLanguage(l);return [document.documentElement.scrollWidth-innerWidth,document.querySelectorAll('#region-tabs [aria-pressed=true]').length]},l);
  assert.deepEqual(result,[0,1],width+' '+l+': '+result);
  }}
+ // A broken default image must offer the resort site, and the remaining
+ // edition must still load, zoom and open its own file.
+ await q.setViewportSize({width:320,height:568});
+ const info=await q.evaluate(()=>getGerendeMapInfo("kiroro","zh"));
+ for(const status of [404,200]){
+   await q.route(info.primaryUrl,r=>r.fulfill({status,contentType:"image/png",body:"invalid image"}),{times:1});
+   await q.route(info.editions[1].url,r=>r.fulfill({contentType:"image/png",path:root+"/bus-icon.png"}),{times:1});
+   await q.evaluate(info=>coursePreview.open(info,"Kiroro","zh"),info);
+   const dialog=q.locator(".course-preview");
+   await dialog.locator('a[href="'+info.pageUrl+'"]').waitFor({timeout:5000});
+   assert.match(await dialog.locator('[role="status"]').textContent(),/未能載入/);
+   assert.ok(await dialog.getByRole("button",{name:"放大"}).isDisabled());
+   await dialog.locator("select").selectOption("1");
+   await dialog.locator("img").waitFor({timeout:5000});
+   assert.equal(await dialog.locator("a").getAttribute("href"),info.editions[1].url);
+   await dialog.getByRole("button",{name:"放大"}).click();
+   assert.equal(await dialog.getByRole("button",{name:"重設"}).textContent(),"200%");
+   await dialog.getByRole("button",{name:"關閉"}).click();
+   await dialog.waitFor({state:"detached"});
+ }
  assert.deepEqual(errors,[]);
- console.log(k,b.version(),count,'selections, 12 layouts OK')
+ console.log(k,b.version(),count,'selections, 12 layouts, preview fallback OK')
 }finally{await b.close()}
 })()

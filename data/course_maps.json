@@ -1,7 +1,7 @@
 {
   "season": "2026-2027",
   "updated_at": "2026-12-31",
-  "notes": "Target season only. Null means unverified. Languages describe map labels. Separate legendLanguages describe the key when it differs. See tools/reviews/course-maps-2026.csv. zxx denotes routes marked with symbols or letters only.",
+  "notes": "Target season only. Null means unverified. Languages describe trail names. Additional languages identify facilities, legend or course index separately. See tools/reviews/course-maps-2026.csv. zxx denotes routes marked with symbols, numbers or letters only.",
   "stats": {
     "total_resorts": 343,
     "mapped": 254,
@@ -115,7 +115,7 @@
       "sourcePage": "https://www.kiroro.co.jp/ja/guide_map/",
       "maps": [
         {
-          "url": "https://www.kiroro.co.jp/wp-content/uploads/2026/10/map_260730_en-002.jpg",
+          "url": "https://www.kiroro.co.jp/wp-content/uploads/2026/12/e71e5be38205a4d28de7f3bf06515357.png",
           "languages": [
             "en"
           ],
@@ -157,18 +157,30 @@
         {
           "url": "https://www.sapporo-kokusai.jp/tw/slopes/",
           "languages": [
-            "zh-Hant"
+            "en"
           ],
           "season": null,
-          "interactive": true
+          "interactive": true,
+          "facilityLanguages": [
+            "zh-Hant"
+          ],
+          "legendLanguages": [
+            "en"
+          ]
         },
         {
           "url": "https://www.sapporo-kokusai.jp/cn/slopes/",
           "languages": [
-            "zh-Hans"
+            "en"
           ],
           "season": null,
-          "interactive": true
+          "interactive": true,
+          "facilityLanguages": [
+            "zh-Hans"
+          ],
+          "legendLanguages": [
+            "zh-Hans"
+          ]
         },
         {
           "url": "https://www.sapporo-kokusai.jp/en/slopes/",
@@ -629,9 +641,12 @@
         {
           "url": "https://www.snowtomamu.jp/assets/ski/pdf/areamap/map2627-cn-02.pdf",
           "languages": [
-            "zh-Hant"
+            "en"
           ],
-          "season": "2026-2027"
+          "season": "2026-2027",
+          "legendLanguages": [
+            "zh-Hant"
+          ]
         }
       ]
     },
@@ -725,16 +740,13 @@
         {
           "url": "https://hakodate-nanae.jp/img/2027/gelande_map_en.jpg",
           "languages": [
-            "en"
-          ],
-          "season": "2026-2027"
-        },
-        {
-          "url": "https://hakodate-nanae.jp/img/2027/top/gelande_map.jpg",
-          "languages": [
             "ja"
           ],
-          "season": "2026-2027"
+          "season": "2026-2027",
+          "indexLanguages": [
+            "ja",
+            "en"
+          ]
         }
       ]
     },
@@ -806,9 +818,16 @@
       "sourcePage": "https://www.owani-ski.com/",
       "maps": [
         {
-          "url": "https://www.owani-ski.com/wp-content/uploads/2026/12/map2027.pdf",
+          "url": "https://www.owani-ski.com/wp-content/uploads/2026/12/map2027.pdf#page=1",
           "languages": [
             "ja"
+          ],
+          "season": "2026-2027"
+        },
+        {
+          "url": "https://www.owani-ski.com/wp-content/uploads/2026/12/map2027.pdf#page=2",
+          "languages": [
+            "en"
           ],
           "season": "2026-2027"
         }
@@ -978,9 +997,12 @@
         {
           "url": "https://www.getokogen.com/winter/01trail/images/TrailArea.jpg",
           "languages": [
-            "ja"
+            "en"
           ],
-          "season": null
+          "season": null,
+          "legendLanguages": [
+            "ja"
+          ]
         }
       ]
     },
@@ -1183,7 +1205,7 @@
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2025-2026"
         }
       ]
     },
@@ -1320,7 +1342,8 @@
         {
           "url": "https://www.qkamura.or.jp/cms/cash/680_20241126092912.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -1332,7 +1355,8 @@
         {
           "url": "https://yudonosan.sakuraweb.com/wp-content/uploads/2023/12/gerennde2023_1160.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -1449,7 +1473,8 @@
         {
           "url": "https://grandecoresort.co.jp/wp-content/themes/snow/assets/images/course/GRANDECO_map.pdf",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -1747,7 +1772,8 @@
         {
           "url": "https://www.yuzawakogen.com/wordpress/wp-content/themes/yuzawa2022/assets/img/winter/top/course_map.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -1835,7 +1861,8 @@
         {
           "url": "https://ishiuchi.or.jp/winter/wp/wp-content/uploads/2025/12/25-26_ysl%EF%BC%86ishiuchi_%E3%83%9E%E3%83%83%E3%83%97.pdf",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": "2025-2026"
         }
@@ -2093,7 +2120,7 @@
       ]
     },
     "shiga_yakebitaiyama": {
-      "sourcePage": "https://www.shigakogen.gr.jp/english/topics/five-ski-areas-in-shiga-kogen.html",
+      "sourcePage": "https://www.shigakogen.gr.jp/area/area_detail_yakebitaiyama.html",
       "maps": [
         {
           "url": "https://www.shigakogen.gr.jp/manage/wp-content/uploads/2026/11/26-27_Map.pdf",
@@ -2237,7 +2264,8 @@
         {
           "url": "https://www.tangram.jp/ski/ski/images/map/photo_main.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -2249,9 +2277,12 @@
         {
           "url": "https://kurohime-kogen.co.jp/wp-content/uploads/2026/11/kurohime-panf2026-1ura-fix_0-scaled.jpg",
           "languages": [
-            "ja"
+            "en"
           ],
-          "season": null
+          "season": null,
+          "legendLanguages": [
+            "ja"
+          ]
         }
       ]
     },
@@ -2417,9 +2448,13 @@
         {
           "url": "https://asama2000.com/wp-content/themes/asama/assets/img/slope/map_04.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
-          "season": null
+          "season": null,
+          "legendLanguages": [
+            "ja"
+          ]
         }
       ]
     },
@@ -2635,7 +2670,8 @@
         {
           "url": "https://inaski.com/2024/wp-content/uploads/2026/10/0913a1245a3be0207b2eeaa5fd0e914b-724x1024.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -2698,7 +2734,8 @@
         {
           "url": "https://tanigawadake-joch.com/cms/wp-content/uploads/2025/01/resort_map-scaled.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         }
@@ -3196,16 +3233,20 @@
         {
           "url": "https://hodaigi.jp/wp-content/uploads/2026/11/2027コースマップ.jpg",
           "languages": [
-            "ja"
+            "ja",
+            "en"
           ],
           "season": null
         },
         {
           "url": "https://hodaigi.jp/wp-content/uploads/2026/10/FIX26-27%E3%83%91%E3%83%B3%E3%83%95%E3%83%AC%E3%83%83%E3%83%88%E3%83%9E%E3%83%83%E3%83%97OL.pdf#page=2",
           "languages": [
-            "ja"
+            "zxx"
           ],
-          "season": "2026-2027"
+          "season": "2026-2027",
+          "facilityLanguages": [
+            "en"
+          ]
         }
       ]
     },

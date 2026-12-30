@@ -116,6 +116,7 @@ const goryuLifts = (() => {
     78:"Iimori High Speed 1",79:"Alps 4",80:"Alps 2",81:"Alps 3"
   };
   function displayName([name,way,,english,,suffix]){
+    if(way==="way/438255238")return wording("Romance 雙人吊椅",english,name);
     if(!name)return english||wording("未命名纜車","Unnamed lift","名称不明");
     if(english){
       const local=name+(suffix?" "+suffix:"");
@@ -297,14 +298,26 @@ const goryuLifts = (() => {
       }
       if(picked){
         ctx.setLineDash([]);
-        for(const [index,vertex] of [line.xyz[0],line.xyz.at(-1)].entries()){
-          const pt=project(...vertex);
+        const ends=[project(...line.xyz[0]),project(...line.xyz.at(-1))];
+        const mid=line.mid&&project(...line.mid);
+        const stops=[...ends,mid];
+        // Offset the M label perpendicular to the cable so it cannot cover
+        // the two terminals on a small display. The stem ends at the exit.
+        if(mid&&ends.every(Boolean)){
+          const dx=ends[1][0]-ends[0][0],dy=ends[1][1]-ends[0][1];
+          const offset=(dx<0?-28:28)/(Math.hypot(dx,dy)||1);
+          stops[2]=[mid[0]-dy*offset,mid[1]+dx*offset];
+          ctx.beginPath();ctx.moveTo(...mid);ctx.lineTo(...stops[2]);
+          ctx.strokeStyle="#092037";ctx.lineWidth=5;ctx.stroke();
+          ctx.strokeStyle="#85ffd7";ctx.lineWidth=2;ctx.stroke();
+        }
+        for(const [index,pt] of stops.entries()){
           if(!pt)continue;
           const [x,y]=pt;
-          ctx.fillStyle="#092037";ctx.strokeStyle="#fff";ctx.lineWidth=2;
+          ctx.fillStyle="#092037";ctx.strokeStyle=index===2?"#85ffd7":"#fff";ctx.lineWidth=2;
           ctx.beginPath();ctx.arc(x,y,11,0,2*Math.PI);ctx.fill();ctx.stroke();
-          ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
-          ctx.fillText(index?"B":"A",x,y+4);
+          ctx.fillStyle=ctx.strokeStyle;ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+          ctx.fillText("ABM"[index],x,y+4);
           view.liftMarkers.push([x,y,line]);
         }
         continue;
@@ -409,11 +422,14 @@ const goryuLifts = (() => {
           " · "+wording("雪場陣風","Resort gust","エリア突風")+" "+fmtWind(v.gust)+
           (v.incomplete?" · "+wording("部分資料","Partial data","一部欠測"):""));
       }
-      const [lower,upper]=detail.querySelectorAll(".mt-stations span");
+      const [lower,upper,middle]=detail.querySelectorAll(".mt-stations span");
       const gondola=line.route[1]==="way/309911071";
       const elevation=p=>" ≈ "+fmtElev(Math.round(p[2]));
       lower.textContent="A · "+wording("下站","Lower","山麓駅")+elevation(line.xyz[0]);
       upper.textContent="B · "+wording("上站","Upper","山頂駅")+elevation(line.xyz.at(-1));
+      middle.hidden=!line.mid;
+      middle.textContent=line.mid?"M · "+wording("中途站下車","Exit at mid-station","中間駅下車")+
+        elevation(line.mid).replaceAll(" ","\u00a0")+" → Juicy Fruit "+wording("初級道","(beginner)","（初級）"):"";
       if(gondola){
         lower.prepend(wording("とおみ","Toomi","とおみ"),document.createElement("br"));
         upper.prepend(wording("アルプス平","Alps Daira","アルプス平"),document.createElement("br"));

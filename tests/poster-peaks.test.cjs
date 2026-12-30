@@ -20,7 +20,7 @@ test("every prefecture, trip area and region has an explicit skyline, even with 
     }
     paths.add(shape[0][0]);
   }
-  assert.equal(paths.size, 43);
+  assert.equal(paths.size, 44);
 });
 
 test("use geographic scope, not the resort currently ranked first", () => {
@@ -28,6 +28,8 @@ test("use geographic scope, not the resort currently ranked first", () => {
   assert.equal(scope(["Hokkaido"], resorts).peak, "Yotei");
   assert.equal(scope(["shiga"], []).peak, "Yokote");
   assert.equal(scope(["Shiga"], []).peak, "Ibuki");
+  assert.equal(scope(["Aichi"], []).peak, "Chausu");
+  assert.equal(mixed(["Aichi"]).peak, "Chausu");
   assert.equal(mixed(["Akita","Iwate"]).peak, "Iwate");
   assert.equal(mixed(["Niigata","Nagano"]).peak, "Ontake");
   assert.deepEqual(mixed(["Hokkaido","Nagano"]), {peak:"Fuji",national:true});
@@ -38,6 +40,9 @@ test("summit labels translate and follow the selected elevation unit", () => {
   assert.equal(caption("Yotei", "en", true), "Mt. Yotei · 6,227 ft");
   assert.equal(caption("Shirouma", "zh"), "白馬三山 · 白馬岳 · 2,932 m");
   assert.equal(caption("Iwate", "ja"), "岩手山 · 2,038 m");
+  assert.equal(caption("Chausu", "en"), "Mt. Chausu · 1,415 m");
+  assert.equal(caption("Chausu", "ja"), "茶臼山 · 1,415 m");
+  assert.equal(caption("Chausu", "zh"), "茶臼山 · 1,415 m");
 });
 
 test("single-day exports omit the redundant date and format wind dates consistently", () => {

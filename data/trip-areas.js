@@ -31,6 +31,8 @@ const tripAreas = (() => {
     ["Hiroshima","geihoku","藝北・恐羅漢","Geihoku / Osorakan","芸北・恐羅漢","osorakan megahira utopia_saioto yawata191 osa_ski"]
   ].map(([pref,key,zh,en,ja,ids])=>({pref,key,zh,en,ja,ids:ids.split(" ")}));
   function includes(areas,resort) {
+    // Keep existing Nagano itineraries usable without duplicating the catalogue entry.
+    if (resort.id==="chausuyama" && areas.includes("Nagano")) return true;
     return areas.includes(resort.pref) || groups.some(g=>g.pref===resort.pref && areas.includes(g.key) && g.ids.includes(resort.id));
   }
   function range(a,b){

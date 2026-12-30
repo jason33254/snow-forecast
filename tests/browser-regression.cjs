@@ -20,6 +20,9 @@ const leaflet =
     const p = await b.newPage({
       hasTouch: true,
       viewport: { width: 320, height: 568 },
+      // After the poster reload a controlling worker can bypass the weather
+      // fixtures. The real worker is tested separately in browser-offline-trips.
+      serviceWorkers: "block",
     });
     const errors = [];
     p.on("pageerror", (e) => {
@@ -522,6 +525,9 @@ const leaflet =
     console.log("Overlap prevented OK");
     await p.evaluate(() => planner.close());
     await p.reload();
+    // Startup refreshes existing reminders after reading IndexedDB. Seed the
+    // mock subscription only after that refresh has checked the empty list.
+    await p.waitForFunction(() => !planBackup.loading());
     await p.evaluate(async () => {
       const date = "2027-01-17";
       personal = {

@@ -82,7 +82,7 @@ The 2026-12-24 [OpenSkiMap lift extract](https://tiles.openskimap.org/geojson/li
 
 Eve sections #1 and #2 share the Shirakaba station at 137.8607604 E, 36.7542514 N. Tsugaike T3, Tsuga 1 and the ropeway have status only. No former Han-no-ki No.3 or disused chair geometry is reused. Happo Kokusai 3 and Nakiyama 3 each have two mapped parallel ways with one shared report. Hakuba47 Line A/B has one mapped path. Ski jumping stadium infrastructure and surface conveyors are excluded.
 
-Reports use the named lift rows from [Hakuba Valley](https://www.hakubavalley.com/weather/#lift), [Iwatake](https://iwatake-mountain-resort.com/) and [Goryu and Hakuba47](https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/). A check expires after 45 minutes, an operator timestamp after six hours, and both at midnight JST. Missing or unmatched rows do not imply closure.
+Reports use the named lift rows from [Hakuba Valley](https://www.hakubavalley.com/weather/#lift), [Iwatake](https://iwatake-mountain-resort.com/) and [Goryu and Hakuba47](https://www.hakubagoryu.jp/ski/gelande/lift-and-gondola-status/). A check expires after 45 minutes, an operator timestamp after six hours, and both at midnight JST. Missing or unmatched rows do not imply closure. At Jiigatake, motion also requires a matching same-day operating window on the [operator board](https://jiigatake.com/gelande/) and a valley report issued during that window.
 
 ## Hokkaido and Iwate lift overlay
 
@@ -100,6 +100,15 @@ tools/fetch_north_lifts.py. Grand Hirafu publishes all four Niseko areas.
 Niseko, Shizukuishi, Furano and Sapporo Kokusai use the page check time
 when no operator publication time is available. Furano and Shizukuishi
 also require a matching operating window before animating an open lift.
+[Shizukuishi R](https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/)
+separates last uphill and last downhill in the lift note. Older reports can
+use the 2026–27 published limits of 15:30 and 16:00 during that season.
+A missing or ambiguous note in a new report disables motion.
+
+The Hanazono Symphony mid-station exit is [OSM node 10148686683](https://www.openstreetmap.org/node/10148686683)
+on way 1109178099. It projects to (6941, 1339) in the Hanazono terrain.
+The [operator guide](https://hanazononiseko.com/en/blog/hanazono-upgrades-2021-22winter)
+identifies this exit as the entrance to the Juicy Fruit beginner run.
 
 The optional `regional` array keeps the original `areas` compatible with
 cached clients. It includes lift reports for Furano, Rusutsu, Kiroro, Teine,
@@ -138,6 +147,15 @@ type. Missing names stay empty. The first and last points approximate
 the lower and upper stations. Review changed matches before replacing
 the snapshot, especially shared areas and renamed resorts. If a path falls
 outside the square, resample the DEM and reproject all paths together.
+
+The [Akita Hachimantai operator](https://www.akihachi.jp/lift.html) identifies
+its only lift as a two-seat Romance chair. The builder corrects the label
+and type on way 438255238 while retaining its path. At Kunimidaira,
+ways 1486735117, 1486735112 and 1486735122 carry abandoned tags.
+The [official map](https://www.kunimidaira.com/assets/images/map.png) identifies
+two lifts, so list those separately without inferring current routes or operation.
+The [opening notice](https://www.kunimidaira.com/) moves the start of
+the 2026–27 schedule to 31 December.
 
 The 28 hand-matched resorts use the three JS route tables described above.
 Of 343 resorts, 338 have at least one line. Only the No. 1 quad and No. 2

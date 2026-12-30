@@ -7,10 +7,14 @@ const zh=id=>select(resorts[id],"zh",season);
 test("the map audit covers every resort and uses explicit editions and scripts",()=>{
   assert.deepEqual(Object.keys(resorts).sort(),require("../snow_data.json").resorts.map(r=>r.id).sort());
   assert.equal(Object.values(resorts).filter(r=>r.maps?.length).length,stats.mapped);
+  assert.equal(Object.values(resorts).filter(r=>r.maps?.length>1).length,stats.alternatives);
   for(const entry of Object.values(resorts)){
     const urls=new Set();
     for(const m of entry.maps||[]){
-      assert.ok(m.languages.length && m.languages.every(l=>["zh-Hant","zh-Hans","ja","en","zxx"].includes(l)));
+      assert.ok(m.languages?.length);
+      for(const labels of [m.languages,m.facilityLanguages,m.legendLanguages,m.indexLanguages].filter(Boolean)){
+        assert.ok(labels.length && labels.every(l=>["zh-Hant","zh-Hans","ja","en","zxx"].includes(l)));
+      }
       assert.ok(m.season===null || /^20\d\d-20\d\d$/.test(m.season));
       assert.ok(!urls.has(m.url));
       urls.add(m.url);
@@ -23,7 +27,7 @@ test("the map audit covers every resort and uses explicit editions and scripts",
   }
 });
 test("prefer Traditional and label Simplified explicitly even on a Traditional site",()=>{
-  assert.equal(zh("tomamu").badge,"繁體中文");
+  assert.match(zh("tomamu").badge,/雪道 English.*圖例 繁體中文/);
   const map=zh("sapporo_kokusai");
   assert.match(map.primaryUrl,/\/tw\//);
   assert.equal(map.alternatives.length,3);
@@ -72,11 +76,14 @@ test("Takasu opens the graded Takasu and Dyna map instead of the empty status ba
 });
 
 test("Past Zao editions and bilingual legends do not imply a translated or current map",()=>{
-  assert.equal(zh("zao").badge,"日本語");
-  assert.match(zh("zao").notice,/雪季未核實/);
-  assert.equal(zh("zao").alternatives.length,2);
-  for(const item of zh("zao").alternatives)assert.match(item.label,/舊版 2025-2026/);
-  assert.equal(zh("nayoro_piyashiri").badge,"日本語 · 圖例 日本語 / English");
+  for(const lang of ["zh","ja","en"]){
+    const info=select(resorts.zao,lang,season);
+    assert.equal(info.primaryUrl,resorts.zao.sourcePage);
+    assert.equal(info.alternatives.length,3);
+    assert.ok(info.alternatives.every(a=>a.label.includes("2025-2026")));
+  }
+  assert.equal(zh("zao").badge,"僅舊圖");
+  assert.equal(zh("nayoro_piyashiri").badge,"雪道 日本語 · 圖例 日本語 / English");
 });
 
 test("distinguish symbol maps and winter safety PDFs from labelled piste maps",()=>{
@@ -125,4 +132,36 @@ test("preview offers labelled editions and only embeds secure raster artwork",()
   assert.equal(zh("kawaba").editions[0].preview,false);
   assert.ok(zh("zao").editions.some(m=>m.label.includes("舊版")));
   assert.deepEqual(zh("takanbo").editions,[]);
+});
+test("Kiroro and Yakebitaiyama have working official replacements in all languages",()=>{
+  for(const lang of ["en","zh","ja"]){
+    const kiroro=select(resorts.kiroro,lang,season);
+    assert.match(kiroro.primaryUrl,lang==="ja"?/map_260730_ja2\.jpg$/:/\/2026\/12\/e71e5be38205a4d28de7f3bf06515357\.png$/);
+    assert.ok(kiroro.editions.every(m=>m.preview&&!m.url.includes("map_260730_en-002")));
+    const shiga=select(resorts.shiga_yakebitaiyama,lang,season);
+    assert.equal(shiga.pageUrl,"https://www.shigakogen.gr.jp/area/area_detail_yakebitaiyama.html");
+    assert.match(shiga.primaryUrl,/26-27_Map\.pdf$/);
+    assert.match(shiga.alternatives[0].label,/2025-2026/);
+  }
+});
+
+test("mixed maps distinguish trail names, translated keys, facilities and indexes",()=>{
+  const sapporo=zh("sapporo_kokusai");
+  assert.match(sapporo.badge,/雪道 English.*設施 繁體中文.*圖例 English/);
+  assert.match(sapporo.alternatives.find(a=>a.url.includes("/cn/")).label,/雪道 English.*設施 简体中文.*圖例 简体中文/);
+  for(const id of ["sapporo_kokusai","tomamu"]){
+    assert.match(zh(id).notice,/部分內容為繁體中文/);
+    assert.equal(select(resorts[id],"en",season).badge,"English");
+    assert.equal(select(resorts[id],"ja",season).badge,"日本語");
+  }
+  for(const id of ["geto","kurohime"])assert.match(zh(id).badge,/雪道 English.*圖例 日本語/);
+  assert.match(zh("hakodate_nanae").badge,/雪道 日本語.*索引 日本語 \/ English/);
+  assert.equal(zh("hakodate_nanae").editions.length,1);
+  assert.match(select(resorts.owani_onsen,"en",season).primaryUrl,/\.pdf#page=2$/);
+  assert.match(select(resorts.owani_onsen,"ja",season).primaryUrl,/\.pdf#page=1$/);
+  for(const id of ["hagurosan","yudonosan","grandeco","yuzawa_kogen","ishiuchi_maruyama","tangram","takamine","ina_ski","tenjindaira","hodaigi"]){
+    assert.ok(zh(id).editions.some(m=>m.label.includes("日本語 / English")),id);
+  }
+  assert.match(zh("takamine").badge,/圖例 日本語/);
+  assert.match(zh("hodaigi").badge,/圖示及路線標記.*設施 English/);
 });

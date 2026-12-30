@@ -243,7 +243,7 @@ RESORTS = [
     {"id": "hakkaisanroku", "name_ja": "八海山麓スキー場", "name_en": "Hakkaisanroku Ski Resort", "region": "Niigata / Myoko", "region_ja": "新潟・妙高", "pref": "Niigata", "pref_ja": "新潟県", "lat": 37.1597, "lon": 138.9763, "base_m": 260, "summit_m": 500, "forecast_elev_m": 450},
 
     # =========================================================================
-    # NAGANO / HAKUBA 長野・白馬 (62 resorts)
+    # NAGANO / HAKUBA 長野・白馬 (61 resorts)
     # =========================================================================
     {"id": "hakuba_happo", "name_ja": "白馬八方尾根スキー場", "name_en": "Hakuba Happo-One Snow Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.7036, "lon": 137.8226, "base_m": 760, "summit_m": 1831, "forecast_elev_m": 1550},
     {"id": "hakuba_iwatake", "name_ja": "白馬岩岳スノーフィールド", "name_en": "Hakuba Iwatake Snow Field", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 36.7271, "lon": 137.8420, "base_m": 750, "summit_m": 1289, "forecast_elev_m": 1180},
@@ -306,11 +306,12 @@ RESORTS = [
     {"id": "heavens_sonohara", "name_ja": "ヘブンスそのはら", "name_en": "Heavens Sonohara", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.4553, "lon": 137.6686, "base_m": 1400, "summit_m": 1602, "forecast_elev_m": 1550},
     {"id": "jibuzaka", "name_ja": "治部坂高原スキー場", "name_en": "Jibuzaka Kogen Ski Resort", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.3517, "lon": 137.6762, "base_m": 1187, "summit_m": 1420, "forecast_elev_m": 1365},
     {"id": "hiraya", "name_ja": "ひらや高原スキー場", "name_en": "Hiraya Kogen Ski Area", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.3079, "lon": 137.6243, "base_m": 950, "summit_m": 1160, "forecast_elev_m": 1110},
-    {"id": "chausuyama", "name_ja": "茶臼山高原スキー場", "name_en": "Chausuyama Kogen Ski Resort (Aichi–Nagano)", "region": "Nagano / Hakuba", "region_ja": "長野・白馬", "pref": "Nagano", "pref_ja": "長野県", "lat": 35.2178, "lon": 137.6556, "base_m": 1200, "summit_m": 1358, "forecast_elev_m": 1320},
 
     # =========================================================================
-    # KANTO / HOKURIKU / CHUBU 関東・北陸・中部 (12 resorts across 7 prefectures)
+    # KANTO / HOKURIKU / CHUBU 関東・北陸・中部 (13 resorts across 8 prefectures)
     # =========================================================================
+    # Toyone village, Aichi (cross-border recreation area): https://www.toyonemura-kanko.jp/spot/detail/831/
+    {"id": "chausuyama", "name_ja": "茶臼山高原スキー場", "name_en": "Chausuyama Kogen Ski Resort (Aichi–Nagano)", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Aichi", "pref_ja": "愛知県", "lat": 35.2178, "lon": 137.6556, "base_m": 1200, "summit_m": 1358, "forecast_elev_m": 1320},
     {"id": "tenjindaira", "name_ja": "谷川岳天神平", "name_en": "Tenjindaira (Tanigawadake)", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.8250, "lon": 138.9550, "base_m": 1319, "summit_m": 1502, "forecast_elev_m": 1450},
     {"id": "kawaba", "name_ja": "川場スキー場", "name_en": "Kawaba Ski Resort", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.7781, "lon": 139.1195, "base_m": 1250, "summit_m": 1870, "forecast_elev_m": 1680},
     {"id": "marunuma", "name_ja": "丸沼高原スキー場", "name_en": "Marunuma Kogen", "region": "Kanto / Chubu", "region_ja": "関東・北陸・中部", "pref": "Gunma", "pref_ja": "群馬県", "lat": 36.8115, "lon": 139.3464, "base_m": 1400, "summit_m": 2000, "forecast_elev_m": 1800},
@@ -448,6 +449,7 @@ JMA_PREF_CONFIG = {
     "Yamanashi": ("190000", ["東部・富士五湖", "中・西部"]),
     "Nagano":    ("200000", ["北部", "中部"]),
     "Gifu":      ("210000", ["飛騨", "美濃"]),
+    "Aichi":     ("230000", ["東部"]),
     "Mie":       ("240000", ["北中部", "南部"]),
     "Shiga":     ("250000", ["北部", "南部"]),
     "Hyogo":     ("280000", ["北部", "南部"]),

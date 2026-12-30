@@ -383,6 +383,8 @@ snow-mountain:not([data-scene=lifts]) .mt-lift-panel {display:none}
 .mt-lift-picker {width:100%;min-height:42px;text-overflow:ellipsis}
 .mt-stations {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .mt-stations span {background:var(--panel);border:1px solid var(--edge);padding:7px;border-radius:9px;font-weight:650}
+.mt-empty .mt-unmapped-link {min-height:44px;margin:6px 0;white-space:normal}
+.mt-stations .mt-middle {grid-column:1/-1;border-color:var(--ice);text-wrap:balance}
 .mt-lift-state {font-weight:650;line-height:1.65}
 .mt-lift-state:before {display:inline-block;content:"";width:9px;height:9px;border-radius:50%;background:#98a5b8;margin-right:6px}
 .mt-lift-state[data-kind=running]:before {background:#10ba85}

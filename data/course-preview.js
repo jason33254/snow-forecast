@@ -1,13 +1,13 @@
 // Load third-party artwork only after a preview is requested.
 const coursePreview=(()=>{
   const labels={
-    zh:["預覽地圖","地圖版本","縮小","放大","重設","開啟原圖","關閉","正在載入地圖…","未能載入圖片，請開啟原圖。","此版本請到官方網站查看。"],
-    ja:["地図をプレビュー","地図の版","縮小","拡大","リセット","公式版を開く","閉じる","読み込み中…","画像を読み込めません。公式版を開いてください。","この版は公式サイトでご覧ください。"],
-    en:["Preview map","Map edition","Zoom out","Zoom in","Reset","Open original","Close","Loading map…","Image unavailable. Open the original map.","Open this edition on the official site."]
+    zh:["預覽地圖","地圖版本","縮小","放大","重設","開啟原圖","關閉","正在載入地圖…","未能載入此版本的地圖。","此版本請到官方網站查看。","雪場官網"],
+    ja:["地図をプレビュー","地図の版","縮小","拡大","リセット","公式版を開く","閉じる","読み込み中…","この地図を読み込めませんでした。","この版は公式サイトでご覧ください。","公式サイト"],
+    en:["Preview map","Map edition","Zoom out","Zoom in","Reset","Open original","Close","Loading map…","Map preview unavailable.","Open this edition on the official site.","Resort website"]
   };
   function open(info,resort,lang){
     if(document.querySelector(".course-preview"))return;
-    const [,edition,minus,plus,reset,original,close,loading,failed,external]=labels[lang]||labels.en;
+    const [,edition,minus,plus,reset,original,close,loading,failed,external,website]=labels[lang]||labels.en;
     const modal=document.createElement("dialog");
     modal.className="course-preview";
     modal.setAttribute("aria-label",resort+" · "+info.title);
@@ -22,6 +22,7 @@ const coursePreview=(()=>{
     find("strong").textContent=resort+" · "+info.title;
     const select=find("select"),box=find(".course-viewport"),status=find("span");
     const [dismiss,out,fit,zoom]=modal.querySelectorAll("button");
+    const link=find("a");
     const editions=info.editions;
     editions.forEach((entry,i)=>select.add(new Option(entry.label,String(i))));
     select.selectedIndex=editions.findIndex(entry=>entry.preview);
@@ -42,7 +43,8 @@ const coursePreview=(()=>{
     }
     function show(){
       const entry=editions[select.selectedIndex];
-      find("a").href=entry.url;
+      link.href=entry.url;
+      link.textContent=original+" ↗";
       image?.remove();
       image=null;
       resize(1);
@@ -52,13 +54,22 @@ const coursePreview=(()=>{
       image=img;
       img.alt=resort+" · "+entry.label;
       img.referrerPolicy="no-referrer";
+      function unavailable(){
+        if(image!==img)return;
+        status.textContent=failed;
+        if(info.pageUrl && info.pageUrl!==entry.url){
+          link.href=info.pageUrl;
+          link.textContent=website+" ↗";
+        }
+      }
       img.onload=()=>{
         if(image!==img)return;
+        if(!img.naturalWidth||!img.naturalHeight)return unavailable();
         status.textContent="";
         box.append(img);
         resize(1);
       };
-      img.onerror=()=>{if(image===img)status.textContent=failed;};
+      img.onerror=unavailable;
       img.src=entry.url;
     }
     out.onclick=()=>resize(scale/2);

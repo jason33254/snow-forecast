@@ -25,3 +25,13 @@ test("calendar ranges include both endpoints across months, leap days and year b
   assert.deepEqual(areas.range("2026-12-31","2027-01-01"),["2026-12-31","2027-01-01"]);
   assert.deepEqual(areas.range("2026-12-31","2026-12-31"),["2026-12-31"]);
 });
+
+test("Chausuyama is in Aichi and remains available in cross-border Nagano trips",()=>{
+  const area=pool(["Aichi"]);
+  const ski=area.find(r=>r.id==="chausuyama");
+  assert.equal(ski.pref_ja,"愛知県");
+  assert.equal(ski.region,"Kanto / Chubu");
+  assert.ok(pool(["Nagano"]).includes(ski));
+  assert.ok(!pool(["hakuba"]).includes(ski));
+  assert.equal(pool(["Aichi","Nagano"]).filter(r=>r.id===ski.id).length,1);
+});

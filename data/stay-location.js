@@ -96,7 +96,7 @@ const stayLocation=(()=>{
   const properties=[
     // Building centroid and property pin from the hotel's route link, not entrances.
     ["北海道","サホロリゾートホテル","Sahoro Resort Hotel",[43.166868,142.813247],"https://www.openstreetmap.org/way/327569031",["十勝サホロリゾートホテル","Tokachi Sahoro Resort Hotel","佐幌度假村酒店"]],
-    ["岩手県","リブマックスリゾート八幡平フォレスト","LiVEMAX Resort Hachimantai Forest",[39.8969006,140.9676586],"https://www.livemax-resort.com/iwate/hachimantai-forest/access/",["八幡平フォレスト","八幡平 Forest","LiVEMAX Hachimantai Forest"]],
+    ["岩手県","リブマックスリゾート八幡平フォレスト","LiVEMAX Resort Hachimantai Forest",[39.8969006,140.9676586],"https://www.livemax-resort.com/iwate/hachimantai-forest/access/",["八幡平フォレスト","八幡平 Forest","LiVEMAX Hachimantai Forest","岩手県八幡平市松尾寄木第一地割590-5"]],
     ["岩手県","休暇村岩手網張温泉","Kyukamura Iwate Amihari Onsen",[39.8218231,140.9378797],"https://www.openstreetmap.org/way/737877688",["休暇村岩手網張溫泉","Kyukamura Amihari Onsen","休暇村網張温泉"]],
     ["北海道","ヒルトンニセコビレッジ","Hilton Niseko Village",[42.8465144,140.6847529],"https://www.openstreetmap.org/way/616199591",["Hilton Niseko","Niseko Hilton","二世古希爾頓酒店","二世谷希爾頓酒店"]],
     ["北海道","綾ニセコ","AYA Niseko",[42.857653,140.7028337],"https://www.openstreetmap.org/way/1092609217",[]],
@@ -164,7 +164,9 @@ const stayLocation=(()=>{
     ["長野県","星のや軽井沢","HOSHINOYA Karuizawa",[36.3582555,138.5909134],"https://hoshinoresorts.com/en/hotels/hoshinoyakaruizawa/access/",[]],
     ["長野県","ホテルインディゴ軽井沢","Hotel Indigo Karuizawa",[36.3242777,138.6278451],"https://karuizawa.hotelindigo.com/access/",[]],
     ["岩手県","愛真館","Aishinkan",[39.6729578,141.0219439],"https://www.aishinkan.co.jp/access/",[]],
-    ["岩手県","ANAクラウンプラザリゾート安比高原","ANA Crowne Plaza Resort Appi Kogen",[40.002261,140.9681863],"https://www.openstreetmap.org/way/261303587",["Hotel Appi Grand","安比グランドホテル"]],
+    // Official booking destination, not a verified door.
+    // https://www.appi.co.jp/wp-content/themes/appi-2025-revmap/asset-revamp/js/reservation.js
+    ["岩手県","ANAクラウンプラザリゾート安比高原","ANA Crowne Plaza Resort Appi Kogen",[40.002261,140.9681863],"https://www.openstreetmap.org/way/261303587",["Hotel Appi Grand","安比グランドホテル","岩手県八幡平市安比高原117-17"]],
     ["岩手県","ANAホリデイ・インリゾート安比高原 温泉","ANA Holiday Inn Resort Appi Kogen Onsen",[40.000948,140.974503],"https://www.openstreetmap.org/node/5426230742",["安比高原温泉ホテル"]],
     // Official street address, OSM property location only (not an entrance).
     ["東京都","西鉄イン日本橋","Nishitetsu Inn Nihonbashi",[35.6854266,139.7795677],"https://inn-nihombashi.nnr-h.com/access",["Nishitetsu Inn Nihombashi","西鐵Inn日本橋"],"東京都中央区日本橋小舟町15-18"],
@@ -185,22 +187,59 @@ const stayLocation=(()=>{
     }
     return [...found.values()];
   }
+  // These are search hints only. Do not treat an abbreviated branch name
+  // as an exact address, or imply that the property pin is an entrance.
+  const shortNames=new Map([
+    ["Route Inn Morioka","Hotel Route-Inn Morioka Ekimae"],
+    ["盛岡站前路線酒店","Hotel Route-Inn Morioka Ekimae"],
+    ["Yukotan","Yukotan no Mori"],["悠森溫泉酒店","Yukotan no Mori"],
+    ["八幡平森林度假酒店","LiVEMAX Resort Hachimantai Forest"],
+    ["Sahoro Hotel","Sahoro Resort Hotel"],
+    ["安比高原皇冠假日酒店","ANA Crowne Plaza Resort Appi Kogen"]
+  ].map(([q,name])=>[normalize(q),aliases.get(normalize(name))]));
+  const appiBrand=["ANA Holiday Inn Resort Appi Kogen","Holiday Inn Resort Appi Kogen","ANAホリデイ・インリゾート安比高原","安比高原假日度假酒店"].map(normalize);
+  const branches=hotels.filter(h=>h.name.startsWith("ANAホリデイ・インリゾート安比高原 "));
+  // Hotel websites publish some shared locality addresses without a street number.
+  // https://sahoro-resort.com/hotel · https://www.appi.co.jp/contact-info/
+  // https://www.hilton.com/en/hotels/ctsnvhi-hilton-niseko-village/hotel-location/
+  const localities=new Map([
+    ["北海道上川郡新得町狩勝高原",[aliases.get("sahororesorthotel")]],
+    ["北海道虻田郡ニセコ町東山温泉",[aliases.get("greenleaf"),aliases.get("hiltonnisekovillage")]],
+    ["岩手県八幡平市安比高原",[aliases.get("hotelappigrand"),...branches]],
+    ["岩手県八幡平市安比高原605-227",branches]
+  ].map(([address,options])=>[normalize(address),options]));
+  function nearName(a,b){
+    // One edit in a long romanized name. Never approximate a room number,
+    // a Japanese address or a truncated OCR snippet.
+    if(a.length<9||!(/^[a-z]+$/.test(a)&&/^[a-z]+$/.test(b))||Math.abs(a.length-b.length)>1)return false;
+    let i=0;
+    while(i<a.length&&a[i]===b[i])i++;
+    return a.slice(i+Number(a.length>=b.length))===b.slice(i+Number(b.length>=a.length));
+  }
+  function suggestions(key){
+    if(shortNames.has(key))return [shortNames.get(key)];
+    if(appiBrand.some(name=>nearName(key,name)))return branches;
+    const matches=new Set();
+    for(const [alias,hotel] of aliases)if(nearName(key,alias))matches.add(hotel);
+    return [...matches];
+  }
   async function findPlaces(q,areas,byName,signal,fetcher=fetch,stays=[]){
     const queries=byName?nameVariants(q):[q];
     if(byName){
-      const brand=["ANA Holiday Inn Resort Appi Kogen","Holiday Inn Resort Appi Kogen","ANAホリデイ・インリゾート安比高原"].map(normalize);
-      if(brand.includes(normalize(q))){
-        return hotels.filter(h=>h.name.startsWith("ANAホリデイ・インリゾート安比高原 ")).map(h=>({
-          name:h.name,address:h.address,pin:[...h.pin],local:areas.has(h.pref),hotel:true,source:"property"
-        }));
-      }
-      const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
+      const key=normalize(q);
+      const result=(hotel,approximate=false)=>({
+        name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has(hotel.pref),
+        hotel:true,source:hotel.property?"property":"official",...(approximate?{approximate:true}:{})
+      });
+      if(appiBrand.includes(key))return branches.map(h=>result(h));
       const saved=savedMatches(q,stays);
       if(saved.length)return saved;
-      if(hotel)return [{
-        name:hotel.name,address:hotel.address,pin:[...hotel.pin],local:areas.has(hotel.pref),
-        hotel:true,source:hotel.property?"property":"official"
-      }];
+      const hotel=queries.map(part=>aliases.get(normalize(part))).find(Boolean);
+      if(hotel)return [result(hotel)];
+      const locality=queries.map(part=>localities.get(normalize(part))).find(Boolean);
+      if(locality)return locality.map(h=>({...result(h,true),locality:true}));
+      const options=suggestions(key);
+      if(options.length)return options.map(h=>result(h,true));
     }
     const found=new Map(), keys=new Set(queries.map(normalize));
     const rank=item=>Number(keys.has(normalize(item.name)))*4+Number(item.local)*2+Number(item.hotel);
@@ -492,12 +531,18 @@ const stayLocation=(()=>{
         const official=["official","property"].includes(items[0]?.source);
         const saved=items[0]?.source==="saved";
         el("find-credit").hidden=official||saved;
-        officialLink(official?items[0].pin:null);
+        officialLink(official&&items.length===1?items[0].pin:null);
         message.textContent=saved?wording("來自已確認住宿，請再次核對位置。","Saved stay. Check the location again.","保存済みの宿泊先です。位置をご確認ください。"):items.length?
           (areas.size&&!items.some(item=>item.local)?
           wording("未找到符合行程地區的結果，請核對縣市再選擇。","No confirmed match in your trip area. Check the prefecture.","旅行先の地域に一致する結果がありません。都道府県を確認してください。"):
           wording("請核對地點和地址，再選擇位置。","Check the place and address before choosing.","場所と住所を照合して選んでください。")):
           wording("找不到相符位置。請核對拼寫、改用日文地址或手動標記。","No match. Check the spelling, try a Japanese address or pin the entrance.","該当なし。表記や住所を確認するか、地図で指定してください。");
+        if(items[0]?.locality){
+          message.textContent=wording("這個地址只可確認地區，請選擇酒店或分館並核對位置。","Address covers an area. Check the property or branch before choosing.","地域の住所です。施設・棟と位置をご確認ください。");
+        }else if(items.some(item=>item.approximate)){
+          message.textContent=wording("名稱未完全吻合，請核對酒店、分館及地址。","Similar name. Check the hotel, branch and address.","類似の名称です。施設名・棟・住所をご確認ください。")+
+            (areas.size&&!items.some(item=>item.local)?wording("候選地點不在行程地區。"," Outside your trip area.","旅行先の地域外です。"):"");
+        }
         for(const item of items){
           const btn=document.createElement("button");
           btn.type="button";

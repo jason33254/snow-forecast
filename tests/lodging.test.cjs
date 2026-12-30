@@ -191,3 +191,37 @@ test("walking pins are scoped to confirmed stays and never override property ide
   assert.equal(walkingStay(legacy).doorKind,"main");
   assert.equal(place(legacy),"42.8631544,140.6982861");
 });
+
+test("short names and one-letter typos offer the intended property for review, not an unrelated first pin",async()=>{
+  const areas=new Set(["北海道","岩手県"]);
+  const lookup=()=>assert.fail("do not send matching private searches to the geocoder");
+  for(const [q,correct] of [
+    ["Route Inn Morioka","ホテルルートイン盛岡駅前"],["Hotel Route-Inn Morioka Ekimax","ホテルルートイン盛岡駅前"],
+    ["Yukotan","ゆこたんの森"],["Yukotan no Morx","ゆこたんの森"],["Hilton Niseko Villagx","Hilton Niseko Village"],
+    ["Sahoro Resort Hotex","Sahoro Resort Hotel"],["The Green Leaf Niseko Villagx","greenleaf"]
+  ]){
+    const [match]=await findPlaces(q,areas,true,null,lookup);
+    assert.equal(match.approximate,true,q);
+    assert.deepEqual(match.pin,(await findPlaces(correct,areas,true,null,lookup))[0].pin,q);
+  }
+  for(const q of ["ANA Holiday Inn Resort Appi Kogex","安比高原假日度假酒店"]){
+    const list=await findPlaces(q,areas,true,null,lookup);
+    assert.equal(new Set(list.map(r=>String(r.pin))).size,2);
+  }
+  for(const q of ["Morioka","Yukotax","1-3-25","Hilton Tokyo","Hotel Route-Inn Kushiro"]){
+    const none=async()=>({ok:true,json:async()=>({features:[]})});
+    assert.deepEqual(await findPlaces(q,areas,true,null,none),[]);
+  }
+});
+
+test("shared resort addresses do not establish a particular building or entrance",async()=>{
+  const search=q=>findPlaces(q,new Set(),true,null,()=>assert.fail("unexpected network lookup"));
+  for(const [address,count] of [["北海道上川郡新得町狩勝高原",1],["北海道虻田郡ニセコ町東山温泉",2],
+    ["岩手県八幡平市安比高原",3],["岩手県八幡平市安比高原605-227",2]]){
+    const results=await search(address);
+    assert.equal(new Set(results.map(r=>r.pin.join())).size,count);
+    assert.ok(results.every(r=>r.approximate&&r.locality&&!r.walkPin));
+  }
+  assert.deepEqual((await search("岩手県八幡平市安比高原117-17"))[0].pin,(await search("Hotel Appi Grand"))[0].pin);
+  assert.deepEqual((await search("岩手県八幡平市松尾寄木第一地割590-5"))[0].pin,(await search("八幡平 Forest"))[0].pin);
+});

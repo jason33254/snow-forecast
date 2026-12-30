@@ -20,6 +20,31 @@ node tests/browser-smoke.cjs firefox _site
 node tests/browser-smoke.cjs webkit _site
 ```
 
+## Map review, round 1
+
+Build the site and install the browser dependencies as above. These local checks
+use synthetic forecasts and lift reports, and the actual bundled terrain and
+winter images.
+
+```sh
+for engine in chromium firefox webkit
+do
+  node tests/browser-lift-map.cjs "$engine" _site || exit 1
+  node tests/browser-map-grid.cjs "$engine" _site || exit 1
+  node tests/browser-map-journey.cjs "$engine" _site || exit 1
+done
+```
+
+| Cases | Coverage and limits |
+|---|---|
+| MAP-001, 002 | Check six area markers and named directions, Aichi search, and cross-border trips. Pins derived from trail bounds do not establish entrances. |
+| MAP-003, 004 | Replay overnight and last-boarding conflicts. An operating report alone cannot confirm boarding after the cutoff. |
+| MAP-005–007 | Check Akita's pair chair, the Hanazono mid-station exit and Kunimidaira's two scheduled lifts. Kunimidaira geometry and live status remain unconfirmed. |
+| MAP-008–012 | Exercise three languages across 343 catalogue entries, mixed editions, older maps, unavailable previews and manual alternatives. Selection tests do not check external hosting. |
+| MAP-013 | Require confirmation for spelling suggestions and a choice of building at shared addresses. |
+| MAP-014, 015 | Test nine screen sizes, three languages and three modes. Back and Forward keep the map selection. Reload, invalid IDs and retired imagery cannot opt into new photos. Physical phone testing is separate. |
+| MAP-016 | Check source dates, grid alignment and JPEGs. Review replacement scenes with and without route overlays. Winter imagery is historical. |
+
 ## Issue checklist
 
 | ID | Finding and verification |

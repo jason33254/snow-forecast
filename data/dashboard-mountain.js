@@ -21,6 +21,47 @@ const dashboardMountain = (() => {
   // Opt in for this resort only. Keep a single texture across scene and
   // language changes, separate from the shared, longer-lived terrain cache.
   let aerial=false,failed=false,texture=null,download=null,winterPhoto=null;
+  // The history entry belongs to this tab. Never store stays, dates from
+  // My Trips, search terms or GPS positions with the map.
+  let recorded;
+  function rememberMap(){
+    try{
+      const id=state.view==="explorer"?currentId:null;
+      if(!id&&recorded===null)return;
+      const layer=layers.querySelector('[aria-pressed="true"]')?.dataset.layer||"topo";
+      const scene=layer==="winter"?resortWinter.lookup(id)?.scene:null;
+      const openOnly=state.openOnly;
+      if(recorded&&id===recorded.id&&mode===recorded.mode&&layer===recorded.layer&&
+         scene===recorded.scene&&openOnly===recorded.openOnly)return;
+      const resortMap=id?{id,mode,layer,scene,openOnly}:null;
+      if(id||history.state?.resortMap)history.replaceState({...history.state,resortMap},"");
+      recorded=resortMap;
+    }catch{} // Browser privacy settings may restrict history writes.
+  }
+  const returnEntry=(()=>{
+    try{
+      const nav=performance.getEntriesByType("navigation")[0];
+      if(nav?.type!=="back_forward" || new URLSearchParams(location.search).has("open"))return;
+      return history.state?.resortMap;
+    }catch{return;}
+  })();
+  function restoreMap(){
+    const entry=returnEntry;
+    if(!entry||!state.allResorts.some(r=>r.id===entry.id))return;
+    if(entry.openOnly===false || !state.openIds.has(entry.id))setOpeningFilter(false);
+    selectResort(entry.id);
+    const winter=resortWinter.lookup(entry.id);
+    const can3d=!!resortHeights(selected());
+    if(can3d&&["3d","lifts"].includes(entry.mode))showMode(entry.mode);
+    if((entry.layer==="winter"&&winter&&entry.scene===winter.scene)||
+       (entry.layer==="aerial"&&!winter)||
+       (mode==="2d"&&(["topo","dark"].includes(entry.layer)||(!winter&&entry.layer==="satellite")))){
+      chooseSurface(entry.layer);
+    }
+    requestAnimationFrame(()=>{
+      if(currentId===entry.id&&state.view==="explorer")card.scrollIntoView({block:"start",behavior:"instant"});
+    });
+  }
   function cancelPhoto(){
     download?.abort();
     download=null;
@@ -97,6 +138,7 @@ const dashboardMountain = (() => {
       button.classList.toggle("active",key===selected);
       button.setAttribute("aria-pressed",String(key===selected));
     }
+    rememberMap();
     const unavailable=winter?wording("冬季實景未能載入","Winter view unavailable","冬の衛星画像を読み込めません")
       :wording("航拍未能載入","Aerial imagery unavailable","航空写真を読み込めません");
     const message=failed?unavailable+wording("，已還原底圖。點選「"+photoLabel+"」重試。",". Base map restored. Tap "+photoLabel+" to retry.","。元の地図に戻しました。再試行できます。")
@@ -389,6 +431,7 @@ const dashboardMountain = (() => {
   map.addEventListener("mountain-scene",event=>{
     mode=event.detail==="lifts"?"lifts":"3d";
     paintModes(true);
+    rememberMap();
   });
 
   function openElevation(id){
@@ -465,7 +508,7 @@ const dashboardMountain = (() => {
       }
     });
   }
-  return {render,openElevation,rowControl,mapTime,highlightDate,showMode,syncSurface,aerialFailed};
+  return {render,restoreMap,openElevation,rowControl,mapTime,highlightDate,showMode,syncSurface,aerialFailed};
 })();
 
 function onElevationLoaded(){

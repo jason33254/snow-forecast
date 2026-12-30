@@ -117,6 +117,10 @@ def generate(features, grids, skip=MANUAL):
             raise ValueError(f"Duplicate lift {way}")
         seen.add(way)
         name, en = labels(p)
+        # https://www.akihachi.jp/lift.html identifies the only line as a
+        # two-seat Romance chairlift. The extract misclassifies it as a gondola.
+        if key == "akita_hachimantai" and way == "way/438255238":
+            name, en, kind = "ロマンスリフト（ペアリフト）", "Romance Pair", "chair_lift"
         path = project(grids[key], g["coordinates"])
         rows[key].append([name, way, path, en, "ropeway" if kind == "cable_car" else kind])
     return {k: sorted(v, key=lambda r: (r[0], r[1])) for k, v in sorted(rows.items())}

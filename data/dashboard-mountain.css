@@ -139,3 +139,28 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
 #mountain-view .mt-flat.mt-hide-runs .piste-tiles {visibility:hidden}
 
 #resort-trail-map.trail-dark .trail-topography {filter:invert(1) saturate(.55) brightness(1.25)}
+
+/* Keep the map and the active lift selector first on phones. Additional
+   forecast controls stay available below the map and in full screen. */
+@media(max-width:1080px) {
+  #mountain-card .mountain-toolbar:has(#mountain-details:not([hidden])) .card-title {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+  }
+  #mountain-card .mountain-toolbar #mountain-resorts {order:0;flex:1 1 0;min-width:0}
+  #mountain-card .mountain-toolbar {padding-block:6px}
+  #mountain-card #resort-map-switch {margin-bottom:5px}
+  #map-surface:not([hidden]) {margin-bottom:6px;row-gap:4px}
+  #mountain-view snow-mountain:not(.mt-full) {display:flex;flex-direction:column}
+  #mountain-view snow-mountain:not(.mt-full) .mt-view {
+    order:-2;min-height:260px;height:clamp(350px,calc(100dvh - 310px - env(safe-area-inset-bottom)),720px)
+  }
+  #mountain-view snow-mountain:not(.mt-full) :is(.mt-wind-note,.mt-legend,.mt-info) {order:-1}
+  #mountain-view [data-scene=lifts]:not(.mt-full) .mt-lift-panel:not([hidden]) {display:contents}
+  #mountain-view [data-scene=lifts]:not(.mt-full) .mt-lift-panel>* {margin-inline:8px}
+  #mountain-view [data-scene=lifts]:not(.mt-full) .mt-lift-row {order:-3;margin-block:5px}
+  #mountain-view [data-scene=lifts]:not(.mt-full) .mt-lift-detail {padding-bottom:8px}
+}
+@media(max-height:630px) and (max-width:760px) {
+  /* Allow the three elevation callouts and tile attribution their own space. */
+  #mountain-view snow-mountain.mt-flat:not(.mt-full) .mt-view {min-height:390px}
+}
