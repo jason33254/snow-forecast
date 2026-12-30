@@ -30,11 +30,17 @@ test("winter catalog dates match the Sentinel source and shipped JPEGs",()=>{
     const side=jpg.readUInt16BE(start+5);
     assert.equal(side,jpg.readUInt16BE(start+7),id);
     assert.ok(side>=100&&side<=960,id);
+    // Match build_winter.extent at the centre latitude, including fractional tiles.
+    const {width,y,z}=bounds.get(id),tiles=2**z;
+    const centreY=Math.PI*(1-2*(y+width/2)/tiles);
+    const metres=2*Math.PI*6378137*width/tiles/Math.cosh(centreY);
+    assert.equal(side,Math.round(metres/10),id+" winter grid");
   }
   assert.deepEqual([...files],[]);
   assert.equal(lookup("sahoro").date,"2026-02-25");
   assert.equal(lookup("appi").date,"2023-03-08");
   assert.equal(lookup("moya_hills").date,"2026-03-02");
+  assert.equal(lookup("hakuba_goryu").date,"2024-02-14");
   assert.equal(lookup("sayama").date,"2018-01-23");
   for(const id of ["missing_resort","constructor","../appi",null])assert.equal(lookup(id),null);
 });
