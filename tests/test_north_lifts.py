@@ -73,3 +73,16 @@ class SahoroReports(unittest.TestCase):
         self.assertEqual(area["rows"], [["サホロゴンドラ", "一時運休", ""]])
         self.assertEqual(area["timestamps"][row["name"]], "2027-02-21T08:30:00+09:00")
         self.assertEqual(area["hours"][row["name"]], ["09:00", "15:30"])
+
+class ShizukuishiBoarding(unittest.TestCase):
+    def test_last_boarding_is_directional_and_scoped(self):
+        row = ('<p class="name"><span class="num">R</span>ロープウェー</p>'
+               '<p class="status"><img src="/images/ski/ski_status_open_02.png" alt=""></p>'
+               '<li>営業時間 <span>8:30A.M.〜4:00P.M.</span></li>')
+        note = '<div class="note"><p>※上り最終乗車　3:30P.M.\n　下り最終乗車　4:00P.M.</p></div>'
+        def extract(page):
+            return parse("shizukuishi", page, TIME)[0]["lastBoarding"]["ロープウェー"]
+        self.assertEqual(extract(row + note), ["15:30", "16:00"])
+        self.assertEqual(extract(row + note.replace("3:30", "2:45")), ["14:45", "16:00"])
+        for suffix in ["", note * 2, note.replace("下り", ""), "</a>" + note, note.replace("3:30", "5:30")]:
+            self.assertIsNone(extract(row + suffix))

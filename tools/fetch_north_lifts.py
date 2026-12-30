@@ -131,10 +131,24 @@ def published(value):
     return datetime(*map(int, match.groups()), tzinfo=JST).isoformat()
 
 
+def prince_last_boarding(section):
+    # Read only this lift's note. A neighbouring lift may have different hours.
+    note = unicodedata.normalize("NFKC", text(section))
+    pair = []
+    for direction in ("上り", "下り"):
+        hits = re.findall(direction + r"最終乗車\s*[:]?\s*(\d{1,2}):([0-5]\d)\s*([AP])\.?M", note, re.I)
+        if len(hits) != 1 or not 1 <= int(hits[0][0]) <= 12:
+            return None
+        h, m, ampm = hits[0]
+        pair.append(f"{int(h)%12+(12 if ampm.upper()=='P' else 0):02}:{m}")
+    return pair if pair[0] <= pair[1] else None
+
+
 def prince_board(key, page, checked):
     # The course and activity sections reuse the same status icons. Require
     # both a lift name and the adjacent status cell for that specific lift.
     page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
+    boarding = []
     icons = {"open": "運行中", "part": "準備中", "close": "運休"}
     rows = []
     pattern = (r"""<p\s+class=["']?name["']?\s*>\s*<span\s+class=["']?num["']?\s*>\s*[A-Z]\s*</span>([^<]+)</p>\s*"""
@@ -144,7 +158,9 @@ def prince_board(key, page, checked):
         if not name.endswith(("リフト", "ロープウェー", "ゴンドラ")):
             continue
         state = icons.get(match[2])
-        section = page[match.end():match.end()+512].split('<p class=')[0]
+        section = re.split(r'</a>|<p\s+class=["\']?name\b', page[match.end():match.end()+1600], maxsplit=1)[0]
+        if key == "shizukuishi" and name == "ロープウェー":
+            boarding.append(prince_last_boarding(section))
         hours = re.search(r"営業時間\s*<span>([^<]*)</span>", section)
         clocks = re.findall(r"([01]?\d):([0-5]\d)\s*([AP])\.?M", hours[1], re.I) if hours else []
         times = [f"{int(h)%12+(12 if ap.upper()=='P' else 0):02}:{m}"
@@ -154,7 +170,11 @@ def prince_board(key, page, checked):
             times = [times[0], times[2] if datetime.fromisoformat(checked).weekday() < 5 else times[1]]
         span = "-".join(times) if len(times) == 2 else ""
         rows.append((name, state, span, ""))
-    return board(key, checked, rows, True)
+    area = board(key, checked, rows, True)
+    if boarding:
+        # Explicit null prevents a changed or ambiguous note from silently using a prior cutoff.
+        area["lastBoarding"] = {"ロープウェー": boarding[0] if len(boarding) == 1 else None}
+    return area
 
 
 def extended_board(key, page, checked):

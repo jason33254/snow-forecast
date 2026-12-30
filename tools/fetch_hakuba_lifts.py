@@ -11,6 +11,7 @@ from http.client import IncompleteRead
 import json
 import re
 import sys
+import unicodedata
 from urllib.request import Request, urlopen
 
 if __package__:
@@ -21,6 +22,7 @@ else:
 IDS = {'jiigatake': 234, 'kashimayari': 232, 'hakuba_sanosaka': 231,
        'hakuba47': 252, 'hakuba_happo': 229, 'hakuba_iwatake': 228,
        'hakuba_tsugaike': 227, 'hakuba_norikura': 226, 'hakuba_cortina': 251}
+JIIGATAKE = 'https://jiigatake.com/gelande/'
 IWATAKE = 'https://iwatake-mountain-resort.com/'
 
 
@@ -77,6 +79,36 @@ def parse(key, html, now):
     return area
 
 
+def jiigatake_hours(page, now):
+    """Only use today's named operating windows. Never recycle yesterday's hours."""
+    page = re.sub(r'<!--.*?-->', '', page, flags=re.S)
+    stamp = re.search(r'class="m-live__time"[^>]*>\s*<time datetime="([^"]+)"', page)
+    if not stamp:
+        return {}
+    when = datetime.fromisoformat(stamp[1])
+    if not when.tzinfo or when.astimezone(JST).date() != now.date() or when > now + timedelta(minutes=5):
+        return {}
+    result = {}
+    seen = set()
+    for card in re.findall(r'<li class="[^"]*m-operation-card[^"]*">(.*?)</li>', page, re.S):
+        fields = dict(re.findall(r'<p class="m-operation-card__(name|status|note)">(.*?)</p>', card, re.S))
+        name = text(fields.get('name', ''))
+        if not re.fullmatch(r'第[1-4]ペアリフト', name):
+            continue
+        if name in seen:
+            result.pop(name, None)
+            continue
+        seen.add(name)
+        # The operator and the valley board must agree before we allow motion.
+        if text(fields.get('status', '')) != '運行中':
+            continue
+        note = unicodedata.normalize('NFKC', text(fields.get('note', '')))
+        match = re.fullmatch(r'([01]?\d|2[0-3]):([0-5]\d)\s*[-~〜–]\s*([01]?\d|2[0-3]):([0-5]\d)', note)
+        if match:
+            result[name] = [match[1].zfill(2)+':'+match[2], match[3].zfill(2)+':'+match[4]]
+    return result
+
+
 def fetch(key):
     url = f'https://www.hakubavalley.com/weather/detail_{key.removeprefix("hakuba_")}/'
     url = {'hakuba_iwatake': IWATAKE, 'hakuba47': URL}.get(key, url)
@@ -85,7 +117,15 @@ def fetch(key):
         with urlopen(request, timeout=18) as response:
             return parse(key, response.read().decode('utf-8'), datetime.now(JST))
     try:
-        return retry_read(read, key)
+        area = retry_read(read, key)
+        if key == 'jiigatake':
+            # A missing local schedule must not erase the valley's suspension notice.
+            try:
+                with urlopen(Request(JIIGATAKE, headers=request.headers), timeout=12) as response:
+                    area['hours'] = jiigatake_hours(response.read().decode('utf-8'), datetime.now(JST))
+            except (ValueError, OSError, IncompleteRead) as exc:
+                print(key, 'local schedule unavailable', exc, file=sys.stderr)
+        return area
     except (ValueError, OSError, IncompleteRead) as exc:
         print(key, exc, file=sys.stderr)
         return None

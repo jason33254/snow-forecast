@@ -2,7 +2,7 @@
 // conservative cutoff unless the operator explicitly calls it last boarding.
 const liftHours=(()=>{
   const sources={
-    shizukuishi:"https://www.princehotels.com/en/ski/shizukuishi/index.html",
+    shizukuishi:"https://www.princehotels.co.jp/ski/shizukuishi/winter/coursemap/",
     kunimidaira:"https://www.kunimidaira.com/",
     niseko_moiwa:"https://niseko-moiwa.jp/ja/slope/",
     pippu:"https://pippu.ski/lift/",
@@ -92,7 +92,8 @@ const liftHours=(()=>{
     // Prince's 2026–27 mountain_map.jpg supplies the dates. All close by sundown.
     // Prince Lift has no published hours. Do not copy its neighbours' times.
     if(id==="shizukuishi"&&between("2026-12-19","2027-03-22")){
-      add("ロープウェー","08:30","16:30");
+      // The R lift's last uphill boarding is earlier than its last descent.
+      rows.push({name:"ロープウェー",hours:["08:30","16:00"],last:"15:30",lastDown:"16:00"});
       add("雫石高速リフト","08:30","16:30");
       add("初級ロマンスリフト","08:35","16:30");
       add("サンシャインリフト","09:00","16:30");

@@ -126,6 +126,21 @@ const goryuLifts = (() => {
     const ja=name.replace("第2・第4",id===80?"第2":"第4");
     return wording(id===71?"五龍 Gondola":ja,names[id],ja);
   }
+  const validClock=t=>typeof t==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
+  function shizukuishiBoarding(area,name,hours,day){
+    if(!hours)return null;
+    let pair=area.lastBoarding?.[name];
+    // Older reports contain only a service window. Fall back solely to the
+    // published schedule for this season. A changed or incomplete note wins.
+    if(!Object.hasOwn(area,"lastBoarding")&&typeof liftHours!=="undefined"){
+      const row=liftHours.schedule(area.id,day).find(r=>r.name===name);
+      if(row)pair=[row.last,row.lastDown];
+    }
+    if(!Array.isArray(pair)||pair.length!==2||!pair.every(validClock)||
+        pair[0]>pair[1]||pair[0]<=hours[0])return null;
+    // An earlier close overrides either published last ride.
+    return pair.map(t=>t<hours[1]?t:hours[1]);
+  }
   function reading(report,[name,way],now,id="hakuba_goryu") {
     // An area bulletin or an unbound way can never animate a vehicle.
     if(useBulletin(report,id))return {kind:"mapped"};
@@ -158,19 +173,31 @@ const goryuLifts = (() => {
       const found=matching[0];
       const times=area.hours?.[name];
       const hours=Array.isArray(times)&&times.length===2&&times[0]<times[1]&&
-        times.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)) ? times:null;
+        times.every(validClock) ? times:null;
       const details={updated,hours,...(area.asOfCheck&&id!=="sahoro"?{asOfCheck:true}:{})};
       const [,raw,note]=found;
-      // An undated open icon can remain visible overnight. A schedule can
-      // rule out boarding, but cannot establish that the lift is running.
-      if((id==="furano"||id==="shizukuishi")&&raw==="運行中"&&!hours)return {...unknown,...details};
+      const ropeway=id==="shizukuishi"&&name==="ロープウェー";
+      if(ropeway)details.boarding=shizukuishiBoarding(area,name,hours,japanDate(0,now));
+      // Preserve the source text separately when it conflicts with boarding.
+      const uncertain=reason=>({...unknown,...details,note,reported:raw,reason});
       let kind=raw==="運行中"?"running":raw==="準備中"?"waiting":
         raw.includes("運休")||raw==="営業終了"||raw==="営業時間外"?"stopped":"unknown";
       if(raw==="運行予定"||raw.startsWith("天候調査中"))kind="waiting";
       else if(kind!=="stopped"&&/一時運休|下山のみ|減速|見合わせ|輸送用|遊覧運行/.test(raw+note))kind="restricted";
-      // An old running row must not imply boarding outside published hours.
-      if(hours && (kind==="running"||kind==="restricted") && (time<hours[0]||time>=hours[1]))
-        return {...unknown,...details,note};
+      if(kind==="running"||kind==="restricted"){
+        if(!hours&&["jiigatake","furano","shizukuishi"].includes(id))return uncertain("noHours");
+        if(hours&&(time<hours[0]||time>=hours[1]))return uncertain("outside");
+        // Overnight valley reports can remain fresh well after opening.
+        if(id==="jiigatake"&&new Date(Date.parse(updated)+540*minute).toISOString().slice(11,16)<hours[0])
+          return uncertain("beforeOpen");
+        if(ropeway){
+          if(!details.boarding)return uncertain("noHours");
+          const [up,down]=details.boarding;
+          if(time>=down)return uncertain("outside");
+          if(kind==="running"&&time>=up)
+            return {...uncertain(time===up?"lastUp":"afterUp"),kind:"restricted"};
+        }
+      }
       if(id==="hakuba_goryu"&&name.includes("第2・第4") && kind!=="stopped"){
         const number=way==="way/309911080"?2:4;
         if(!new RegExp("第"+number+"営業").test(note.normalize("NFKC").replace(/\s/g,""))||/営業終了|営業休止|運休/.test(note))return {...unknown,...details,note};
@@ -407,7 +434,18 @@ const goryuLifts = (() => {
         label+=" · "+japanDate(0,Date.parse(stamp))+" "+clock(stamp)+" JST";
       }
       if(kind==="restricted")label=/一時運休/.test(raw+note)?status("一時運休"):wording("運行受限","Restricted","運行制限");
-      badge.textContent=[label,hours?.join(" – "),updated&&(line.info.asOfCheck?wording("查核 ","Checked ","確認 "):wording("官方更新 ","Updated ","公式更新 "))+clock(updated)+" JST"].filter(Boolean).join(" · ");
+      const reasonLabel={
+        outside:wording("已超出乘車時段","Outside boarding hours","乗車時間外"),
+        noHours:wording("乘車時間待確認","Check boarding hours","乗車時刻要確認"),
+        beforeOpen:wording("公告早於開車時間","Report predates opening","営業開始前の発表"),
+        lastUp:wording("上行末班時間，請即場確認","Last uphill departure now. Check at the station","上り最終時刻・現地で確認"),
+        afterUp:wording("上行末班已過，請確認下行","Last uphill departure passed. Check downhill service","上り最終終了・下りは要確認")
+      }[line.info.reason];
+      if(reasonLabel)label=reasonLabel;
+      const boarding=line.info.boarding;
+      const timing=boarding?wording("上行末班 ","Last uphill ","上り最終 ")+boarding[0]+" · "+
+        wording("下行末班 ","Last downhill ","下り最終 ")+boarding[1]:hours?.join(" – ");
+      badge.textContent=[label,timing,updated&&(line.info.asOfCheck?wording("查核 ","Checked ","確認 "):wording("官方更新 ","Updated ","公式更新 "))+clock(updated)+" JST"].filter(Boolean).join(" · ");
       const reason=kind==="stopped"&&/運休/.test(raw)?liftEvidence.labels[liftEvidence.classify(raw,note)]:null;
       if(reason)badge.textContent+=" · "+wording(...reason);
       const observed=liftEvidence.nearby(id,last?.amedas?.[id],Date.now());
@@ -416,7 +454,9 @@ const goryuLifts = (() => {
         "AMeDAS "+wording(observed.local,observed.en,observed.local)+" ("+fmtElev(observed.alt)+")",
         fmtWind(observed.kmh),clock(observed.at)+" JST"
       ].join(" · ");
-      $(".mt-lift-note").textContent=[line.route[5]&&wording("A/B 線合併公告","Combined A/B report","A/B線の共通情報"),note==="遊覧運行"?wording("觀光運行","Sightseeing service","遊覧運行"):note,station,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
+      const original=line.info.reported&&wording("公告原文「","Report “","発表「")+line.info.reported+wording("」","”","」");
+      const earlyClose=boarding&&wording("日落或天候可令末班提早","Sunset or weather may shorten service","日没・天候により早まる場合あり");
+      $(".mt-lift-note").textContent=[original,earlyClose,line.route[5]&&wording("A/B 線合併公告","Combined A/B report","A/B線の共通情報"),note==="遊覧運行"?wording("觀光運行","Sightseeing service","遊覧運行"):note,station,wording("站位及海拔為估算","Approximate stations and elevations","駅位置・標高は概算")].filter(Boolean).join(" · ");
     }
     function select(line){
       if(line!==layer.picked){

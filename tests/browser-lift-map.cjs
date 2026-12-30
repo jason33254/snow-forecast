@@ -146,6 +146,22 @@ const leaflet =
     assert.match(await m.locator(".mt-lift-state").textContent(),/No individual/);
     assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
     console.log("Geto resort-wide advisory without inferred vehicles OK");
+    await tab("2d").click();
+    for (const id of ["hidaka_kokusai","iwanai","northern_arc","greenpia_onuma","owani_onsen","inakawa_ski"]) {
+      await open(id);
+      await p.waitForFunction(id => trailMapCtrl.fittedResortId===id, id);
+      const located=await p.evaluate(id=>{
+        const r=state.resorts.find(x=>x.id===id);
+        const point=resortAccess.pin(r);
+        const layer=trailMapCtrl.markersLayer.getLayers().find(m=>m.getLatLng().equals(point));
+        const query=new URL(document.querySelector('#trail-ext-links a[href*="google.com/maps"]').href).searchParams.get("query");
+        return !!layer && trailMapCtrl.map.getBounds().contains(point) && query.includes(r.name_ja)
+          && (id!=="hidaka_kokusai" || query.includes("富岡444-1"));
+      },id);
+      assert.equal(located,true,id);
+    }
+    console.log("Six area markers and named Google Maps destinations OK");
+    await tab("lifts").click();
     await p.setViewportSize({width:1280,height:900});
     let release;
     const delayed=new Promise(resolve=>{release=resolve;});
@@ -176,6 +192,43 @@ const leaflet =
     assert.equal(await m.locator(".mt-route-risk").textContent(),"");
     await width(m);
     console.log("Hunter, missing geometry and Appi without weather OK");
+    await p.setViewportSize({width:320,height:568});
+    // Replay the overnight Hakuba Valley conflict in a fresh report window.
+    const morning="2027-02-22T04:08:30+09:00";
+    const jiiga={id:"jiigatake",updated:"2027-02-22T03:08:00+09:00",
+      rows:[["第1ペアリフト","運行中",""],["第2ペアリフト","運行中",""],["第3ペアリフト","運休中",""]]};
+    await p.clock.setFixedTime(new Date("2027-02-22T04:33:31+09:00"));
+    await p.route("**/lift-reports/hakuba.json*",r=>r.fulfill({json:{checked:morning,areas:[jiiga]}}));
+    m=await open("jiigatake");
+    await panel(m,4);
+    await m.locator(".mt-lift-picker").selectOption("way/324162816");
+    await m.locator(".mt-lift-state").filter({hasText:/Check boarding hours.*03:08 JST/}).waitFor();
+    assert.match(await m.locator(".mt-lift-note").textContent(),/運行中/);
+    assert.equal(await m.locator(".mt-lift-state").getAttribute("data-kind"),"unknown");
+    await m.locator(".mt-lift-picker").selectOption("way/324162818");
+    assert.equal(await m.locator(".mt-lift-state").getAttribute("data-kind"),"stopped");
+    await m.locator(".mt-lift-picker").selectOption("");
+    assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
+    console.log("Jiigatake overnight bulletin without service hours OK");
+    // Exercise an older snapshot containing only the generic time range.
+    const afternoon="2027-02-22T15:40:00+09:00";
+    const shiz={id:"shizukuishi",updated:afternoon,asOfCheck:true,
+      rows:[["ロープウェー","運行中",""]],hours:{"ロープウェー":["08:30","16:00"]}};
+    await p.clock.setFixedTime(new Date(afternoon));
+    await p.route("**/lift-reports/north.json*",r=>r.fulfill({json:{checked:afternoon,areas:[shiz]}}));
+    m=await open("shizukuishi");
+    await panel(m,1);
+    for(const [lang,label] of [["en",/departure passed.*Last uphill 15:30.*Last downhill 16:00/],
+        ["ja",/上り最終終了.*上り最終 15:30.*下り最終 16:00/],
+        ["zh",/上行末班已過.*上行末班 15:30.*下行末班 16:00/]]){
+      await p.evaluate(l=>applyLanguage(l),lang);
+      await m.locator(".mt-lift-picker").selectOption("way/737877718");
+      await m.locator(".mt-lift-state").filter({hasText:label}).waitFor();
+      assert.equal(await m.locator(".mt-lift-state").getAttribute("data-kind"),"restricted");
+      assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
+      await width(m);
+    }
+    console.log("Shizukuishi directional boarding times and no return animation OK");
     assert.deepEqual(errors,[]);
   } finally {
     await b.close();

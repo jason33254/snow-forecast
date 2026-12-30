@@ -3938,7 +3938,8 @@
   <script src="data/elevation.js?v=7"></script>
   <script src="data/aerial.js?v=1"></script>
   <script src="data/winter.js?v=2"></script>
-  <script src="data/trail-forecast.js?v=4"></script>
+  <script src="data/resort-access.js?v=1"></script>
+  <script src="data/trail-forecast.js?v=5"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/timeline.js?v=1"></script>
   <script src="data/mountain.js?v=18"></script>
@@ -3955,7 +3956,7 @@
   <script src="data/shuttle-guide.js?v=23"></script>
   <script src="data/hotel-walks.js?v=1"></script>
   <script src="data/trip-transport.js?v=35"></script>
-  <script src="data/lodging.js?v=13"></script>
+  <script src="data/lodging.js?v=14"></script>
   <script src="data/course-map.js?v=2"></script>
   <script src="data/course-preview.js?v=1"></script>
   <script src="data/drive-plan.js?v=6"></script>
@@ -6169,6 +6170,11 @@
       return [x, y];
     }
 
+    function projectResort(resort) {
+      const [lat, lon] = resortAccess.pin(resort);
+      return projectLonLat(lon, lat);
+    }
+
     function parseDateInfo(iso) {
       const [y, m, d] = iso.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d));
@@ -6748,7 +6754,7 @@
       let center = {x:x+w/2, y:y+h/2};
       const selected = state.resorts.find(r => r.id === state.selectedId);
       if (selected && factor > 1 && zoomLevel() === 1) {
-        const [sx,sy] = projectLonLat(selected.lon, selected.lat);
+        const [sx,sy] = projectResort(selected);
         if (sx >= x && sx <= x+w && sy >= y && sy <= y+h) center = {x:sx, y:sy};
       }
       moveMap(zoomLevel() * factor, center);
@@ -8118,7 +8124,7 @@
         return windyCtrl.resortSvgCoords;
       }
       windyCtrl.coordSource = state.resorts;
-      windyCtrl.resortSvgCoords = state.resorts.map(r => projectLonLat(r.lon, r.lat));
+      windyCtrl.resortSvgCoords = state.resorts.map(r => projectResort(r));
       return windyCtrl.resortSvgCoords;
     }
 
@@ -9446,7 +9452,7 @@
       const basePinScale = activeScope ? Math.max(0.26, baseScale * 0.85) : Math.max(0.45, Math.pow(baseScale, 0.78));
       const pinScale = basePinScale * Math.min(1.35, Math.sqrt(level)) / level;
       const pinItems = sortedPins.map(r => {
-        const [x, y] = projectLonLat(r.lon, r.lat);
+        const [x, y] = projectResort(r);
         const snow = getMapResortVal(r);
         const numSnow = snow === null ? 0 : snow;
         const ratio = Math.min(1, numSnow / Math.max(1, globalMax));
@@ -9530,7 +9536,7 @@
         // When zoomed out, label the currently selected resort cleanly
         const sel = state.resorts.find(r => r.id === state.selectedId);
         if (sel) {
-          const [sx, sy] = projectLonLat(sel.lon, sel.lat);
+          const [sx, sy] = projectResort(sel);
           if (sx >= vb[0] && sx <= vb[0] + vb[2] && sy >= vb[1] && sy <= vb[1] + vb[3]) {
             const onRight = sx > vb[0] + vb[2] * 0.62;
             const anchor = onRight ? "end" : "start";
@@ -11736,7 +11742,7 @@
 
       el.replaceChildren();
       const map = L.map(el, {
-        center: [r.lat, r.lon],
+        center: resortAccess.pin(r),
         zoom: 14,
         // Fit the runs beside the forecast controls without losing a full zoom level on phones.
         zoomSnap: 0.25,
@@ -11789,7 +11795,9 @@
       const id = mountain?.dataset.id;
       if (!id || id !== state.selectedId || id !== trailMapCtrl.lastResortId) return false;
       if (trailMapCtrl.fittedResortId === id) return true;
-      if (!mountain.flatLayer?.focusResort()) return false;
+      const selected = state.resorts.find(item => item.id === id);
+      const pin = selected && resortAccess.hasAreaPin(id) ? resortAccess.pin(selected) : null;
+      if (!mountain.flatLayer?.focusResort(pin)) return false;
       trailMapCtrl.fittedResortId = id;
       return true;
     }
@@ -11838,6 +11846,7 @@
       const r = state.resorts.find(x => x.id === state.selectedId);
       if (!r) return;
 
+      const [mapLat, mapLon] = resortAccess.pin(r);
       const vertDrop = r.summit_m == null ? null : Math.max(0, r.summit_m - r.base_m);
       const gm = getGerendeMapInfo(r.id);
       const titleEl = document.getElementById("trail-map-title");
@@ -11882,14 +11891,14 @@
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
             <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r))}</span>
           </div>
-          <span class="num" style="font-size:11px; color:var(--text-muted);">${r.lat.toFixed(3)}°N, ${r.lon.toFixed(3)}°E</span>
+          <span class="num" style="font-size:11px; color:var(--text-muted);">${resortAccess.hasAreaPin(r.id) ? wording("雪場位置","Ski area","ゲレンデ位置") + " · " : ""}${mapLat.toFixed(3)}°N, ${mapLon.toFixed(3)}°E</span>
         `;
         updateTrailSnow(document.getElementById("trail-snow"), selectedMapStamp()?.slice(0,10) || "");
       }
 
       if (extEl) {
-        const osmUrl = `https://www.opensnowmap.org/?zoom=14&lat=${r.lat}&lon=${r.lon}`;
-        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`;
+        const osmUrl = `https://www.opensnowmap.org/?zoom=14&lat=${mapLat}&lon=${mapLon}`;
+        const gmapUrl = resortAccess.search(r);
         const links = [];
         if (gm) {
           links.push(`<a href="${gm.primaryUrl}" target="_blank" rel="noopener">${gm.shortLabel} · ${gm.notice} ↗</a>`);
@@ -11920,11 +11929,11 @@
         const itemGm = getGerendeMapInfo(item.id);
         const kind = savedPins.get(item.id);
         const size = isSel ? 34 : 26;
-        const marker = kind ? L.marker([item.lat, item.lon], {
+        const marker = kind ? L.marker(resortAccess.pin(item), {
           icon: L.divIcon({className: "personal-pin " + kind, iconSize: [size, size], html: pinIcon(kind, isSel ? 22 : 17, isSel)}),
           title: getResortTitle(item) + " · " + pinLabel(kind),
           zIndexOffset: isSel ? 1000 : 0
-        }) : L.circleMarker([item.lat, item.lon], {
+        }) : L.circleMarker(resortAccess.pin(item), {
           radius: isSel ? 9 : 5.5,
           color: isSel ? "#f59e0b" : "#ffffff",
           weight: isSel ? 3 : 1.5,
@@ -11968,11 +11977,11 @@
         if (fitTrailNetwork(mountain)) return;
         map.invalidateSize(false);
         const curCenter = map.getCenter();
-        const distM = isFirst ? Infinity : curCenter.distanceTo(L.latLng(r.lat, r.lon));
+        const distM = isFirst ? Infinity : curCenter.distanceTo(L.latLng(mapLat, mapLon));
         if (isFirst || distM > 25000) {
-          map.setView([r.lat, r.lon], 14, { animate: false });
+          map.setView([mapLat, mapLon], 14, { animate: false });
         } else {
-          map.flyTo([r.lat, r.lon], 14, { duration: 0.65 });
+          map.flyTo([mapLat, mapLon], 14, { duration: 0.65 });
         }
       }
     }
@@ -12233,7 +12242,7 @@
       const resort = state.resorts.find(item => item.id === id);
       if (zoomLevel() > 1) {
         if (resort) {
-          const [x,y] = projectLonLat(resort.lon, resort.lat);
+          const [x,y] = projectResort(resort);
           const [vx,vy,w,h] = state.targetViewBox;
           if (x<vx || x>vx+w || y<vy || y>vy+h) moveMap(zoomLevel(), {x,y});
         }

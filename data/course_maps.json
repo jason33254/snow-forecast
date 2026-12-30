@@ -1,12 +1,12 @@
 {
   "season": "2026-2027",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-31",
   "notes": "Target season only. Null means unverified. Languages describe map labels. Separate legendLanguages describe the key when it differs. See tools/reviews/course-maps-2026.csv. zxx denotes routes marked with symbols or letters only.",
   "stats": {
     "total_resorts": 343,
     "mapped": 254,
-    "dated": 59,
-    "current": 45,
+    "dated": 60,
+    "current": 46,
     "alternatives": 31
   },
   "resorts": {
@@ -2805,11 +2805,11 @@
       "sourcePage": "https://www.takasu.gr.jp/gelande/",
       "maps": [
         {
-          "url": "https://www.takasu.gr.jp/new_parts/images/condition/map/course_base.jpg",
+          "url": "https://www.takasu.gr.jp/assets/img/gelande/map26-27.jpg",
           "languages": [
             "ja"
           ],
-          "season": null
+          "season": "2026-2027"
         }
       ]
     },

@@ -344,7 +344,9 @@ const dailyPicks = (() => {
   function liftLine(id,date,name,row){
     const info=report&&date===japanDate()?goryuLifts.reading(report,[name],Date.now(),id):null;
     const live=info?.updated?info:null;
-    return {name,hours:live?.hours||row?.hours||null,last:row?.last,live,
+    const directed=live&&Object.hasOwn(live,"boarding");
+    return {name,hours:live?.hours||row?.hours||null,last:directed?live.boarding?.[0]:row?.last,
+      lastDown:directed?live.boarding?.[1]:row?.lastDown,live,
       blocked:["restricted","stopped","waiting"].includes(live?.kind)};
   }
   function liftPlan(id,date,focus){

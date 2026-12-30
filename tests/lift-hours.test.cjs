@@ -96,3 +96,28 @@ test("Niseko night operations do not imply a daytime or summit schedule",()=>{
     assert.equal(summit.blocked,false);
   }
 });
+
+test("Shizukuishi trip notes use the uphill cutoff and follow same-day exceptions",()=>{
+  const vm=require("node:vm"),fs=require("node:fs");
+  const date="2027-01-21",stamp=date+"T15:10:00+09:00";
+  const ctx=vm.createContext({japanDate:()=>date,Date:class extends Date{static now(){return Date.parse(stamp)}}});
+  for(const file of ["lift-hours","goryu-lifts","daily-picks"])
+    vm.runInContext(fs.readFileSync("data/"+file+".js","utf8"),ctx);
+  const api=vm.runInContext("dailyPicks",ctx);
+  const id="shizukuishi",name="ロープウェー";
+  const row=calendar.schedule(id,date).find(r=>r.name===name);
+  const lift=()=>api.liftLine(id,date,name,row);
+  assert.equal(lift().last,"15:30");
+  assert.equal(lift().lastDown,"16:00");
+  assert.equal(api.windowFor(null,drive,settings,"",lift()).end,15*60+30);
+  const area={id,updated:stamp,asOfCheck:true,rows:[[name,"運行中",""]],
+    hours:{[name]:["08:30","16:00"]},lastBoarding:{[name]:["15:00","15:45"]}};
+  api.setReport({checked:stamp,areas:[area]});
+  assert.equal(lift().last,"15:00");
+  assert.equal(lift().lastDown,"15:45");
+  assert.equal(lift().blocked,true);
+  assert.equal(api.liftLine(id,"2027-01-22",name,row).last,"15:30");
+  area.lastBoarding[name]=null;
+  assert.equal(lift().last,undefined);
+  assert.equal(lift().lastDown,undefined);
+});

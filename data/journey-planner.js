@@ -729,7 +729,10 @@ const journeys=(()=>{
     function lineText(line){
       const parts=[];
       if(line.hours)parts.push((line.live?.hours?w("當日 ","Today ","当日 "):w("預定 ","Scheduled ","予定 "))+line.hours.join("–")+" JST");
-      if(line.last)parts.push(w("最後上車 ","Last boarding ","最終乗車 ")+line.last);
+      if(line.lastDown)parts.push(w("上行末班 ","Last uphill ","上り最終 ")+line.last+" · "+
+        w("下行末班 ","Last downhill ","下り最終 ")+line.lastDown+" · "+
+        w("日落或天氣可令末班提早","Sunset or weather may shorten service","日没・天候により早まる場合あり"));
+      else if(line.last)parts.push(w("最後上車 ","Last boarding ","最終乗車 ")+line.last);
       if(line.live){
         const status={restricted:w("運行受限","Restricted","運行制限"),waiting:w("準備中","Preparing","準備中"),
           running:w("運行中","Running","運行中"),stopped:w("停駛","Stopped","運休"),unknown:w("狀態待確認","Check status","状況未確認")};

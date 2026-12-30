@@ -92,7 +92,7 @@ const trailForecast = (() => {
       }
     }
 
-    function focusResort(){
+    function focusResort(areaPin){
       if(!active)return false;
       const extent=runExtent(bounds,mesh.lines);
       if(!extent)return false;
@@ -101,7 +101,9 @@ const trailForecast = (() => {
       if(x<120||y<120)return false;
       const scale=viewport.querySelector(".mt-scale");
       const inset=Math.min(x*.32,(scale?.offsetWidth||0)+14);
-      map.fitBounds(extent.map(p=>map.unproject(p,bounds.z)),{
+      const points=extent.map(p=>map.unproject(p,bounds.z));
+      if(areaPin)points.push(areaPin);
+      map.fitBounds(points,{
         paddingTopLeft:[inset,30],paddingBottomRight:[24,30],maxZoom:16,animate:false
       });
       return true;

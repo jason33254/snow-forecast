@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
-const code = ["north-lifts","hakuba-lifts","goryu-lifts"].map(n=>fs.readFileSync("data/"+n+".js","utf8")).join("\n");
+const code = ["lift-hours","north-lifts","hakuba-lifts","goryu-lifts"].map(n=>fs.readFileSync("data/"+n+".js","utf8")).join("\n");
 const {routes,api}=vm.runInNewContext(code+"\n({routes:northLiftRoutes,api:goryuLifts})",{
   wording:(zh,en)=>en, japanDate:(_,n)=>new Date(n+9*3600000).toISOString().slice(0,10)
 });
@@ -40,4 +40,33 @@ test("reports respect resort, scope of use, cache age and boarding hours",()=>{
   area.updated=checked;
   area.hours[name]=["08:00","10:00"];
   assert.equal(read().kind,"unknown");
+});
+
+test("Shizukuishi ropeway separates last uphill and downhill, including old reports",()=>{
+  const id="shizukuishi",name="ロープウェー";
+  const route=routes[id].find(r=>r[0]===name);
+  const area={id,rows:[[name,"運行中",""]],hours:{[name]:["08:30","16:00"]},asOfCheck:true};
+  function read(t,day="2026-12-31"){
+    const checked=area.updated=day+"T"+t+":00+09:00";
+    return api.reading({checked,areas:[area]},route,Date.parse(checked),id);
+  }
+  assert.equal(read("15:29","2027-04-20").kind,"unknown");
+  for(const legacy of [true,false]){
+    if(!legacy)area.lastBoarding={[name]:["15:30","16:00"]};
+    assert.equal(read("15:29").kind,"running");
+    assert.equal(read("15:30").kind,"restricted");
+    assert.equal(read("15:30").reason,"lastUp");
+    assert.equal(read("15:40").reason,"afterUp");
+    assert.deepEqual([...read("15:40").boarding],["15:30","16:00"]);
+    assert.equal(read("16:00").kind,"unknown");
+  }
+  area.lastBoarding[name]=null;
+  assert.equal(read("14:30").kind,"unknown");
+  area.lastBoarding[name]=["14:30","15:30"];
+  assert.equal(read("14:45").reason,"afterUp");
+  area.hours[name][1]="15:00";
+  assert.deepEqual([...read("14:45").boarding],["14:30","15:00"]);
+  assert.equal(read("15:00").reason,"outside");
+  area.rows[0][1]="運休";
+  assert.equal(read("14:45").kind,"stopped");
 });

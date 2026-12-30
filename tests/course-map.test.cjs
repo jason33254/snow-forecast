@@ -60,6 +60,17 @@ test("Round 4 official links reject unrelated maps, covers and transient preview
   assert.equal(stats.current,Object.values(resorts).filter(r=>r.maps?.some(m=>m.season===season)).length);
 });
 
+test("Takasu opens the graded Takasu and Dyna map instead of the empty status base",()=>{
+  for(const lang of ["zh","en","ja"]){
+    const map=select(resorts.takasu,lang,season);
+    assert.equal(map.primaryUrl,"https://www.takasu.gr.jp/assets/img/gelande/map26-27.jpg");
+    assert.equal(map.pageUrl,"https://www.takasu.gr.jp/gelande/");
+    assert.equal(map.editions[0].preview,true);
+    assert.match(map.editions[0].label,/日本語.*2026-2027/);
+    assert.ok(map.editions.every(m=>!m.url.includes("course_base.jpg")));
+  }
+});
+
 test("Past Zao editions and bilingual legends do not imply a translated or current map",()=>{
   assert.equal(zh("zao").badge,"日本語");
   assert.match(zh("zao").notice,/雪季未核實/);

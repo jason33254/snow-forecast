@@ -39,3 +39,31 @@ test("nearby resort names cannot cross-match, stale announcements expire",()=>{
   report.areas[1].updated="2026-12-25T07:00:00+09:00";
   assert.equal(read(),"unknown");
 });
+
+test("Jiigatake needs same-day operating hours and an in-window report",()=>{
+  const id="jiigatake",[first,second,third]=api.routesFor(id);
+  const stamp=t=>"2026-12-31T"+t+"+09:00";
+  const area={id,rows:[[first[0],"運行中",""],[second[0],"運行中",""],[third[0],"運休中",""]]};
+  function read(now,line=first,updated=now,checked=now){
+    area.updated=stamp(updated);
+    return api.reading({checked:stamp(checked),areas:[area]},line,Date.parse(stamp(now)),id);
+  }
+  for(const line of [first,second]){
+    const value=read("04:33:31",line,"03:08:00","04:08:30");
+    assert.equal(value.kind,"unknown");
+    assert.equal(value.reason,"noHours");
+    assert.equal(value.updated,stamp("03:08:00"));
+    assert.equal(value.reported,"運行中");
+  }
+  assert.equal(read("04:33",third).kind,"stopped");
+  area.hours={[first[0]]:["08:30","16:00"],[second[0]]:["18:00","20:00"]};
+  assert.equal(read("08:29").reason,"outside");
+  assert.equal(read("08:30",first,"03:08").reason,"beforeOpen");
+  assert.equal(read("08:30").kind,"running");
+  assert.equal(read("15:59").kind,"running");
+  assert.equal(read("16:00").reason,"outside");
+  assert.equal(read("18:00",second).kind,"running");
+  assert.equal(read("18:45",second,"18:00","18:00").expired,true);
+  area.rows[1][1]="運休";
+  assert.equal(read("18:46",second).kind,"stopped");
+});

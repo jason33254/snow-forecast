@@ -7,6 +7,7 @@ const lodging = (() => {
   });
   const overlaps=(a,b)=>a.start<b.end && b.start<a.end;
   const locationCheck=typeof module==="undefined"?stayLocation:require("./stay-location.js");
+  const access=typeof module==="undefined"?resortAccess:require("./resort-access.js");
   const transfers=typeof module==="undefined"?shuttleGuide:require("./shuttle-guide.js");
   const place=s=>locationCheck.confirmed(s)?s.pin.join(","):null;
   const directions=(origin,destination,travelmode="driving")=>!origin||!destination?null:"https://www.google.com/maps/dir/?"+new URLSearchParams({
@@ -32,7 +33,7 @@ const lodging = (() => {
     }
     if(!from&&!to&&!plannerView)return "";
     // A weather station may be on the summit. Let Maps resolve the ski area by its official name.
-    const resort=[r.name_ja,r.pref_ja,"日本"].join(" ");
+    const resort=access.destination(r);
     const link=(label,stay,url)=>!url?pending(date,stay):`<a href="${escape(url)}" rel="noopener noreferrer" target="_blank">
       <span>${label} ↗</span><b>${escape(stay.name)}</b></a>`;
     if(from&&from===to&&!place(from))return pending(date,from);
