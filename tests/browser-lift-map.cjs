@@ -101,10 +101,21 @@ const leaflet =
     assert.equal(await tab("lifts").getAttribute("aria-pressed"),"true");
     console.log("Sahoro fresh, expired and independent tow OK");
     await require("./browser-winter.cjs")(p,m,tab,open);
-    m=await open("hakuba_goryu");
-    await tab("lifts").click();
-    await panel(m,1);
-    await require("./browser-aerial.cjs")(p,m,tab);
+    // Keep testing the summer fallback for a resort without a winter scene.
+    // The real Hakuba Goryu entry is exercised in the winter test above.
+    const originalLookup=await p.evaluateHandle(()=>resortWinter.lookup);
+    try{
+      await p.evaluate(lookup=>{
+        resortWinter.lookup=id=>id==="hakuba_goryu"?null:lookup(id);
+      },originalLookup);
+      m=await open("hakuba_goryu");
+      await tab("lifts").click();
+      await panel(m,1);
+      await require("./browser-aerial.cjs")(p,m,tab);
+    }finally{
+      await p.evaluate(lookup=>{resortWinter.lookup=lookup;},originalLookup);
+      await originalLookup.dispose();
+    }
     await p.setViewportSize({width:390,height:844});
     // Fail the first catalog request on the completed forecast viewer.
     // The transient lift-only viewer can be replaced before Retry is tapped.

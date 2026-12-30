@@ -56,12 +56,19 @@ def build(resort, scene, output):
                 "-ts", str(side), str(side), "-r", "cubic", "-ovr", "NONE",
                 url + channel, channel)
         run("gdalbuildvrt", "-q", "-separate", "rgb.vrt", *channels)
-        quality = 81 if side > 600 else 91
-        run("gdal_translate", "-q", "-of", "JPEG", "-co", f"QUALITY={quality}",
-            "-ot", "Byte", "-colorinterp", "red,green,blue", "-scale", "0", "10800",
-            "1", "255", "-exponent", "0.69", "rgb.vrt", "crop.jpg")
+        # Keep the native grid for detailed, tree-lined slopes. Always encode
+        # from the lossless bands, even when the first crop exceeds the budget.
+        crop = Path(tmp) / "crop.jpg"
+        for quality in range(81 if side > 600 else 91, 50, -5):
+            run("gdal_translate", "-q", "-of", "JPEG", "-co", f"QUALITY={quality}",
+                "-ot", "Byte", "-colorinterp", "red,green,blue", "-scale", "0", "10800",
+                "1", "255", "-exponent", "0.69", "rgb.vrt", "crop.jpg")
+            if crop.stat().st_size < 160 * 1024:
+                break
+        else:
+            raise ValueError(f"{resort} exceeds the 160 KiB winter map budget")
         output.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(tmp) / "crop.jpg", target)
+        shutil.copyfile(crop, target)
     return target
 
 
