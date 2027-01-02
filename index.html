@@ -3031,11 +3031,23 @@
     }
     @media (max-width: 760px) {
       #primary-view-tabs, .quick-tools [data-panel] { display:none; }
-      #mobile-nav { position:fixed; inset:auto 0 0; z-index:1600; display:grid; grid-template-columns:repeat(5,1fr); padding:5px 4px calc(5px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--border); box-shadow:var(--shadow-lg); }
+      /* Keep Safari's outer document still when a swipe reaches either end
+         of the content. Let the viewport edges size both rows together. */
+      html { overflow:hidden; overscroll-behavior-y:none; }
+      body {
+        position:fixed; inset:0; min-height:0; overflow:hidden; overflow:clip;
+        display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
+      }
+      /* Keep absolutely positioned labels inside the scroller so they can't
+         extend the page below the navigation when a result receives focus. */
+      #app {
+        position:relative; overflow:auto; overscroll-behavior-y:contain;
+        min-height:0; padding-bottom:24px; scroll-padding-block:12px;
+      }
+      #app > * { flex-shrink:0; }
+      #mobile-nav { z-index:1600; display:grid; grid-template-columns:repeat(5,1fr); padding:5px 4px calc(5px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--border); box-shadow:var(--shadow-lg); }
       #mobile-nav button { display:grid; justify-items:center; gap:3px; padding:6px 0; color:var(--text-muted); font-size:11px; font-weight:650; border-radius:9px; }
       #mobile-nav button[aria-current=true] { color:var(--accent); background:var(--accent-soft); }
-      .shell { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
-      html { scroll-padding-bottom:82px; }
       :is(#planner, #comparison, #trip-review) { padding:15px; }
       #plan-form { grid-template-columns:minmax(0,1fr); padding:12px; }
       #plan-form :is(input,select), .quick-tools .search-input { font-size:16px; }
@@ -3164,12 +3176,6 @@
       #map-zoom-controls { flex-basis:100%; }
       #mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
       #mobile-nav button { min-width:0; white-space:normal; overflow-wrap:anywhere; }
-    }
-    @media (max-width:760px) {
-      body { min-height:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; height:100vh; height:100dvh; overflow:hidden; }
-      #app { overflow:auto; min-height:0; padding-bottom:24px; scroll-padding-block:12px; }
-      #app > * { flex-shrink:0; }
-      #mobile-nav { position:static; }
     }
     @media (any-pointer:coarse), (max-width:760px) {
       body :is(button,select,input:not([type=checkbox],[type=radio]),textarea):not(.leaflet-control, :where(#month-grid, #map-anim-sparkline, .mt-full, .mt-days) button) {
@@ -13551,7 +13557,8 @@
       moreDates.parentElement.classList.toggle("expanded", open);
     }
     moreDates.onclick = () => expandDates(moreDates.getAttribute("aria-expanded") !== "true");
-    const pageScroll = () => matchMedia("(max-width:760px)").matches ? document.getElementById("app") : window;
+    const mobileLayout = () => matchMedia("(max-width:760px)").matches;
+    const pageScroll = () => mobileLayout() ? document.getElementById("app") : window;
     const backTop = document.getElementById("back-top");
     new IntersectionObserver(([entry]) => {
       backTop.classList.toggle("hidden", entry.isIntersecting);
@@ -13603,6 +13610,8 @@
           comparing:!!button.closest(".day-compare"),left:planner.querySelector(".day-compare>div")?.scrollLeft||0};
         else if(button.dataset.tripDate) tripReturn=null;
         planner.close();
+        // Release the on-screen keyboard before scrolling away from search.
+        if (mobileLayout() && button.closest("#quick-results")) quickSearch.blur();
         quickSearch.value = "";
         renderQuickSearch();
         if (button.dataset.tripDate) {

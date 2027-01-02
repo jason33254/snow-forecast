@@ -125,6 +125,38 @@ const leaflet =
     }
     // UI
     if (!process.env.STRESS) {
+      // Pick a resort with the keyboard, then restore the space taken by the
+      // keyboard and the browser toolbar while the detail card is in view.
+      await p.setViewportSize({ width: 393, height: 852 });
+      const search = p.locator("#quick-search");
+      await search.fill("no-such-resort");
+      await p.setViewportSize({ width: 393, height: 516 });
+      await search.press("Enter");
+      assert.ok(await search.evaluate(el => el === document.activeElement));
+      await search.fill("sahoro");
+      await p.locator('#quick-results [data-visit="sahoro"]').waitFor();
+      await search.press("Enter");
+      assert.equal(await p.evaluate(() => state.selectedId), "sahoro");
+      assert.ok(await search.evaluate(el => el !== document.activeElement));
+      for (const height of [716, 852, 716, 852]) {
+        await p.setViewportSize({ width: 393, height });
+        await p.locator("#mountain-card").evaluate(el =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        // An off-screen absolute heading used to give the outer document a
+        // scroll range as well as #app. A swipe could then lift both rows.
+        await p.waitForFunction(h => innerHeight === h, height);
+        const edges = await p.evaluate(async () => {
+          window.scrollTo(0, 315);
+          document.body.scrollTop = 315;
+          await new Promise(requestAnimationFrame);
+          const content = document.getElementById("app").getBoundingClientRect();
+          const nav = document.getElementById("mobile-nav").getBoundingClientRect();
+          return [scrollY, document.body.scrollTop, content.top,
+            content.bottom - nav.top, innerHeight - nav.bottom].map(Math.abs);
+        });
+        assert.ok(edges.every(gap => gap <= 1), JSON.stringify({ height, edges }));
+      }
       await p.evaluate(() => document.querySelector("#tab-poster").click());
       const issues = [];
       for (const [width, height] of [
@@ -190,6 +222,11 @@ const leaflet =
               for (const control of ["#back-top", "#mobile-nav"]) {
                 const b = q(control).getBoundingClientRect();
                 if (!b.width) continue;
+                if (control === "#mobile-nav" &&
+                    (Math.abs(b.bottom - innerHeight) > 1 ||
+                     Math.abs(root.getBoundingClientRect().bottom - b.top) > 1 ||
+                     window.scrollY !== 0))
+                  problems.add("detached mobile navigation");
                 for (const el of document.querySelectorAll(
                   ".site-footer>span,#view-poster [data-i18n=weatherCredit],.poster-signature a,#poster-summit",
                 )) {
