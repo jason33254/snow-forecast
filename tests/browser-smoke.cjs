@@ -356,7 +356,7 @@ const leaflet =
     assert.equal(refreshLabel,"更新中…");
     // Synthetic rankings isolate the tie rule from live snow and opening data.
     const peaks = await p.evaluate(() => {
-      state.openOnly=false;
+      setOpeningFilter(false);
       state.forecastExpired=false;
       state.posterMode="7day";
       return ["all","regions"].flatMap(scope => {

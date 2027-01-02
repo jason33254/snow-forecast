@@ -9,8 +9,8 @@ let firstForecast = (() => {
   const dates = SNAPSHOT_META.all_dates;
   const byId = new Map(RAW_ROWS.map(row => [row[0],row]));
   const age = now - Date.parse(OPENING_SNAPSHOT.as_of);
-  const fresh = age >= 0 && age < 86400000;
-  const open = new Set(fresh ? OPENING_SNAPSHOT.resort_ids : []);
+  const report = age >= 0 && age < 86400000 ? readOpeningReport(OPENING_SNAPSHOT, byId) : null;
+  const open = report?.ids;
   let lang = "en", theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   let visit, imperial=false;
   const amount = v => imperial ? Math.round(v/2.54*10)/10+" in" : v+" cm";
@@ -38,8 +38,9 @@ let firstForecast = (() => {
   }
   el("quick-search").placeholder = t.shortSearch;
   el("data-timestamp").textContent = SNAPSHOT_META.generated_at_jst;
-  el("opening-note").textContent = fresh ? t.shortOpen : t.openLoading;
-  el("open-count").textContent = fresh ? "(" + open.size + ")" : "";
+  el("opening-note").textContent = report ? (open.size ? t.shortOpen : t.noneOpen) : t.openUnavailable;
+  el("open-count").textContent = report ? "(" + open.size + ")" : "(—)";
+  el("resort-filter").querySelector('[data-filter="open"]').disabled = !report;
   el("all-count").textContent = "(" + RAW_ROWS.length + ")";
   el("map-add-trip").hidden = !!visit;
   el("map-breadcrumb").parentElement.classList.add("hidden");
@@ -58,7 +59,7 @@ let firstForecast = (() => {
 
   const svg = el("japan-map-svg"), picker = el("pref-select");
   const first = SNAPSHOT_META.past_days;
-  let openOnly = !visit || visit.date <= day(1);
+  let openOnly = !!report && (!visit || visit.date <= day(1));
   let date = dates.includes(visit?.date) ? visit.date : null;
   let pref = null, zoom = "all", pending;
   const actions = new Map();
@@ -85,7 +86,7 @@ let firstForecast = (() => {
       results.append(line);
       if (results.childElementCount === 10) break;
     }
-    if (!results.childElementCount) results.textContent = openOnly && !fresh ? t.openLoading : t.noMatches;
+    if (!results.childElementCount) results.textContent = t.noMatches;
   }
   search.addEventListener("input", searchNow, options);
   search.addEventListener("keydown", event => {

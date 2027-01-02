@@ -54,6 +54,13 @@ class Refresh(unittest.TestCase):
         self.assertEqual(workflow_plan("push", now), dict(build=True, snow=False, wind=False, opening=False))
         self.assertTrue(all(workflow_plan("workflow_dispatch", now).values()))
 
+    def test_empty_opening_snapshot_is_due_even_in_current_slot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "opening.json"
+            for reports, expected in [('{}', None), ('{"a":"suspended"}', "2027-01-02T15:05+09:00")]:
+                path.write_text('{"as_of":"2027-01-02T15:05+09:00","resort_ids":[],"statuses":'+reports+'}')
+                self.assertEqual(read_stamp(path, "as_of", require_reports=True), expected)
+
     def test_js_snapshot_read_without_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "wind.js"

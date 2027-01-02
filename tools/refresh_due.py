@@ -56,13 +56,16 @@ def plan(event, now, snow=None, wind=None, opening=None):
     return dict(build=refresh or profiles or status, snow=refresh, wind=profiles, opening=status)
 
 
-def read_stamp(path, key, prefix=""):
+def read_stamp(path, key, prefix="", *, require_reports=False):
     try:
         text = Path(path).read_text(encoding="utf8")
         if prefix:
             # Read the generated JSON assignment without evaluating JavaScript.
             text = text.partition(prefix)[2].strip().removesuffix(";")
-        return json.loads(text).get(key)
+        snapshot = json.loads(text)
+        if require_reports and not snapshot.get("statuses") and not snapshot.get("resort_ids"):
+            return None  # A generated page time alone does not confirm any conditions.
+        return snapshot.get(key)
     except (FileNotFoundError, ValueError, AttributeError):
         return None
 
@@ -86,7 +89,7 @@ def workflow_plan(event, now, revision_url=None):
         stamps = dict(
             snow=read_stamp("snow_data.json", "generated_at_jst"),
             wind=read_stamp("data/lift-wind-snapshot.js", "generated", "const liftWindSnapshot = "),
-            opening=read_stamp("data/open_resorts.json", "as_of"),
+            opening=read_stamp("data/open_resorts.json", "as_of", require_reports=True),
         )
     work = plan(event, now, **stamps)
     if not work["build"] and revision_url:

@@ -355,8 +355,6 @@ def main():
                     previous = statuses[resort_id]
                     status = "partial" if {previous, status} & {"open", "partial"} else "suspended"
                 statuses[resort_id] = status
-    if candidates and not statuses:
-        raise ValueError("No resort reports could be verified; keeping the previous snapshot")
     try:
         with urllib.request.urlopen("https://tenki.jp/season/ski/map/", timeout=15) as response:
             map_sources = {}
@@ -365,7 +363,16 @@ def main():
             statuses.setdefault(key, status)
             sources.setdefault(key, map_sources[key])
     except (OSError, ValueError) as error:
+        if not statuses:
+            raise
         print(f"Supplementary ski conditions unavailable: {error}")
+    # An HTTP 200 with zero listings and a map full of "---" is missing data.
+    # Check before local bulletins so one resort cannot replace the national report.
+    # Explicit closures and suspensions still count, even with no open resorts.
+    if not statuses:
+        print("::warning::No verified nationwide ski conditions from tenki.jp. "
+              "Keeping the previous report and its original timestamp.")
+        return
     if "hakuba_norikura" not in statuses:
         try:
             with urllib.request.urlopen(HAKUNORI, timeout=12) as response:

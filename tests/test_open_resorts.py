@@ -74,3 +74,46 @@ class NorthernBulletins(unittest.TestCase):
         self.assertIsNone(village_status(reports, day.replace(day=19)))
         reports[0]["cource_state"] = ""
         self.assertIsNone(village_status(reports, day))
+
+
+class NationwideSnapshot(unittest.TestCase):
+    def test_blank_national_map_preserves_both_files_but_closures_are_published(self):
+        import json
+        import tempfile
+        from io import BytesIO
+        from pathlib import Path
+        from unittest.mock import patch
+        import fetch_open_resorts as reports
+
+        listing = ('<!-- season/ski/category/sliding/index.html ## generate at 2027-01-02 15:05:20 -->'
+                   '今滑れるスキー場<span class="sub-title-ski">(全0件)')
+        marker = ('<!-- season/ski/map/index.html ## generate at 2027-01-02 15:05:02 -->'
+                  'L.marker([36.70, 137.80], {}).bindPopup(\'<a href="/season/ski/3/23/15133/index.html">'
+                  '<div class="map-point-ski-name">白馬八方尾根</div>滑走状況：---</span>\');')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(reports, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            page = root / "index.html"
+            (root / "data").mkdir()
+            data = root / "data/open_resorts.json"
+            (root / "snow_data.json").write_text(json.dumps({"resorts":[
+                dict(id="hakuba_happo", lat=36.7, lon=137.8, name_ja="八方尾根")
+            ]}))
+            page.write_text("    const OPENING_SNAPSHOT = {};\n")
+            reports.save_snapshot(dict(as_of="2027-01-01T05:05:18+09:00", resort_ids=["hakuba_happo"],
+                                       statuses={"hakuba_happo":"partial"}, sources={}))
+            original = (data.read_bytes(), page.read_bytes())
+            with patch.object(reports.urllib.request, "urlopen", side_effect=[
+                BytesIO(listing.encode()), BytesIO(marker.encode())
+            ]), patch.object(reports, "northern_report", return_value="partial") as local:
+                reports.main()
+                local.assert_not_called()
+            self.assertEqual(original, (data.read_bytes(), page.read_bytes()))
+            with patch.object(reports.urllib.request, "urlopen", side_effect=[
+                BytesIO(listing.encode()), BytesIO(marker.replace("：---", "：滑走不可").encode()), BytesIO()
+            ]), patch.object(reports, "northern_report", return_value=None):
+                reports.main()
+            saved = json.loads(data.read_text())
+            self.assertEqual(saved["statuses"], {"hakuba_happo":"suspended"})
+            self.assertEqual(saved["resort_ids"], [])
+            self.assertEqual(saved["as_of"], "2027-01-02T15:05:20+09:00")
+            self.assertEqual(saved, json.loads(page.read_text().split(" = ")[1].rstrip(";\n")))

@@ -10,12 +10,13 @@ const second = {date:"2027-01-18",resort:"appi"};
 
 function dashboard(today="2027-01-16") {
   // Keep the card folded to exercise map selection independently of forecast markup.
-  const state = {view:"explorer", allResorts:resorts, resorts, openOnly:true, openingTime:1, selectedId:null};
+  const state = {view:"explorer", allResorts:resorts, resorts, requestedOpenOnly:true, openingTime:1, selectedId:null,
+    get openOnly(){return this.requestedOpenOnly && !!this.openingTime;}};
   const personal = {trips:[second,first],saved:[]};
   const buttons = [{hidden:true,dataset:{}}];
   const ui = runInNewContext(script + "\npersonalDashboard", {
     state, personal, queueMicrotask, japanDate:(offset=0)=>new Date(Date.parse(today)+offset*86400000).toISOString().slice(0,10),
-    setOpeningFilter(open){state.openOnly=open;state.resorts=open?state.openResorts:state.allResorts;}, journeys:{home(){},unassigned:()=>[]},
+    setOpeningFilter(open){state.requestedOpenOnly=open;state.resorts=state.openOnly?state.openResorts:state.allResorts;}, journeys:{home(){},unassigned:()=>[]},
     localStorage:{getItem:()=>"1"}, t:key=>key, wording:text=>text,
     selectedMapStamp:()=>state.date, getResortTitle:r=>r.id, parseDateInfo:date=>({short:date.slice(5)}),
     document:{querySelectorAll:()=>buttons,getElementById:()=>({append(){},replaceChildren(){},setAttribute(){},classList:{toggle(){},remove(){}}})},
@@ -42,11 +43,11 @@ test("the earliest visit sets resort, prefecture and date once, preserving manua
 
 test("a delayed opening report can focus a visible visit without widening the filter", async()=>{
   const {state,render} = dashboard();
-  state.resorts = [];
+  state.openingLoading = true;
   state.openingTime = null;
   await render();
   assert.equal(state.selectedId,null);
-  state.resorts = resorts;
+  state.openingLoading = false;
   state.openingTime = 1;
   await render();
   assert.equal(state.selectedId,"niseko");
@@ -107,13 +108,15 @@ test("a trip beyond tomorrow includes resorts without a current opening report",
   assert.deepEqual([state.openOnly,state.selectedId,state.selectedPref], [false,"niseko","Hokkaido"]);
   personal.trips = [];
   await render();
+  assert.equal(state.openOnly,false);
+  state.openingTime = 1;
   assert.equal(state.openOnly,true);
 });
 
 test("a manual all-resorts selection survives the next trip update", async()=>{
   const {state,render} = dashboard();
   state.manualOpening=true;
-  state.openOnly=false;
+  state.requestedOpenOnly=false;
   await render();
   assert.equal(state.openOnly,false);
 });
