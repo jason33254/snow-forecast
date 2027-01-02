@@ -8,11 +8,20 @@ let firstForecast = (() => {
   const day = n => new Date(now + 9*3600000 + n*86400000).toISOString().slice(0,10);
   const dates = SNAPSHOT_META.all_dates;
   const byId = new Map(RAW_ROWS.map(row => [row[0],row]));
-  const age = now - Date.parse(OPENING_SNAPSHOT.as_of);
-  const report = age >= 0 && age < 86400000 ? readOpeningReport(OPENING_SNAPSHOT, byId) : null;
+  // Honour a newer partial report on the first paint, before the app takes over.
+  let report;
+  for (const source of [OPENING_SNAPSHOT, OPENING_SNAPSHOT.partial_report]) {
+    if (typeof source?.as_of !== "string") continue;
+    const stamp = Date.parse(source.as_of);
+    if (!(stamp <= now && now - stamp < 86400000) || stamp <= report?.stamp) continue;
+    const parsed = readOpeningReport(source, byId);
+    if (parsed) report = {...parsed, stamp, limited:parsed.limited ||
+      (source !== OPENING_SNAPSHOT && parsed.count < byId.size)};
+  }
   const open = report?.ids;
+  const canFilter = !!report && (!report.limited || open.size > 0);
   let lang = "en", theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  let visit, imperial=false;
+  let visit, tripDay, imperial=false;
   const amount = v => imperial ? Math.round(v/2.54*10)/10+" in" : v+" cm";
   try {
     imperial = localStorage.getItem("japan-snow-unit")==="imperial";
@@ -23,8 +32,12 @@ let firstForecast = (() => {
     const plans = JSON.parse(localStorage.getItem("japan-snow-plans-v1"));
     visit = plans?.trips?.filter(v => byId.has(v.resort) && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && v.date >= day(0))
       .sort((a,b) => a.date.localeCompare(b.date))[0];
-    // Don't show a later resort ahead of a trip without assigned resorts.
-    if (visit && plans.journeys?.some(j=>j.days.some(date=>date>=day(0) && date<visit.date))) visit = null;
+    // The next trip may have a stay but no selected resort.
+    const today = day(0);
+    tripDay = [visit?.date, ...(plans?.journeys || []).flatMap(j=>j.days),
+      ...(plans?.stays || []).filter(s=>s.end>=today).map(s=>s.start<today?today:s.start)]
+      .filter(d=>typeof d==="string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d>=today).sort()[0];
+    if (visit && tripDay < visit.date) visit = null;
   } catch {}
   const t = I18N[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : lang;
@@ -36,14 +49,18 @@ let firstForecast = (() => {
   for (const button of document.querySelectorAll("[data-lang]")) {
     button.classList.toggle("active-subtle",button.dataset.lang===lang);
   }
+  labelControls(t, theme);
   el("quick-search").placeholder = t.shortSearch;
   el("data-timestamp").textContent = SNAPSHOT_META.generated_at_jst;
-  el("opening-note").textContent = report ? (open.size ? t.shortOpen : t.noneOpen) : t.openUnavailable;
-  el("open-count").textContent = report ? "(" + open.size + ")" : "(—)";
-  el("resort-filter").querySelector('[data-filter="open"]').disabled = !report;
+  el("opening-note").textContent = report?.limited ? t.limitedReports : report ? (open.size ? t.shortOpen : t.noneOpen) : t.openUnavailable;
+  el("open-count").textContent = canFilter ? "(" + open.size + ")" : "(—)";
+  el("resort-filter").querySelector('[data-filter="open"]').disabled = !canFilter;
   el("all-count").textContent = "(" + RAW_ROWS.length + ")";
   el("map-add-trip").hidden = !!visit;
-  el("map-breadcrumb").parentElement.classList.add("hidden");
+  const entry = el("trip-entry");
+  entry.querySelector("strong").textContent = tripDay ? t.navTrip : t.tripEntryTitle;
+  entry.querySelector("small").textContent = tripDay || t.tripEntryHint;
+  entry.hidden = false;
   const title = row => lang === "en" ? row[2] : lang === "zh" ? RESORT_NAMES_ZH[row[0]] || row[1] : row[1];
   const summary = document.createElement("div");
   summary.className = "card";
@@ -51,6 +68,7 @@ let firstForecast = (() => {
   if (visit) {
     const row = byId.get(visit.resort), i = dates.indexOf(visit.date);
     const name = title(row);
+    entry.querySelector("small").textContent = visit.date + " · " + name;
     const snow = row[12][0][i], wind = row[17][i];
     summary.textContent = [visit.date, name, Number.isFinite(snow) && amount(snow),
       Number.isFinite(wind) && (imperial ? Math.round(wind/1.609344)+" mph" : wind+" km/h"), i<0 && t.planOutside].filter(Boolean).join(" · ");
@@ -59,7 +77,7 @@ let firstForecast = (() => {
 
   const svg = el("japan-map-svg"), picker = el("pref-select");
   const first = SNAPSHOT_META.past_days;
-  let openOnly = !!report && (!visit || visit.date <= day(1));
+  let openOnly = canFilter && !report.limited && (!visit || visit.date <= day(1));
   let date = dates.includes(visit?.date) ? visit.date : null;
   let pref = null, zoom = "all", pending;
   const actions = new Map();
@@ -82,7 +100,11 @@ let firstForecast = (() => {
       button.type = "button";
       button.dataset.visit = id;
       button.textContent = title(row) + " · " + prefecture({en:area,ja:areaJa});
-      line.append(button);
+      const status = report?.statuses[id] || "unknown";
+      const badge = document.createElement("span");
+      badge.className = "ski-status " + status;
+      badge.textContent = t["ski_" + status];
+      line.append(button, badge);
       results.append(line);
       if (results.childElementCount === 10) break;
     }
@@ -97,9 +119,12 @@ let firstForecast = (() => {
   function draw() {
     const start = date ? dates.indexOf(date) : first;
     const end = date ? start+1 : first+7;
-    const peaks = new Map();
+    const peaks = new Map(), areas = new Set();
+    let count = 0;
     for (const row of RAW_ROWS) {
       if (openOnly && !open.has(row[0])) continue;
+      areas.add(row[5]);
+      count++;
       const values = row[12][0].slice(start,end);
       if (!values.every(Number.isFinite)) continue;
       const snow = Math.round(10*values.reduce((sum,v)=>sum+v,0))/10;
@@ -112,10 +137,11 @@ let firstForecast = (() => {
     el("map-legend-title").textContent = date || t.tfForecast;
     el("map-legend-max").textContent = amount(max);
     el("timeframe-summary-hint").textContent = date || dates[first].slice(5)+" – "+dates[end-1].slice(5)+" JST";
-    picker.replaceChildren(new Option(t.allJapan,""));
+    picker.replaceChildren(new Option(t.allPrefectures,""));
+    el("map-breadcrumb").textContent = selected ? prefecture(selected) : prefectureSummary(lang, areas.size, count);
     svg.innerHTML = JAPAN_PREFECTURES.map(p => {
       const snow = peaks.get(p.en);
-      if (snow !== undefined) picker.add(new Option(prefecture(p)+" · "+amount(snow),p.en,false,p.en===pref));
+      if (snow !== undefined) picker.add(new Option(prefecture(p)+(p.en===pref?"":" · "+amount(snow)),p.en,false,p.en===pref));
       const pct = snow ? Math.round(16+52*snow/max) : 11;
       const fill = snow === undefined ? "var(--map-land-muted)" : "color-mix(in srgb, var(--accent) "+pct+"%, var(--map-land))";
       return '<path class="pref-shape '+(snow===undefined?"no-resorts":"has-resorts")+'" data-pref="'+p.en+

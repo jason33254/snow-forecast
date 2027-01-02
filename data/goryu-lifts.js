@@ -115,7 +115,12 @@ const goryuLifts = (() => {
     74:"Toomi Sky Four",75:"Cosmo Four",76:"Milky Four",77:"Iimori 6",
     78:"Iimori High Speed 1",79:"Alps 4",80:"Alps 2",81:"Alps 3"
   };
-  function displayName([name,way,,english,,suffix]){
+  function displayName([name,way,,english,type,suffix],range,typeLabel){
+    if(!name&&!english&&range){
+      // The measured cable range may differ from the two station heights.
+      const label=type==="chair_lift"?wording("吊椅沿線","Chair range","リフト標高"):typeLabel;
+      return label?label+" · ≈ "+range.map(n=>fmtElev(Math.round(n))).join(" – "):"";
+    }
     if(way==="way/438255238")return wording("Romance 雙人吊椅",english,name);
     if(!name)return english||wording("未命名纜車","Unnamed lift","名称不明");
     if(english){
@@ -163,6 +168,7 @@ const goryuLifts = (() => {
       if(!Object.hasOwn(names,way))return {kind:"mapped"};
       name=names[way];
     }
+    if(!name)return {kind:"mapped"};
     const unknown={name,kind:"unknown",raw:"",note:""};
     if(!fresh(report?.checked,45,now))return Date.parse(report?.checked)<now?{...unknown,expired:true}:unknown;
     const jst=new Date(now+540*minute);
@@ -559,8 +565,7 @@ const goryuLifts = (() => {
       picker.options[0].textContent=(layer.filter==="all"?wording("全部纜車","All lifts","全リフト"):names[layer.filter])+" · "+layer.lines.length;
       layer.lines.forEach((line,i)=>{
         const type=line.route[4]==="mixed_lift"?"Chondola":line.route[4]==="ropeway"?"Ropeway":names[group(line.route)];
-        const title=line.route[0]||line.route[3]?displayName(line.route):
-          type+" · ≈ "+line.range.map(n=>fmtElev(Math.round(n))).join(" – ");
+        const title=displayName(line.route,line.range,type);
         picker.options[i+1].textContent=wording(title,line.route[0]?title+" · "+type:title,title)+
           (line.wind?.risk>0?" · "+(line.wind.risk===2?"◎ ":"○ ")+t(line.wind.risk===2?"windHigh":"windWatch"):"");
       });

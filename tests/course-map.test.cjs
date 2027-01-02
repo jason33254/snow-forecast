@@ -165,3 +165,15 @@ test("mixed maps distinguish trail names, translated keys, facilities and indexe
   assert.match(zh("takamine").badge,/圖例 日本語/);
   assert.match(zh("hodaigi").badge,/圖示及路線標記.*設施 English/);
 });
+
+test("Oirase uses the official Japanese JPEG and leaves its edition unconfirmed",()=>{
+  const entry=resorts.oirase_onsen;
+  for(const lang of ["en","zh","ja"]){
+    const map=select(entry,lang,season);
+    assert.equal(map.primaryUrl,"https://oirase.or.jp/ski/images/gelaendemap.jpg");
+    assert.equal(map.pageUrl,"https://oirase.or.jp/ski/ski.htm");
+    assert.equal(map.editions[0].preview,true);
+    assert.match(map.badge,/日本語/);
+  }
+  assert.equal(entry.maps[0].season,null);
+});

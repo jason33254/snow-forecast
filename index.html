@@ -7,14 +7,14 @@
   <meta name="maps-resolver" content="" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Japan Ski Resorts — Multi-Source Snow Forecast &amp; Trail Map | 全国スキー場 降雪予報</title>
-  <meta name="description" content="Interactive Japan prefecture snow map, live ski resort piste & trail maps, past 72h actuals, 72h hourly, and 7/14-day multi-source snow forecast across 281 resorts in 22 prefectures." />
+  <meta name="description" content="Find ski resorts across Japan, explore trail maps and compare snowfall estimates for the previous three days with hourly and 7- or 14-day forecasts." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="data/mountain.css?v=13" />
-  <link rel="stylesheet" href="data/dashboard-mountain.css?v=14" />
+  <link rel="stylesheet" href="data/dashboard-mountain.css?v=15" />
   <link rel="stylesheet" href="data/personal-dashboard.css?v=5" />
-  <link rel="stylesheet" href="data/journey-planner.css?v=16" />
+  <link rel="stylesheet" href="data/journey-planner.css?v=17" />
   <link rel="stylesheet" href="data/lodging.css?v=9" />
   <link rel="stylesheet" href="data/trip-care.css?v=1" />
   <style>
@@ -1703,6 +1703,7 @@
     @media (max-width: 520px) { .metric-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .mini-metric {
+      min-width: 0;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -1720,9 +1721,8 @@
       font-size: 10.5px;
       font-weight: 600;
       color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
     .mini-val {
       font-family: var(--font-mono);
@@ -1730,7 +1730,7 @@
       font-weight: 700;
       color: var(--text);
       margin-top: 2px;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .chart-header {
@@ -1893,6 +1893,8 @@
     }
     .ext14-pill {
       display: flex;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
@@ -2882,7 +2884,7 @@
     .ski-status { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:650; color:var(--text-muted); white-space:nowrap; }
     .ski-status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--dot,currentColor); }
     .ski-status.open { --dot:var(--success); }
-    .ski-status.partial { --dot:var(--peak); }
+    .ski-status.partial, .ski-status.listed { --dot:var(--peak); }
     .ski-status.suspended { --dot:#f97316; }
     .ski-status.closed { --dot:var(--danger); }
     :is(#planner, #comparison, #trip-review) { background:var(--surface); color:var(--text); padding:22px; width:min(680px,94vw); max-height:88dvh; border-radius:var(--radius-lg); border:1px solid var(--border-strong); box-shadow:var(--shadow-lg); overscroll-behavior:contain; }
@@ -2978,23 +2980,28 @@
     #resort-filter .seg-btn:disabled { opacity:.8; }
     @media (max-width:760px) {
       #source-toggle span { display:none; }
-      #source-toggle { padding:8px; width:38px; justify-content:center; }
+      #source-toggle { padding:8px; width:44px; flex:none; justify-content:center; }
       #lang-switcher { padding:2px; gap:0; }
       #lang-switcher button { font-size:11px; min-height:34px; padding:6px; }
-      .masthead-top { gap:6px; flex-wrap:nowrap; }
-      .masthead-actions { gap:6px; }
+      .masthead-top { gap:6px; }
+      .masthead-actions { gap:6px; margin-left:auto; max-width:100%; }
       .brand-block { gap:7px; }
       .brand-block > svg { width:33px; height:33px; }
       .brand-title { font-size:18px; }
-      .brand-meta { font-size:10px; white-space:nowrap; }
+      .brand-meta { font-size:10px; }
       .filter-row { flex-direction:column; align-items:stretch; gap:7px; }
       .filter-row .timeframe-left { width:100%; }
       #back-top { display:none; }
-      .quick-tools { gap:7px; flex-wrap:nowrap; }
+      .quick-tools { gap:7px; }
+      /* Let the field's intrinsic size move Compare to its own row at large text sizes. */
+      .quick-tools .search-wrap { flex:1 0 auto; max-width:100%; }
+      #quick-search { display:block; width:auto; min-width:100%; max-width:100%; }
+      #compare-start { margin-left:auto; }
       .quick-tools .search-input { padding-left:33px; padding-right:6px; }
       .quick-tools .search-wrap svg { left:10px; }
       .quick-tools .icon-btn { padding:10px; gap:5px; font-size:13px; }
       #mobile-nav button { min-height:46px; }
+      #personal-dashboard .brief-controls { flex-wrap:wrap; }
       #weather-map-section .map-controls { width:100%; flex:auto; }
       #weather-map-section .card-header { padding:10px 12px; }
       #weather-map-section .card-title-wrap { display:none; }
@@ -3005,7 +3012,7 @@
       .map-settings summary { padding:9px 12px; }
       .masthead .timeframe-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
       #resort-filter { width:100%; }
-      #resort-filter button { flex:auto; font-size:12px; padding:8px 4px; }
+      #resort-filter button { flex:auto; flex-wrap:wrap; white-space:normal; font-size:12px; padding:8px 4px; }
       #opening-info, #timeframe-summary-hint { font-size:11px; }
       .trip-line .trip-name { flex-basis:120px; }
       .trip-line .trip-actions { gap:5px; }
@@ -3047,8 +3054,8 @@
         min-height:0; padding-bottom:24px; scroll-padding-block:12px;
       }
       #app > * { flex-shrink:0; }
-      #mobile-nav { z-index:1600; display:grid; grid-template-columns:repeat(5,1fr); padding:5px 4px calc(5px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--border); box-shadow:var(--shadow-lg); }
-      #mobile-nav button { display:grid; justify-items:center; gap:3px; padding:6px 0; color:var(--text-muted); font-size:11px; font-weight:650; border-radius:9px; }
+      #mobile-nav { z-index:1600; display:grid; grid-template-columns:repeat(5,minmax(min-content,1fr)); column-gap:4px; padding:5px 4px calc(5px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--border); box-shadow:var(--shadow-lg); }
+      #mobile-nav button { display:grid; min-width:44px; align-content:start; justify-items:center; line-height:1.25; text-wrap:balance; gap:3px; padding:6px 0; color:var(--text-muted); font-size:11px; font-weight:650; border-radius:9px; }
       #mobile-nav button[aria-current=true] { color:var(--accent); background:var(--accent-soft); }
       :is(#planner, #comparison, #trip-review) { padding:15px; }
       #plan-form { grid-template-columns:minmax(0,1fr); padding:12px; }
@@ -3069,11 +3076,11 @@
       .trip-line:not(.plan-entry) .trip-actions button { padding-inline:8px; }
       .trip-line:not(.plan-entry) .trip-actions button, .heart { min-height:40px; }
       #kpi-strip .kpi-label, #kpi-strip .kpi-sub { font-size:11px; line-height:1.35; }
-      #timeframe-switcher { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); }
-      #timeframe-switcher .seg-btn { grid-column:span 3; padding:8px 1px; font-size:12px; white-space:normal; }
+      #timeframe-switcher { display:flex; align-items:stretch; }
+      #timeframe-switcher .seg-btn { flex:1 1 20%; min-width:min-content; padding:8px 1px; font-size:12px; white-space:normal; }
       #more-dates { display:inline-flex; }
       #more-dates[aria-expanded=true] span:last-child { transform:rotate(180deg); }
-      #timeframe-switcher #more-dates ~ .seg-btn { grid-column:span 4; }
+      #timeframe-switcher #more-dates ~ .seg-btn { flex-basis:30%; }
       #timeframe-switcher:not(.expanded) #more-dates ~ .seg-btn { display:none; }
       #timeframe-switcher:has(#more-dates ~ [aria-pressed=true]) #more-dates { color:var(--accent); background:var(--accent-soft); }
       .options-row { gap:6px; }
@@ -3171,13 +3178,13 @@
     #month-grid button.best-day { box-shadow:inset 0 0 0 2px var(--peak); }
     #month-key { font-size:11px; color:var(--text-secondary); margin:8px 0; }
     #weather-map-section .map-controls { flex-wrap:wrap; min-width:0; align-items:center; }
-    #weather-map-section .map-controls #pref-select { flex:1 1 180px; min-width:min(180px,100%); height:44px; white-space:nowrap; }
+    #weather-map-section .map-controls #pref-select { flex:1 1 11.25em; min-width:min(11.25em,100%); min-height:44px; white-space:nowrap; }
+    #map-anim-sparkline button { min-width:max-content; }
     #map-zoom-controls { flex:1 1 max-content; max-width:100%; flex-wrap:wrap; }
     #map-zoom-controls button { flex:1 0 auto; }
-    @media (max-width:480px) {
+    @media (max-width:760px) {
       #map-zoom-controls { flex-basis:100%; }
-      #mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
-      #mobile-nav button { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+      #resort-map-switch button { min-width:min-content; }
     }
     @media (any-pointer:coarse), (max-width:760px) {
       body :is(button,select,input:not([type=checkbox],[type=radio]),textarea):not(.leaflet-control, :where(#month-grid, #map-anim-sparkline, .mt-full, .mt-days) button) {
@@ -3214,7 +3221,7 @@
         </div>
       </div>
           <!-- Primary View Switcher -->
-          <div class="seg-group" id="primary-view-tabs" role="tablist" aria-label="Primary view">
+          <div class="seg-group" id="primary-view-tabs" role="tablist" data-i18n-aria="primaryViews">
             <button id="tab-explorer" class="seg-btn active" role="tab" aria-selected="true" data-i18n="tabExplorer">Map &amp; Explorer</button>
             <button id="tab-poster" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabPoster">Top 10 Ranking</button>
             <button id="tab-matrix" class="seg-btn" role="tab" aria-selected="false" data-i18n="tabMatrix">Snowfall Matrix</button>
@@ -3222,13 +3229,13 @@
 
       <div class="masthead-actions">
           <!-- Language Selector -->
-          <div class="seg-group" role="group" aria-label="Page language" id="lang-switcher">
+          <div class="seg-group" role="group" data-i18n-aria="pageLanguage" id="lang-switcher">
             <button type="button" data-lang="en" class="seg-btn active-subtle" title="English">EN</button>
             <button type="button" data-lang="ja" class="seg-btn" title="日本語">日本語</button>
             <button type="button" data-lang="zh" class="seg-btn" title="繁體中文">繁中</button>
           </div>
 
-        <button id="source-toggle" type="button" class="icon-btn" aria-expanded="false" aria-controls="display-options">
+        <button id="source-toggle" data-i18n-aria="settings" type="button" class="icon-btn" aria-expanded="false" aria-controls="display-options">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m6 0h8M3 18h8m6 0h4M3 12h10m6 0h2"/><circle cx="10" cy="6" r="2.5"/><circle cx="14" cy="18" r="2.5"/><circle cx="16" cy="12" r="2.5"/></svg>
           <span data-i18n="settings"></span>
         </button>
@@ -3241,14 +3248,14 @@
         </label>
         <div class="options-row">
           <!-- Units -->
-          <div class="seg-group" role="group" aria-label="Units">
+          <div class="seg-group" role="group" data-i18n-aria="displayUnits">
             <button id="unit-metric" aria-pressed="true" class="seg-btn active-subtle">cm / °C</button>
             <button id="unit-imperial" aria-pressed="false" class="seg-btn">in / °F</button>
           </div>
 
           <!-- Theme Toggle -->
-          <button id="btn-theme" type="button" class="icon-btn" title="Switch light / dark theme" aria-label="Toggle color theme">
-            <svg id="theme-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <button id="btn-theme" type="button" class="icon-btn" title="Switch to Light mode">
+            <svg id="theme-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
             <span id="theme-label">Light</span>
           </button>
 
@@ -3265,17 +3272,11 @@
         </div>
         <div class="timeframe-hint" id="date-range-label"></div>
     </div>
-    <div id="home-lead"></div>
     <header class="masthead">
-      <div id="model-status" class="status-banner hidden" role="status">
-        <span></span> <button class="seg-btn" type="button" id="retry-models" data-i18n="openRetry">Retry</button>
-      </div>
-      <div id="refresh-status" class="status-banner hidden" role="status"></div>
-
       <div class="quick-tools">
         <div class="search-wrap">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-          <input type="search" class="search-input" id="quick-search" aria-controls="quick-results" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+          <input type="search" size="14" class="search-input" id="quick-search" data-i18n-aria="shortSearch" aria-controls="quick-results" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
         </div>
         <button class="icon-btn" id="compare-start" aria-haspopup="dialog">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
@@ -3285,11 +3286,6 @@
         <button class="icon-btn" data-panel="trip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><span data-i18n="navTrip"></span></button>
       </div>
       <div id="quick-results" class="thin-scroll" hidden></div>
-      <button type="button" id="tomorrow-card" data-panel="trip" hidden></button>
-      <button type="button" id="trip-entry" data-panel="trip" hidden>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18M8 15l3 3 5-5"/></svg>
-        <span><strong></strong><small></small></span><b aria-hidden="true">›</b>
-      </button>
       <div class="filter-row">
         <div class="timeframe-left">
           <span class="timeframe-label" id="resort-filter-label" data-i18n="resortFilter">Resorts</span>
@@ -3306,16 +3302,26 @@
         </div>
         <div class="timeframe-left">
           <span class="timeframe-label" data-i18n="timelineLabel">Timeline</span>
-          <div class="seg-group" role="group" aria-label="Timeframe mode" id="timeframe-switcher">
+          <div class="seg-group" role="group" data-i18n-aria="periodFilter" id="timeframe-switcher">
             <button type="button" data-tf="today" class="seg-btn" data-i18n="today"></button>
             <button type="button" data-tf="tomorrow" class="seg-btn" data-i18n="tomorrow"></button>
             <button type="button" data-tf="forecast" class="seg-btn active" data-i18n="weekShort">7 days</button>
             <button type="button" id="more-dates" class="seg-btn" aria-expanded="false"><span data-i18n="moreDates"></span><span aria-hidden="true">⌄</span></button>
             <button type="button" data-tf="forecast14" class="seg-btn" data-i18n="tfForecast14">14-Day Forecast</button>
-            <button type="button" data-tf="past72" class="seg-btn" data-i18n="tfPast72">Past 72h</button>
+            <button type="button" data-tf="past72" class="seg-btn" data-i18n="tfPast72">Past 3d est.</button>
           </div>
         </div>
       </div>
+      <!-- Keep dynamic cards after the controls that are interactive during startup. -->
+      <button type="button" id="tomorrow-card" data-panel="trip" hidden></button>
+      <button type="button" id="trip-entry" data-panel="trip" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18M8 15l3 3 5-5"/></svg>
+        <span><strong></strong><small></small></span><b aria-hidden="true">›</b>
+      </button>
+      <div id="model-status" class="status-banner hidden" role="status">
+        <span></span> <button class="seg-btn" type="button" id="retry-models" data-i18n="openRetry">Retry</button>
+      </div>
+      <div id="refresh-status" class="status-banner hidden" role="status"></div>
       <div class="filter-context">
         <div class="timeframe-hint" id="opening-info" role="status">
           <span id="opening-note"></span>
@@ -3335,9 +3341,10 @@
     <!-- =====================================================================
          KPI HIGHLIGHTS STRIP
          ===================================================================== -->
+    <div id="home-lead"></div>
     <div id="forecast-age" role="status" hidden></div>
     <section id="personal-dashboard" hidden></section>
-    <section id="kpi-strip" class="kpi-grid" aria-label="Snowfall highlights"></section>
+    <section id="kpi-strip" class="kpi-grid" data-i18n-aria="snowHighlights"></section>
 
     <!-- =====================================================================
          VIEW 1: INTERACTIVE PREFECTURE MAP + DETAIL + RANKING MATRIX
@@ -3349,7 +3356,7 @@
 
         <div class="map-stack">
         <!-- Interactive Japan Prefecture Snow Map -->
-        <section id="weather-map-section" class="card" aria-label="Interactive Japan Prefecture Snow Map">
+        <section id="weather-map-section" class="card" data-i18n-aria="mapTitle">
           <div class="card-header">
             <div class="card-title-wrap">
               <h2 class="card-title" data-i18n="mapTitle">Japan Prefecture Snow Map</h2>
@@ -3357,11 +3364,11 @@
             </div>
 
             <div class="map-controls">
-              <select id="pref-select" class="pref-select" aria-label="Select prefecture to zoom">
+              <select id="pref-select" class="pref-select" data-i18n-aria="choosePrefecture">
                 <!-- Populated by JS -->
               </select>
               <button type="button" id="map-add-trip" class="icon-btn primary-outline" data-panel="trip" hidden>＋ <span data-i18n="addTrip"></span></button>
-              <div class="seg-group" id="map-zoom-controls" aria-label="Region zoom presets">
+              <div class="seg-group" id="map-zoom-controls" role="group" data-i18n-aria="zoomRegions">
                 <button type="button" data-zoom="all" class="seg-btn active-subtle" style="padding:4px 8px;" data-i18n="zoomAll">All</button>
                 <button type="button" data-zoom="hokkaido" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomHokkaido">Hokkaido</button>
                 <button type="button" data-zoom="tohoku" class="seg-btn" style="padding:4px 8px;" data-i18n="zoomTohoku">Tohoku</button>
@@ -3393,7 +3400,7 @@
             </div>
             <div class="map-filter-slider-wrap">
               <span id="map-topn-badge" class="map-topn-badge num">Top 10 / 281</span>
-              <input type="range" id="map-topn-slider" class="map-topn-slider" min="5" max="281" value="10" step="1" aria-label="Number of ski resorts shown on map" />
+              <input type="range" id="map-topn-slider" class="map-topn-slider" min="5" max="281" value="10" step="1" data-i18n-aria="mapCount" />
               <button type="button" id="map-topn-all-btn" class="map-all-chip" data-i18n="mapAllBtn">All</button>
             </div>
             </div>
@@ -3420,7 +3427,7 @@
             <!-- Floating Live Playback HUD (Top-Right, shown only during playback/scrubbing) -->
             <div id="map-anim-hud" class="map-anim-hud hidden" aria-live="polite"></div>
 
-            <svg id="japan-map-svg" viewBox="0 0 600 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive prefecture map of Japan ski resorts"></svg>
+            <svg id="japan-map-svg" viewBox="0 0 600 540" preserveAspectRatio="xMidYMid meet" role="img" data-i18n-aria="mapSub"></svg>
             <canvas id="map-windy-canvas" class="map-windy-canvas hidden" aria-hidden="true"></canvas>
             <svg id="japan-map-pins-svg" class="japan-map-pins-svg" viewBox="0 0 600 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
 
@@ -3441,7 +3448,7 @@
           </div>
 
           <!-- Map playback resolution is independent of the main forecast window. -->
-          <div class="map-anim-bar" id="map-anim-bar" role="region" aria-label="17-Day Map Playback Controls">
+          <div class="map-anim-bar" id="map-anim-bar" role="region" data-i18n-aria="mapDays">
             <div class="map-period">
               <div class="segmented">
                 <button type="button" class="seg-btn" id="map-days" data-i18n="mapDays" aria-pressed="true"></button>
@@ -3455,17 +3462,17 @@
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
                 <span data-i18n="animPlay">Play</span>
               </button>
-              <button type="button" id="map-anim-prev" class="anim-step-btn" title="Previous day" aria-label="Previous day">
+              <button type="button" id="map-anim-prev" class="anim-step-btn" title="Previous day" data-i18n-aria="prevDay">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <button type="button" id="map-anim-next" class="anim-step-btn" title="Next day" aria-label="Next day">
+              <button type="button" id="map-anim-next" class="anim-step-btn" title="Next day" data-i18n-aria="nextDay">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
             </div>
 
             <div class="map-anim-timeline">
-              <div id="map-anim-sparkline" class="forecast-days" role="group" aria-label="17-day snowfall intensity bars"></div>
-              <input type="range" id="map-anim-slider" class="map-anim-slider" min="0" max="16" value="3" step="1" aria-label="17-day map timeline scrubber" />
+              <div id="map-anim-sparkline" class="forecast-days" role="group" data-i18n-aria="mapDays"></div>
+              <input type="range" id="map-anim-slider" class="map-anim-slider" min="0" max="16" value="3" step="1" data-i18n-aria="mapDays" />
               <div class="forecast-times"></div><div id="map-anim-caption"></div>
             </div>
 
@@ -3475,12 +3482,12 @@
                 <button type="button" data-anim-mode="cum" class="seg-btn" data-i18n="animCum">Accum</button>
                 <button type="button" data-anim-mode="depth" class="seg-btn" data-i18n="animDepth">Depth</button>
               </div>
-              <button type="button" id="map-anim-windy" class="anim-windy-btn" aria-pressed="false" title="Windy-style snow radar & flowing wind streamlines">
+              <button type="button" id="map-anim-windy" class="anim-windy-btn" aria-pressed="false" title="Windy" data-i18n-aria="animWindy">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
                 <span data-i18n="animWindy">Windy</span>
               </button>
-              <button type="button" id="map-anim-speed" class="anim-speed-btn num" title="Playback speed">1×</button>
-              <button type="button" id="map-anim-exit" class="anim-exit-btn hidden" title="Exit playback" aria-label="Exit playback">×</button>
+              <button type="button" id="map-anim-speed" class="anim-speed-btn num" title="Playback speed" data-i18n-aria="playbackSpeed">1×</button>
+              <button type="button" id="map-anim-exit" class="anim-exit-btn hidden" title="Exit playback" data-i18n-aria="exitPlayback">×</button>
             </div>
           </div>
 
@@ -3528,7 +3535,7 @@
             <button type="button" class="seg-btn" data-resort-map="lifts" aria-pressed="false" aria-controls="mountain-3d">3D 纜車</button>
           </div>
           <div id="map-surface" hidden>
-            <div class="seg-group" id="trail-layer-switcher" role="group" aria-label="Base map">
+            <div class="seg-group" id="trail-layer-switcher" role="group" data-i18n-aria="baseMap">
               <button type="button" data-layer="topo" class="seg-btn">Terrain</button>
               <button type="button" data-layer="winter" class="seg-btn" hidden>Winter view</button>
               <button type="button" data-layer="aerial" class="seg-btn">Aerial</button>
@@ -3541,7 +3548,7 @@
             <div id="mountain-sync" role="status" hidden></div>
             <div id="mountain-view"></div>
           </div>
-          <section class="resort-trail-card" id="resort-trail-section" aria-label="Selected Ski Resort Trail & Piste Map">
+          <section class="resort-trail-card" id="resort-trail-section" data-i18n-aria="trailMapLabel">
             <div class="card-header">
               <div class="card-title-wrap">
                 <h2 class="card-title" id="trail-map-title">Ski Resort Trail &amp; Piste Map</h2>
@@ -3567,7 +3574,7 @@
             </div>
 
             <div id="trail-tile-status" role="status" hidden></div>
-            <div id="resort-trail-map" class="trail-map-canvas" role="region" aria-label="Interactive ski resort pistes and chairlifts map"></div>
+            <div id="resort-trail-map" class="trail-map-canvas" role="region" data-i18n-aria="trailMapLabel"></div>
 
             <div class="trail-map-footer">
               <div class="piste-legend">
@@ -3587,12 +3594,12 @@
         </div>
 
         <!-- Live Selected Resort Detail Panel -->
-        <aside id="detail-panel-desktop" class="card" aria-label="Selected ski resort details"></aside>
+        <aside id="detail-panel-desktop" class="card" data-i18n-aria="resortDetails"></aside>
       </div>
 
       <div id="map-summary"></div>
       <!-- TIER 4: LIVE CAMERAS (directly below Ski Resort Trail Map) -->
-      <section class="resort-livecam-card" id="resort-livecam-section" aria-label="Selected Ski Resort Live Cameras">
+      <section class="resort-livecam-card" id="resort-livecam-section" data-i18n-aria="liveCameras">
         <div class="card-header">
           <div class="card-title-wrap">
             <h2 class="card-title" style="display:flex; align-items:center; gap:8px;">
@@ -3622,8 +3629,8 @@
     <!-- =====================================================================
          VIEW 2: SNOWFALL RANKING & DAILY MATRIX (OPENED ON DEMAND VIA TAB)
          ===================================================================== -->
-    <section id="view-matrix" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Snowfall ranking and daily matrix">
-      <section class="card" aria-label="Snowfall ranking and daily matrix">
+    <section id="view-matrix" class="hidden" style="display:flex; flex-direction:column; gap:16px;" data-i18n-aria="rankingTitle">
+      <section class="card" data-i18n-aria="rankingTitle">
         <div class="table-controls">
           <div class="controls-row">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -3636,11 +3643,11 @@
 
           <label><span id="matrix-display-label"></span> <select class="pref-select" id="matrix-display"></select></label>
           <!-- Region Tabs -->
-          <div id="region-tabs" class="pill-strip thin-scroll" role="group" aria-label="Filter by region"></div>
+          <div id="region-tabs" class="pill-strip thin-scroll" role="group" data-i18n-aria="regionFilter"></div>
 
           <!-- Window Sub-Pills + Search + Sort -->
           <div class="controls-row" style="padding-top:8px; border-top:1px solid var(--border);">
-            <div id="window-pills" class="pill-strip thin-scroll" aria-label="Window filter"></div>
+            <div id="window-pills" role="group" class="pill-strip thin-scroll" data-i18n-aria="periodFilter"></div>
 
             <div class="search-sort-group">
               <div class="search-wrap">
@@ -3655,7 +3662,7 @@
                 <select id="sort-select" class="sort-select">
                   <option value="active_window" data-i18n="sortActive">Active Window Snowfall</option>
                   <option value="forecast_7d" data-i18n="sort7d">7-Day Forecast Total</option>
-                  <option value="past_72h" data-i18n="sortPast72">Past 72h Actuals</option>
+                  <option value="past_72h" data-i18n="sortPast72">Estimated snowfall, previous 3 days</option>
                   <option value="peak_day" data-i18n="sortPeak">Biggest Single Day</option>
                   <option value="snowpack" data-i18n="sortSnowpack">Projected Snowpack</option>
                   <option value="depth_gain" data-i18n="sortGain">7-Day Snowpack Gain</option>
@@ -3694,7 +3701,7 @@
     <!-- =====================================================================
          VIEW 3: TOP 10 POWDER RANKING CARD
          ===================================================================== -->
-    <section id="view-poster" class="hidden" style="display:flex; flex-direction:column; gap:16px;" aria-label="Top 10 Powder Snow Ranking">
+    <section id="view-poster" class="hidden" style="display:flex; flex-direction:column; gap:16px;" data-i18n-aria="tabPoster">
       <div class="poster-controls">
         <div id="poster-scopes"></div>
         <div id="poster-mode-buttons">
@@ -3768,10 +3775,10 @@
   </div>
 
   <button id="back-top" class="icon-btn hidden" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg><span data-i18n="backTop"></span></button>
-  <nav id="mobile-nav" aria-label="Navigation">
+  <nav id="mobile-nav" data-i18n-aria="navigation">
     <button data-view="explorer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><span data-i18n="navMap"></span></button>
     <button data-view="poster"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 21V10h7v11M9 21V3h6v18m0-6h7v6H2"/></svg><span data-i18n="navRanking"></span></button>
-    <button data-panel="saved"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span data-i18n="navSaved"></span></button>
+    <button data-panel="saved"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span data-i18n="navSavedShort"></span></button>
     <button data-view="matrix"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10m5-10v10"/></svg><span data-i18n="navMatrix"></span></button>
     <button data-panel="trip"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 5 3 2 5-5"/></svg><span data-i18n="navTrip"></span></button>
   </nav>
@@ -3887,9 +3894,9 @@
       </div>
       <div id="journey-month">
       <div class="month-bar">
-        <button class="icon-btn" id="month-prev">‹</button>
+        <button class="icon-btn" id="month-prev" data-i18n-aria="prevMonth">‹</button>
         <strong id="month-label" aria-live="polite"></strong>
-        <button class="icon-btn" id="month-next">›</button>
+        <button class="icon-btn" id="month-next" data-i18n-aria="nextMonth">›</button>
         <button class="icon-btn" id="month-today" data-i18n="today"></button>
       </div>
       <div id="month-grid"></div>
@@ -3937,21 +3944,21 @@
   <dialog id="stay-editor" aria-labelledby="stay-title"></dialog>
   <script src="data/weather.js"></script>
   <script src="data/pressure-wind.js?v=3"></script>
-  <script src="data/north-lifts.js?v=4"></script>
+  <script src="data/north-lifts.js?v=5"></script>
   <script src="data/hakuba-lifts.js?v=1"></script>
   <script src="data/lift-evidence.js?v=1"></script>
-  <script src="data/goryu-lifts.js?v=14"></script>
+  <script src="data/goryu-lifts.js?v=15"></script>
   <script src="data/lift-wind-snapshot.js"></script>
-  <script src="data/ski-forecast.js?v=8"></script>
-  <script src="data/elevation.js?v=8"></script>
+  <script src="data/ski-forecast.js?v=9"></script>
+  <script src="data/elevation.js?v=9"></script>
   <script src="data/aerial.js?v=1"></script>
   <script src="data/winter.js?v=2"></script>
   <script src="data/resort-access.js?v=1"></script>
-  <script src="data/trail-forecast.js?v=5"></script>
+  <script src="data/trail-forecast.js?v=6"></script>
   <script src="data/trail-names.js?v=1"></script>
   <script src="data/timeline.js?v=1"></script>
-  <script src="data/mountain.js?v=18"></script>
-  <script src="data/dashboard-mountain.js?v=14"></script>
+  <script src="data/mountain.js?v=19"></script>
+  <script src="data/dashboard-mountain.js?v=15"></script>
   <script src="data/nearby-resorts.js"></script>
   <script src="data/trip-areas.js"></script>
   <script src="data/poster-peaks.js?v=2"></script>
@@ -3963,21 +3970,21 @@
   <script src="data/hotel-gtfs.js?v=4"></script>
   <script src="data/shuttle-guide.js?v=23"></script>
   <script src="data/hotel-walks.js?v=1"></script>
-  <script src="data/trip-transport.js?v=35"></script>
+  <script src="data/trip-transport.js?v=36"></script>
   <script src="data/lodging.js?v=14"></script>
   <script src="data/course-map.js?v=2"></script>
   <script src="data/course-preview.js?v=1"></script>
   <script src="data/drive-plan.js?v=7"></script>
   <script src="data/lift-hours.js?v=2"></script>
   <script src="data/airport-plan.js?v=1"></script>
-  <script src="data/daily-picks.js?v=11"></script>
+  <script src="data/daily-picks.js?v=12"></script>
   <script src="data/merge-plans.js?v=1"></script>
   <script src="data/trip-health.js?v=1"></script>
   <script src="data/trip-checks.js?v=1"></script>
   <script src="data/plan-review.js?v=1"></script>
   <script src="data/plan-cloud.js?v=2"></script>
   <script src="data/plan-backup.js?v=7"></script>
-  <script src="data/journey-planner.js?v=22"></script>
+  <script src="data/journey-planner.js?v=23"></script>
   <script src="data/trip-timeline.js"></script>
   <script src="data/trip-overview.js"></script>
   <script src="data/personal-dashboard.js?v=12"></script>
@@ -4357,9 +4364,13 @@
       if (!entries.length) {
         // Legacy snapshots can contain only the list of confirmed resorts.
         if (!ids.size || Object.keys(snapshot.statuses || {}).length) return null;
+        // List membership confirms operation, not which slopes are open.
+        for (const id of ids) statuses[id] = "listed";
       } else if (entries.some(([id, status]) => ids.has(id) !== ["open","partial"].includes(status))
                  || [...ids].some(id => !statuses[id])) return null;
-      return {ids, statuses};
+      const count = Object.keys(statuses).length;
+      const limited = count < known.size && (count*4 < known.size || !ids.size);
+      return {ids, statuses, count, limited};
     }
 
     const REGIONS = [
@@ -5106,10 +5117,10 @@
       for (let i = 1; i < fcstSnow.length; i++) {
         if ((fcstSnow[i]??-1) > (fcstSnow[peakIdx]??-1)) peakIdx = i;
       }
-      let peak14Idx = 0;
-      for (let i = 1; i < fcstSnow14.length; i++) {
-        if ((fcstSnow14[i]??-1) > (fcstSnow14[peak14Idx]??-1)) peak14Idx = i;
-      }
+      // Zero is a valid amount but does not identify a peak day.
+      const reported14 = fcstSnow14.filter(Number.isFinite);
+      const peak14 = reported14.length ? Math.max(...reported14) : null;
+      const peak14Idx = peak14 > 0 ? fcstSnow14.indexOf(peak14) : -1;
       let pastPeakIdx = 0;
       for (let i = 1; i < pastSnow.length; i++) {
         if ((pastSnow[i]??-1) > (pastSnow[pastPeakIdx]??-1)) pastPeakIdx = i;
@@ -5127,8 +5138,8 @@
       resort.raw_fcst_14d_cm = rawFcst14;
       resort.total_14d_cm = total14d;
       resort.peak_14d_idx = peak14Idx;
-      resort.peak_14d_date = fcst14Dates[peak14Idx] || fcstDates[peakIdx] || allDates[0];
-      resort.peak_14d_cm = fcstSnow14[peak14Idx] ?? null;
+      resort.peak_14d_date = fcst14Dates[peak14Idx] ?? null;
+      resort.peak_14d_cm = peak14;
       resort.all_daily_snow_cm = allSnow10;
       resort.all_daily_snow_17d_cm = allSnowFull;
       resort.raw_all_17d_cm = rawAll;
@@ -5271,6 +5282,25 @@
     const I18N = {
       en: {
         brandTitle: "Japan Snow",
+        primaryViews: "Primary view",
+        pageLanguage: "Page language",
+        displayUnits: "Units",
+        periodFilter: "Time period",
+        snowHighlights: "Snowfall highlights",
+        choosePrefecture: "Select prefecture to zoom",
+        zoomRegions: "Region zoom presets",
+        mapCount: "Number of resorts on map",
+        trayCount: "Number of resorts in list",
+        playbackSpeed: "Playback speed",
+        exitPlayback: "Exit playback",
+        baseMap: "Base map",
+        trailMapLabel: "Ski trails and lifts",
+        resortDetails: "Resort details",
+        liveCameras: "Resort live cameras",
+        regionFilter: "Filter by region",
+        navigation: "Navigation",
+        switchDark: "Switch to Dark mode",
+        switchLight: "Switch to Light mode",
         settings: "Settings",
         weekShort: "7 days",
         twoWeeks: "14 days",
@@ -5282,7 +5312,7 @@
         compareSnow: "Snowfall",
         prevDay: "Previous day",
         nextDay: "Next day",
-        compareDepth: "Snow depth",
+        compareDepth: "Peak model depth",
         backTop: "Search",
         changeResort: "Change",
         shortSearch: "Search resorts",
@@ -5293,6 +5323,7 @@
         navMap: "Map",
         navRanking: "Top 10",
         navSaved: "Favourites",
+        navSavedShort: "Saved",
         navMatrix: "Matrix",
         navTrip: "My trips",
         pinBoth: "Both",
@@ -5381,6 +5412,8 @@
         today: "Today",
         tomorrow: "Tomorrow",
         ski_open: "Open",
+        ski_listed: "Listed open",
+        limitedReports: "Limited opening reports",
         ski_partial: "Partially open",
         ski_suspended: "Temporarily closed",
         ski_closed: "Closed",
@@ -5406,7 +5439,7 @@
         timelineLabel: "Timeline",
         tfForecast: "7-Day Forecast",
         tfForecast14: "14-Day Forecast",
-        tfPast72: "Past 72h",
+        tfPast72: "Past 3d est.",
         top14d: "Top 14-Day Forecast",
         weatherSourceLabel: "Snow model",
         agreement: "Model agreement",
@@ -5472,7 +5505,7 @@
         sortLabel: "Sort:",
         sortActive: "Active Window Snowfall",
         sort7d: "7-Day Forecast Total",
-        sortPast72: "Past 72h Actuals",
+        sortPast72: "Previous 3 days (est.)",
         sortPeak: "Biggest Single Day",
         sortSnowpack: "Projected Snowpack",
         sortGain: "7-Day Snowpack Gain",
@@ -5489,7 +5522,7 @@
         pisteLift: "Lift / Gondola",
         posterWeekday: "Weekday Powder (Mon–Fri)",
         poster7d: "7-Day Forecast",
-        posterPast72: "Past 72h Actuals",
+        posterPast72: "Previous 3 days (est.)",
         posterPeak: "Single-Day Peak",
         posterSnowpack: "Deepest Snowpack",
         copyTop10: "Copy Top 10 Text",
@@ -5501,6 +5534,9 @@
         posterFooterHint: "Click any resort row to jump to its prefecture on the map & inspect full charts",
         closeBtn: "Close",
         allJapan: "All Japan",
+        allPrefectures: "All prefectures",
+        tripEntryTitle: "Plan a ski trip",
+        tripEntryHint: "Add a stay now, choose a resort later",
         backAllJapan: "← Back to All Japan",
         selectedResort: "Selected Ski Resort",
         gerendeMapShort: "Course Map",
@@ -5508,9 +5544,10 @@
         officialCoursePage: "Official website",
         trailMapJump: "Trail Map ↓",
         trailMapCardSuffix: "Trail & Piste Map",
-        past72hLabel: "Past 72h",
+        past72hLabel: "Past 3 days (est.)",
         dailyPeak: "Highest daily snowfall",
-        baseToPeak: "Base → 7d Peak",
+        modelDepth: "Model depth",
+        baseToPeak: "00:00 JST → 7d max",
         modelElev: "Model Elev",
         snowfallTimeline: "Snowfall Timeline",
         elevation: {
@@ -5524,13 +5561,13 @@
         },
         snowpackDepth: "Snowpack Depth",
         top7d: "Top 7-Day Forecast",
-        topPast72: "Top Past 72h Actuals",
+        topPast72: "Most snow · Past 3d est.",
         topUpcoming7d: "Top Upcoming 7-Day",
         biggestDump: "Biggest Single-Day Dump",
         deepestBase: "Deepest Projected Base",
-        deepestCurrentBase: "Deepest Current Base",
-        freshSnow72: "Fresh Snow (≥3 cm Past 72h)",
-        winPast72Total: "Past 72h Total",
+        deepestCurrentBase: "Max model depth · 00:00 JST",
+        freshSnow72: "Past 3d est. ≥3 cm",
+        winPast72Total: "Past 3d total (est.)",
         win7dTotal: "7-Day Total",
         winWeekdays: "Weekdays (Mon–Fri)",
         winWeekend: "Weekend (Sat–Sun)",
@@ -5545,6 +5582,25 @@
       },
       ja: {
         brandTitle: "日本の降雪予報",
+        primaryViews: "メイン表示",
+        pageLanguage: "表示言語",
+        displayUnits: "表示単位",
+        periodFilter: "表示期間",
+        snowHighlights: "降雪の概要",
+        choosePrefecture: "都道府県を選んで拡大",
+        zoomRegions: "地域別に拡大",
+        mapCount: "地図に表示するスキー場数",
+        trayCount: "一覧に表示するスキー場数",
+        playbackSpeed: "再生速度",
+        exitPlayback: "再生を終了",
+        baseMap: "背景地図",
+        trailMapLabel: "コース・リフトマップ",
+        resortDetails: "スキー場の詳細",
+        liveCameras: "スキー場のライブカメラ",
+        regionFilter: "地域で絞り込む",
+        navigation: "ナビゲーション",
+        switchDark: "ダークモードに切り替え",
+        switchLight: "ライトモードに切り替え",
         settings: "設定",
         weekShort: "7日間",
         twoWeeks: "14日間",
@@ -5556,7 +5612,7 @@
         compareSnow: "降雪量",
         prevDay: "前日",
         nextDay: "翌日",
-        compareDepth: "積雪深",
+        compareDepth: "推定最大積雪深",
         backTop: "検索",
         changeResort: "変更",
         shortSearch: "スキー場を検索",
@@ -5567,6 +5623,7 @@
         navMap: "地図",
         navRanking: "ランキング",
         navSaved: "お気に入り",
+        navSavedShort: "お気に入り",
         navMatrix: "一覧表",
         navTrip: "旅程表",
         pinBoth: "両方",
@@ -5655,6 +5712,8 @@
         today: "今日",
         tomorrow: "明日",
         ski_open: "滑走可",
+        ski_listed: "営業リスト掲載",
+        limitedReports: "営業情報は一部のみです",
         ski_partial: "一部滑走可",
         ski_suspended: "一時閉鎖中",
         ski_closed: "営業期間外",
@@ -5680,7 +5739,7 @@
         timelineLabel: "期間",
         tfForecast: "今後7日間",
         tfForecast14: "今後14日間",
-        tfPast72: "過去72時間",
+        tfPast72: "過去3日推定",
         top14d: "今後14日間 最多降雪",
         weatherSourceLabel: "降雪モデル",
         agreement: "モデル一致度",
@@ -5746,7 +5805,7 @@
         sortLabel: "並び替え:",
         sortActive: "表示期間の降雪量順",
         sort7d: "今後7日間合計順",
-        sortPast72: "過去72時間実績順",
+        sortPast72: "昨日までの3日間の推定降雪量順",
         sortPeak: "1日最大降雪順",
         sortSnowpack: "予想積雪深順",
         sortGain: "7日間積雪増加順",
@@ -5763,7 +5822,7 @@
         pisteLift: "リフト・ゴンドラ",
         posterWeekday: "平日パウダー (月〜金)",
         poster7d: "今後7日間合計",
-        posterPast72: "過去72時間実績",
+        posterPast72: "昨日までの3日間の推定降雪量",
         posterPeak: "単日最大降雪",
         posterSnowpack: "最大予想積雪深",
         copyTop10: "トップ10をコピー",
@@ -5775,6 +5834,9 @@
         posterFooterHint: "スキー場をクリックすると該当エリアへ移動して詳細グラフを表示します",
         closeBtn: "閉じる",
         allJapan: "全国",
+        allPrefectures: "全都道府県",
+        tripEntryTitle: "スキー旅行を計画",
+        tripEntryHint: "宿を登録して、スキー場は後で選択",
         backAllJapan: "← 全国マップに戻る",
         selectedResort: "選択中のスキー場",
         gerendeMapShort: "ゲレンデマップ",
@@ -5782,9 +5844,10 @@
         officialCoursePage: "公式サイト",
         trailMapJump: "ゲレンデ図 ↓",
         trailMapCardSuffix: "ゲレンデ・コースマップ",
-        past72hLabel: "過去72h実績",
+        past72hLabel: "過去3日の推定降雪量",
         dailyPeak: "最大日降雪量",
-        baseToPeak: "現在→最大積雪",
+        modelDepth: "モデル積雪深",
+        baseToPeak: "00:00 JST → 7日最大",
         modelElev: "予報標高",
         snowfallTimeline: "日別降雪推移",
         elevation: {
@@ -5798,13 +5861,13 @@
         },
         snowpackDepth: "積雪深推移",
         top7d: "今後7日間 最多降雪",
-        topPast72: "過去72時間 最多実績",
+        topPast72: "過去3日間の最多推定降雪量",
         topUpcoming7d: "今後7日間 最多予報",
         biggestDump: "最大日降雪ピーク",
         deepestBase: "最大予想積雪深",
-        deepestCurrentBase: "現在最大積雪深",
-        freshSnow72: "新雪エリア (過去72h ≥3cm)",
-        winPast72Total: "過去3日間合計",
+        deepestCurrentBase: "推定最大積雪深 · 00:00 JST",
+        freshSnow72: "過去3日間の推定降雪量 ≥3cm",
+        winPast72Total: "過去3日間の推定合計",
         win7dTotal: "7日間合計",
         winWeekdays: "平日 (月〜金)",
         winWeekend: "週末 (土日)",
@@ -5819,6 +5882,25 @@
       },
       zh: {
         brandTitle: "日本滑雪預報",
+        primaryViews: "主要檢視",
+        pageLanguage: "介面語言",
+        displayUnits: "顯示單位",
+        periodFilter: "顯示時段",
+        snowHighlights: "降雪重點",
+        choosePrefecture: "選擇都道府縣以放大地圖",
+        zoomRegions: "按地區放大",
+        mapCount: "地圖顯示的雪場數目",
+        trayCount: "列表顯示的雪場數目",
+        playbackSpeed: "播放速度",
+        exitPlayback: "結束播放",
+        baseMap: "底圖",
+        trailMapLabel: "雪道及纜車地圖",
+        resortDetails: "雪場詳情",
+        liveCameras: "雪場即時影像",
+        regionFilter: "按地區篩選",
+        navigation: "導覽",
+        switchDark: "切換至深色模式",
+        switchLight: "切換至淺色模式",
         settings: "設定",
         weekShort: "7 天",
         twoWeeks: "14 天",
@@ -5830,7 +5912,7 @@
         compareSnow: "降雪量",
         prevDay: "前一天",
         nextDay: "下一天",
-        compareDepth: "積雪深度",
+        compareDepth: "模型最大雪深",
         backTop: "搜尋",
         changeResort: "更改",
         shortSearch: "搜尋雪場或地區",
@@ -5841,6 +5923,7 @@
         navMap: "地圖",
         navRanking: "排行榜",
         navSaved: "收藏",
+        navSavedShort: "收藏",
         navMatrix: "預報表",
         navTrip: "行程表",
         pinBoth: "兩者都有",
@@ -5929,6 +6012,8 @@
         today: "今日",
         tomorrow: "明日",
         ski_open: "已開放",
+        ski_listed: "列入開放名單",
+        limitedReports: "營業資料不完整",
         ski_partial: "部分開放",
         ski_suspended: "暫停營業",
         ski_closed: "未開放",
@@ -5954,7 +6039,7 @@
         timelineLabel: "預報期間",
         tfForecast: "未來 7 天預報",
         tfForecast14: "未來 14 天預報",
-        tfPast72: "過去 72 小時",
+        tfPast72: "前 3 天估算",
         top14d: "未來 14 天最高累積降雪量",
         weatherSourceLabel: "預報模型",
         agreement: "模型一致度",
@@ -6020,7 +6105,7 @@
         sortLabel: "排序：",
         sortActive: "所選期間降雪量",
         sort7d: "未來 7 天總降雪量",
-        sortPast72: "過去 72 小時降雪量",
+        sortPast72: "前 3 天估計降雪量",
         sortPeak: "單日最高降雪量",
         sortSnowpack: "預測最大積雪深度",
         sortGain: "7 天積雪增加量",
@@ -6037,7 +6122,7 @@
         pisteLift: "纜車 / 吊椅",
         posterWeekday: "平日粉雪（週一至週五）",
         poster7d: "未來 7 天預報",
-        posterPast72: "過去 72 小時降雪量",
+        posterPast72: "前 3 天估計降雪量",
         posterPeak: "單日最高降雪量",
         posterSnowpack: "預測最大積雪深度",
         copyTop10: "複製前 10 名",
@@ -6049,6 +6134,9 @@
         posterFooterHint: "點選雪場即可在地圖上查看位置和詳細預報。",
         closeBtn: "關閉",
         allJapan: "全日本",
+        allPrefectures: "全部都道府縣",
+        tripEntryTitle: "規劃滑雪旅程",
+        tripEntryHint: "先加住宿，出發前再揀雪場",
         backAllJapan: "← 返回全日本地圖",
         selectedResort: "已選滑雪場",
         gerendeMapShort: "雪道圖",
@@ -6056,9 +6144,10 @@
         officialCoursePage: "官方網站",
         trailMapJump: "互動雪道圖 ↓",
         trailMapCardSuffix: "雪道與纜車地圖",
-        past72hLabel: "過去 72 小時",
+        past72hLabel: "前 3 天估計降雪量",
         dailyPeak: "單日最高降雪量",
-        baseToPeak: "目前積雪 → 7 天內最深",
+        modelDepth: "模型雪深",
+        baseToPeak: "00:00 JST → 7天最深",
         modelElev: "預報海拔",
         snowfallTimeline: "降雪趨勢",
         elevation: {
@@ -6072,13 +6161,13 @@
         },
         snowpackDepth: "積雪深度",
         top7d: "未來 7 天最高累積降雪量",
-        topPast72: "過去 72 小時最高降雪量",
+        topPast72: "前 3 天最高估計降雪量",
         topUpcoming7d: "未來 7 天最高預報降雪量",
         biggestDump: "單日最高降雪量",
         deepestBase: "預測最大積雪深度",
-        deepestCurrentBase: "目前最大積雪深度",
-        freshSnow72: "過去 72 小時降雪達 3 cm 的雪場",
-        winPast72Total: "過去 3 天總計",
+        deepestCurrentBase: "模型最大雪深 · 00:00 JST",
+        freshSnow72: "前 3 天估計降雪達 3 cm 的雪場",
+        winPast72Total: "前 3 天估計總量",
         win7dTotal: "7 天總計",
         winWeekdays: "平日（週一至週五）",
         winWeekend: "週末（週六、週日）",
@@ -6093,10 +6182,27 @@
       }
     };
 
+    // Both the first forecast and the interactive dashboard expose these controls.
+    function labelThemeButton(dict, theme) {
+      const button = document.getElementById("btn-theme");
+      const dark = theme === "dark";
+      document.getElementById("theme-label").textContent = dark ? dict.themeLight : dict.themeDark;
+      button.title = dark ? dict.switchLight : dict.switchDark;
+      button.setAttribute("aria-label", button.title);
+    }
+    function labelControls(dict, theme) {
+      for (const el of document.querySelectorAll("[data-i18n-aria]")) {
+        const label = dict[el.dataset.i18nAria];
+        el.setAttribute("aria-label", label);
+        if (el.hasAttribute("title")) el.title = label;
+      }
+      labelThemeButton(dict, theme);
+    }
+
     function t(key) {
       const dict = I18N[state.lang] || I18N.en;
       if(key==="baseToPeak" && state.timeframe==="forecast14")
-        return wording("目前積雪 → 14 天內最深","Base → 14d Peak","現在→14日間最大積雪");
+        return wording("00:00 JST → 14天最深","00:00 JST → 14d max","00:00 JST → 14日最大");
       if(key==="elevation" && state.unit==="imperial"){
         const copy=dict.elevation;
         return {...copy, freezing:state.lang==="zh"?"結冰線 (32°F)":copy.freezing.replace("0℃","32°F"),note:copy.note.replace("零度層","結冰線").replace(/0(?:°C|℃)/g,"32°F")};
@@ -6114,7 +6220,6 @@
         btn.className = active ? "seg-btn active-subtle" : "seg-btn";
         btn.setAttribute("aria-pressed", String(active));
       });
-      document.getElementById("source-toggle").setAttribute("aria-label", t("settings"));
       mapStage.setAttribute("aria-label", t("zoomKeys"));
       prefNotice.hidden = true;
       document.getElementById("pref-dismiss").setAttribute("aria-label", t("planClose"));
@@ -6138,10 +6243,9 @@
       document.getElementById("compare-prev").setAttribute("aria-label", t("prevDay"));
       document.getElementById("compare-next").setAttribute("aria-label", t("nextDay"));
       const search = document.getElementById("quick-search");
-      search.setAttribute("aria-label", t("searchPlaceholder"));
       search.placeholder = t("shortSearch");
-      const themeLbl = document.getElementById("theme-label");
-      if (themeLbl) themeLbl.textContent = state.theme === "dark" ? t("themeLight") : t("themeDark");
+      labelControls(I18N[lang], state.theme);
+      if (planner.open && calendarEditing) journeys.populate(planDate.value, planResort.value);
       try { localStorage.setItem("japan-snow-lang", lang); } catch (_) {}
       if (rerender) renderAll(false);
     }
@@ -6218,6 +6322,12 @@
 
     // Quick lookup of prefecture objects by English name
     const PREF_BY_EN = Object.fromEntries(JAPAN_PREFECTURES.map(p => [p.en, p]));
+
+    function prefectureSummary(lang, areas, resorts) {
+      if (lang === "zh") return `${areas} 個都道府縣 · ${resorts} 個雪場`;
+      if (lang === "ja") return `${areas} 都道府県 · ${resorts} スキー場`;
+      return `${areas} prefecture${areas === 1 ? "" : "s"} · ${resorts} resort${resorts === 1 ? "" : "s"}`;
+    }
 
     function getSkiPrefectures() {
       const map = new Map();
@@ -6361,6 +6471,16 @@
       return showUnit ? `${txt} cm` : txt;
     }
 
+    function pastSnowRange() {
+      const dates = getPastDates();
+      return parseDateInfo(dates[0]).short + "–" + parseDateInfo(dates.at(-1)).short + " JST";
+    }
+
+    // Both the snapshot and the live refresh sample Best Match at local midnight.
+    function modelDepthLabel() {
+      return t("modelDepth") + " · " + parseDateInfo(state.allDates[state.pastDays]).short;
+    }
+
     function windowDepth(r) {
       return state.timeframe==="forecast14" ? r.depth_14d_max_cm : r.depth_7d_max_cm;
     }
@@ -6376,6 +6496,12 @@
       }
       const rounded = Math.round(cm);
       return showUnit ? `${rounded} cm` : `${rounded}`;
+    }
+
+    function fmtDepthWindow(r) {
+      const peak = windowDepth(r);
+      if (!Number.isFinite(r.base_depth_cm) && !Number.isFinite(peak)) return "—";
+      return fmtDepth(r.base_depth_cm, !Number.isFinite(peak)) + "→" + fmtDepth(peak);
     }
 
     function fmtTemp(c) {
@@ -7046,21 +7172,20 @@
 
       let cards;
       if (state.timeframe === "past72") {
-        const pPeak = parseDateInfo(byPast.past_peak_date);
         cards = [
           { label: `${t("topPast72")} · ${scopeLabel}`, value: fmtSnow(byPast.past_72h_cm), sub: `${getResortTitle(byPast)} · ${getResortSubName(byPast)}`, id: byPast.id, dot: "var(--past)" },
           { label: t("topUpcoming7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--accent)" },
           { label: t("deepestCurrentBase"), value: fmtDepth(byDepth.base_depth_cm), sub: `${getResortTitle(byDepth)} (${fmtDepth(windowDepth(byDepth))})`, id: byDepth.id, dot: "var(--success)" },
-          { label: t("freshSnow72").replace(/3 ?cm/,fmtSnow(3)), value: readings.length ? `${activeCount} / ${readings.length}` : "—", sub: `${pPeak.short} (${getDowLabel(pPeak)})`, id: null, dot: "var(--peak)" }
+          { label: t("freshSnow72").replace(/3 ?cm/,fmtSnow(3)), value: readings.length ? `${activeCount} / ${readings.length}` : "—", sub: pastSnowRange(), id: null, dot: "var(--peak)" }
         ];
       } else if (state.timeframe === "forecast14") {
         const by14 = [...pool].sort((a, b) => (b.total_14d_cm ?? -1) - (a.total_14d_cm ?? -1))[0] || state.resorts[0];
-        const topPeak14 = [...pool].sort((a, b) => b.peak_14d_cm - a.peak_14d_cm)[0] || state.resorts[0];
-        const pk14Info = parseDateInfo(topPeak14.peak_14d_date);
+        const topPeak14 = [...pool].sort((a, b) => (b.peak_14d_cm ?? -1) - (a.peak_14d_cm ?? -1))[0] || state.resorts[0];
+        const pk14Info = topPeak14.peak_14d_date && parseDateInfo(topPeak14.peak_14d_date);
         cards = [
           { label: `${t("top14d")} · ${scopeLabel}`, value: fmtSnow(by14.total_14d_cm), sub: `${getResortTitle(by14)} · ${getResortSubName(by14)}`, id: by14.id, dot: "var(--accent)" },
           { label: t("top7d"), value: fmtSnow(byFcst.total_7d_cm), sub: `${getResortTitle(byFcst)} · ${getResortSubName(byFcst)}`, id: byFcst.id, dot: "var(--combined)" },
-          { label: t("biggestDump"), value: fmtSnow(topPeak14.peak_14d_cm), sub: `${getResortTitle(topPeak14)} (${pk14Info.short} ${getDowLabel(pk14Info)})`, id: topPeak14.id, dot: "var(--peak)" },
+          { label: t("biggestDump"), value: fmtSnow(topPeak14.peak_14d_cm), sub: pk14Info ? `${getResortTitle(topPeak14)} (${pk14Info.short} ${getDowLabel(pk14Info)})` : wording("無降雪高峰","No peak","ピークなし"), id: pk14Info && topPeak14.id, dot: "var(--peak)" },
           { label: t("deepestBase"), value: fmtDepth(windowDepth(byDepth)), sub: `${getResortTitle(byDepth)} · ${coverage}`, id: byDepth.id, dot: "var(--success)" }
         ];
       } else {
@@ -8821,7 +8946,10 @@
       });
 
       // Speed & Exit buttons
-      if (speedBtn) speedBtn.textContent = spd.label;
+      if (speedBtn) {
+        speedBtn.textContent = spd.label;
+        speedBtn.setAttribute("aria-label", t("playbackSpeed")+" "+spd.label);
+      }
       if (exitBtn) exitBtn.classList.toggle("hidden", !isActive);
 
       // Show the peak across the current map scope for each frame.
@@ -9011,21 +9139,17 @@
 
       // Update Prefecture Dropdown
       const prefSelect = document.getElementById("pref-select");
-      const allPrefOpt = state.lang === "zh"
-        ? `全部都道府縣 (全日本 ${skiPrefs.length} 道縣)`
-        : state.lang === "ja"
-        ? `すべての都道府県 (全国 ${skiPrefs.length}道県)`
-        : `All Prefectures (${skiPrefs.length} Ski Areas)`;
+      const allPrefOpt = t("allPrefectures");
       prefSelect.innerHTML = `<option value="">${allPrefOpt}</option>` + skiPrefs.map(sp => {
+        // Keep the collapsed label short. Show the selected count and peak below it.
+        if (state.selectedPref === sp.en) return `<option value="${sp.en}" selected>${getPrefName(sp.en, sp.ja)}</option>`;
         const topVal = getPrefTopVal(sp.resorts);
-        const sel = state.selectedPref === sp.en ? "selected" : "";
         const prefLbl = state.lang === "en" ? sp.en : `${getPrefName(sp.en, sp.ja)} ${sp.en}`;
-        return `<option value="${sp.en}" ${sel}>${prefLbl} (${sp.resorts.length}) · ${fmtMapVal(topVal)}</option>`;
+        return `<option value="${sp.en}">${prefLbl} (${sp.resorts.length}) · ${fmtMapVal(topVal)}</option>`;
       }).join("");
 
       if (activeScope && (activeScope.kind === "region" || !skiPrefMap.has(activeScope.id))) {
-        const label = activeScope.labelDisplay + " (" + activeScope.resorts.length + ")";
-        const current = new Option(label, "", false, true);
+        const current = new Option(activeScope.labelDisplay, "", false, true);
         current.disabled = true;
         prefSelect.prepend(current);
       }
@@ -9046,7 +9170,6 @@
 
       // Update Breadcrumb + Back Button + Quick Strip / Resort Tray
       const crumb = document.getElementById("map-breadcrumb");
-      crumb.parentElement.classList.toggle("hidden", !activeScope);
       const backWrap = document.getElementById("map-back-wrap");
       const quickStrip = document.getElementById("pref-quick-strip");
       const resortTray = document.getElementById("pref-resort-tray");
@@ -9071,6 +9194,7 @@
 
         const scopeResorts = sortTrayResorts(activeScope.resorts);
         const scopeCount = scopeResorts.length;
+        const scopePeak = activeScope.kind === "pref" && scopeCount ? " · " + fmtMapVal(getPrefTopVal(scopeResorts)) : "";
         const jmaB = activeScope.kind === "pref" ? jmaBulletinFor(scopeResorts) : null;
         const scopeTitle = state.lang === "en"
           ? activeScope.label
@@ -9079,7 +9203,7 @@
         crumb.innerHTML = `
           <button type="button" id="crumb-all-btn" class="crumb-link">${t("allJapan")}</button>
           <span style="color:var(--text-muted);">›</span>
-          <span class="crumb-active-pref">${scopeTitle} · ${scopeCount} ${t("resortsUnit")}</span>
+          <span class="crumb-active-pref">${scopeTitle} · ${scopeCount} ${t("resortsUnit")}${scopePeak}</span>
         `;
         document.getElementById("crumb-all-btn").addEventListener("click", () => selectPrefecture(null));
 
@@ -9190,7 +9314,7 @@
             ${scopeCount > 5 ? `
               <div class="map-filter-slider-wrap">
                 <span id="tray-topn-badge" class="map-topn-badge num">${trayBadgeTxt}</span>
-                <input type="range" id="tray-topn-slider" class="map-topn-slider" min="5" max="${scopeCount}" value="${effectiveTrayLimit}" step="1" aria-label="Number of ski resorts shown in tray" />
+                <input type="range" id="tray-topn-slider" class="map-topn-slider" min="5" max="${scopeCount}" value="${effectiveTrayLimit}" step="1" aria-label="${t("trayCount")}" />
                 <button type="button" id="tray-topn-all-btn" class="map-all-chip ${isTrayAll ? "active" : ""}">${trayAllTxt}</button>
               </div>
             ` : ""}
@@ -9303,14 +9427,7 @@
           });
         }
       } else {
-        const allJapanCrumb = state.lang === "zh"
-          ? `全日本 (${skiPrefs.length} 個都道府縣 · ${state.resorts.length} 個雪場)`
-          : state.lang === "ja"
-          ? `全国 (${skiPrefs.length}道府県 · ${state.resorts.length}スキー場)`
-          : `All Japan (${skiPrefs.length} ski prefectures · ${state.resorts.length} resorts)`;
-        crumb.innerHTML = `
-          <span class="crumb-link current">${allJapanCrumb}</span>
-        `;
+        crumb.textContent = prefectureSummary(state.lang, skiPrefs.length, state.resorts.length);
         backWrap.innerHTML = state.mapZoomPreset !== "all"
           ? `<button type="button" id="btn-back-japan" class="back-japan-btn">${t("backAllJapan")}</button>`
           : "";
@@ -9731,8 +9848,8 @@
               <span class="tt-row-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</span>
             </div>
             <div class="tt-row">
-              <span class="tt-row-label">${t("snowpackDepth")}:</span>
-              <span class="tt-row-val">${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r))}</span>
+              <span class="tt-row-label">${modelDepthLabel()}<br> ${t("baseToPeak")}</span>
+              <span class="tt-row-val">${fmtDepthWindow(r)}</span>
             </div>
             <div class="tt-cta">${pinCta}</div>
           `;
@@ -9804,7 +9921,7 @@
 
       // Shaded background for Past 72h zone
       const splitX = padL + pDays * stepW;
-      const pastZoneLbl = state.lang === "zh" ? "過去 72 小時" : state.lang === "ja" ? "過去72時間" : "PAST 72H";
+      const pastZoneLbl = t("tfPast72");
       const fcstZoneLbl = state.lang === "zh" ? "未來 7 天預報" : state.lang === "ja" ? "今後7日間予報" : "7-DAY FORECAST";
       const pastZoneBg = `
         <rect x="${padL}" y="${padT}" width="${(splitX - padL).toFixed(1)}" height="${plotH}" fill="var(--past)" opacity="0.06" rx="4" />
@@ -9852,7 +9969,7 @@
       }).join("");
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="Past 72h and 7-day snowfall chart for ${r.name_en}">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="${t("tfPast72")} · ${t("tfForecast")} · ${getResortTitle(r)}">
           ${pastZoneBg}
           ${gridHtml}
           ${barsHtml}
@@ -9909,11 +10026,11 @@
         `;
       }).join("");
 
-      const pastZoneLbl = state.lang === "zh" ? "過去 72 小時" : state.lang === "ja" ? "過去72時間" : "PAST 72H";
+      const pastZoneLbl = t("tfPast72");
       const depthZoneLbl = state.lang === "zh" ? "預測積雪深度" : state.lang === "ja" ? "予想積雪深" : "PROJECTED SNOWPACK";
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="10-day snowpack depth chart for ${r.name_en}">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="${t("modelDepth")} · ${getResortTitle(r)}">
           <rect x="${padL}" y="${padT}" width="${(splitX - padL).toFixed(1)}" height="${plotH}" fill="var(--past)" opacity="0.06" rx="4" />
           <line x1="${splitX.toFixed(1)}" y1="${padT - 4}" x2="${splitX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
           <text x="${(padL + (splitX - padL) / 2).toFixed(1)}" y="${padT - 8}" font-size="9.5" font-weight="700" fill="var(--past)" text-anchor="middle">${pastZoneLbl}</text>
@@ -10097,7 +10214,7 @@
         : "";
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="72-hour hourly snowfall forecast for ${r.name_en}">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="${t("mapHours")} · ${getResortTitle(r)}">
           ${activeDayBg}
           ${gridHtml}
           ${tempAxisHtml}
@@ -10197,7 +10314,7 @@
       }).join("");
 
       return `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="14-day extended snowfall forecast for ${r.name_en}">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="${t("tfForecast14")} · ${getResortTitle(r)}">
           ${zoneBg}
           ${gridHtml}
           ${barsHtml}
@@ -10240,7 +10357,7 @@
 
       const unitStr = state.unit === "imperial" ? "in" : "cm";
       const pDays = state.pastDays;
-      const pastTag = state.lang === "zh" ? "過去" : state.lang === "ja" ? "実績" : "Past";
+      const pastTag = wording("估算","Est.","推定");
       const todayTag = state.lang === "zh" ? "今日" : state.lang === "ja" ? "今日" : "Today";
       const fmtDayNumTag = (dayNum) =>
         state.lang === "zh" ? `第${dayNum}天` : state.lang === "ja" ? `${dayNum}日目` : `Day ${dayNum}`;
@@ -10399,13 +10516,14 @@
 
         chartSvg = buildExtended14dSvg(r);
         const rawSeries = r.raw_fcst_14d_cm || r.daily_snow_14d_cm || [];
-        const nums = r.daily_snow_14d_cm || [];
         const sumW1 = snowTotal(rawSeries.slice(0, 7), 7);
         const sumW2 = snowTotal(rawSeries.slice(7, 14), 7);
         const sum14 = snowTotal(rawSeries, 14);
-        let peak14 = 0;
-        for (let i = 1; i < nums.length; i++) if (nums[i] > nums[peak14]) peak14 = i;
-        const peakInfo = dates14[peak14] ? parseDateInfo(dates14[peak14]) : null;
+        const peak14 = r.peak_14d_idx;
+        const reported = rawSeries.filter(Number.isFinite).length;
+        const peakValue = r.peak_14d_date
+          ? parseDateInfo(r.peak_14d_date).short + " · " + fmtSnow(r.peak_14d_cm)
+          : reported ? wording("無降雪高峰","No peak","ピークなし") : t("animNoData");
 
         const l14 = state.lang === "zh" ? "14 天總計" : state.lang === "ja" ? "14日間合計" : "14d Total";
         const lw1 = state.lang === "zh" ? "第 1–7 天" : state.lang === "ja" ? "1〜7日目" : "Days 1–7";
@@ -10416,7 +10534,7 @@
             <div class="ext14-pill"><span>${l14}</span><strong class="num" style="color:var(--combined);">${fmtSnow(sum14)}</strong></div>
             <div class="ext14-pill"><span>${lw1}</span><strong class="num">${fmtSnow(sumW1)}</strong></div>
             <div class="ext14-pill"><span>${lw2}</span><strong class="num">${fmtSnow(sumW2)}</strong></div>
-            <div class="ext14-pill"><span>${lpk}</span><strong class="num">${peakInfo ? peakInfo.short : "—"} · ${fmtSnow(nums[peak14] || 0)}</strong></div>
+            <div class="ext14-pill"><span>${lpk}${reported && reported < 14 ? " ("+reported+"/14)" : ""}</span><strong class="num">${peakValue}</strong></div>
           </div>
         `;
 
@@ -10560,7 +10678,7 @@
 
           <div class="metric-quad">
             <div class="mini-metric ${state.timeframe === "past72" ? "highlight-past" : ""}">
-              <div class="mini-label">${t("past72hLabel")}</div>
+              <div class="mini-label">${t("past72hLabel")}<br> ${pastSnowRange()}</div>
               <div class="mini-val" style="color:var(--past);">${fmtSnow(r.past_72h_cm)}</div>
             </div>
             <div class="mini-metric ${(isSingleDay() || state.timeframe === "forecast" || state.timeframe === "forecast14") ? "highlight-forecast" : ""}">
@@ -10568,8 +10686,8 @@
               <div class="mini-val" style="color:var(--accent);">${activeSnow === null ? "—" : fmtSnow(activeSnow)}</div>
             </div>
             <div class="mini-metric">
-              <div class="mini-label">${t("baseToPeak")}</div>
-              <div class="mini-val">${fmtDepth(r.base_depth_cm, false)}→${fmtDepth(windowDepth(r))}</div>
+              <div class="mini-label">${modelDepthLabel()}<br> ${t("baseToPeak")}</div>
+              <div class="mini-val">${fmtDepthWindow(r)}</div>
             </div>
             <div class="mini-metric">
               <div class="mini-label">${t("modelElev")}</div>
@@ -10880,11 +10998,11 @@
 
       const report = readOpeningReport(snapshot, new Set(state.allResorts.map(r => r.id)));
       if (!report) return;
-      const count = Object.keys(report.statuses).length || report.ids.size;
+      const count = report.count;
       const total = state.allResorts.length;
       const prior = state.openingBaseline;
       const collapsed = prior && timestamp - prior.time <= 48*3600000 && count*2 < prior.count;
-      const incomplete = count < total && (limited || count*4 < total || !!collapsed || !report.ids.size);
+      const incomplete = report.limited || (count < total && (limited || !!collapsed));
       // A provider retry may fill gaps without changing the issue time.
       if (timestamp === state.openingTime && (!state.openingLimited || incomplete)) return;
       state.openingLimited = incomplete;
@@ -10982,7 +11100,7 @@
 
       // Region tabs share the map scope.
       const regionGroup=document.getElementById("region-tabs");
-      regionGroup.setAttribute("aria-label",wording("按地區篩選","Filter by region","地域で絞り込む"));
+      regionGroup.setAttribute("aria-label",t("regionFilter"));
       regionGroup.innerHTML = REGIONS.map(reg => {
         const active = state.selectedPref
           ? (REGION_BY_SINGLE_PREF[state.selectedPref] === reg.id)
@@ -11138,7 +11256,7 @@
         <th class="right">${getWindowTitleShort()} (${unitStr})</th>
         <th class="center">${compColTitle}</th>
         ${axis ? "" : `<th class="center" colspan="${activeDates.length}">${daysGroupTitle}</th>`}
-        <th class="right" style="padding-right:14px;">${t("snowpackDepth")}</th>
+        <th class="right" style="padding-right:14px;">${modelDepthLabel()} (${unitStr})</th>
       `;
 
       const refLbl = state.lang === "zh" ? "參考" : state.lang === "ja" ? "参考" : "ref";
@@ -11377,7 +11495,7 @@
         const region=state.allResorts.filter(r=>(!map || map.prefSet.has(r.pref)) && (!query || matchesResort(r,query)));
         if(!areas.has(signature(region))) scopes.push({id:"map",
           label:wording("地圖","Map","地図")+" · "+[map?.labelDisplay,state.search.trim()].filter(Boolean).join(" · "),
-          list:getFilteredResorts(),...posterPeaks.scope(map?[map.id]:[],region)});
+          noMatches:!region.length,list:getFilteredResorts(),...posterPeaks.scope(map?[map.id]:[],region)});
       }
       scopes.push({id:"all",label:wording("全日本","All Japan","全国"),list:state.resorts,peak:"Fuji",national:true});
       scopes.push({id:"regions",regional:true,label:wording("地區排名","Region rankings","地域ランキング"),
@@ -11430,7 +11548,7 @@
         rows.push({r,amount,peak,wind,value:depth ? fmtDepth(amount) : fmtSnow(amount)});
       }
       rows.sort((a,b)=>b.amount-a.amount);
-      const badge=night ? nightRank.day || "—" : daily ? day :
+      const badge=night ? nightRank.day || "—" : daily ? day : mode==="past72" ? pastSnowRange() :
         parseDateInfo(dates[0]).short+" – "+parseDateInfo(dates.at(-1)).short;
       const title=scope.label+" · "+(scope.regional && daily ? wording("單日降雪","Daily snowfall","日別降雪量"):labels[mode])+
         (scope.regional?"":" · Top 10");
@@ -11454,6 +11572,28 @@
         scope.national=false; // Use only the skyline, including the Fuji fallback.
       }
       return {rows:ranked,title:state.forecastExpired?wording("預報已過期，請更新","Forecast expired. Please refresh","予報を更新してください"):title,kicker,subtitle,badge,scopes,scope,labels,day};
+    }
+
+    function emptyRankingMessage(scope) {
+      if (!scope.list.length) {
+        if (state.openOnly && !scope.noMatches) {
+          return wording("範圍內未有已確認開放的雪場，請選「顯示全部雪場」。",
+            "No resorts confirmed open here. Choose Show all resorts.",
+            "営業を確認できた施設がありません。「すべて表示」を選んでください。");
+        }
+        return wording("沒有符合條件的雪場，請調整地區或搜尋字詞。",
+          "No matching resorts. Change the area or search terms.","該当なし。地域や検索語を変更してください。");
+      }
+      if (state.forecastExpired) return wording("預報已過期，請更新。","Forecast expired. Please refresh.","予報を更新してください。");
+      if (state.posterMode==="night") return !nightRank.totals.size ? nightInfo() :
+        wording("這個範圍未有完整夜間資料，請改選日期。","Overnight data incomplete here. Choose another date.",
+          "この地域の夜間データが不足しています。日付を変更してください。");
+      if (state.posterMode==="snowpack") return wording("未有完整雪深資料，請稍後再試。",
+        "Snow depth data incomplete. Try again later.","積雪深のデータが不足しています。後ほど再試行してください。");
+      return getSourceShort(state.weatherSource) + " · " + wording(
+        "所選時段未有完整降雪資料，請改選日期或天氣模型。",
+        "No complete snowfall data for this period. Change the date or weather model.",
+        "選択期間の降雪データが不足しています。日付か予報モデルを変更してください。");
     }
 
     function renderPosterCard() {
@@ -11546,7 +11686,7 @@
           <td style="text-align:right"><span class="poster-val">${value}</span>
             <div class="poster-track"><i style="width:${100*amount/(4*step*unit)}%"></i></div></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="4">${overnight && !nightRank.totals.size?nightInfo():wording("沒有符合條件的雪場，請調整地區或篩選。","No matching resorts. Change area or filters.","該当なし。地域や条件を変更してください。")}</td></tr>`;
+      }).join("") || `<tr><td colspan="4">${emptyRankingMessage(scope)}</td></tr>`;
 
       document.querySelectorAll("[data-poster-resort]").forEach(tr => {
         tr.addEventListener("click", () => {
@@ -11923,8 +12063,7 @@
       if (!id || id !== state.selectedId || id !== trailMapCtrl.lastResortId) return false;
       if (trailMapCtrl.fittedResortId === id) return true;
       const selected = state.resorts.find(item => item.id === id);
-      const pin = selected && resortAccess.hasAreaPin(id) ? resortAccess.pin(selected) : null;
-      if (!mountain.flatLayer?.focusResort(pin)) return false;
+      if (!selected || !mountain.flatLayer?.focusResort(resortAccess.pin(selected))) return false;
       trailMapCtrl.fittedResortId = id;
       return true;
     }
@@ -12016,7 +12155,7 @@
             <span class="trail-stat-pill">${elevLbl} ${vertDrop == null ? "—" : `${fmtElev(r.base_m)} – ${fmtElev(r.summit_m)} (Δ${fmtElev(vertDrop)})`}</span>
             <span class="trail-stat-pill" id="trail-snow" style="color:var(--accent);"></span>
             <span class="trail-stat-pill" style="color:var(--past);">${t("tfPast72")}: ${fmtSnow(r.past_72h_cm)}</span>
-            <span class="trail-stat-pill">${t("snowpackDepth")}: ${fmtDepth(r.base_depth_cm, false)} → ${fmtDepth(windowDepth(r))}</span>
+            <span class="trail-stat-pill">${modelDepthLabel()} ${t("baseToPeak")} · ${fmtDepthWindow(r)}</span>
           </div>
           <span class="num" style="font-size:11px; color:var(--text-muted);">${resortAccess.hasAreaPin(r.id) ? wording("雪場位置","Ski area","ゲレンデ位置") + " · " : ""}${mapLat.toFixed(3)}°N, ${mapLon.toFixed(3)}°E</span>
         `;
@@ -12077,7 +12216,7 @@
             <div style="font-family:var(--font-mono); font-size:11.5px;">
               ${src7dLbl}: <strong>${fmtSnow(item.total_7d_cm)}</strong><br/>
               ${t("tfPast72")}: <strong>${fmtSnow(item.past_72h_cm)}</strong><br/>
-              ${t("snowpackDepth")}: <strong>${fmtDepth(item.base_depth_cm, false)} → ${fmtDepth(windowDepth(item))}</strong>
+              ${modelDepthLabel()} ${t("baseToPeak")} · <strong>${fmtDepthWindow(item)}</strong>
             </div>
             ${popupGmLink}
           </div>
@@ -12350,12 +12489,10 @@
       }
       document.documentElement.setAttribute("data-theme", theme);
       const icon = document.getElementById("theme-icon");
-      const lbl = document.getElementById("theme-label");
+      labelThemeButton(I18N[state.lang], theme);
       if (theme === "dark") {
-        lbl.textContent = t("themeLight");
         icon.innerHTML = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`;
       } else {
-        lbl.textContent = t("themeDark");
         icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
       }
       try { localStorage.setItem("japan-snow-theme", theme); } catch (_) {}
@@ -12700,12 +12837,12 @@
 
     function openingStatus(id) {
       const reported = state.statuses[id];
-      if (["open", "partial", "closed", "suspended"].includes(reported)) return reported;
+      if (["open", "partial", "listed", "closed", "suspended"].includes(reported)) return reported;
       return "unknown";
     }
 
     function needsCheck(id) {
-      return ["closed","suspended","unknown"].includes(openingStatus(id));
+      return !dailyPicks.operating(openingStatus(id));
     }
 
     function openingCaution(r) {
@@ -12749,9 +12886,16 @@
         const now=date===japanDate()?new Date(Date.now()+32400000).toISOString().slice(11,16):"";
         const info=dailyPicks.assess(tripTransport,date,r,plan,now);
         if(info.reason)add(journeys.transitReasons(w)[info.reason]+(info.time?" "+info.time:""));
-        for(const leg of info.service?.legs||[]){
-          add((leg.out?w("去程","Out","往路"):w("回程","Return","復路"))+" "+leg.ride[0]+" → "+leg.ride[1]+" JST",false);
+        // Use the matched stop in each direction, including transfers and platform changes.
+        const rides=info.service?.legs||[];
+        for(const leg of rides){
+          const direction=leg.out?w("去程","Out","往路"):w("回程","Return","復路");
+          const route=tripTransport.rideLine(leg.ride,!leg.out,leg.from,leg.to,leg.approx,true);
+          add(direction+" · "+route+" JST",false);
         }
+        // Per-route terms can have multiple cutoffs not covered by a hotel countdown.
+        // add() deduplicates identical round-trip notes and renders them as plain text.
+        for(const leg of rides) add(leg.note, dailyPicks.conditionalNote(leg.note));
         if(info.service?.legs.length===1)add(w("只配對到單程，請另核對另一程","Only one leg matched. Check the other leg.","片道のみ確認。もう一方の経路を確認"));
         const template=document.createElement("template");
         template.innerHTML=shuttleGuide.render(date,r.id,legs,tripTransport.muicaPublic(date))+
@@ -13543,6 +13687,7 @@
 
 
     function renderPlans() {
+      document.getElementById("plan-title").textContent = t(panel === "trip" ? "navTrip" : "navSaved");
       updatePlanOpening();
       smartBox.hidden = true;
       smartBox.replaceChildren();
@@ -13604,11 +13749,8 @@
       if(mode==="trip") tripReturn=null;
       if(resume) date=resume.day;
       panel = mode;
-      document.getElementById("plan-title").textContent = t(mode === "trip" ? "navTrip" : "navSaved");
       calendarEditing = !!id;
       calendarDay = journeys.reset(date || (id ? japanDate() : undefined));
-      document.getElementById("month-prev").setAttribute("aria-label", t("prevMonth"));
-      document.getElementById("month-next").setAttribute("aria-label", t("nextMonth"));
       fillPlan(id, null, calendarDay);
       renderPlans();
       if (!planner.open) planner.showModal();

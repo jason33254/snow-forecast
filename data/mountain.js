@@ -301,8 +301,10 @@
           if(name)labels.push({name,x,y});
         }
       }else if(view.mode==="lifts"&&!focus){
-        for(const [x,y,line] of view.liftMarkers||[])if(line.route[0]||line.route[3])
-          labels.push({name:goryuLifts.displayName(line.route),x,y:y-14});
+        for(const [x,y,line] of view.liftMarkers||[]){
+          const name=goryuLifts.displayName(line.route,line.range);
+          if(name)labels.push({name,x,y:y-14});
+        }
       }
       // Labels use screen pixels and stay outside the control strips.
       ctx.save();ctx.scale(dpr,dpr);ctx.font="600 11px sans-serif";ctx.textAlign="center";
@@ -458,7 +460,7 @@
       if(!days.length&&!standalone)return;
       const now=()=>Number(this.dataset.start)||Date.now();
       let hours=hourlyFrames(days,now());
-      this.innerHTML=`<span class="mt-status">${copy.loading}</span>`;
+      this.innerHTML=`<span class="mt-status" aria-busy="true">${copy.loading}</span>`;
       let mesh, bounds;
       try {
         const coverage=this.hasAttribute("data-matrix-link")||standalone

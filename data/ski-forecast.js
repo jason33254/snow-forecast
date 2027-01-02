@@ -128,6 +128,7 @@ function skiDaySummary(day,resort,now,hours){
   const visibility=choice.visibility==null?wording("能見度未知","Visibility unknown","視程不明"):
     wording("三層最低能見度","Lowest visibility across 3 levels","3地点の最低視程")+" "+(state.unit==="imperial"?(choice.visibility/1609).toFixed(1)+" mi":(choice.visibility/1000).toFixed(1)+" km");
   const note=status==="unknown"?wording("開放狀態未確認","Opening unconfirmed","営業状況未確認"):
+    status==="listed"?wording("已列入開放名單，開放範圍未明","Listed open, extent unknown","営業リスト掲載・滑走範囲不明"):
     status==="partial"?wording("部分開放","Partially open","一部営業"):"";
   const start=day.hours[choice.start]?.date;
   const label=reason || time(choice.start)+"–"+time(choice.start+3);

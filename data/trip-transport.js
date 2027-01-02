@@ -1549,44 +1549,19 @@ const tripTransport = (() => {
     }
     return { ...p, free: chooseFree(day, id, p) };
   }
-  function rideLine([a, b, l, exit, via], j, from, to, approx) {
-    const est = approx ? "≈ " : "";
-      if (via) {
-        const transfer = w("安努普利", "Annupuri", "アンヌプリ");
-        return (
-          "<b>" +
-          a +
-          "</b> " +
-          (j ? to : l) +
-          " → <b>" +
-          via[0] +
-          "</b> " +
-          transfer + " · " + w("等候 ", "Wait ", "待ち時間 ") +
-          (clockMinutes(via[1])-clockMinutes(via[0])) + w(" 分鐘"," min","分") +
-          "<br><b>" +
-          via[1] +
-          "</b> " +
-          transfer +
-          " → <b>" +
-          b +
-          "</b> " +
-          (j ? from : to)
-        );
-      }
-      const station = from + (exit ? " " + exit : "");
-      return (
-        "<b>" +
-        a +
-        "</b> " +
-        (j ? to : station) +
-        " → <b>" +
-        est +
-        b +
-        "</b> " +
-        (j ? station : to) +
-        (l ? " · " + l : "")
-      );
+  function rideLine([a, b, label, exit, via], back, from, to, approx, plain = false) {
+    const time = value => plain ? value : "<b>" + value + "</b>";
+    if (via) {
+      const transfer = w("安努普利", "Annupuri", "アンヌプリ");
+      const wait = clockMinutes(via[1]) - clockMinutes(via[0]);
+      return time(a) + " " + (back ? to : label) + " → " + time(via[0]) + " " + transfer +
+        " · " + w("等候 ", "Wait ", "待ち時間 ") + wait + w(" 分鐘"," min","分") +
+        (plain ? " · " : "<br>") + time(via[1]) + " " + transfer + " → " + time(b) + " " + (back ? from : to);
     }
+    const station = from + (exit ? " " + exit : "");
+    return time(a) + " " + (back ? to : station) + " → " +
+      time((approx ? "≈ " : "") + b) + " " + (back ? station : to) + (label ? " · " + label : "");
+  }
   const walks = typeof module === "undefined"
     ? (typeof hotelWalks === "undefined" ? [] : hotelWalks) : require("./hotel-walks.js");
   // Match both platforms and the confirmed property. Never transfer a walking

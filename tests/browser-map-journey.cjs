@@ -152,6 +152,7 @@ const leaflet =
     await leave();
     assert.equal(await p.evaluate(()=>state.selectedId),null);
     assert.equal(photos.length,total);
+    await require("./browser-map-panels.cjs")(p);
     await p.setViewportSize({width:320,height:568});
     await p.evaluate(()=>{
       applyLanguage("zh");

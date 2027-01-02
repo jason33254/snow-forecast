@@ -140,7 +140,7 @@ function elevationPanel(r, part="both") {
   const entry = elevationCache.get(r.id);
   if (entry?.status === "error") return `<div class="elev-status" role="status">${copy.error}
     <button type="button" class="icon-btn" data-elev-retry>${t("openRetry")}</button></div>`;
-  if (!entry?.days) return `<div class="elev-status" role="status">${copy.loading}</div>`;
+  if (!entry?.days) return `<div class="elev-status" role="status" aria-busy="true">${copy.loading}</div>`;
 
   const initialDay = Math.max(0,entry.days.findIndex(day=>day.date===state.elevationStamp?.slice(0,10)));
   const windWarning=entry.profileUnavailable?profileWarning():"";

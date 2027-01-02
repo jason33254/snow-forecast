@@ -117,3 +117,18 @@ test("sparse updates keep individual reports without emptying the default view",
   assert.equal(state.openOnly,true);
   assert.equal(state.resorts.length,0);
 });
+
+test("legacy ID-only reports confirm membership without guessing full or partial opening",()=>{
+  const ctx={};
+  vm.runInNewContext(helpers,ctx);
+  const known=new Set(["appi","sahoro","teine","yuda","goryu"]);
+  const parse=s=>ctx.readOpeningReport(s,known);
+  const report=parse({resort_ids:["appi","missing","appi"]});
+  assert.deepEqual({...report.statuses},{appi:"listed"});
+  assert.equal(report.limited,true);
+  assert.equal(report.count,1);
+  for(const resort_ids of [[],["missing"]])assert.equal(parse({resort_ids}),null);
+  for(const statuses of [{appi:"invalid"},{appi:"closed"},{sahoro:"partial"}])
+    assert.equal(parse({resort_ids:["appi"],statuses}),null);
+  assert.equal(parse({resort_ids:["appi"],statuses:{appi:"partial"}}).statuses.appi,"partial");
+});

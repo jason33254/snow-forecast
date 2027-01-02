@@ -39,7 +39,7 @@ const trailForecast = (() => {
     return hit;
   }
 
-  // Use the extent of the mapped runs, not the resort office or lift pin.
+  // Keep the measured trail extent independent of the selected resort marker.
   function runExtent(bounds,lines){
     const {left,top,size}=project(bounds,bounds.z,{x:0,y:0});
     let west=Infinity,north=Infinity,east=-Infinity,south=-Infinity;
@@ -92,20 +92,31 @@ const trailForecast = (() => {
       }
     }
 
-    function focusResort(areaPin){
+    function focusResort(pin){
       if(!active)return false;
       const extent=runExtent(bounds,mesh.lines);
       if(!extent)return false;
       map.invalidateSize(false);
       const {x,y}=map.getSize();
       if(x<120||y<120)return false;
-      const scale=viewport.querySelector(".mt-scale");
-      const inset=Math.min(x*.32,(scale?.offsetWidth||0)+14);
+      // Leave room for the full 34px favourite/trip marker, also on phones.
+      const margin=21,scale=viewport.querySelector(".mt-scale");
+      const left=(scale?scale.offsetLeft+scale.offsetWidth:0)+margin;
+      const bottom=(el.querySelector(".leaflet-control-attribution")?.offsetHeight||0)+margin;
+      if(x<=left+margin||y<=bottom+margin)return false;
       const points=extent.map(p=>map.unproject(p,bounds.z));
-      if(areaPin)points.push(areaPin);
-      map.fitBounds(points,{
-        paddingTopLeft:[inset,30],paddingBottomRight:[24,30],maxZoom:16,animate:false
+      points.push(pin);
+      const fit=top=>map.fitBounds(points,{
+        paddingTopLeft:[left,top],paddingBottomRight:[margin,bottom],maxZoom:16,animate:false
       });
+      fit(margin);
+      // Only spend extra vertical space when the pin meets the top-right zoom buttons.
+      const zoom=el.querySelector(".leaflet-control-zoom")?.getBoundingClientRect();
+      if(zoom){
+        const rect=el.getBoundingClientRect(),point=map.latLngToContainerPoint(pin);
+        const top=zoom.bottom-rect.top+margin;
+        if(point.x>=zoom.left-rect.left-margin && point.y<top && y>top+bottom)fit(top);
+      }
       return true;
     }
 

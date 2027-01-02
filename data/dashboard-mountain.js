@@ -354,6 +354,7 @@ const dashboardMountain = (() => {
 
   function render(list){
     const r=selected();
+    if(currentId!==(r?.id||null) || state.view!=="explorer")terrain.style.removeProperty("--terrain-reserve");
     if(currentId!==(r?.id||null)){
       resetPhoto();
       currentId=r?.id||null;
@@ -461,9 +462,9 @@ const dashboardMountain = (() => {
     // Reserve the current trail panel while the forecast and terrain load in sequence.
     // Otherwise scroll anchoring follows the cameras as the panel briefly collapses.
     if(next!=="2d" && !map.querySelector(".mt-view") && !trails.hidden && trails.offsetHeight){
-      terrain.style.minHeight=trails.offsetHeight+"px";
+      terrain.style.setProperty("--terrain-reserve",trails.offsetHeight+"px");
     }else if(next==="2d"){
-      terrain.style.minHeight="";
+      terrain.style.removeProperty("--terrain-reserve");
     }
     mode=next==="lifts"?"lifts":next==="3d"?"3d":"2d";
     render();

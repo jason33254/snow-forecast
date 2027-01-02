@@ -1,6 +1,9 @@
 // Compare scheduled times in Japanese civil time. Never infer a walking route
 // from a stop's proximity or count a missed departure as available.
 const dailyPicks = (() => {
+  function operating(status) {
+    return ["open","partial","listed"].includes(status);
+  }
   function settings(raw) {
     const time = (s,f) => typeof s==="string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : f;
     return {mode:raw?.mode==="transit"?"transit":"driving",
@@ -114,7 +117,7 @@ const dailyPicks = (() => {
   }
   function rank(rows, radius) {
     return rows.filter(v=>Number.isFinite(v.score) && v.risk>=0 && v.risk<2 &&
-      ["open","partial"].includes(v.status) && (v.km==null || v.km<=radius) &&
+      operating(v.status) && (v.km==null || v.km<=radius) &&
       (!v.transit || v.service) && !v.drive?.reason && !v.liftBlocked && v.window?.minutes!==0)
       .map(v=>{
         const breakdown=factors(v,radius);
@@ -217,7 +220,7 @@ const dailyPicks = (() => {
     if(![1,2].includes(risk))return [];
     return ranked.filter(v=>{
       if(excluded.has(v.r.id)||![0,1].includes(v.risk)||v.risk>=risk||v.incompleteWind||
-         !["open","partial"].includes(v.status)||v.liftBlocked||!(v.window?.minutes>0))return false;
+         !operating(v.status)||v.liftBlocked||!(v.window?.minutes>0))return false;
       if(v.transit){
         const legs=v.service?.legs;
         return legs?.some(l=>l.out)&&legs.some(l=>!l.out)&&feasibility(v)==="matched";
@@ -363,6 +366,6 @@ const dailyPicks = (() => {
     if(!line.hours&&rows.length&&!line.live)line.blocked=true;
     return line;
   }
-  return {strategy,morningReview,windBackups,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
+  return {operating,conditionalNote,strategy,morningReview,windBackups,tripRisks,timeline,feasibility,liftLine,setReport,liftFocus,liftPlan,leaders,tier,texture,windowFor,settings,assess,toggleCandidate,service,rank,compare,highlights,base,hotelDistance};
 })();
 if(typeof module!=="undefined") module.exports=dailyPicks;

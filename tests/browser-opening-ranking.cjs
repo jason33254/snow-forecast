@@ -45,6 +45,17 @@ const [engine,root="_site"]=process.argv.slice(2);
     await p.evaluate(()=>loadOpeningStatus());
     assert.equal((await read()).count,"(0)");
     await p.tap('[data-filter="all"]');
+    // A legacy list can say a resort is operating without saying how many runs are open.
+    body={as_of:stamp(8000),resort_ids:["appi","appi","not-a-resort"]};
+    await p.evaluate(()=>loadOpeningStatus());
+    await p.tap('[data-filter="open"]');
+    await p.fill("#quick-search","appi");
+    assert.deepEqual(await read(),{count:"(1)",selected:"open",visible:1,appi:"listed",sahoro:"unknown",ranks:1});
+    assert.match(await p.innerText("#quick-results"),/列入開放名單/);
+    assert.doesNotMatch(await p.innerText("#quick-results"),/未確認/);
+    assert.equal(await p.evaluate(()=>needsCheck("appi")),false);
+    await p.fill("#quick-search","");
+    await p.tap('[data-filter="all"]');
     body=snap(5000,{appi:"open",sahoro:"partial"});
     await p.evaluate(()=>loadOpeningStatus());
     assert.equal((await read()).visible,ids.length);

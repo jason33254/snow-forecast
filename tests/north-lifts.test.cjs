@@ -70,3 +70,24 @@ test("Shizukuishi ropeway separates last uphill and downhill, including old repo
   area.rows[0][1]="運休";
   assert.equal(read("14:45").kind,"stopped");
 });
+
+test("unnamed Iwate chairs get display units from the terrain and no invented report key",()=>{
+  let unit="m";
+  const lifts=vm.runInNewContext(code+"\ngoryuLifts",{
+    wording:(zh,en)=>en,fmtElev:n=>unit==="ft"?Math.round(n*3.28084)+" ft":n+" m"
+  });
+  let total=0;
+  for(const id of ["yuda_ski","hiraniwa","matsurube","tayama"]){
+    for(const route of lifts.routesFor(id)){
+      const way=route[1];
+      unit="m";
+      assert.match(lifts.displayName(route,[260.9,453.8]),/261 m – 454 m/);
+      unit="ft";
+      assert.match(lifts.displayName(route,[260.9,453.8]),/856 ft – 1490 ft/);
+      assert.equal(route[1],way);
+      assert.equal(lifts.reading(null,route,Date.now(),id).kind,"mapped");
+      total++;
+    }
+  }
+  assert.equal(total,8);
+});

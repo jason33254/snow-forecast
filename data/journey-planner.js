@@ -130,7 +130,7 @@ const journeys=(()=>{
     metric(w("預計可滑","Ski time","滑走目安"),usable?Math.floor(slot.minutes/60)+"h "+String(slot.minutes%60).padStart(2,"0")+"m":"—");
     metric(w("停駛風險","Lift risk","運休リスク"),riskLabel(risk)).dataset.risk=risk;
     const flags=[];
-    if(!["open","partial"].includes(pick.status))flags.push(w("請核對營業狀態","Check opening status","営業状況を確認"));
+    if(!dailyPicks.operating(pick.status))flags.push(w("請核對營業狀態","Check opening status","営業状況を確認"));
     if(today&&plan?.live){
       flags.push(plan.name+" · "+liveLiftText(plan.live));
     }else if(today)flags.push(w("纜車實況待確認","Check live lift status","リフト運行状況を確認"));
@@ -144,7 +144,7 @@ const journeys=(()=>{
     const snow=r.models.consensus[i];
     if(Number.isFinite(snow))flags.unshift(t("planSnow")+" "+fmtSnow(snow));
     if(flags.length)note(flags.join(" · "));
-    if(today&&anchor&&(!usable||risk===2||!["open","partial"].includes(pick.status))){
+    if(today&&anchor&&(!usable||risk===2||!dailyPicks.operating(pick.status))){
       const backup=top.find(v=>v.r.id!==anchor.id&&v.window?.minutes>0&&!v.drive?.hazards?.length&&
         (!transit||dailyPicks.feasibility(v)==="matched"));
       note(backup?w("比較其他雪場","Compare alternative","別の候補を比較")+" · "+getResortTitle(backup.r)+" ›":
@@ -172,8 +172,8 @@ const journeys=(()=>{
     const visit=d=>personal.trips.find(t=>t.date===d);
     const day=resumeDay(today)||(evening&&(visit(tomorrow)||plans().some(j=>j.days.includes(tomorrow))||dailyPicks.base(tomorrow))
       ?tomorrow:dates.filter(d=>d>=today).sort()[0]);
-    let heading=w("規劃滑雪旅程","Plan a ski trip","スキー旅行を計画");
-    let note=w("先加住宿，出發前再揀雪場","Add a stay now, choose a resort later","宿を登録して、スキー場は後で選択");
+    let heading=t("tripEntryTitle");
+    let note=t("tripEntryHint");
     entry.dataset.skiDate=day||"";
     if(day){
       const r=state.allResorts.find(r=>r.id===visit(day)?.resort);
@@ -609,7 +609,7 @@ const journeys=(()=>{
     const flexible=scope.filter(day=>day>=japanDate()&&!personal.trips.some(v=>v.date===day)&&!drivePlan.rental(day));
     const air=transit?airportPlan.forDate(date):null;
     const adjustment=drives&&!top.some(v=>v.window)&&drivePlan.adjustment(drives.ctx,
-      review.filter(v=>Number.isFinite(v.score)&&v.risk>=0&&v.risk<2&&["open","partial"].includes(v.status)),drives.now);
+      review.filter(v=>Number.isFinite(v.score)&&v.risk>=0&&v.risk<2&&dailyPicks.operating(v.status)),drives.now);
     const mode=prefs().mode;
     const why=mode==="powder"?w("優先考慮新雪和低溫","Favors fresh snow and colder conditions","新雪と低い気温を優先"):
       mode==="family"||mode==="beginner"?w("優先考慮風勢較弱、降雪較少的天氣","Favors lighter winds and snowfall","弱い風と少なめの降雪を優先"):

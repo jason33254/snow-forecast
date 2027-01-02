@@ -1,6 +1,6 @@
 {
   "season": "2026-2027",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-02",
   "notes": "Target season only. Null means unverified. Languages describe trail names. Additional languages identify facilities, legend or course index separately. See tools/reviews/course-maps-2026.csv. zxx denotes routes marked with symbols, numbers or letters only.",
   "stats": {
     "total_resorts": 343,
@@ -873,7 +873,7 @@
       "sourcePage": "https://oirase.or.jp/ski/ski.htm",
       "maps": [
         {
-          "url": "https://oirase.or.jp/ski/data/gelaendemap2020.gif",
+          "url": "https://oirase.or.jp/ski/images/gelaendemap.jpg",
           "languages": [
             "ja"
           ],

@@ -83,6 +83,11 @@ body:has(.forecast-visible:not(:empty)) #back-top {visibility:hidden}
 
 /* Both resort views use the same selected resort and occupy one slot. */
 #mountain-card :is(#mountain-3d,#resort-trail-section,#resort-map-switch)[hidden] {display:none}
+/* Only reserve the outgoing trail panel while the replacement is loading.
+   A failed forecast or terrain request must leave a compact retry panel. */
+#mountain-3d:has(.elev-status[aria-busy=true],.mt-status[aria-busy=true]) {
+  min-height:var(--terrain-reserve,0);
+}
 #mountain-card #resort-trail-section {border:0;border-radius:0;box-shadow:none}
 #resort-map-switch {display:flex;margin:0 14px 10px;align-self:flex-start}
 #resort-map-switch button {flex:1;min-width:120px;min-height:38px}

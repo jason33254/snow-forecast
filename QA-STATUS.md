@@ -1,6 +1,6 @@
 # Snow Forecast QA review
 
-This checklist covers QA-001 through QA-111. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
+This checklist covers QA-001 through QA-126. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
 
 ## Reproduction
 
@@ -231,3 +231,35 @@ done
 ```
 
 Storage faults, lift conflicts and abrupt coverage drops are simulated in isolated test contexts. Physical iPhone Safari storage eviction and the original incident remain unverified.
+
+## Round 5, phase 2
+
+| ID | Regression coverage |
+|---|---|
+| QA-112 | A fresh legacy ID list marks the same resort as listed in search, filtering and ranking. Unknown IDs, contradictory statuses, missing reports and partial openings have separate checks. Membership alone does not establish how much terrain is open. |
+| QA-113 | Switch to 3D during a delayed request. Fail the elevation request, retry, fail the terrain image, then retry successfully. The panel releases its temporary height after each outcome. |
+| QA-114 | Delay the dashboard bundle and compare coordinates and hit targets for search, all resorts and seven days across empty, assigned and undecided trips. A recovery notice for damaged data can still take priority. |
+| QA-115 | Simulate doubled text at 320, 360, 375 and 393 px in three languages and both themes. Check the settings button, labels, search field and navigation for clipping. |
+| QA-116 | Check localized names for display units, prefecture zoom and navigation. Toggle the theme twice per language and compare the action text, accessible name and tooltip. |
+| QA-117 | Show the model snow depth date and 00:00 JST baseline separately from the maximum for the displayed forecast window. |
+| QA-118 | Label the previous three complete Japanese calendar days as estimates, including a year boundary. |
+| QA-119 | Exercise missing, zero and positive forecasts. A 14-day peak must refer to an actual positive value. |
+| QA-120 | Distinguish an empty filtered area from missing model coverage, unavailable depth, missing overnight data and expired forecasts. |
+| QA-121 | Fit both trails and the selected resort marker on nine affected maps at 320 and 430 px. Check edges, weather overlay and controls. |
+| QA-122 | Oirase uses the current Japanese JPG on the official site. Its season remains unverified. Test preview fallback for HTTP 404 and HTML returned with HTTP 200. |
+| QA-123 | Select each of eight unnamed chairs at four resorts. Check line range and station units after language and unit changes, preserving the selected way ID. |
+| QA-124 | Preview the Obihiro–Tomamu stops, both directions, conditional reservation terms and unconfirmed hotel transfer before saving. Check a date without service, driving, the Iwate Kogen deadline and a no-booking route. |
+| QA-125 | Keep the prefecture selector short and display prefecture and resort counts separately. Check 30/343, 1/1 and 0/0. |
+| QA-126 | Trigger language changes while the trips and favourites dialogs are open. Check each accessible dialog name and month navigation in all three languages. |
+
+Run the unit suites as above. The browser checks use the local Pages build and the Leaflet fixture described in Reproduction.
+
+```sh
+for engine in chromium webkit firefox; do
+  for check in mobile-header review opening-ranking map-journey itineraries airport; do
+    node "tests/browser-$check.cjs" "$engine" _site || exit 1
+  done
+done
+```
+
+These checks simulate touch input, text enlargement and network failures. Real iPhone Safari toolbar movement, system text scaling and VoiceOver require separate device tests.
