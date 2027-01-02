@@ -125,9 +125,41 @@ const leaflet =
     }
     // UI
     if (!process.env.STRESS) {
+      // A clipped map heading once added a second scroll range to the
+      // document. Stress both outer scrollers, including during map changes.
+      async function checkMobileNav(step) {
+        const edges = await p.evaluate(async () => {
+          window.scrollTo(0, 315);
+          document.body.scrollTop = 315;
+          await new Promise(requestAnimationFrame);
+          const content = document.getElementById("app").getBoundingClientRect();
+          const nav = document.getElementById("mobile-nav").getBoundingClientRect();
+          return [scrollY, document.body.scrollTop, content.top,
+            document.documentElement.scrollHeight - innerHeight,
+            content.bottom - nav.top, innerHeight - nav.bottom].map(Math.abs);
+        });
+        assert.ok(edges.every(gap => gap <= 1), JSON.stringify({ step, edges }));
+      }
+      await p.setViewportSize({ width: 393, height: 852 });
+      await p.evaluate(() => applyLanguage("ja"));
+      await p.locator("#pref-select").selectOption("Iwate");
+      await p.waitForFunction(() => state.selectedPref === "Iwate" && !state.zoomAnimId);
+      await checkMobileNav("prefecture");
+      await p.locator('.map-label-group[data-map-id="shigarai"]').first().tap();
+      await p.waitForFunction(() => state.selectedId === "shigarai" &&
+        Math.abs(document.getElementById("mountain-card").getBoundingClientRect().top) < 50);
+      await checkMobileNav("pin");
+      await p.locator("#mountain-resorts").selectOption("hachimantai");
+      await checkMobileNav("change resort");
+      await p.locator("#mountain-details").tap();
+      await p.waitForFunction(() => Math.abs(document.getElementById("detail-panel-desktop").getBoundingClientRect().top) < 50);
+      await checkMobileNav("details");
+      await p.locator("#detail-panel-desktop [data-return-map]").first().tap();
+      await p.waitForFunction(() => Math.abs(document.getElementById("weather-map-section").getBoundingClientRect().top) < 50);
+      await checkMobileNav("back to map");
+
       // Pick a resort with the keyboard, then restore the space taken by the
       // keyboard and the browser toolbar while the detail card is in view.
-      await p.setViewportSize({ width: 393, height: 852 });
       const search = p.locator("#quick-search");
       await search.fill("no-such-resort");
       await p.setViewportSize({ width: 393, height: 516 });
@@ -143,19 +175,8 @@ const leaflet =
         await p.locator("#mountain-card").evaluate(el =>
           el.scrollIntoView({ block: "center", behavior: "instant" }),
         );
-        // An off-screen absolute heading used to give the outer document a
-        // scroll range as well as #app. A swipe could then lift both rows.
         await p.waitForFunction(h => innerHeight === h, height);
-        const edges = await p.evaluate(async () => {
-          window.scrollTo(0, 315);
-          document.body.scrollTop = 315;
-          await new Promise(requestAnimationFrame);
-          const content = document.getElementById("app").getBoundingClientRect();
-          const nav = document.getElementById("mobile-nav").getBoundingClientRect();
-          return [scrollY, document.body.scrollTop, content.top,
-            content.bottom - nav.top, innerHeight - nav.bottom].map(Math.abs);
-        });
-        assert.ok(edges.every(gap => gap <= 1), JSON.stringify({ height, edges }));
+        await checkMobileNav("search " + height);
       }
       await p.evaluate(() => document.querySelector("#tab-poster").click());
       const issues = [];
