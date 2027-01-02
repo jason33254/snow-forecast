@@ -75,3 +75,45 @@ test("outage shows every resort until recovery and preserves an explicit all sel
   assert.equal(state.resorts,state.allResorts);
   assert.equal(state.openResorts.length,1);
 });
+
+test("sparse updates keep individual reports without emptying the default view",()=>{
+  const ctx={setTimeout(){},clearTimeout(){}};
+  const filter=html.slice(html.indexOf("      requestedOpenOnly: true,"),html.indexOf("      allResorts: RAW_ROWS.map"));
+  vm.runInNewContext(helpers+'\nvar state={'+filter+'allResorts:[]};',ctx);
+  const {state}=ctx;
+  const all=Array.from({length:343},(_,id)=>({id:String(id)}));
+  state.allResorts=all;
+  const now=Date.now()-60000;
+  const snap=(i,n,status)=>({
+    as_of:new Date(now+1000*i).toISOString(),
+    statuses:Object.fromEntries(all.slice(0,n).map(r=>[r.id,status])),
+    resort_ids:status==="open"?all.slice(0,n).map(r=>r.id):[]
+  });
+  const national=snap(1,275,"open"), single=snap(2,1,"closed");
+  ctx.applyOpeningSnapshot({...national,partial_report:single});
+  assert.equal(state.openingTime,now+2000);
+  assert.equal(state.statuses["0"],"closed");
+  assert.equal(state.statuses["1"],undefined);
+  assert.equal(state.resorts.length,343);
+  assert.equal(state.openingLimited,true);
+  ctx.applyOpeningSnapshot(snap(3,112,"open")); // still under half of 275
+  assert.equal(state.openOnly,false);
+  state.manualOpening=true;
+  assert.equal(state.resorts.length,112);
+  state.requestedOpenOnly=false;
+  ctx.applyOpeningSnapshot(snap(4,275,"open"));
+  assert.equal(state.openingLimited,false);
+  assert.equal(state.resorts.length,343);
+  state.manualOpening=false;
+  state.requestedOpenOnly=true;
+  assert.equal(state.resorts.length,275);
+  ctx.applyOpeningSnapshot(snap(5,1,"suspended"));
+  assert.equal(state.openOnly,false);
+  ctx.applyOpeningSnapshot(snap(5,275,"open")); // corrected upload, same issue time
+  assert.equal(state.openOnly,true);
+  ctx.applyOpeningSnapshot(snap(7,342,"closed"));
+  assert.equal(state.openOnly,false);
+  ctx.applyOpeningSnapshot(snap(8,343,"closed"));
+  assert.equal(state.openOnly,true);
+  assert.equal(state.resorts.length,0);
+});

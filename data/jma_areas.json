@@ -1,0 +1,138 @@
+{
+  "011000": {
+    "011000": ["toyotomi_onsen", "wakkanai_komadori"]
+  },
+  "012000": {
+    "012010": ["asahidake", "bifuka", "canmore", "furano", "horotachi", "kamifurano_hinode", "kamui", "kurodake", "minamifurano", "nakafurano_hokusei", "nayoro_piyashiri", "otoifuji", "pippu", "santa_present_park", "shibetsu_hinata", "tomamu", "wassamu_higashiyama"]
+  },
+  "013000": {
+    "013010": ["abashiri_lake_view", "shari_unabetsu"],
+    "013020": ["kitami_wakamatsu", "northern_arc"],
+    "013030": ["engaru_rock_valley", "mombetsu_oyama"]
+  },
+  "014100": {
+    "014020": ["akan_royal_valley", "akan_utara"],
+    "014030": ["churui_hakugindai", "makubetsu_akenogaoka", "memuro", "nukabira", "sahoro", "shintokuyama"]
+  },
+  "015000": {
+    "015010": ["abira_anpeizan", "danpara", "orofure", "sanlaiva"],
+    "015020": ["hidaka_kokusai"]
+  },
+  "016000": {
+    "016010": ["dynasty", "eniwa", "fus_snow", "ishikari_heigen", "sapporo_bankei", "sapporo_kokusai", "sapporo_moiwa", "takino", "teine"],
+    "016020": ["bibai", "greenland_white_park", "haginoyama", "kamoidake", "katsurazawa", "kita_naganuma", "mount_racey"],
+    "016030": ["asarigawa", "consadole_niki", "iwanai", "kiroro", "kutchan_asahigaoka", "nakayama_toge", "niseko", "niseko_annupuri", "niseko_hanazono", "niseko_moiwa", "niseko_village", "otaru_tenguyama", "rusutsu", "snow_cruise_onze"]
+  },
+  "017000": {
+    "017010": ["greenpia_onuma", "hakodate_nanae", "shiriuchi", "usujiri", "yakumo"],
+    "017020": ["imakane_pirika"]
+  },
+  "020000": {
+    "020010": ["hakkoda", "iwaki", "iwaki_hyakuzawa", "moya_hills", "owani_onsen", "soma_romantopia", "yogoshiyama"],
+    "020020": ["kamafuseyama"],
+    "020030": ["oirase_onsen", "shichinohe", "soyumura_229"]
+  },
+  "030000": {
+    "030010": ["akabane", "amihari_onsen", "appi", "geto", "hachimantai", "hachimantai_shimokura", "iwate_kogen", "kunimidaira", "matsurube", "namari_onsen", "okunakayama", "shigarai", "shizukuishi", "tayama", "yuda_ski"],
+    "030020": ["hiraniwa"]
+  },
+  "040000": {
+    "040020": ["izumigatake", "miyagi_zao_eboshi", "miyagi_zao_shichikashuku", "miyagi_zao_shiroishi", "miyagi_zao_sumikawa", "onikobe", "spring_valley_izumi", "uenono"]
+  },
+  "050000": {
+    "050010": ["chokai_yashima", "taiheizan_opas"],
+    "050020": ["akita_hachimantai", "ani", "gorinzaka", "gosannen", "hanawa_ski", "inakawa_ski", "jeunesse_kurikoma", "kyowa_ski", "nyuto", "odai_ski", "suishozan", "takkonomori", "tengamori", "yakushiyama"]
+  },
+  "060000": {
+    "060010": ["asahi_shizenkan", "gassan", "hanagasa_kogen", "jungle_jungle", "nishikawa_ski", "tendo_kogen", "zao", "zao_liza", "zao_sarukura"],
+    "060020": ["doshojidaira", "kawanishi_komatsu", "onogawa_onsen", "tengendai", "tenoko_ski", "yokone_ski", "yonezawa_ski"],
+    "060030": ["hagurosan", "matsuyama_ski", "taranokidai", "yudonosan"],
+    "060040": ["akiyama_ski", "kamuro", "shinjo_ski", "yamagata_akakura", "yunodai"]
+  },
+  "070000": {
+    "070010": ["adatara", "nihonmatsu_shiozawa"],
+    "070030": ["daikura", "grandeco", "inawashiro", "inawashiro_minowa", "kaneyama", "listel", "nango", "nekoma", "numajiri", "oze_hinoemata", "sannokura", "tadami", "takahata", "takatsue", "urabandai"]
+  },
+  "090000": {
+    "090020": ["hunter_mt", "nikko_yumoto"]
+  },
+  "100000": {
+    "100020": ["hodaigi", "katashina_kogen", "kawaba", "kazawa", "kusatsu", "manza_onsen", "marunuma", "minakami_kogen", "ogna_hotaka", "oze_iwakura", "oze_tokura", "palcall_tsumagoi", "tambara", "tenjindaira"]
+  },
+  "110000": {
+    "110010": ["sayama"]
+  },
+  "150000": {
+    "150020": ["chateau_shiozawa", "gala_yuzawa", "hakkaisan", "hakkaisanroku", "ipponsugi", "ishiuchi_maruyama", "iwappara", "joetsu_kokusai", "kagura", "kandatsu", "maiko", "muica", "naeba", "nakazato_snow_wood", "naspa", "okutadami", "yuzawa_kogen", "yuzawa_nakazato", "yuzawa_park"],
+    "150030": ["akakura", "akakura_onsen", "charmant_hiuchi", "ikenotaira", "kyukamura_myoko", "lotte_arai", "myoko_suginohara", "seki_onsen"]
+  },
+  "160000": {
+    "160010": ["tateyama", "unazuki", "ushidake"],
+    "160020": ["iox_arosa", "taira_toyama", "takanbo"]
+  },
+  "170000": {
+    "170010": ["hakusan_seymour", "ichirino", "ookuradake"]
+  },
+  "180000": {
+    "180010": ["fukui_izumi", "imajo365", "kuzuryu", "skijam"]
+  },
+  "190000": {
+    "190010": ["kamui_misaka", "sun_meadows"],
+    "190020": ["fujiten"]
+  },
+  "200000": {
+    "200010": ["hakuba47", "hakuba_cortina", "hakuba_goryu", "hakuba_happo", "hakuba_iwatake", "hakuba_norikura", "hakuba_sanosaka", "hakuba_tsugaike", "iizuna_resort", "jiigatake", "kashimayari", "kijima_snow_park", "kitashiga_komaruyama", "kurohime", "madarao", "minenohara", "nozawa", "romance_no_kamisama", "ryuoo", "sakae_club", "shiga_central", "shiga_kogen", "shiga_kumanoyu", "shiga_okushiga", "shiga_shibutoge", "shiga_yakebitaiyama", "tangram", "togakushi", "togari_onsen", "xjam_takaifuji", "yamaboku", "yomase_onsen"],
+    "200020": ["asahi_prime", "chateraise_koumi", "chateraise_nobeyama", "fujimi_kogen", "fujimi_panorama", "karuizawa", "kirigamine", "kurumayama", "norikura_mt", "pilatus_tateshina", "saku_parada", "shirakaba_2in1", "shirakaba_ikenotaira", "shirakaba_kokusai", "shirakabako_royal_hill", "sugadaira", "takamine", "takeshi_banshogahara", "tateshina_tokyu", "yachiho", "yunomaru"],
+    "200030": ["heavens_sonohara", "hiraya", "ina_ski", "jibuzaka", "kiso_fukushima", "komagane", "nomugi_toge", "ontake"]
+  },
+  "210000": {
+    "210010": ["dynaland", "hirugano", "meiho", "shiratori_kogen", "takasu", "washigatake", "whitepia", "wing_hills"],
+    "210020": ["hida_kawai", "hida_nagareha", "hida_takayama", "hirayu_onsen", "honokidaira", "mont_deus"]
+  },
+  "220000": {
+    "220010": ["riverwell_ikawa"],
+    "220030": ["yeti"]
+  },
+  "230000": {
+    "230020": ["chausuyama"]
+  },
+  "240000": {
+    "240010": ["gozaisho"]
+  },
+  "250000": {
+    "250020": ["biwako", "hakodateyama", "kutsuki", "ohana_resort", "okuibuki", "yogo_yap"]
+  },
+  "280000": {
+    "280010": ["chikusa", "mineyama", "rokko"],
+    "280020": ["hachikita", "hyonosen_kokusai", "hyper_tohachi", "manba", "ojiro", "sky_valley", "up_kannabe", "wakasugi_oya"]
+  },
+  "290000": {
+    "290020": ["dorogawa"]
+  },
+  "310000": {
+    "310010": ["wakasa_hyonosen"],
+    "310020": ["daisen", "okudaisen"]
+  },
+  "320000": {
+    "320010": ["kotobiki"],
+    "320020": ["mizuho_highland"]
+  },
+  "330000": {
+    "330020": ["hiruzen_bear", "ibukinosato", "onbara"]
+  },
+  "340000": {
+    "340010": ["megahira"],
+    "340020": ["dogoyama", "osa_ski", "osorakan", "utopia_saioto", "yawata191"]
+  },
+  "360000": {
+    "360010": ["ikawa_kaina"]
+  },
+  "380000": {
+    "380010": ["kuma_ski"],
+    "380020": ["ishizuchi"],
+    "380030": ["solfa_oda"]
+  },
+  "440000": {
+    "440030": ["kuju_forest"]
+  }
+}

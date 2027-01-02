@@ -54,7 +54,10 @@ test("low visibility, heavy snow, storms, ice, rain and high wind can rule out a
 test("gusts exclude high-risk windows and prefer a calmer slot",()=>{
   assert.equal(best(forecast({gust:65}),at("07")).reason,"weather");
   const day=forecast();
-  day.hours[9].values[2].gust=45;
+  // A gust labelled 09:00 is for 08:00–09:00. It should not veto 09:00–12:00.
+  day.hours[9].values[2].gust=65;
+  assert.equal(best(day,at("07")).start,9);
+  day.hours[10].values[2].gust=45;
   assert.equal(best(day,at("07")).start,10);
 });
 

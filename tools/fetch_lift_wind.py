@@ -20,7 +20,7 @@ def batches(resorts, fields, model="gfs_global"):
         params = dict(latitude=','.join(str(r['lat']) for r in chunk),
                       longitude=','.join(str(r['lon']) for r in chunk),
                       elevation=','.join('nan' for _ in chunk), cell_selection='nearest',
-                      models=model, timezone='Asia/Tokyo', forecast_days=7,
+                      models=model, timezone='Asia/Tokyo', forecast_days=8,
                       hourly=','.join(fields), wind_speed_unit='kmh')
         req = urllib.request.Request('https://api.open-meteo.com/v1/forecast?' +
                                      urllib.parse.urlencode(params), headers={'User-Agent': USER_AGENT})

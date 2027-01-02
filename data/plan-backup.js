@@ -111,6 +111,22 @@ const planBackup = (() => {
   function snapshot(item) {
     return item && Number.isFinite(item.at) && valid(item.raw) ? item : null;
   }
+  // Keep the v1 raw strings intact. Old snapshots have only a wall clock.
+  // Increment even when the device clock is frozen or has moved backwards.
+  let active, recovered, conflict = [], pinConflict = false;
+  const revision = v => Number.isSafeInteger(v?.revision) && v.revision > 0
+    ? v.revision : Number.isSafeInteger(v?.at) ? v.at : 0;
+  function mirrorHead(raw, rows, meta) {
+    if (!valid(raw)) return null;
+    return rows.find(v => v.raw === raw)
+      || { raw, at: Number.isFinite(meta?.at) ? meta.at : 0, revision: meta?.revision };
+  }
+  function itinerary(raw) {
+    if (!tripCopy(raw)) return null;
+    const data = JSON.parse(raw);
+    delete data.saved;
+    return JSON.stringify(data);
+  }
   function retained() {
     try {
       return snapshot(JSON.parse(localStorage.getItem(protectedKey())));
@@ -125,26 +141,32 @@ const planBackup = (() => {
     } catch { warn(); }
   }
   function recoveryCopy() {
+    if (conflict.length) return conflict.find(v => v.raw !== last);
     if (tripCopy(last)) return;
     return [protectedCopy, ...archive, ...history()].find(v => v && tripCopy(v.raw));
   }
-  function remember(raw) {
+  function remember(raw, edited = false) {
     if (pending) throw Error("Reading backup");
     blocked = false;
     const list = history();
-    if (raw === last && (!raw || list[0]?.raw === raw)) return;
-    const previous = last;
+    if (!edited && !recovered && raw === last && (!raw || list[0]?.raw === raw)) return;
+    const previous = active;
     last = raw;
     health?.update(useful(raw) ? raw : null);
     if (!raw) return;
     if (!tripCopy(raw)) {
-      const good = [previous && {raw:previous, at:savedAt ?? Date.now()}, ...list, ...archive]
+      const good = [previous, ...list, ...archive]
         .find(v => v && tripCopy(v.raw));
       if (good && good.raw !== protectedCopy?.raw) protect(good);
     }
-    const original = previous === undefined && archive.find(v => v.raw === raw);
-    const item = list[0]?.raw === raw ? list[0] : { raw, at: original?.at || Date.now() };
-    savedAt = list[0]?.raw === raw ? item.at : null;
+    const at = Date.now();
+    const known = !edited && [recovered, previous, list[0], head]
+      .filter(v => v?.raw === raw).sort((a,b) => revision(b) - revision(a))[0];
+    const item = active = known || {
+      raw, at, revision: Math.max(at, 1 + Math.max(...[previous, head, ...list, ...archive].map(revision))),
+    };
+    recovered = null;
+    savedAt = list[0]?.raw === raw && revision(list[0]) === revision(item) ? item.at : null;
     if (!savedAt) {
       const next = [item, ...list.filter(v => v.raw !== raw)];
       let count = Math.min(5, next.length);
@@ -173,15 +195,16 @@ const planBackup = (() => {
     try {
       tx = db.transaction("plans", "readwrite");
       const store = tx.objectStore("plans");
-      const old = store.get("latest"), history = store.get("archive");
-      let next;
+      const old = store.get("latest"), meta = store.get("latestMeta"), history = store.get("archive");
+      let next, pinned;
       writing++;
       tx.onabort = () => { writing--; mirrorError(tx.error); };
       tx.oncomplete = () => {
         writing--;
         if (next) {
+          if (pinned === conflict) pinConflict = false;
           archive = next;
-          head = item.raw;
+          head = item;
           mirrorFailed = false;
           if (last === item.raw) savedAt = item.at;
         }
@@ -190,14 +213,35 @@ const planBackup = (() => {
       history.onsuccess = () => {
         if (localStorage.getItem(storageKey) !== item.raw) return;
         const rows = Array.isArray(history.result) ? history.result.filter(snapshot).slice(0,5) : [];
-        // Keep trips independently of the rolling history of favourites.
-        const prior = rows.find(v => v.raw === old.result)
-          || { raw: old.result, at: 0 };
-        next = [item, prior, ...rows, protectedCopy].filter((v, i, all) =>
-          v && tripCopy(v.raw) && all.findIndex(x => x?.raw === v.raw) === i
-        ).slice(0, 5);
-        if (next.some((v,i) => v.raw !== rows[i]?.raw) || next.length !== rows.length)
+        const prior = mirrorHead(old.result, rows, meta.result);
+        // A stale tab must not demote a newer mirror. Keep it available
+        // for review even when localStorage has been evicted independently.
+        if (prior && revision(prior) > revision(item)) {
+          head = prior;
+          archive = rows;
+          if (!conflict.length && itinerary(prior.raw) !== itinerary(item.raw)) {
+            conflict = [prior, item];
+            store.put(conflict, "conflict");
+          }
+          return;
+        }
+        if (pinConflict) {
+          pinned = conflict;
+          store.put(pinned, "conflict");
+        }
+        // Favourites have their own rolling history. Only distinct itinerary
+        // changes should consume slots in the independent trip archive.
+        const seen = new Set();
+        next = [item, prior, ...rows, protectedCopy].filter(v => {
+          const id = v && itinerary(v.raw);
+          if (!id || seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        }).slice(0, 5);
+        if (next.some((v,i) => v.raw !== rows[i]?.raw || revision(v) !== revision(rows[i])) || next.length !== rows.length)
           store.put(next, "archive");
+        if (item.raw !== old.result || revision(item) !== revision(meta.result))
+          store.put({at:item.at, revision:revision(item)}, "latestMeta");
         if (item.raw !== old.result) store.put(item.raw, "latest");
       };
     } catch (error) { mirrorError(error); }
@@ -243,15 +287,15 @@ const planBackup = (() => {
       try {
         const tx = db.transaction("plans"), store = tx.objectStore("plans");
         const latest = store.get("latest"), older = store.get("archive");
+        const meta = store.get("latestMeta"), pinned = store.get("conflict");
         tx.onabort = () => finish(false,tx.error);
         tx.oncomplete = () => {
           if (!pending) return;
           if (Array.isArray(older.result)) archive = older.result.filter(snapshot).slice(0, 5);
-          if (valid(latest.result)) {
-            head = latest.result;
-            if (tripCopy(head) && !archive.some(v => v.raw === head))
-              archive.unshift({ raw:head, at:0 });
-          }
+          head = mirrorHead(latest.result, archive, meta.result);
+          if (head && tripCopy(head.raw) && !archive.some(v => v.raw === head.raw))
+            archive.unshift(head);
+          if (Array.isArray(pinned.result)) conflict = pinned.result.filter(snapshot).slice(0, 2);
           finish(true);
         };
       } catch { finish(false); }
@@ -275,7 +319,24 @@ const planBackup = (() => {
     }
     // A resumed tab may be the sole owner of a save when storage was
     // evicted before the independent transaction could finish.
-    const raw = history()[0]?.raw ?? (tripCopy(last) ? last : null) ?? head ?? archive[0]?.raw ?? protectedCopy?.raw ?? last;
+    const local = history()[0];
+    // Compare an intentional clear against older versions, but when both
+    // stores are gone do not let favourites displace the protected trip.
+    const memory = local || head || tripCopy(last) ? snapshot(active) : null;
+    const candidates = [local, memory, head].filter(Boolean);
+    // With legacy equal timestamps the archive order can break a tie.
+    if (local && head && archive[0]?.raw === head.raw && archive.some(v => v.raw === local.raw))
+      candidates.unshift(head);
+    candidates.sort((a,b) => revision(b) - revision(a));
+    recovered = candidates[0] ?? archive[0] ?? protectedCopy ?? active;
+    const raw = recovered?.raw ?? last;
+    const alternate = candidates.find(v => v.raw !== raw && itinerary(v.raw) !== itinerary(raw));
+    if (alternate && !conflict.length) {
+      // Preserve both original versions across edits and reloads. Never
+      // infer recency from trip counts (a deletion can be the latest save).
+      conflict = [alternate, recovered];
+      pinConflict = true;
+    }
     if (!raw) {
       if (current === null && last) throw Error("Missing primary");
       return;
@@ -318,7 +379,7 @@ const planBackup = (() => {
       localStorage.setItem(key(), JSON.stringify(versions.slice(0, 1)));
       localStorage.setItem(storageKey, raw);
     }
-    remember(raw);
+    remember(raw, true);
     health?.record("stored");
     if (installed) planCloud.saved();
   }
@@ -410,7 +471,9 @@ const planBackup = (() => {
     const offer = el("backup-recover");
     offer.hidden = !copy;
     if (copy) {
-      offer.textContent = w("行程已清空，查看保留版本", "Trips empty · Review saved copy", "旅程が空です・保存版を確認");
+      offer.textContent = conflict.length
+        ? w("備份版本不同，查看差異", "Backup versions differ · Review copies", "バックアップに差異があります・確認")
+        : w("行程已清空，查看保留版本", "Trips empty · Review saved copy", "旅程が空です・保存版を確認");
       offer.onclick = () => {
         box().open = true;
         render();
@@ -482,12 +545,28 @@ const planBackup = (() => {
     extra.replaceChildren();
     const recovery = recoveryCopy();
     const seen = new Set(copies.map(v => v.raw).filter(raw => raw !== recovery?.raw));
-    for (const item of [recovery, protectedCopy, ...archive]) {
+    for (const item of [recovery, ...conflict, protectedCopy, ...archive]) {
       if (!item || seen.has(item.raw)) continue;
       seen.add(item.raw);
       copies.push({...item, separate:true});
     }
     const expected = last;
+    if (conflict.length && !blocked) {
+      const keep = document.createElement("button");
+      keep.className = "icon-btn";
+      keep.type = "button";
+      keep.textContent = w("保留目前行程，解除版本保護", "Keep current trips and unpin copies", "現在の旅程を維持し、保存版の固定を解除");
+      keep.onclick = () => {
+        if (last !== expected || localStorage.getItem(storageKey) !== expected) return failed();
+        if (!confirm(count(personal) + "\n" + keep.textContent + "?")) return;
+        conflict = [];
+        pinConflict = true;
+        // An explicit choice of a previously older copy is a new revision.
+        remember(expected, true);
+        render();
+      };
+      list.append(keep);
+    }
     for (const {raw, at, salvaged, separate} of copies) {
       if (!separate && raw === recovery?.raw) continue;
       const b = document.createElement("button");

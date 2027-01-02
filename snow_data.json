@@ -78,245 +78,1116 @@
     "2027-01-15"
   ],
   "jma_bulletins": {
-    "Hokkaido": {
+    "011000": {
+      "office": "稚内地方気象台",
+      "area": "宗谷地方",
+      "resort_ids": [
+        "toyotomi_onsen",
+        "wakkanai_komadori"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
+    },
+    "012010": {
+      "office": "旭川地方気象台",
+      "area": "上川地方",
+      "resort_ids": [
+        "asahidake",
+        "bifuka",
+        "canmore",
+        "furano",
+        "horotachi",
+        "kamifurano_hinode",
+        "kamui",
+        "kurodake",
+        "minamifurano",
+        "nakafurano_hokusei",
+        "nayoro_piyashiri",
+        "otoifuji",
+        "pippu",
+        "santa_present_park",
+        "shibetsu_hinata",
+        "tomamu",
+        "wassamu_higashiyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく 昼過ぎ から 時々 くもり",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
+    },
+    "013010": {
+      "office": "網走地方気象台",
+      "area": "網走地方",
+      "resort_ids": [
+        "abashiri_lake_view",
+        "shari_unabetsu"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪",
+        "2027-01-03 00:00": "くもり 所により 雪",
+        "2027-01-04 00:00": "くもり"
+      }
+    },
+    "013020": {
+      "office": "網走地方気象台",
+      "area": "北見地方",
+      "resort_ids": [
+        "kitami_wakamatsu",
+        "northern_arc"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり",
+        "2027-01-03 00:00": "くもり 時々 晴れ",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "013030": {
+      "office": "網走地方気象台",
+      "area": "紋別地方",
+      "resort_ids": [
+        "engaru_rock_valley",
+        "mombetsu_oyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪",
+        "2027-01-03 00:00": "くもり 所により 明け方 まで 雪",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "014020": {
+      "office": "釧路地方気象台",
+      "area": "釧路地方",
+      "resort_ids": [
+        "akan_royal_valley",
+        "akan_utara"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ 夜のはじめ頃 くもり 所により 雪",
+        "2027-01-03 00:00": "晴れ 時々 くもり 所により 昼前 まで 雪",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
+    },
+    "014030": {
+      "office": "釧路地方気象台",
+      "area": "十勝地方",
+      "resort_ids": [
+        "churui_hakugindai",
+        "makubetsu_akenogaoka",
+        "memuro",
+        "nukabira",
+        "sahoro",
+        "shintokuyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ 夜のはじめ頃 くもり",
+        "2027-01-03 00:00": "晴れ 時々 くもり",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
+    },
+    "015010": {
+      "office": "室蘭地方気象台",
+      "area": "胆振地方",
+      "resort_ids": [
+        "abira_anpeizan",
+        "danpara",
+        "orofure",
+        "sanlaiva"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜遅く 雪",
+        "2027-01-03 00:00": "くもり 時々 雪",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "015020": {
+      "office": "室蘭地方気象台",
+      "area": "日高地方",
+      "resort_ids": [
+        "hidaka_kokusai"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜遅く 雪 で ふぶく",
+        "2027-01-03 00:00": "くもり 未明 雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "016010": {
+      "office": "札幌管区気象台",
+      "area": "石狩地方",
+      "resort_ids": [
+        "dynasty",
+        "eniwa",
+        "fus_snow",
+        "ishikari_heigen",
+        "sapporo_bankei",
+        "sapporo_kokusai",
+        "sapporo_moiwa",
+        "takino",
+        "teine"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪 で ふぶく",
+        "2027-01-03 00:00": "くもり 時々 雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
+    },
+    "016020": {
+      "office": "札幌管区気象台",
+      "area": "空知地方",
+      "resort_ids": [
+        "bibai",
+        "greenland_white_park",
+        "haginoyama",
+        "kamoidake",
+        "katsurazawa",
+        "kita_naganuma",
+        "mount_racey"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜のはじめ頃 雪 で ふぶく",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり",
+        "2027-01-04 00:00": "雪 時々 くもり"
+      }
+    },
+    "016030": {
       "office": "札幌管区気象台",
       "area": "後志地方",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 で ふぶく 所により 昼前 まで 雷 を伴う",
-      "tomorrow": "雪",
-      "snow_mention": true
+      "resort_ids": [
+        "asarigawa",
+        "consadole_niki",
+        "iwanai",
+        "kiroro",
+        "kutchan_asahigaoka",
+        "nakayama_toge",
+        "niseko",
+        "niseko_annupuri",
+        "niseko_hanazono",
+        "niseko_moiwa",
+        "niseko_village",
+        "otaru_tenguyama",
+        "rusutsu",
+        "snow_cruise_onze"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜のはじめ頃 雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく 昼過ぎ から 時々 くもり",
+        "2027-01-04 00:00": "雪 時々 くもり"
+      }
     },
-    "Aomori": {
+    "017010": {
+      "office": "函館地方気象台",
+      "area": "渡島地方",
+      "resort_ids": [
+        "greenpia_onuma",
+        "hakodate_nanae",
+        "shiriuchi",
+        "usujiri",
+        "yakumo"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく 夕方 から くもり",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
+    },
+    "017020": {
+      "office": "函館地方気象台",
+      "area": "檜山地方",
+      "resort_ids": [
+        "imakane_pirika"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪 で ふぶく"
+      }
+    },
+    "020010": {
       "office": "青森地方気象台",
       "area": "津軽",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 で ふぶく",
-      "tomorrow": "雪 で ふぶく",
-      "snow_mention": true
+      "resort_ids": [
+        "hakkoda",
+        "iwaki",
+        "iwaki_hyakuzawa",
+        "moya_hills",
+        "owani_onsen",
+        "soma_romantopia",
+        "yogoshiyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
     },
-    "Iwate": {
+    "020020": {
+      "office": "青森地方気象台",
+      "area": "下北",
+      "resort_ids": [
+        "kamafuseyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
+    },
+    "020030": {
+      "office": "青森地方気象台",
+      "area": "三八上北",
+      "resort_ids": [
+        "oirase_onsen",
+        "shichinohe",
+        "soyumura_229"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜 雪 で ふぶく",
+        "2027-01-03 00:00": "くもり 時々 雪 で ふぶく",
+        "2027-01-04 00:00": "くもり"
+      }
+    },
+    "030010": {
       "office": "盛岡地方気象台",
       "area": "内陸",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 で ふぶく 時々 くもり",
-      "tomorrow": "くもり 時々 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "akabane",
+        "amihari_onsen",
+        "appi",
+        "geto",
+        "hachimantai",
+        "hachimantai_shimokura",
+        "iwate_kogen",
+        "kunimidaira",
+        "matsurube",
+        "namari_onsen",
+        "okunakayama",
+        "shigarai",
+        "shizukuishi",
+        "tayama",
+        "yuda_ski"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜 雪",
+        "2027-01-03 00:00": "くもり 昼前 まで 時々 雪",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
     },
-    "Miyagi": {
+    "030020": {
+      "office": "盛岡地方気象台",
+      "area": "沿岸北部",
+      "resort_ids": [
+        "hiraniwa"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪",
+        "2027-01-03 00:00": "くもり 昼過ぎ から 晴れ 所により 夕方 まで 雪",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "040020": {
       "office": "仙台管区気象台",
       "area": "西部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 で ふぶく",
-      "tomorrow": "雪 で ふぶく",
-      "snow_mention": true
+      "resort_ids": [
+        "izumigatake",
+        "miyagi_zao_eboshi",
+        "miyagi_zao_shichikashuku",
+        "miyagi_zao_shiroishi",
+        "miyagi_zao_sumikawa",
+        "onikobe",
+        "spring_valley_izumi",
+        "uenono"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪",
+        "2027-01-03 00:00": "雪 夜 くもり",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
     },
-    "Akita": {
+    "050010": {
+      "office": "秋田地方気象台",
+      "area": "沿岸",
+      "resort_ids": [
+        "chokai_yashima",
+        "taiheizan_opas"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪 で ふぶく"
+      }
+    },
+    "050020": {
       "office": "秋田地方気象台",
       "area": "内陸",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 で ふぶく",
-      "tomorrow": "雪 で ふぶく",
-      "snow_mention": true
+      "resort_ids": [
+        "akita_hachimantai",
+        "ani",
+        "gorinzaka",
+        "gosannen",
+        "hanawa_ski",
+        "inakawa_ski",
+        "jeunesse_kurikoma",
+        "kyowa_ski",
+        "nyuto",
+        "odai_ski",
+        "suishozan",
+        "takkonomori",
+        "tengamori",
+        "yakushiyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
     },
-    "Yamagata": {
+    "060010": {
       "office": "山形地方気象台",
       "area": "村山",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪",
-      "tomorrow": "雪 昼過ぎ から 時々 くもり",
-      "snow_mention": true
+      "resort_ids": [
+        "asahi_shizenkan",
+        "gassan",
+        "hanagasa_kogen",
+        "jungle_jungle",
+        "nishikawa_ski",
+        "tendo_kogen",
+        "zao",
+        "zao_liza",
+        "zao_sarukura"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
     },
-    "Fukushima": {
+    "060020": {
+      "office": "山形地方気象台",
+      "area": "置賜",
+      "resort_ids": [
+        "doshojidaira",
+        "kawanishi_komatsu",
+        "onogawa_onsen",
+        "tengendai",
+        "tenoko_ski",
+        "yokone_ski",
+        "yonezawa_ski"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪",
+        "2027-01-03 00:00": "雪",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
+    },
+    "060030": {
+      "office": "山形地方気象台",
+      "area": "庄内",
+      "resort_ids": [
+        "hagurosan",
+        "matsuyama_ski",
+        "taranokidai",
+        "yudonosan"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪 で ふぶく"
+      }
+    },
+    "060040": {
+      "office": "山形地方気象台",
+      "area": "最上",
+      "resort_ids": [
+        "akiyama_ski",
+        "kamuro",
+        "shinjo_ski",
+        "yamagata_akakura",
+        "yunodai"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 で ふぶく",
+        "2027-01-03 00:00": "雪 で ふぶく",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
+    },
+    "070010": {
+      "office": "福島地方気象台",
+      "area": "中通り",
+      "resort_ids": [
+        "adatara",
+        "nihonmatsu_shiozawa"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪",
+        "2027-01-03 00:00": "くもり 昼過ぎ から 時々 晴れ 所により 雪",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "070030": {
       "office": "福島地方気象台",
       "area": "会津",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪",
-      "tomorrow": "雪",
-      "snow_mention": true
+      "resort_ids": [
+        "daikura",
+        "grandeco",
+        "inawashiro",
+        "inawashiro_minowa",
+        "kaneyama",
+        "listel",
+        "nango",
+        "nekoma",
+        "numajiri",
+        "oze_hinoemata",
+        "sannokura",
+        "tadami",
+        "takahata",
+        "takatsue",
+        "urabandai"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪",
+        "2027-01-03 00:00": "雪",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
     },
-    "Tochigi": {
+    "090020": {
       "office": "宇都宮地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 山地 では 朝 から 雪",
-      "tomorrow": "くもり 昼過ぎ から 時々 晴れ 山地 では 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "hunter_mt",
+        "nikko_yumoto"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 山地 では 雪",
+        "2027-01-03 00:00": "くもり 昼過ぎ から 時々 晴れ 山地 では 雪",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
     },
-    "Saitama": {
-      "office": "熊谷地方気象台",
-      "area": "南部",
-      "report_time": "2027-01-02 05:00",
-      "today": "晴れ",
-      "tomorrow": "晴れ",
-      "snow_mention": false
-    },
-    "Shizuoka": {
-      "office": "静岡地方気象台",
-      "area": "東部",
-      "report_time": "2027-01-02 05:00",
-      "today": "晴れ",
-      "tomorrow": "晴れ",
-      "snow_mention": false
-    },
-    "Gunma": {
+    "100020": {
       "office": "前橋地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 昼前 から 雪",
-      "tomorrow": "雪 夕方 から 時々 くもり",
-      "snow_mention": true
+      "resort_ids": [
+        "hodaigi",
+        "katashina_kogen",
+        "kawaba",
+        "kazawa",
+        "kusatsu",
+        "manza_onsen",
+        "marunuma",
+        "minakami_kogen",
+        "ogna_hotaka",
+        "oze_iwakura",
+        "oze_tokura",
+        "palcall_tsumagoi",
+        "tambara",
+        "tenjindaira"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪",
+        "2027-01-03 00:00": "雪 夕方 から 時々 くもり",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
     },
-    "Niigata": {
+    "110010": {
+      "office": "熊谷地方気象台",
+      "area": "南部",
+      "resort_ids": [
+        "sayama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ",
+        "2027-01-03 00:00": "晴れ",
+        "2027-01-04 00:00": "晴れ"
+      }
+    },
+    "150020": {
+      "office": "新潟地方気象台",
+      "area": "中越",
+      "resort_ids": [
+        "chateau_shiozawa",
+        "gala_yuzawa",
+        "hakkaisan",
+        "hakkaisanroku",
+        "ipponsugi",
+        "ishiuchi_maruyama",
+        "iwappara",
+        "joetsu_kokusai",
+        "kagura",
+        "kandatsu",
+        "maiko",
+        "muica",
+        "naeba",
+        "nakazato_snow_wood",
+        "naspa",
+        "okutadami",
+        "yuzawa_kogen",
+        "yuzawa_nakazato",
+        "yuzawa_park"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雪か雨"
+      }
+    },
+    "150030": {
       "office": "新潟地方気象台",
       "area": "上越",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 所により 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "akakura",
+        "akakura_onsen",
+        "charmant_hiuchi",
+        "ikenotaira",
+        "kyukamura_myoko",
+        "lotte_arai",
+        "myoko_suginohara",
+        "seki_onsen"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雪か雨"
+      }
     },
-    "Toyama": {
+    "160010": {
       "office": "富山地方気象台",
       "area": "東部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 所により 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "tateyama",
+        "unazuki",
+        "ushidake"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雨か雪"
+      }
     },
-    "Ishikawa": {
+    "160020": {
+      "office": "富山地方気象台",
+      "area": "西部",
+      "resort_ids": [
+        "iox_arosa",
+        "taira_toyama",
+        "takanbo"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雨か雪"
+      }
+    },
+    "170010": {
       "office": "金沢地方気象台",
       "area": "加賀",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 所により 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "hakusan_seymour",
+        "ichirino",
+        "ookuradake"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雨か雪"
+      }
     },
-    "Fukui": {
+    "180010": {
       "office": "福井地方気象台",
       "area": "嶺北",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 所により 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "fukui_izumi",
+        "imajo365",
+        "kuzuryu",
+        "skijam"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雨か雪"
+      }
     },
-    "Yamanashi": {
+    "190010": {
+      "office": "甲府地方気象台",
+      "area": "中・西部",
+      "resort_ids": [
+        "kamui_misaka",
+        "sun_meadows"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ 夜のはじめ頃 くもり",
+        "2027-01-03 00:00": "晴れ",
+        "2027-01-04 00:00": "晴れ"
+      }
+    },
+    "190020": {
       "office": "甲府地方気象台",
       "area": "東部・富士五湖",
-      "report_time": "2027-01-02 05:00",
-      "today": "晴れ",
-      "tomorrow": "晴れ",
-      "snow_mention": false
+      "resort_ids": [
+        "fujiten"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ",
+        "2027-01-03 00:00": "晴れ",
+        "2027-01-04 00:00": "晴れ"
+      }
     },
-    "Nagano": {
+    "200010": {
       "office": "長野地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 夜 くもり",
-      "snow_mention": true
+      "resort_ids": [
+        "hakuba47",
+        "hakuba_cortina",
+        "hakuba_goryu",
+        "hakuba_happo",
+        "hakuba_iwatake",
+        "hakuba_norikura",
+        "hakuba_sanosaka",
+        "hakuba_tsugaike",
+        "iizuna_resort",
+        "jiigatake",
+        "kashimayari",
+        "kijima_snow_park",
+        "kitashiga_komaruyama",
+        "kurohime",
+        "madarao",
+        "minenohara",
+        "nozawa",
+        "romance_no_kamisama",
+        "ryuoo",
+        "sakae_club",
+        "shiga_central",
+        "shiga_kogen",
+        "shiga_kumanoyu",
+        "shiga_okushiga",
+        "shiga_shibutoge",
+        "shiga_yakebitaiyama",
+        "tangram",
+        "togakushi",
+        "togari_onsen",
+        "xjam_takaifuji",
+        "yamaboku",
+        "yomase_onsen"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 夜 くもり",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
     },
-    "Gifu": {
+    "200020": {
+      "office": "長野地方気象台",
+      "area": "中部",
+      "resort_ids": [
+        "asahi_prime",
+        "chateraise_koumi",
+        "chateraise_nobeyama",
+        "fujimi_kogen",
+        "fujimi_panorama",
+        "karuizawa",
+        "kirigamine",
+        "kurumayama",
+        "norikura_mt",
+        "pilatus_tateshina",
+        "saku_parada",
+        "shirakaba_2in1",
+        "shirakaba_ikenotaira",
+        "shirakaba_kokusai",
+        "shirakabako_royal_hill",
+        "sugadaira",
+        "takamine",
+        "takeshi_banshogahara",
+        "tateshina_tokyu",
+        "yachiho",
+        "yunomaru"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜遅く 雪",
+        "2027-01-03 00:00": "くもり 後 晴れ 未明 雪",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "200030": {
+      "office": "長野地方気象台",
+      "area": "南部",
+      "resort_ids": [
+        "heavens_sonohara",
+        "hiraya",
+        "ina_ski",
+        "jibuzaka",
+        "kiso_fukushima",
+        "komagane",
+        "nomugi_toge",
+        "ontake"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜 雪",
+        "2027-01-03 00:00": "くもり 後 晴れ 明け方 まで 雪",
+        "2027-01-04 00:00": "くもり 時々 晴れ"
+      }
+    },
+    "210010": {
+      "office": "岐阜地方気象台",
+      "area": "美濃地方",
+      "resort_ids": [
+        "dynaland",
+        "hirugano",
+        "meiho",
+        "shiratori_kogen",
+        "takasu",
+        "washigatake",
+        "whitepia",
+        "wing_hills"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜のはじめ頃 雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "くもり 昼過ぎ まで 時々 雪 所により 夕方 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 一時 雪"
+      }
+    },
+    "210020": {
       "office": "岐阜地方気象台",
       "area": "飛騨地方",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 飛騨北部 では 雷 を伴う",
-      "tomorrow": "雪 夕方 から くもり 飛騨北部 では 夕方 まで 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "hida_kawai",
+        "hida_nagareha",
+        "hida_takayama",
+        "hirayu_onsen",
+        "honokidaira",
+        "mont_deus"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 飛騨北部 では 雷 を伴う",
+        "2027-01-03 00:00": "雪 夕方 から くもり 飛騨北部 では 夕方 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
     },
-    "Aichi": {
+    "220010": {
+      "office": "静岡地方気象台",
+      "area": "中部",
+      "resort_ids": [
+        "riverwell_ikawa"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ 夜のはじめ頃 くもり 所により 雪",
+        "2027-01-03 00:00": "晴れ 明け方 まで くもり 所により 雪",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
+    },
+    "220030": {
+      "office": "静岡地方気象台",
+      "area": "東部",
+      "resort_ids": [
+        "yeti"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ",
+        "2027-01-03 00:00": "晴れ",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
+    },
+    "230020": {
       "office": "名古屋地方気象台",
       "area": "東部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 時々 晴れ 山地 では 雪",
-      "tomorrow": "くもり 時々 晴れ 山地 では 昼前 まで 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "chausuyama"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜のはじめ頃 晴れ 山地 では 雪",
+        "2027-01-03 00:00": "くもり 時々 晴れ 山地 では 夕方 まで 雪",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
     },
-    "Mie": {
+    "240010": {
       "office": "津地方気象台",
       "area": "北中部",
-      "report_time": "2027-01-02 05:00",
-      "today": "晴れ 時々 くもり",
-      "tomorrow": "晴れ 時々 くもり",
-      "snow_mention": false
+      "resort_ids": [
+        "gozaisho"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "晴れ 夜のはじめ頃 くもり",
+        "2027-01-03 00:00": "晴れ 時々 くもり",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
     },
-    "Shiga": {
+    "250020": {
       "office": "彦根地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 時々 雪 所により 雷 を伴う",
-      "tomorrow": "くもり 時々 雪 所により 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "biwako",
+        "hakodateyama",
+        "kutsuki",
+        "ohana_resort",
+        "okuibuki",
+        "yogo_yap"
+      ],
+      "report_time": "2027-01-02 20:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "くもり 時々 雪 所により 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雪か雨"
+      }
     },
-    "Hyogo": {
+    "280010": {
+      "office": "神戸地方気象台",
+      "area": "南部",
+      "resort_ids": [
+        "chikusa",
+        "mineyama",
+        "rokko"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪",
+        "2027-01-03 00:00": "くもり 時々 晴れ 所により 雪",
+        "2027-01-04 00:00": "晴れ 後 くもり"
+      }
+    },
+    "280020": {
       "office": "神戸地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 時々 くもり 所により 雷 を伴う",
-      "tomorrow": "雪 昼前 から 時々 くもり 所により 明け方 まで 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "hachikita",
+        "hyonosen_kokusai",
+        "hyper_tohachi",
+        "manba",
+        "ojiro",
+        "sky_valley",
+        "up_kannabe",
+        "wakasugi_oya"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり 所により 昼前 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雪か雨"
+      }
     },
-    "Nara": {
+    "290020": {
       "office": "奈良地方気象台",
       "area": "南部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 所により 雪か雨",
-      "tomorrow": "くもり 時々 晴れ 所により 朝 まで 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "dorogawa"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪か雨",
+        "2027-01-03 00:00": "くもり 時々 晴れ",
+        "2027-01-04 00:00": "晴れ 時々 くもり"
+      }
     },
-    "Tottori": {
+    "310010": {
+      "office": "鳥取地方気象台",
+      "area": "東部",
+      "resort_ids": [
+        "wakasa_hyonosen"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり 所により 明け方 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 後 雨か雪"
+      }
+    },
+    "310020": {
       "office": "鳥取地方気象台",
       "area": "中・西部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 所により 明け方 まで 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "daisen",
+        "okudaisen"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり 所により 明け方 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 後 雨か雪"
+      }
     },
-    "Shimane": {
+    "320010": {
+      "office": "松江地方気象台",
+      "area": "東部",
+      "resort_ids": [
+        "kotobiki"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり 所により 明け方 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雨か雪"
+      }
+    },
+    "320020": {
       "office": "松江地方気象台",
       "area": "西部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 所により 雷 を伴う",
-      "tomorrow": "雪 夕方 から 時々 くもり 所により 明け方 まで 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "mizuho_highland"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "雪 昼過ぎ から 時々 くもり 所により 明け方 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり 時々 雨か雪"
+      }
     },
-    "Okayama": {
+    "330020": {
       "office": "岡山地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 時々 くもり 所により 雷 を伴う",
-      "tomorrow": "くもり 所により 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "hiruzen_bear",
+        "ibukinosato",
+        "onbara"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜のはじめ頃 雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "くもり 所により 雪",
+        "2027-01-04 00:00": "くもり 後 一時 雪"
+      }
     },
-    "Hiroshima": {
+    "340010": {
+      "office": "広島地方気象台",
+      "area": "南部",
+      "resort_ids": [
+        "megahira"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪 で 雷を伴う",
+        "2027-01-03 00:00": "くもり 夜 晴れ 所により 昼過ぎ まで 雪",
+        "2027-01-04 00:00": "くもり"
+      }
+    },
+    "340020": {
       "office": "広島地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "雪 時々 くもり 所により 昼過ぎ から 雷 を伴う",
-      "tomorrow": "くもり 昼前 まで 時々 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "dogoyama",
+        "osa_ski",
+        "osorakan",
+        "utopia_saioto",
+        "yawata191"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 夜のはじめ頃 くもり 所により 雷 を伴う",
+        "2027-01-03 00:00": "くもり 昼前 まで 時々 雪",
+        "2027-01-04 00:00": "くもり 時々 雪"
+      }
     },
-    "Tokushima": {
+    "360010": {
       "office": "徳島地方気象台",
       "area": "北部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 夕方 から 雪 所により 夜 雷 を伴う",
-      "tomorrow": "くもり 後 晴れ 明け方 まで 雪 所により 昼前 まで 雷 を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "ikawa_kaina"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "雪 所により 夜 雷 を伴う",
+        "2027-01-03 00:00": "くもり 後 晴れ 明け方 まで 雪 所により 昼前 まで 雷 を伴う",
+        "2027-01-04 00:00": "くもり"
+      }
     },
-    "Ehime": {
+    "380010": {
+      "office": "松山地方気象台",
+      "area": "中予",
+      "resort_ids": [
+        "kuma_ski"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪 で 雷を伴う",
+        "2027-01-03 00:00": "くもり 所により 昼前 まで 雪 で 雷を伴う",
+        "2027-01-04 00:00": "くもり 後 一時 雨か雪"
+      }
+    },
+    "380020": {
       "office": "松山地方気象台",
       "area": "東予",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 昼過ぎ から 時々 雪か雨 所により 雷 を伴う",
-      "tomorrow": "くもり 所により 昼前 まで 雪か雨 で 雷を伴う",
-      "snow_mention": true
+      "resort_ids": [
+        "ishizuchi"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 所により 雪か雨 で 雷を伴う",
+        "2027-01-03 00:00": "くもり 所により 昼前 まで 雪か雨 で 雷を伴う",
+        "2027-01-04 00:00": "くもり 後 一時 雨か雪"
+      }
     },
-    "Oita": {
+    "380030": {
+      "office": "松山地方気象台",
+      "area": "南予",
+      "resort_ids": [
+        "solfa_oda"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 夜 雨か雪 所により 雷 を伴う",
+        "2027-01-03 00:00": "くもり 所により 昼前 まで 雪 で 雷を伴う",
+        "2027-01-04 00:00": "くもり"
+      }
+    },
+    "440030": {
       "office": "大分地方気象台",
       "area": "西部",
-      "report_time": "2027-01-02 05:00",
-      "today": "くもり 時々 雪か雨",
-      "tomorrow": "くもり 所により 朝 まで 雪",
-      "snow_mention": true
+      "resort_ids": [
+        "kuju_forest"
+      ],
+      "report_time": "2027-01-02 17:00",
+      "forecasts": {
+        "2027-01-02 17:00": "くもり 時々 雪か雨",
+        "2027-01-03 00:00": "くもり 朝 まで 時々 雪",
+        "2027-01-04 00:00": "くもり 一時 雨か雪"
+      }
     }
   },
   "resorts": [

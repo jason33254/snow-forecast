@@ -329,6 +329,25 @@ def save_snapshot(result):
     page.write_text(updated, encoding="utf-8")
 
 
+def nationwide_snapshot(report, total):
+    """Keep sparse updates separate so they cannot date-stamp old observations."""
+    try:
+        previous = json.loads((ROOT / "data/open_resorts.json").read_text(encoding="utf-8"))
+        prior = datetime.fromisoformat(previous["as_of"])
+        age = datetime.fromisoformat(report["as_of"]) - prior
+        baseline = len(previous["statuses"]) if age <= timedelta(hours=48) else 0
+    except (OSError, ValueError, TypeError, KeyError):
+        previous = {"as_of": None, "resort_ids": [], "statuses": {}, "sources": {}}
+        baseline = 0
+    # Mirror the dashboard thresholds. A full set of explicit closures is valid.
+    count = len(report["statuses"])
+    if count < total and (count * 4 < total or count * 2 < baseline or not report["resort_ids"]):
+        print(f"::warning::Limited coverage ({count}/{total}). Keeping the nationwide timestamp "
+              "and publishing only the verified observations as a partial update.")
+        return {**previous, "partial_report": report}
+    return report
+
+
 def main():
     resorts = json.loads((ROOT / "snow_data.json").read_text(encoding="utf-8"))["resorts"]
     timestamp, listings = fetch_listings()
@@ -390,7 +409,7 @@ def main():
                 sources[key] = [NORTHERN_REPORTS[key]]
     confirmed = sorted(key for key, value in statuses.items() if value in {"open", "partial"})
     result = {"as_of": timestamp.isoformat(), "resort_ids": confirmed, "statuses": statuses, "sources": sources}
-    save_snapshot(result)
+    save_snapshot(nationwide_snapshot(result, len(resorts)))
     print(f"Matched {len(confirmed)} resorts from {len(listings)} tenki.jp listings at {timestamp}")
 
 

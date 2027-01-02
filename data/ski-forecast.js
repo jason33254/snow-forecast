@@ -1,4 +1,4 @@
-// JST has no daylight-saving changes. Hourly precipitation is labelled by
+// JST has no daylight-saving changes. Hourly precipitation and gusts are labelled by
 // interval END, whereas temperature, visibility and wind are point samples.
 const skiForecast = (() => {
   const finite=Number.isFinite;
@@ -35,9 +35,9 @@ const skiForecast = (() => {
       future=true;
       const samples=hours.flatMap(h=>h.values);
       const mid=hours.map(h=>h.values[1]);
-      const precipitation=hours.slice(1).flatMap(h=>h.values);
+      const intervals=hours.slice(1).flatMap(h=>h.values);
       if(samples.some(v=>!finite(v.speed)||!finite(v.high)||!finite(v.code)) ||
-          precipitation.some(v=>!finite(v.snow)||!v.rainComplete)){
+          intervals.some(v=>!finite(v.snow)||!v.rainComplete)){
         incomplete=true;continue;
       }
       const peak=Math.max(...samples.map(v=>v.speed));
@@ -45,12 +45,12 @@ const skiForecast = (() => {
       const min=Math.min(...temps), max=Math.max(...temps);
       const vis=samples.filter(v=>finite(v.visibility)&&v.visibility>=0).map(v=>v.visibility);
       const visibility=vis.length===samples.length?Math.min(...vis):null;
-      const gusts=samples.map(v=>v.gust).filter(v=>finite(v)&&v>=0);
+      const gusts=intervals.map(v=>v.gust).filter(v=>finite(v)&&v>=0);
       const gust=gusts.length?Math.max(...gusts):null;
-      const gustIncomplete=gusts.length!==samples.length;
+      const gustIncomplete=gusts.length!==intervals.length;
       if(peak>=50 || gust>=65 || vis.some(v=>v<500) || samples.some(v=>v.high<=-25 ||
           [56,57,66,67,95,96,99].includes(v.code)) ||
-          precipitation.some(v=>v.snow>=3||v.rain))continue;
+          intervals.some(v=>v.snow>=3||v.rain))continue;
       const snow=mid.slice(1).reduce((sum,v)=>sum+v.snow,0);
       const penalty=peak + (gustIncomplete?10:0) + (gust>=45?15:0) + Math.max(0,-12-min)*2 + Math.max(0,max)*3 +
         snow*2 + (visibility===null?10:Math.max(0,3000-visibility)/150);

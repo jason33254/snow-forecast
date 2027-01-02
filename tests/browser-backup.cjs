@@ -310,6 +310,65 @@ const trips = [
     assert.match(readback.notice, /17:15 JST.*機場/);
     assert.deepEqual(readback.saved, ["appi"]);
     assert.deepEqual(errors, []);
+    // QA-099. A local history quota error must not cause rollback when
+    // the primary goes missing. The fixed clock forces a revision tie by date.
+    const snapshot = () => q.evaluate(() => new Promise((resolve, reject) => {
+      const req = indexedDB.open("japan-snow-plans-backup", 1);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result, tx = db.transaction("plans"), store = tx.objectStore("plans");
+        const latest = store.get("latest"), pinned = store.get("conflict");
+        tx.onabort = () => reject(tx.error);
+        tx.oncomplete = () => {
+          db.close();
+          const count = raw => JSON.parse(raw).journeys?.length || 0;
+          resolve({
+            visible: personal.journeys?.length || 0,
+            primary: count(localStorage.getItem(storageKey)),
+            local: count(JSON.parse(localStorage.getItem(storageKey + "-versions"))[0].raw),
+            latest: count(latest.result),
+            pinned: (pinned.result || []).map(v => count(v.raw)),
+          });
+        };
+      };
+    }));
+    await q.evaluate(() => {
+      planner.close();
+      changePlans(p => { p.journeys.pop(); return true; });
+    });
+    assert.equal((await snapshot()).latest, 1);
+    await q.evaluate(journey => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key === storageKey + "-versions") throw new DOMException("Test", "QuotaExceededError");
+        return write.call(this, key, value);
+      };
+      try {
+        changePlans(p => { p.journeys.push(journey); return true; });
+      } finally {
+        Storage.prototype.setItem = write;
+      }
+    }, plans.journeys[1]);
+    assert.deepEqual(await snapshot(), { visible:2, primary:2, local:1, latest:2, pinned:[] });
+    await q.evaluate(() => localStorage.removeItem(storageKey));
+    await q.reload();
+    await ready();
+    const expected = { visible:2, primary:2, local:2, latest:2, pinned:[1,2] };
+    assert.deepEqual(await snapshot(), expected);
+    for (let i = 1; i <= 7; i++) {
+      await q.evaluate(n => changePlans(p => { p.saved = ["favourite" + n]; return true; }), i);
+      assert.deepEqual(await snapshot(), expected);
+    }
+    await q.reload();
+    await ready();
+    assert.deepEqual(await snapshot(), expected);
+    await open();
+    await q.locator("#backup-protected button").first().tap();
+    await q.locator("#review-cancel").tap();
+    assert.deepEqual(await snapshot(), expected);
+    await q.getByRole("button", { name: /解除版本保護/ }).tap();
+    assert.deepEqual(await snapshot(), { ...expected, pinned:[] });
+    assert.deepEqual(errors, []);
     console.log(engine, "PASS");
   } finally {
     await b.close();

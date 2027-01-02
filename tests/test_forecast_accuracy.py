@@ -33,22 +33,26 @@ class ForecastAccuracy(unittest.TestCase):
         self.now = datetime(2026, 12, 31, 15, 1, tzinfo=timezone.utc)
         self.days = weather.forecast_dates_jst(self.now)
         self.resort = weather.RESORTS[0]
-        self.multi = {"daily": {"time": self.days, "snowfall_sum_best_match": [6]*17,
+        self.location = dict(latitude=self.resort["lat"], longitude=self.resort["lon"],
+                             elevation=self.resort["forecast_elev_m"], utc_offset_seconds=32400)
+        self.multi = {**self.location, "daily": {"time": self.days, "snowfall_sum_best_match": [6]*17,
                                 "snowfall_sum_jma_seamless": [1]*12 + [None]*5}}
         hours = [f"{day}T{h:02}:00" for day in self.days for h in range(24)]
         hourly = {k: list(range(len(hours))) for k in
                   ("snowfall", "snow_depth", "wind_speed_10m", "wind_direction_10m")}
         hourly.update(time=hours, freezing_level_height=[None]*96 + [0]*312)
-        self.detail = {"daily": {"time": self.days}, "hourly": hourly}
+        self.detail = {**self.location, "daily": {"time": self.days, "weather_code": [0]*17}, "hourly": hourly}
 
     @patch.object(weather.time, "sleep")
     def test_timeout_after_retries_only_splits_failed_detail_request(self, sleep):
         resorts = weather.RESORTS[:3]
-        details = [dict(self.detail, position=i) for i in range(3)]
-        replies = [[self.multi]*3, TimeoutError(), details[0], details[1:]]
+        locations = [dict(latitude=r["lat"], longitude=r["lon"], elevation=r["forecast_elev_m"]) for r in resorts]
+        models = [dict(self.multi, **loc, location_id=i) for i, loc in enumerate(locations)]
+        details = [dict(self.detail, **loc, location_id=max(0, i-1)) for i, loc in enumerate(locations)]
+        replies = [models, TimeoutError(), details[0], details[1:]]
         with patch.object(weather, "open_meteo_json", side_effect=replies) as get:
             multi, detail = weather.fetch_open_meteo_all(resorts, now=self.now)
-        self.assertEqual(multi, [self.multi]*3)
+        self.assertEqual(multi, models)
         self.assertEqual(detail, details)
         params = [parse_qs(urlparse(c.args[0].full_url).query) for c in get.call_args_list]
         self.assertEqual(sum("models" in p for p in params), 1)
@@ -100,7 +104,7 @@ class ForecastAccuracy(unittest.TestCase):
 
     def test_snapshot_distinguishes_missing_values_and_real_zero(self):
         with tempfile.TemporaryDirectory() as tmp, patch.multiple(
-            weather, datetime=Mock(now=lambda tz: self.now.astimezone(tz)), __file__=str(Path(tmp)/"fetch.py"), RESORTS=[self.resort], JMA_PREF_CONFIG={},
+            weather, datetime=Mock(now=lambda tz: self.now.astimezone(tz)), __file__=str(Path(tmp)/"fetch.py"), RESORTS=[self.resort], JMA_OFFICES={},
             fetch_open_meteo_all=lambda *a, **kw: ([self.multi], [self.detail]),
             fetch_metno_all=lambda *a: [[3]*7], sync_embedded_html=lambda *a: False
         ):
@@ -153,3 +157,37 @@ class ForecastAccuracy(unittest.TestCase):
         rejected = {}
         self.assertEqual(weather.parse_optional_series([-0.1, 0, None], 3, rejected, "jma"), [None, 0, None])
         self.assertEqual(rejected, {"jma": 1})
+
+    @patch.object(weather.time, "sleep")
+    def test_rejects_misaligned_and_empty_weather_but_accepts_zero_and_partial_models(self, sleep):
+        def batch(row):
+            with patch.object(weather, "open_meteo_json", side_effect=[row, self.detail]):
+                return weather.fetch_open_meteo_chunk([self.resort], self.days)
+        for bad in (dict(latitude=0), dict(elevation=1), dict(utc_offset_seconds=0), dict(location_id=1),
+                    dict(daily_units={"snowfall_sum_jma_seamless": "inch"})):
+            with self.assertRaises(ValueError):
+                batch(dict(self.multi, **bad))
+        self.multi["daily"]["snowfall_sum_jma_seamless"] = [None]*17
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            batch(self.multi)
+        self.multi["daily"]["snowfall_sum_gfs_seamless"] = [0]*17
+        self.assertEqual(batch(self.multi), ([self.multi], [self.detail]))
+        self.detail["hourly"]["snowfall"][64:66] = [-0.7, 0]
+        data = weather.windy_snapshot([self.resort], [self.detail], self.now)
+        self.assertEqual(data["resorts"][self.resort["id"]]["snowfall"][:2], [None, 0])
+
+    def test_jma_resort_mapping_and_jst_validity(self):
+        pairs = [(rid, code) for office in weather.JMA_OFFICES.values() for code, ids in office.items() for rid in ids]
+        self.assertCountEqual([rid for rid, _ in pairs], [r["id"] for r in weather.RESORTS])
+        codes = dict(pairs)
+        self.assertEqual([codes[r] for r in ("sahoro", "niseko", "furano")], ["014030", "016030", "012010"])
+        series = {"timeDefines": ["2026-12-31T17:00:00+09:00", "2026-12-31T15:00:00Z"],
+                  "areas": [{"area": {"name": "十勝地方", "code": "014030"}, "weathers": ["雪", "晴れ"]}]}
+        report = {"reportDatetime": "2026-12-31T17:00:00+09:00", "publishingOffice": "釧路地方気象台",
+                  "timeSeries": [series]}
+        self.assertEqual(weather.parse_jma_office(report, weather.JMA_OFFICES["016000"]), {})
+        tokachi = weather.parse_jma_office(report, weather.JMA_OFFICES["014100"])["014030"]
+        self.assertEqual(tokachi["forecasts"], {"2026-12-31 17:00": "雪", "2027-01-01 00:00": "晴れ"})
+        self.assertIn("sahoro", tokachi["resort_ids"])
+        series["timeDefines"].pop()
+        self.assertEqual(weather.parse_jma_office(report, weather.JMA_OFFICES["014100"]), {})

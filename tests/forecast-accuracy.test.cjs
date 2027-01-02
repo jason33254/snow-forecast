@@ -284,3 +284,69 @@ test("forecast age uses JST generation time, independent of resort status refres
   d.updateForecastNotice(today,now);
   assert.match(notice.textContent,/expired/);
 });
+
+test("live refresh rejects incorrect grid cells, order, timestamps, units and empty forecast coverage",()=>{
+  const d=dashboard();
+  vm.runInContext(html.match(/function validateLiveBatch\([\s\S]*?\n    }/)[0],d);
+  d.japanDate=offset=>d.state.allDates[offset+3];
+  const time=d.state.allDates, zero=time.map(()=>0), empty=time.map(()=>null);
+  const hourly={time:time.flatMap(date=>Array.from({length:24},(_,h)=>date+"T"+String(h).padStart(2,"0")+":00"))};
+  const chunk=[{lat:42.86,lon:140.7,forecast_elev_m:1000},{lat:42.9,lon:140.72,forecast_elev_m:1000}];
+  const models=chunk.map(({lat,lon,forecast_elev_m},i)=>({
+    latitude:lat+0.02,longitude:lon,elevation:forecast_elev_m,location_id:i,utc_offset_seconds:32400,
+    daily:{time,snowfall_sum_gfs_seamless:zero,snowfall_sum_jma_seamless:empty}
+  }));
+  const details=models.map(row=>({...row,daily:{time,weather_code:zero},hourly}));
+  const verify=(m=models,daily=details)=>d.validateLiveBatch(chunk,m,daily,0);
+  assert.doesNotThrow(()=>verify());
+  assert.throws(()=>verify([...models].reverse()),/location/);
+  assert.throws(()=>verify(models,details.slice(1)),/Incomplete/);
+  for(const patch of [{latitude:0,longitude:0},{utc_offset_seconds:0},{elevation:2000},
+    {daily_units:{snowfall_sum_gfs_seamless:"inch"}},
+    {daily:{time,snowfall_sum_best_match:zero,snowfall_sum_gfs_seamless:empty}}]){
+    assert.throws(()=>verify([{...models[0],...patch},models[1]]));
+  }
+  assert.throws(()=>verify(models,[details[0],{...details[1],hourly:{time:hourly.time.slice(1)}}]));
+  assert.throws(()=>verify(models,[details[0],{...details[1],daily:{time,weather_code:empty}}]));
+});
+
+test("hourly negatives are gaps for every model and daily sum, never subtracted from snow",async()=>{
+  const d=dashboard(),resort={id:"appi"};
+  d.state.trialData={};
+  d.japanDate=(offset=0)=>d.state.allDates[offset+3];
+  d.renderDetailPanels=()=>{};
+  const time=Array.from({length:96},(_,i)=>d.japanDate(Math.floor(i/24))+"T"+String(i%24).padStart(2,"0")+":00");
+  const snow=time.map((_,i)=>i===1?-0.7:i===2?0.2:i===24?0.1:0);
+  d.fetch=async()=>({ok:true,json:async()=>({hourly:{time,snowfall_jma_seamless:snow,
+    snowfall_gfs_seamless:snow,snowfall_ecmwf_ifs025:snow,temperature_2m_best_match:time.map(()=>-7)}})});
+  await d.ensureHourlyForecastData(resort);
+  const h=d.state.trialData.appi.hourly;
+  for(const series of Object.values(h.models)){
+    assert.equal(series[0],null);
+    assert.equal(d.snowTotal(series.slice(0,24),24),null);
+    assert.equal(d.snowTotal(series.slice(24,48),24),0);
+  }
+  assert.equal(h.temp[0],-7);
+});
+
+test("JMA selects exact resort areas, rolls validity dates in JST, and omits ambiguous or expired reports",()=>{
+  const d=dashboard();
+  vm.runInContext(html.slice(html.indexOf("    const JMA_OFFICE_MAP"),html.indexOf("    // Region-level viewBox presets")),d);
+  const report={office:"釧路地方気象台",area:"十勝地方",resort_ids:["sahoro"],report_time:"2027-01-02 17:00",
+    forecasts:{"2027-01-02 17:00":"雪","2027-01-03 00:00":"晴れ"}};
+  const sahoro={id:"sahoro"},niseko={id:"niseko"};
+  d.state.jmaBulletins={Hokkaido:{today:"unmapped"},"014030":report};
+  assert.equal(d.jmaBulletinFor([niseko]),null);
+  assert.equal(d.jmaBulletinFor([sahoro,niseko]),null);
+  assert.equal(d.jmaBulletinFor([sahoro]),report);
+  assert.equal(d.renderJmaBulletinHtml(d.state.jmaBulletins.Hokkaido),"");
+  let today=2;
+  d.japanDate=offset=>"2027-01-0"+(today+offset);
+  d.Date={now:()=>Date.parse(d.japanDate(0)+"T19:00+09:00"),parse:Date.parse};
+  assert.match(d.renderJmaBulletinHtml(report),/Tokachi[\s\S]*Today \(01-02\)[\s\S]*Tomorrow \(01-03\)/);
+  today=3;
+  assert.match(d.renderJmaBulletinHtml(report),/Today \(01-03\)/);
+  assert.doesNotMatch(d.renderJmaBulletinHtml(report),/Tomorrow|Snow/);
+  today=4;
+  assert.equal(d.renderJmaBulletinHtml(report),"");
+});

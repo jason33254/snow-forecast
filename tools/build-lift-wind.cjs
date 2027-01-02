@@ -10,8 +10,8 @@ const {resorts} = require("../snow_data.json");
 const profiles = JSON.parse(fs.readFileSync(0,"utf8"));
 const first = profiles[0]?.hourly?.time?.[0];
 if (!first?.endsWith("T00:00") || profiles.length !== resorts.length) throw Error("Incomplete GFS batch");
-const times = Array.from({length:168},(_,i)=>new Date(Date.parse(first+"Z")+3600000*i).toISOString().slice(0,16));
-const dates = times.filter((_,i)=>i%24===0).map(t=>t.slice(0,10));
+const times = Array.from({length:169},(_,i)=>new Date(Date.parse(first+"Z")+3600000*i).toISOString().slice(0,16));
+const dates = times.slice(0,168).filter((_,i)=>i%24===0).map(t=>t.slice(0,10));
 const rows = {};
 for (const [i,r] of resorts.entries()) {
   const p = profiles[i], heights = resortHeights(r);
@@ -21,7 +21,7 @@ for (const [i,r] of resorts.entries()) {
       base.daily_units.wind_speed_10m_max !== "km/h" || base.daily_units.wind_gusts_10m_max !== "km/h" ||
       dates.some((date,d)=>base.daily.time[d]!==date)) throw Error("Misaligned base weather "+r.id);
   if (!(Math.abs(p.latitude-r.lat)<0.35 && Math.abs(p.longitude-r.lon)<0.35) ||
-      times.some((t,j)=>p.hourly.time[j]!==t)) throw Error("Misaligned GFS profile "+r.id);
+      times.slice(0,168).some((t,j)=>p.hourly.time[j]!==t)) throw Error("Misaligned GFS profile "+r.id);
   const columns = wind.columns(p), gusts = liftWind.gusts(p);
   if (!columns.size || !gusts.size) throw Error("Missing GFS profile "+r.id);
   rows[r.id] = dates.map((date,d)=>{
@@ -32,9 +32,11 @@ for (const [i,r] of resorts.entries()) {
       if (!Number.isFinite(v.speed) || v.surfaceFallback) incomplete |= 1<<k;
       return v.speed;
     })));
-    if (hours.some(t=>!gusts.has(t))) incomplete |= 7;
+    // A gust stamped at midnight belongs to the day that just ended.
+    const ends = times.slice(d*24+1,d*24+25);
+    if (ends.some(t=>!gusts.has(t))) incomplete |= 7;
     const values = [base.daily.wind_speed_10m_max[d],...winds,
-      liftWind.peak([base.daily.wind_gusts_10m_max[d], ...hours.map(t=>gusts.get(t))])];
+      liftWind.peak([base.daily.wind_gusts_10m_max[d], ...ends.map(t=>gusts.get(t))])];
     // Truncate at 0.1 km/h so rounding never promotes a value across a threshold.
     return [...values.map(v=>!Number.isFinite(v)||v<0?null:Math.floor(v*10)/10),incomplete];
   });

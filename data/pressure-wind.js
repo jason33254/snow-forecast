@@ -9,7 +9,7 @@ const pressureWind = (() => {
     // nan disables DEM downscaling. The response elevation is model terrain.
     const query = new URLSearchParams({
       latitude:resort.lat, longitude:resort.lon, elevation:'nan', cell_selection:'nearest',
-      timezone:'Asia/Tokyo', forecast_days:7, models:'gfs_global',
+      timezone:'Asia/Tokyo', forecast_days:8, models:'gfs_global',
       wind_speed_unit:'kmh', hourly:variables.join(',')
     });
     const response = await fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal});

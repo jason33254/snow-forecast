@@ -270,6 +270,19 @@ const leaflet =
     await m.locator(".mt-lift-picker").selectOption("way/22650115");
     assert.equal(await middle.isVisible(),false);
     console.log("Beginner My Trips to Hanazono exit-only mid-station OK");
+    const conflict="2027-02-23T10:00:00+09:00",name="サホロゴンドラ";
+    await p.clock.setFixedTime(new Date(conflict));
+    await p.route("**/lift-reports/north.json*",r=>r.fulfill({json:{checked:conflict,areas:[
+      {id:"sahoro",updated:conflict,timestamps:{[name]:conflict},rows:[[name,"運行中","強風のため運休中"]]}
+    ]}}));
+    m=await open("sahoro");
+    await panel(m,8);
+    await m.locator(".mt-lift-picker").selectOption("way/327561018");
+    await m.locator('.mt-lift-state[data-kind="restricted"]').filter({hasText:/Conflicting lift report/}).waitFor();
+    assert.match(await m.locator(".mt-lift-note").textContent(),/運行中.*強風のため運休中/);
+    assert.equal(await m.locator(".mt-vehicles animateMotion").count(),0);
+    await width(m);
+    console.log("Sahoro conflicting report blocks the gondola signal and animation OK");
     assert.deepEqual(errors,[]);
   } finally {
     await b.close();

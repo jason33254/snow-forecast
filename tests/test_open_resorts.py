@@ -117,3 +117,27 @@ class NationwideSnapshot(unittest.TestCase):
             self.assertEqual(saved["resort_ids"], [])
             self.assertEqual(saved["as_of"], "2027-01-02T15:05:20+09:00")
             self.assertEqual(saved, json.loads(page.read_text().split(" = ")[1].rstrip(";\n")))
+
+    def test_sparse_update_keeps_national_stamp_and_separate_current_observations(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import fetch_open_resorts as reports
+
+        def report(hour, count, status):
+            statuses = {str(i): status for i in range(count)}
+            return {"as_of": f"2027-01-02T{hour}:05:00+09:00", "statuses": statuses,
+                    "resort_ids": list(statuses) if status == "open" else []}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(reports, "ROOT", Path(tmp)):
+            data = Path(tmp) / "data/open_resorts.json"
+            data.parent.mkdir()
+            national = report(11, 275, "open")
+            data.write_text(json.dumps(national))
+            for sparse in (report(12, 1, "suspended"), report(13, 110, "open")):
+                update = reports.nationwide_snapshot(sparse, 343)
+                self.assertEqual(update, {**national, "partial_report": sparse})
+                data.write_text(json.dumps(update))
+            for healthy in (report(14, 275, "open"), report(15, 343, "closed")):
+                self.assertEqual(reports.nationwide_snapshot(healthy, 343), healthy)

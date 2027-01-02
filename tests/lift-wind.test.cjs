@@ -100,3 +100,27 @@ test("ICON only fills terrain-blocked levels with an aligned, bracketed profile"
   g.icon.hourly.geopotential_height_850hPa=[1800];
   assert.equal(read().surfaceFallback,true);
 });
+
+test("daily gusts and rain/snow split include the ending midnight, instant wind belongs to the new day",()=>{
+  const dates=["2026-12-31","2027-01-01"],heights=[750,1213,1676];
+  const time=Array.from({length:49},(_,i)=>new Date(Date.parse(dates[0]+"T00:00Z")+i*3600000).toISOString().slice(0,16));
+  const values=(normal,midnight)=>time.map((_,i)=>i===24?midnight:normal);
+  const rows=heights.map((elevation,k)=>({elevation,utc_offset_seconds:32400,
+    daily:{time:dates,snowfall_sum:[k===2?3:0,0]},hourly_units:{wind_gusts_10m:"km/h"},
+    hourly:{time,wind_speed_10m:values(8,45),wind_direction_10m:values(90,90),
+      wind_gusts_10m:values(25,90),rain:values(0,k===0?5:0),showers:values(0,0),snowfall:values(0,k===2?3:0)}}));
+  const [day,next]=api.parseElevationForecast(rows,heights,dates,rows[0]);
+  assert.equal(day.hours.length,24);
+  assert.equal(day.values[0].maximum.speed,8);
+  assert.equal(next.values[0].maximum.speed,45);
+  assert.equal(day.values[0].gust,90);
+  assert.equal(next.values[0].gust,25);
+  assert.equal(day.split,true);
+  assert.equal(next.split,false);
+  assert.equal(next.values[0].rain,false);
+  assert.equal(next.values[0].partial,false);
+  time.pop();
+  const last=api.parseElevationForecast(rows,heights,dates,rows[0])[1];
+  assert.equal(last.values[0].partial,true);
+  assert.equal(last.values[0].rainComplete,false);
+});

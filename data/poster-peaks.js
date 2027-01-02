@@ -163,14 +163,15 @@ function downloadRanking() {
   const showPeak=!["day","night"].includes(state.posterMode);
   const shortDate=date=>date.slice(5).replace("-", "/");
   const max=rows[0].amount;
-  rows.forEach(({r,value,amount,peak,wind,region,stats},i)=>{
+  rows.forEach(({r,value,amount,peak,windLabel,region,stats},i)=>{
     const y=302+i*(region?124:87);
     label(String(i+1).padStart(2,"0"),54,y,32,56,accent,800);
     label(region || getResortTitle(r),131,y,32,530,ink,700);
-    if(region)label(stats,131,y+63,22,530,muted);
-    const note=(region?getResortTitle(r):getPrefName(r.pref,r.pref_ja))+(showPeak?"   ·   "+shortDate(peak):"")+
-      (wind>=0?"   ·   ⚠ "+shortDate(state.allDates[wind])+" "+fmtWind(r.all_wind_kmh[wind]):"");
-    label(note,131,y+32,21,525,muted);
+    const note=(region?getResortTitle(r):getPrefName(r.pref,r.pref_ja))+(showPeak?"   ·   "+shortDate(peak):"");
+    label(note,131,y+30,21,525,muted);
+    // Reserve a separate line so long regional names cannot squeeze the warning.
+    if(windLabel)label("⚠ "+windLabel,131,y+55,21,885,ink);
+    if(region)label(stats,131,y+(windLabel?82:57),22,885,muted);
     label(value,1026,y,34,333,ink,800,"right");
     ctx.fillStyle=accent;
     ctx.globalAlpha=.15;

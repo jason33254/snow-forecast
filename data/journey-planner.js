@@ -45,6 +45,14 @@ const journeys=(()=>{
     return {pool,travel,transit,drives,review,ranked,top};
   }
 
+  function liveLiftText(live){
+    const w=wording;
+    const status={running:w("運行中","Running","運行中"),waiting:w("準備中","Preparing","準備中"),
+      restricted:w("運行受限","Restricted","運行制限"),stopped:w("停駛","Stopped","運休")};
+    const label=live.reason==="conflict"?goryuLifts.conflictLabel():status[live.kind]||w("狀態待確認","Check status","状況未確認");
+    return label+" · "+new Date(Date.parse(live.updated)+32400000).toISOString().slice(11,16)+" JST";
+  }
+
   function decisionCard(date){
     const today=date===japanDate();
     const card=el("tomorrow-card"),w=wording;
@@ -70,22 +78,33 @@ const journeys=(()=>{
     const title=add(card,"strong",anchor?getResortTitle(anchor):today?w("今天去哪滑？","Where to ski today?","今日はどこで滑る？"):w("明天去哪滑？","Where to ski?","どこで滑る？"));
     const note=text=>add(card,"small",text);
     if(legs.from?.name)note(legs.from.name);
-    if(i<state.pastDays||state.forecastExpired||state.forecastDelayed||state.refreshFailed)
-      return note(w("最新預報未確認，請更新後再決定","Check for a fresh forecast before deciding","最新予報を確認してから決めてください"));
-    const {top,review,transit,drives}=dayOptions(date,j,visits,anchor,!anchor&&stay);
+    const stale=i<state.pastDays||state.forecastExpired||state.forecastDelayed||state.refreshFailed;
+    const {top=[],review=[],transit,drives}=stale?{}:dayOptions(date,j,visits,anchor,!anchor&&stay);
     if(today&&[anchor,...review.map(v=>v.r)].some(r=>r&&(r.id==="sahoro"||northLiftRoutes[r.id]))){
       goryuLifts.north().then(report=>{
         if(!card.hidden&&card.dataset.skiDate===date&&!planner.open&&dailyPicks.setReport(report))home(true);
       });
     }
     const pick=anchor?review.find(v=>v.r.id===anchor.id):top.find(v=>v.window?.minutes>0);
+    // Resort opening, weather and the operator's lift board expire independently.
+    // A selected lift warning remains relevant even when the resort can't be ranked.
+    const target=anchor||pick?.r;
+    const plan=target&&dailyPicks.liftPlan(target.id,date,dailyPicks.liftFocus(personal.liftFocus,prefs().mode));
+    if(today&&anchor&&!pick){
+      if(needsCheck(anchor.id))note(t("notice_"+openingStatus(anchor.id)));
+      if(plan?.blocked&&plan.live)note(plan.name+" · "+liveLiftText(plan.live));
+    }
+    if(stale)return note(w("最新預報未確認，請更新後再決定","Check for a fresh forecast before deciding","最新予報を確認してから決めてください"));
     const mode=transit?w("公共交通","Transit","公共交通"):w("自駕","Driving","車");
     kicker.textContent+=" · "+mode;
     const flight=flightNotice(date,transit);
     if(flight)note(flight);
+    const riskLabel=risk=>t(["windLow","windWatch","windHigh"][risk]||"windUnknown");
     if(!pick){
-      if(anchor&&liftRisk(anchor,i)>=2)return note(w("強風停駛風險高，請核對交通及纜車","High lift wind risk. Check transport and lifts.","強風運休リスク高。交通・運行を確認"));
-      if(anchor)return note(w("請核對營業狀態及交通","Check opening and transport","営業・交通を確認"));
+      if(anchor){
+        note(w("預測強風停駛風險","Forecast lift wind risk","強風運休リスク予測")+" · "+riskLabel(liftRisk(anchor,i)));
+        return note(w("請核對交通及纜車","Check transport and lifts","交通・運行を確認"));
+      }
       if(review.length&&review.every(v=>v.risk===2))return note(w("強風停駛風險高，請查看其他選擇","High lift wind risk. Review alternatives.","強風による運休リスク高。別の候補を確認"));
       return note(transit?w("未能確認來回班次，查看交通限制","Round trip unconfirmed. Review travel limits.","往復便未確認。交通条件を確認"):
         w("未有合適推薦，查看車程及雪況","No suitable pick yet. Check travel and snow.","候補なし。移動時間と雪況を確認"));
@@ -93,8 +112,6 @@ const journeys=(()=>{
     const {r,drive,service,window:slot,risk}=pick;
     title.textContent=getResortTitle(r);
     kicker.textContent+=" · "+(anchor?w("已選","Planned","選択済み"):w("推薦","Suggested","おすすめ"));
-    const focus=dailyPicks.liftFocus(personal.liftFocus,prefs().mode);
-    const plan=dailyPicks.liftPlan(r.id,date,focus);
     const events=dailyPicks.timeline(service,drive,drives?.ctx.s,slot,plan);
     const start=events.find(e=>e.key==="leave"||e.key==="depart")||events.find(e=>e.key==="board");
     const now=new Date(Date.now()+32400000);
@@ -111,14 +128,11 @@ const journeys=(()=>{
     metric(timing+" JST",departure!=null&&(!today||slot?.minutes>0&&departure>=minute)?clock(departure):"—");
     const usable=slot?.minutes>0&&!service?.check&&!drive?.reason&&!pick.liftBlocked;
     metric(w("預計可滑","Ski time","滑走目安"),usable?Math.floor(slot.minutes/60)+"h "+String(slot.minutes%60).padStart(2,"0")+"m":"—");
-    metric(w("停駛風險","Lift risk","運休リスク"),t(["windLow","windWatch","windHigh"][risk]||"windUnknown")).dataset.risk=risk;
+    metric(w("停駛風險","Lift risk","運休リスク"),riskLabel(risk)).dataset.risk=risk;
     const flags=[];
     if(!["open","partial"].includes(pick.status))flags.push(w("請核對營業狀態","Check opening status","営業状況を確認"));
     if(today&&plan?.live){
-      const status={running:w("運行中","Running","運行中"),waiting:w("準備中","Preparing","準備中"),
-        restricted:w("運行受限","Restricted","運行制限"),stopped:w("停駛","Stopped","運休")};
-      flags.push(plan.name+" · "+(status[plan.live.kind]||w("待確認","Unconfirmed","未確認"))+" · "+
-        new Date(Date.parse(plan.live.updated)+32400000).toISOString().slice(11,16)+" JST");
+      flags.push(plan.name+" · "+liveLiftText(plan.live));
     }else if(today)flags.push(w("纜車實況待確認","Check live lift status","リフト運行状況を確認"));
     if(today&&transit&&!service)flags.push(w("未能確認餘下來回班次","No confirmed remaining round trip","残りの往復便は未確認"));
     else if(pick.liftBlocked&&!plan?.live)flags.push(w("目標纜車未有服務","Target lift unavailable","対象リフト運休"));
@@ -734,9 +748,7 @@ const journeys=(()=>{
         w("日落或天氣可令末班提早","Sunset or weather may shorten service","日没・天候により早まる場合あり"));
       else if(line.last)parts.push(w("最後上車 ","Last boarding ","最終乗車 ")+line.last);
       if(line.live){
-        const status={restricted:w("運行受限","Restricted","運行制限"),waiting:w("準備中","Preparing","準備中"),
-          running:w("運行中","Running","運行中"),stopped:w("停駛","Stopped","運休"),unknown:w("狀態待確認","Check status","状況未確認")};
-        parts.push(status[line.live.kind]+" "+new Date(Date.parse(line.live.updated)+32400000).toISOString().slice(11,16)+" JST");
+        parts.push(liveLiftText(line.live));
       }else if(line.blocked)parts.push(w("當日未排班","Not scheduled","運行予定なし"));
       return parts.join(" · ")||w("時間待確認","Hours unconfirmed","時間未確認");
     }
@@ -1360,21 +1372,36 @@ const journeys=(()=>{
         if(changePlans(data=>{
           const days=data.driveDays??={};
           const raw=days[date];
-          if(reset){delete days[date];return true;}
-          const next=drivePlan.settings(id?raw:Object.fromEntries(fields.map(f=>[f.dataset.car,f.value])));
-          if(drivePlan.rental(date,data)){
-            if(raw?.start==null&&(id||next.start==="09:00"))delete next.start;
-            if(raw?.end==null&&(id||next.end==="16:00"))delete next.end;
+          if(reset){
+            // Flights are shared across modes. The airport transfer is owned by transit.
+            const shared={};
+            for(const key of ["landing","flight","airport"])if(raw?.[key])shared[key]=raw[key];
+            if(Object.keys(shared).length)days[date]=shared;
+            else delete days[date];
+            return true;
           }
-          if(drivePlan.rental(date,data)&&!id){
-            for(const field of ["origin","destination","pickup","drop"])next[field]=drivePlan.settings(raw)[field];
+          if(id){
+            // Save only this route. Materialising defaults here would pin an
+            // inferred airport to "stay" and disable automatic rental windows.
+            const {from,to}=drives.ctx;
+            const manual={...raw?.manual};
+            const legs=fields.map((f,j)=>f.value?{token:(j?to:from).token,minutes:+f.value}:null);
+            if(legs.some(Boolean))manual[id]=legs;
+            else delete manual[id];
+            days[date]={...raw,manual};
+            return true;
+          }
+          const next=drivePlan.settings(Object.fromEntries(fields.map(f=>[f.dataset.car,f.value])));
+          if(drivePlan.rental(date,data)){
+            if(raw?.start==null&&next.start==="09:00")delete next.start;
+            if(raw?.end==null&&next.end==="16:00")delete next.end;
+            for(const field of ["origin","destination","pickup","drop"]){
+              if(raw?.[field]!=null)next[field]=raw[field];
+              else delete next[field];
+            }
           }
           if(raw?.airport)next.airport=raw.airport;
-          next.manual={...raw?.manual};
-          if(id){
-            const {from,to}=drives.ctx;
-            next.manual[id]=fields.map((field,j)=>field.value?{token:(j?to:from).token,minutes:+field.value}:null);
-          }
+          if(raw?.manual)next.manual=raw.manual;
           days[date]=next;
           return true;
         })){

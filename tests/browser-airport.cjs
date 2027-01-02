@@ -54,13 +54,53 @@ flexTravel:Object.fromEntries(["2027-01-16","2027-02-19",checkout].map(day=>[day
       const d=drivePlan.forDate(calendarDay,-1),r=d.get({id:"sahoro"});
       return [d.ctx.s.destination,d.ctx.s.flight,d.ctx.due,r.leave,r.reason];
     }),["cts","17:15",855,698,""]);
-    await q.locator("[data-daily=mode]").selectOption("transit");
+    const mode=value=>q.locator("[data-daily=mode]").selectOption(value);
+    const manual=async (id,leg,minutes)=>{
+      const card=q.locator('.flex-resort:has([data-pick="'+id+'"]) .car-trip');
+      await card.locator("summary").tap();
+      await card.locator('[data-mins="'+leg+'"]').fill(String(minutes));
+      await card.locator("[data-car-time]").tap();
+    };
+    const checkReturn=async()=>{
+      assert.deepEqual(await q.evaluate(()=>{
+        const d=drivePlan.forDate(calendarDay,-1),v=d.get({id:"sahoro"});
+        return [d.ctx.s.destination,d.ctx.s.before,v.back.minutes,v.leave];
+      }),["cts",180,155,670]); // 11:10 JST
+    };
+    await manual("sahoro",1,155);
+    await checkReturn();
+    await q.reload();
+    await open(checkout);
+    await checkReturn();
+    await mode("transit");
     assert.match(await notice(),/SAH10.*12:20/);
+    await edit();
+    await field("route").selectOption("domestic");
+    await save();
+    await mode("driving");
+    await q.locator(".car-controls summary").tap();
+    await q.locator("[data-car-reset]").tap();
+    await mode("transit");
+    await q.reload();
+    await open(checkout);
+    await edit();
+    for(const [key,v] of Object.entries({flight:"17:15",route:"domestic",before:"120",local:"30"})){
+      assert.equal(await field(key).inputValue(),v);
+    }
+    assert.equal(await q.evaluate(()=>readPlans().driveDays[calendarDay].manual),undefined);
+    await field("route").selectOption("intl");
+    await save();
     await select("2027-02-19");
     await edit();
     await field("landing").fill("10:45");
     await save();
     assert.match(await notice(),/SAH03.*14:55/);
+    await mode("driving");
+    await manual("sahoro",0,125);
+    assert.deepEqual(await q.evaluate(()=>{
+      const d=drivePlan.forDate(calendarDay,-1);
+      return [d.ctx.s.origin,d.get({id:"sahoro"}).out.minutes];
+    }),["cts",125]);
     await select("2027-01-16");
     await edit();
     await field("landing").fill("12:00");
@@ -70,7 +110,11 @@ flexTravel:Object.fromEntries(["2027-01-16","2027-02-19",checkout].map(day=>[day
     assert.doesNotMatch(await notice(),/SAH0/);
     await select("2027-01-17");
     assert.equal(await q.evaluate(()=>drivePlan.forDate(calendarDay,-1).ctx.ready),540);
+    await manual("amihari_onsen",0,45);
+    assert.equal(await q.evaluate(()=>drivePlan.forDate(calendarDay,-1).ctx.autoStart),true);
     await select("2027-01-23");
+    await manual("appi",1,58);
+    assert.equal(await q.evaluate(()=>drivePlan.forDate(calendarDay,-1).ctx.autoEnd),true);
     assert.equal(await q.evaluate(()=>drivePlan.forDate(calendarDay,-1).ctx.due),1155);
     await q.reload();
     await open(checkout);

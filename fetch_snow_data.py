@@ -12,7 +12,7 @@ for the Japanese ski resorts listed in RESORTS from 3 independent weather provid
   2. MET Norway Locationforecast 2.0 (api.met.no / Yr.no):
      - Independent Norwegian Meteorological Institute precipitation & altitude temp model
   3. Japan Meteorological Agency Official Public Forecast (www.jma.go.jp/bosai/forecast):
-     - Official prefecture-level Japanese weather bulletins from the configured local JMA offices
+     - Official area-specific Japanese weather bulletins from the configured local JMA offices
 
 Outputs:
   - data/windy_hourly.json: hourly Open-Meteo Best Match fields for map playback
@@ -21,6 +21,7 @@ Outputs:
 """
 
 import json
+import math
 import os
 import re
 import time
@@ -429,39 +430,13 @@ RESORTS = [
     {"id": "kuju_forest", "name_ja": "九重森林公園スキー場", "name_en": "Kuju Forest Park Ski Resort", "region": "Kansai / West", "region_ja": "関西・西日本", "pref": "Oita", "pref_ja": "大分県", "lat": 33.09786, "lon": 131.18437, "base_m": 1159, "summit_m": 1319, "forecast_elev_m": 1280},
 ]
 
-# Official JMA prefecture forecast office codes + preferred mountain/ski sub-area keywords
-JMA_PREF_CONFIG = {
-    "Hokkaido":  ("016000", ["後志", "石狩"]),
-    "Aomori":    ("020000", ["津軽"]),
-    "Iwate":     ("030000", ["内陸"]),
-    "Miyagi":    ("040000", ["西部", "東部"]),
-    "Akita":     ("050000", ["内陸", "沿岸"]),
-    "Yamagata":  ("060000", ["村山", "最上"]),
-    "Fukushima": ("070000", ["会津", "中通り"]),
-    "Tochigi":   ("090000", ["北部", "南部"]),
-    "Saitama":   ("110000", ["南部"]),
-    "Shizuoka":  ("220000", ["東部"]),
-    "Gunma":     ("100000", ["北部", "南部"]),
-    "Niigata":   ("150000", ["上越", "中越", "下越"]),
-    "Toyama":    ("160000", ["東部", "西部"]),
-    "Ishikawa":  ("170000", ["加賀"]),
-    "Fukui":     ("180000", ["嶺北"]),
-    "Yamanashi": ("190000", ["東部・富士五湖", "中・西部"]),
-    "Nagano":    ("200000", ["北部", "中部"]),
-    "Gifu":      ("210000", ["飛騨", "美濃"]),
-    "Aichi":     ("230000", ["東部"]),
-    "Mie":       ("240000", ["北中部", "南部"]),
-    "Shiga":     ("250000", ["北部", "南部"]),
-    "Hyogo":     ("280000", ["北部", "南部"]),
-    "Nara":      ("290000", ["南部", "北部"]),
-    "Tottori":   ("310000", ["中・西部", "西部", "東部"]),
-    "Shimane":   ("320000", ["西部", "東部"]),
-    "Okayama":   ("330000", ["北部", "南部"]),
-    "Hiroshima": ("340000", ["北部", "南部"]),
-    "Tokushima": ("360000", ["北部", "南部"]),
-    "Ehime":     ("380000", ["東予", "中予", "南予"]),
-    "Oita":      ("440000", ["西部", "中部", "北部"]),
-}
+# Forecast office -> JMA class10 area -> resort IDs. Compiled 2027-01-02
+# from JMA /bosai/common/const/{geojson/class10s.json,area.json}, checked
+# against class15s. At borders use the resort's host municipality (Abira,
+# Iiyama, Kitahiroshima and Yabu). Tokachi is served by the Kushiro feed
+# 014100, even though its regional code 014030 also appears as an office.
+with open(os.path.join(os.path.dirname(__file__), "data", "jma_areas.json"), encoding="utf-8") as _areas:
+    JMA_OFFICES = json.load(_areas)
 
 
 # Conservative pacing for weighted Open-Meteo free-tier requests.
@@ -554,6 +529,15 @@ def fetch_open_meteo_rows(chunk, params, depth=0):
         rows = [rows]
     if len(rows) != len(chunk):
         raise ValueError("Incomplete Open-Meteo batch; snapshot not updated")
+    # Validate here so location_id is relative to the actual request, including
+    # when a timeout caused this batch to be split recursively.
+    for i, (resort, row) in enumerate(zip(chunk, rows)):
+        if (not isinstance(row, dict) or row.get("utc_offset_seconds") != 32400
+                or row.get("location_id", i) != i or row.get("elevation") != resort["forecast_elev_m"]
+                or not all(isinstance(row.get(field), (int, float))
+                           and abs(row[field] - resort[key]) <= 0.35
+                           for field, key in (("latitude", "lat"), ("longitude", "lon")))):
+            raise ValueError(f"Unexpected Open-Meteo location for {resort['id']}")
     return rows
 
 
@@ -591,6 +575,19 @@ def fetch_open_meteo_chunk(chunk, dates):
     hours = [f"{date}T{hour:02}:00" for date in dates for hour in range(24)]
     if any(item["hourly"].get("time") != hours for item in raw_detail):
         raise ValueError("Open-Meteo returned unexpected hourly timestamps")
+    def usable(series):
+        return (isinstance(series, list) and len(series) == len(dates) and
+                any(type(v) in (int, float) and math.isfinite(v) and v >= 0
+                    for v in series[PAST_DAYS:PAST_DAYS + 7]))
+
+    snow = ["snowfall_sum_" + key for key in ("jma_seamless", "ecmwf_ifs025", "gfs_seamless")]
+    for resort, models, detail in zip(chunk, raw_multi, raw_detail):
+        if (not any(usable(models["daily"].get(key)) for key in snow)
+                or not any(usable(detail["daily"].get(key)) for key in ("weather_code", "wind_speed_10m_max"))
+                or any(models.get("daily_units", {}).get(key, "cm") != "cm" for key in snow + ["snowfall_sum_best_match"])
+                or detail.get("daily_units", {}).get("wind_speed_10m_max", "km/h") != "km/h"
+                or detail.get("hourly_units", {}).get("snow_depth", "m") != "m"):
+            raise ValueError(f"Missing weather coverage or unexpected units for {resort['id']}")
     return raw_multi, raw_detail
 
 
@@ -696,38 +693,44 @@ def fetch_metno_all(resorts, forecast_dates):
     return results
 
 
-def fetch_jma_official_pref(pref_item):
-    """Fetch official Japan Meteorological Agency public forecast bulletin for a prefecture."""
-    pref_en, (code, preferred_areas) = pref_item
-    url = f"https://www.jma.go.jp/bosai/forecast/data/forecast/{code}.json"
+def parse_jma_office(report, areas):
+    """Never substitute a neighbouring area or infer dates from array order."""
+    def jst(stamp):
+        dt = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            raise ValueError("Missing JMA time zone")
+        return dt.astimezone(JST).strftime("%Y-%m-%d %H:%M")
+
+    issued = jst(report["reportDatetime"])
+    result = {}
+    for series in report["timeSeries"]:
+        for item in series["areas"]:
+            area = item["area"]
+            code = area["code"]
+            if code not in areas or not item.get("weathers"):
+                continue
+            if len(item["weathers"]) != len(series["timeDefines"]):
+                continue
+            forecasts = {jst(stamp): re.sub(r"[\u3000\s]+", " ", text).strip()
+                         for stamp, text in zip(series["timeDefines"], item["weathers"]) if text}
+            if forecasts:
+                result[code] = {
+                    "office": report["publishingOffice"], "area": area["name"],
+                    "resort_ids": areas[code], "report_time": issued, "forecasts": forecasts,
+                }
+    return result
+
+
+def fetch_jma_office(office):
+    url = f"https://www.jma.go.jp/bosai/forecast/data/forecast/{office}.json"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        ts = data[0]["timeSeries"][0]
-        areas = ts.get("areas", [])
-        chosen = areas[0]
-        for kw in preferred_areas:
-            match = next((a for a in areas if kw in a.get("area", {}).get("name", "")), None)
-            if match:
-                chosen = match
-                break
-
-        def clean_txt(s):
-            return re.sub(r"[\u3000\s]+", " ", s or "").strip()
-
-        weathers = [clean_txt(w) for w in chosen.get("weathers", [])[:2]]
-        joined = " ".join(weathers)
-        return pref_en, {
-            "office": data[0].get("publishingOffice", ""),
-            "area": chosen.get("area", {}).get("name", ""),
-            "report_time": data[0].get("reportDatetime", "")[:16].replace("T", " "),
-            "today": weathers[0] if len(weathers) > 0 else "",
-            "tomorrow": weathers[1] if len(weathers) > 1 else "",
-            "snow_mention": ("雪" in joined or "ふぶき" in joined or "吹雪" in joined),
-        }
-    except Exception:
-        return pref_en, None
+        return parse_jma_office(data[0], JMA_OFFICES[office])
+    except (OSError, ValueError, IndexError, KeyError, TypeError, AttributeError) as error:
+        print(f"    JMA office {office} unavailable ({type(error).__name__})")
+        return {}
 
 
 def clean_series(arr, length, fallback=None):
@@ -745,7 +748,7 @@ def parse_optional_series(arr, length, rejected=None, source=None):
     out = []
     for i in range(length):
         v = arr[i] if (arr and i < len(arr)) else None
-        if v is not None and float(v) < 0:
+        if v is not None and (not math.isfinite(float(v)) or float(v) < 0):
             if rejected is not None:
                 rejected[source] = rejected.get(source, 0) + 1
             v = None
@@ -839,6 +842,8 @@ def windy_snapshot(resorts, details, now):
             values = hourly[key][start:start + len(times)]
             if len(values) != len(times):
                 raise ValueError(f"Incomplete {key} series for {resort['id']}")
+            if key == "snowfall":
+                values = [v if v is not None and math.isfinite(v) and v >= 0 else None for v in values]
             row[key] = values
         rows[resort["id"]] = row
     return {"generated_at": now.isoformat(timespec="minutes"), "time": times, "resorts": rows}
@@ -873,11 +878,12 @@ def main():
     metno_ok = sum(1 for x in metno_fcsts if x is not None)
     print(f"    MET Norway succeeded for {metno_ok}/{len(RESORTS)} resorts", flush=True)
 
-    print(f"3/3 Fetching official JMA public prefecture bulletins ({len(JMA_PREF_CONFIG)} prefectures)...")
+    print(f"3/3 Fetching JMA forecasts from {len(JMA_OFFICES)} offices...")
     with ThreadPoolExecutor(max_workers=8) as ex:
-        jma_pairs = list(ex.map(fetch_jma_official_pref, JMA_PREF_CONFIG.items()))
-    jma_bulletins = {k: v for k, v in jma_pairs if v is not None}
-    print(f"    JMA official bulletins fetched for {len(jma_bulletins)}/{len(JMA_PREF_CONFIG)} prefectures")
+        jma_bulletins = {}
+        for areas in ex.map(fetch_jma_office, JMA_OFFICES):
+            jma_bulletins.update(areas)
+    print(f"    JMA bulletins available for {len(jma_bulletins)} forecast areas")
 
     results = []
     rejected_snow = {}
@@ -1006,7 +1012,7 @@ def main():
 
     synced = sync_embedded_html(os.path.join(base_dir, "index.html"), payload)
 
-    print(f"Done! {len(results)} resorts across {len(jma_bulletins)} prefectures | Synced index.html: {synced}")
+    print(f"Done! {len(results)} resorts, {len(jma_bulletins)} JMA forecast areas | Synced index.html: {synced}")
     fmt_v = lambda v: f"{v:5.1f}" if v is not None else "  N/A"
     top = sorted(results, key=lambda r: r["total_7d_cm"] if r["total_7d_cm"] is not None else -1, reverse=True)[:10]
     for i, r in enumerate(top, 1):

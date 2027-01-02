@@ -142,6 +142,19 @@ const goryuLifts = (() => {
     // An earlier close overrides either published last ride.
     return pair.map(t=>t<hours[1]?t:hours[1]);
   }
+  const conflictLabel=()=>wording("公告與備註不符，請向雪場確認","Conflicting lift report. Check with the resort.","運行表示と備考が異なります。現地でご確認ください");
+  function suspensionNotice(note){
+    // A positive code and a current suspension can arrive in the same row.
+    // Do not treat a possible future stoppage or a resumption as a current one.
+    if(!note?.includes("運休"))return false;
+    const normalized=note.normalize("NFKC");
+    if(/(?:解除|再開)(?:しました|いたしました|済|しています|しております)/.test(normalized))return false;
+    return normalized.split(/[。!\n]/).some(sentence=>{
+      const text=sentence.replace(/\s/g,"");
+      return !/明日|翌日|昨日|前日/.test(text)&&
+        /運休(?:中(?:です)?|しております|しています|となっております|です)?(?:$|[、,(])/.test(text);
+    });
+  }
   function reading(report,[name,way],now,id="hakuba_goryu") {
     // An area bulletin or an unbound way can never animate a vehicle.
     if(useBulletin(report,id))return {kind:"mapped"};
@@ -183,6 +196,7 @@ const goryuLifts = (() => {
       const uncertain=reason=>({...unknown,...details,note,reported:raw,reason});
       let kind=raw==="運行中"?"running":raw==="準備中"?"waiting":
         raw.includes("運休")||raw==="営業終了"||raw==="営業時間外"?"stopped":"unknown";
+      if(kind==="running"&&suspensionNotice(note))return {...uncertain("conflict"),kind:"restricted"};
       if(raw==="運行予定"||raw.startsWith("天候調査中"))kind="waiting";
       else if(kind!=="stopped"&&/一時運休|下山のみ|減速|見合わせ|輸送用|遊覧運行/.test(raw+note))kind="restricted";
       if(kind==="running"||kind==="restricted"){
@@ -451,6 +465,7 @@ const goryuLifts = (() => {
       }
       if(kind==="restricted")label=/一時運休/.test(raw+note)?status("一時運休"):wording("運行受限","Restricted","運行制限");
       const reasonLabel={
+        conflict:conflictLabel(),
         outside:wording("已超出乘車時段","Outside boarding hours","乗車時間外"),
         noHours:wording("乘車時間待確認","Check boarding hours","乗車時刻要確認"),
         beforeOpen:wording("公告早於開車時間","Report predates opening","営業開始前の発表"),
@@ -580,5 +595,5 @@ const goryuLifts = (() => {
     const day=ms=>new Date(ms+540*minute).toISOString().slice(0,10);
     return info.updated&&day(Date.parse(info.updated))===day(now)?info:null;
   }
-  return {fresh,status,north,northernReading,areaReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
+  return {fresh,status,conflictLabel,north,northernReading,areaReading,exposure,filtered,vehicle,routes,reading,paint,attach,source,displayName,official,routesFor};
 })();

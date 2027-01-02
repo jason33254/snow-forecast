@@ -182,6 +182,63 @@ const trips=[
     assert.match(result[1],/Compare alternative/);
     assert.deepEqual(result.slice(2),["sahoro",true]);
     console.log(engine,"departure card OK");
+    const riskPanels=await q.evaluate(()=>{
+      const date=japanDate(),stamp=new Date(Date.now()-120000).toISOString();
+      const read=()=>{journeys.home(true);return document.getElementById("tomorrow-card").innerText};
+      state.openingTime=null;
+      state.statuses={};
+      state.openIds=new Set();
+      const reports=[];
+      for(const [resort,name] of [["appi","安比ゴンドラ"],["sahoro","サホロゴンドラ"]]){
+        personal={saved:[],trips:[{id:"visit",resort,date}],stays:[],liftFocus:"summit"};
+        const show=(time,raw,note="")=>{
+          dailyPicks.setReport({checked:time,areas:[{id:resort,updated:time,
+            timestamps:{[name]:time},rows:[[name,raw,note]]}]});
+          return read();
+        };
+        const stopped=show(stamp,"運休");
+        state.forecastExpired=true;
+        const staleWeather=read();
+        state.forecastExpired=false;
+        const conflict=show(stamp,"運行中","強風のため運休中");
+        const blocked=dailyPicks.liftPlan(resort,date,"summit").blocked;
+        const expired=show(new Date(Date.now()-3600000).toISOString(),"運休");
+        reports.push({stopped,staleWeather,conflict,blocked,expired});
+      }
+      const resort=state.allResorts.find(r=>r.id==="sahoro");
+      const summary=days=>{
+        renderSmart(days.map(date=>({trip:{date,resort:resort.id},resort})));
+        const box=document.querySelector("#smart-plan .trip-summary");
+        return [box.querySelector(".trip-stats div:last-child b").textContent,box.textContent];
+      };
+      const outside=japanDate(60);
+      const unknown=summary([outside]);
+      const risk=liftRisk;
+      try{
+        liftRisk=(_,i)=>i<0?-1:0;
+        const calm=summary([date,outside]);
+        liftRisk=(_,i)=>i<0?-1:2;
+        const warning=summary([date,outside]);
+        return {reports,unknown,calm,warning};
+      }finally{liftRisk=risk}
+    });
+    for(const report of riskPanels.reports){
+      for(const text of [report.stopped,report.staleWeather]){
+        assert.match(text,/Opening status unconfirmed/);
+        assert.match(text,/Stopped · 10:10 JST/);
+        assert.doesNotMatch(text,/Ski time|Suggested/);
+      }
+      assert.match(report.stopped,/Forecast lift wind risk/);
+      assert.doesNotMatch(report.staleWeather,/Forecast lift wind risk/);
+      assert.match(report.conflict,/Conflicting lift report/);
+      assert.ok(report.blocked);
+      assert.doesNotMatch(report.expired,/Stopped|10:10 JST/);
+    }
+    assert.equal(riskPanels.unknown[0],"Unknown");
+    assert.equal(riskPanels.calm[0],"0");
+    assert.equal(riskPanels.warning[0],"1");
+    assert.match(riskPanels.warning[1],/Wind assessed 1\/2/);
+    console.log(engine,"independent lift alerts and wind coverage OK");
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
 })();

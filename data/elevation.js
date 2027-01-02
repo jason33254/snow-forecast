@@ -6,6 +6,7 @@ function resortHeights(r) {
 
 function parseElevationForecast(rows, heights, dates, windData) {
   const profiles=pressureWind.columns(windData), gusts=liftWind.gusts(windData);
+  const snowValue=v=>Number.isFinite(v) && v>=0 ? v : null;
   if (!Array.isArray(rows) || rows.length !== heights.length) throw new Error("Incomplete elevation response");
   const levels = heights.map(height => {
     const row = rows.find(item => item?.elevation === height);
@@ -21,37 +22,37 @@ function parseElevationForecast(rows, heights, dates, windData) {
   const days = dates.map((date, index) => {
     const d=index+offset;
     const values = levels.map(({daily}) => ({
-      snow: daily.snowfall_sum?.[d], high: daily.temperature_2m_max?.[d],
+      snow: snowValue(daily.snowfall_sum?.[d]), high: daily.temperature_2m_max?.[d],
       low: daily.temperature_2m_min?.[d], code:daily.weather_code?.[d], rain: false, rainComplete: true
     }));
-    const freezing = [], frames = [];
-    let split = false;
+    const freezing = [], frames = [], intervals = [];
     // Compare the same JST hourly slots. A wet morning and snowy evening
     // alone do not indicate simultaneous rain below and snow above.
-    for (let h = 0; h < 24; h++) {
+    // Point observations use 00..23 JST. Gusts and precipitation are for
+    // the preceding hour, so their daily window ends at the next midnight.
+    const tomorrow=new Date(Date.parse(date+"T00:00Z")+86400000).toISOString().slice(0,10);
+    for (let h = 0; h <= 24; h++) {
       const i = d * 24 + h;
-      const stamp = date + "T" + String(h).padStart(2,"0") + ":00";
+      const stamp = h===24 ? tomorrow+"T00:00" : date + "T" + String(h).padStart(2,"0") + ":00";
       const hours = levels.map(({hourly}) => hourly?.time?.[i] === stamp ? hourly : null);
       const zero = hours[1]?.freezing_level_height?.[i];
-      if (Number.isFinite(zero)) freezing.push(zero);
+      if (h<24 && Number.isFinite(zero)) freezing.push(zero);
       const frame = {date:stamp, freezing:Number.isFinite(zero)?[zero]:null, split:false};
       const gust=liftWind.peak([gusts.get(stamp),
         levels[0].hourly_units?.wind_gusts_10m==="km/h" ? hours[0]?.wind_gusts_10m?.[i] : null]);
       frame.values = hours.map((hour, level) => {
         const rain = hour?.rain?.[i], showers = hour?.showers?.[i];
-        if (!Number.isFinite(rain) || !Number.isFinite(showers)) values[level].rainComplete = false;
-        if (rain > 0 || showers > 0) {
-          values[level].rain = true;
-          if (level === 0 && hour.snowfall?.[i] === 0 && hours[2]?.snowfall?.[i] > 0 &&
-              hours[2].rain?.[i] === 0 && hours[2].showers?.[i] === 0) frame.split = split = true;
-        }
+        if (level===0 && (rain>0 || showers>0) && hour.snowfall?.[i]===0 &&
+            hours[2]?.snowfall?.[i]>0 && hours[2].rain?.[i]===0 && hours[2].showers?.[i]===0)
+          frame.split=true;
         const wind=level===0 ? windVector(hour?.wind_speed_10m?.[i],hour?.wind_direction_10m?.[i])
           : pressureWind.atHeight(profiles.get(stamp),heights[level]);
         return {...wind,gust,visibility:hour?.visibility?.[i],
-          code:hour?.weather_code?.[i], isDay:hour?.is_day?.[i], snow:hour?.snowfall?.[i], high:hour?.temperature_2m?.[i],
+          code:hour?.weather_code?.[i], isDay:hour?.is_day?.[i], snow:snowValue(hour?.snowfall?.[i]), high:hour?.temperature_2m?.[i],
           rain:rain>0 || showers>0, rainComplete:Number.isFinite(rain) && Number.isFinite(showers)};
       });
-      frames.push(frame);
+      if(h<24) frames.push(frame);
+      if(h>0) intervals.push(frame);
     }
     // The map must show simultaneous vectors. The table reports individual
     // maxima so an earlier summit wind event is still visible.
@@ -62,16 +63,18 @@ function parseElevationForecast(rows, heights, dates, windData) {
     const peakLevel=[1,2,0].find(k=>peaks[k]);
     const peak=peaks[peakLevel];
     values.forEach((v,k)=>{
-      v.gust=liftWind.peak(frames.map(f=>f.values[k].gust));
-      v.partial=frames.some(({values})=>{
+      v.gust=liftWind.peak(intervals.map(f=>f.values[k].gust));
+      v.rain=intervals.some(f=>f.values[k].rain);
+      v.rainComplete=intervals.every(f=>f.values[k].rainComplete);
+      v.partial=intervals.some(f=>!Number.isFinite(f.values[k].gust)) || frames.some(({values})=>{
         const w=values[k];
-        return w.surfaceFallback || !Number.isFinite(w.speed) || !Number.isFinite(w.gust);
+        return w.surfaceFallback || !Number.isFinite(w.speed);
       });
       const wind=peak?.values[k];
       if(wind)Object.assign(v,windVector(wind.speed,wind.bearing),{surfaceFallback:wind.surfaceFallback});
       if(peaks[k])v.maximum={...peaks[k].values[k],time:peaks[k].date.slice(11)};
     });
-    return {date, values, split, peakLevel, windTime:peak?.date.slice(11), hours:frames, freezing: freezing.length === 24
+    return {date, values, split:intervals.some(f=>f.split), peakLevel, windTime:peak?.date.slice(11), hours:frames, freezing: freezing.length === 24
       ? [Math.min(...freezing), Math.max(...freezing)] : null};
   });
   if (!days.some(day => day.values.some(v => Number.isFinite(v.snow)))) throw new Error("Missing snowfall");
@@ -86,7 +89,7 @@ async function loadElevationForecast(r, heights, dates, entry) {
       latitude: heights.map(() => r.lat).join(","),
       longitude: heights.map(() => r.lon).join(","),
       elevation: heights.join(","), cell_selection: "nearest", timezone: "Asia/Tokyo",
-      forecast_days: "7", past_days:"1", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
+      forecast_days: "8", past_days:"1", daily: "snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code",
       hourly: "freezing_level_height,snowfall,rain,showers,temperature_2m,weather_code,wind_gusts_10m,wind_speed_10m,wind_direction_10m,is_day,visibility"
     });
     // Weather remains usable if the extra profile endpoint is unavailable.

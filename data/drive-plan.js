@@ -217,7 +217,7 @@ const drivePlan=(()=>{
       ${field("buffer",w("每程冬季預留（分）","Extra per leg (min)","冬季の余裕・片道（分）"),180)}
       </div><small>${w("只限當日。還車至起飛請計入接駁、寄艙及安檢；終點須自行選定。","Same day only. Select the finish and allow for rental return, shuttle, bags and security.","当日のみ。目的地を指定し、返却・送迎・荷物・保安検査の時間を含めてください。")}</small>
       <button class="icon-btn" type="button" data-car-save>${w("套用","Apply","適用")}</button>
-      <button class="icon-btn" type="button" data-car-reset>${w("重設時間","Reset times","時刻をリセット")}</button>
+      <button class="icon-btn" type="button" data-car-reset>${w("只重設自駕設定","Reset driving only","車の設定のみリセット")}</button>
       ${applyMode}
       <small class="pick-explain">${w("一般路網估算，另加每程","Road estimates plus","経路の目安＋片道")} ${s.buffer} ${w("分鐘。雪場天氣只供參考，非即時路況。請查封路。","min per leg. Resort weather only. Check closures.","分。スキー場予報のみ。通行規制を確認。")}</small></details>
       <small class="pick-explain road-source"><a target="_blank" rel="noreferrer" href="https://www.jartic.or.jp/">${w("查路況","Road alerts","道路情報")} ↗</a> · OSRM · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></small>`;

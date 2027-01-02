@@ -150,28 +150,23 @@ const leaflet =
         const { badge, rows } = getPosterData();
         if (!rows.length) throw Error(m);
         downloadRanking();
-        return [
-          badge,
-          window.drawn.some(([s]) => s === badge),
-          window.drawn
-            .filter(([, x, y]) => x === 131 && (y - 334) % 87 === 0)
-            .map(([s]) => s),
-          document.documentElement.scrollWidth,
-        ];
+        // Compare the actual labels, without relying on canvas pixel coordinates.
+        const drawn=window.drawn.map(([text])=>text);
+        const notes=rows.map(({r,peak})=>getPrefName(r.pref,r.pref_ja)+
+          (m==="7day"?"   ·   "+peak.slice(5).replace("-", "/"):""));
+        const warnings=Array.from(document.querySelectorAll("#poster-tbody .wind-grade"),
+          el=>"⚠ "+el.nextSibling.textContent.trim());
+        return {badge,drawn,notes,warnings,width:document.documentElement.scrollWidth};
       }, mode);
       const png = fs.readFileSync(await (await file).path());
       assert.equal(png.toString("ascii", 1, 4), "PNG");
-      assert.equal(info[1], true);
-      assert.ok(info[2].length);
-      assert.ok(
-        info[2].every(
-          (s) => /\d\d\/\d\d/.test(s.split("⚠")[0]) === (mode === "7day"),
-        ),
-      );
-      if (mode !== "night")
-        assert.ok(info[2].every((s) => /⚠ \d\d\/\d\d/.test(s)));
-      assert.equal(info[3], 320);
-      console.log(mode, info[0], png.length);
+      assert.ok(info.drawn.includes(info.badge));
+      assert.ok(info.notes.length);
+      for(const note of info.notes)assert.ok(info.drawn.includes(note),note);
+      assert.equal(info.warnings.length,mode==="night"?0:info.notes.length);
+      assert.deepEqual(info.drawn.filter(t=>t.startsWith("⚠ ")),info.warnings);
+      assert.equal(info.width,320);
+      console.log(mode, info.badge, png.length);
     }
     await p.reload();
     const dates = await p.evaluate(() =>
@@ -297,9 +292,14 @@ const leaflet =
       const rows = par
         .get("latitude")
         .split(",")
-        .map((_, i) => {
+        .map((lat, i) => {
+          const location = {
+            latitude: Number(lat), longitude: Number(par.get("longitude").split(",")[i]),
+            elevation: Number(par.get("elevation").split(",")[i]), utc_offset_seconds: 32400, location_id: i,
+          };
           if (par.has("models"))
             return {
+              ...location,
               daily: {
                 time,
                 snowfall_sum_best_match: repeat(5),
@@ -311,6 +311,7 @@ const leaflet =
               },
             };
           return {
+            ...location,
             daily: {
               time,
               wind_speed_10m_max: repeat(8),
@@ -318,6 +319,7 @@ const leaflet =
               precipitation_probability_max: repeat(i & 1 ? 0 : null),
             },
             hourly: {
+              time: time.flatMap(date => Array.from({length:24}, (_,h) => date+"T"+String(h).padStart(2,"0")+":00")),
               snow_depth: Array(408).fill(i & 2 ? 0 : null),
               freezing_level_height: Array(408).fill(0),
             },

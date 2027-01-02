@@ -158,3 +158,51 @@ test("the first edit waits for IndexedDB and a late connection cannot replace an
   assert.deepEqual(JSON.parse(db.get("plans")),saved);
   assert.match(nodes["backup-state"].textContent,/額外副本不可用/);
 });
+
+test("QA-099: a newer in-memory itinerary beats stale local history after quota failure",()=>{
+  const {db,vault,localStorage}=storageFixture();
+  const older={saved:[],trips:[{id:"iwate",date:"2027-01-18",resort:"appi"}]};
+  const newer={...older,trips:[...older.trips,{id:"hkd",date:"2027-02-21",resort:"sahoro"}]};
+  vault.save(older,null);
+  const write=localStorage.setItem;
+  localStorage.setItem=(k,v)=>{
+    if(k==="plans-versions") throw new Error("quota");
+    write(k,v);
+  };
+  vault.save(newer,db.get("plans"));
+  assert.equal(JSON.parse(db.get("plans-versions"))[0].raw, JSON.stringify(older));
+  db.delete("plans");
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),newer);
+});
+
+test("QA-099: a deliberate deletion gets a new revision even with a frozen clock",()=>{
+  const {db,vault}=storageFixture({Date:class extends Date{static now(){return 12000;}}});
+  const plan={saved:["appi"],trips:[]};
+  vault.save(plan,null);
+  const before=JSON.parse(db.get("plans-versions"))[0];
+  vault.save({saved:[],trips:[]},db.get("plans"));
+  const after=JSON.parse(db.get("plans-versions"))[0];
+  assert.equal(before.at,after.at);
+  assert.ok(after.revision>before.revision);
+  db.delete("plans");
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),{saved:[],trips:[]});
+});
+
+test("QA-099: a clear still wins if its history write fails before the mirror catches up",()=>{
+  const {db,vault,localStorage}=storageFixture({Date:class extends Date{static now(){return 12000;}}});
+  const plan={saved:[],trips:[{id:"iwate",date:"2027-01-18",resort:"appi"}]};
+  vault.save(plan,null);
+  const write=localStorage.setItem;
+  localStorage.setItem=(key,value)=>{
+    if(key==="plans-versions")throw new Error("quota");
+    write(key,value);
+  };
+  const empty={saved:[],trips:[]};
+  vault.save(empty,db.get("plans"));
+  db.delete("plans");
+  vault.recover();
+  assert.deepEqual(JSON.parse(db.get("plans")),empty);
+  assert.deepEqual(JSON.parse(JSON.parse(db.get("plans-protected")).raw),plan);
+});

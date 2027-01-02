@@ -1,6 +1,6 @@
 # Snow Forecast QA review
 
-This checklist covers QA-001 through QA-098. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
+This checklist covers QA-001 through QA-111. The original master list ends at QA-052. Inclusion here does not establish that a finding is closed. Evidence below is scoped to the named check. Browser checks use a local Pages build, a touch viewport and blocked external services. No production user records or real push subscriptions are used.
 
 ## Reproduction
 
@@ -200,3 +200,34 @@ done
 ```
 
 The 74ce434 upgrade test used January Iwate and February Sahoro fixtures. It exercised missing and malformed primary data, deliberate removal, five-version retention, confirmation and rejection of file imports, localStorage loss with IndexedDB intact, simulated quota errors, page restoration and recovery of surviving rows from legacy quarantine. WebKit in Cloud does not reproduce iOS storage eviction policies. The original phone issue has no confirmed root cause.
+
+## Round 5, phase 1
+
+| ID | Regression coverage |
+|---|---|
+| QA-099 | Compare the primary, local version history and IndexedDB after a failed history write and missing primary. Exercise seven favourite edits, reload, review and explicit release of protected copies. A valid primary remains authoritative. |
+| QA-100 | Test 275 reports falling to one, recovery, explicit filter choices and a complete list of closures. Keep the last nationwide timestamp and publish sparse observations separately. Show all by default if coverage falls below a quarter of the catalogue or half of the previous 48-hour baseline, or when a partial list has no confirmed openings. |
+| QA-101 | Compare exported canvas warnings and visible national and regional ranking rows in three languages and both unit systems. |
+| QA-102 | Check coordinates, elevation, dates, reporting units and usable model data before replacing a forecast. Keep genuine zeroes. |
+| QA-103 | Negative hourly snowfall is missing. An incomplete day has no total. Subzero temperatures remain valid. |
+| QA-104 | Include the next midnight in the preceding day's gust and precipitation intervals. Keep instantaneous winds and freezing levels on their own timestamps. |
+| QA-105 | A running code with an explicit suspension notice produces a conflict warning and no moving vehicle. |
+| QA-106 | Check that all resort IDs have a JMA area and that Sahoro, Niseko and Furano get different bulletins. |
+| QA-107 | Use the JMA validity dates in Japan time and hide expired or ambiguous text. |
+| QA-108 | The 17:15 Sahoro departure with a manual 155-minute return, 180-minute flight allowance and 30-minute road margin retains CTS and an 11:10 leave time after reload. |
+| QA-109 | Resetting driving settings preserves flights, transit route and transfer allowances. |
+| QA-110 | Trips without wind forecasts show unknown risk. Count covered days when a forecast is incomplete. |
+| QA-111 | Fresh official suspension notices remain visible when opening or weather data is unavailable. |
+
+After building the site, run the following with Playwright installed. Use a separate build of the previous revision for the upgrade check.
+
+```sh
+for engine in chromium webkit firefox; do
+  node tests/browser-backup.cjs "$engine" previous-site _site || exit 1
+  for check in airport itineraries opening-ranking lift-map; do
+    node "tests/browser-$check.cjs" "$engine" _site || exit 1
+  done
+done
+```
+
+Storage faults, lift conflicts and abrupt coverage drops are simulated in isolated test contexts. Physical iPhone Safari storage eviction and the original incident remain unverified.

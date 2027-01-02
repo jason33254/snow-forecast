@@ -187,3 +187,20 @@ test("a new Sahoro fetch cannot revive an old lift or imply operating from hours
   area.timestamps[name]="2027-02-20T10:00:00+09:00";
   assert.equal(read().hours,undefined);
 });
+
+test("a current suspension in a Sahoro note overrides the operating signal without hiding the source",()=>{
+  const stamp="2027-02-21T10:00:00+09:00",name="サホロゴンドラ";
+  const read=note=>reading({checked:stamp,areas:[{id:"sahoro",updated:stamp,asOfCheck:true,
+    timestamps:{[name]:stamp},rows:[[name,"運行中",note]]}]},[name],Date.parse(stamp),"sahoro");
+  for(const note of ["強風のため運休中","運休（強風）","強風のため一時運休中です。","運休しております","運休中、再開未定"]){
+    const info=read(note);
+    assert.equal(info.kind,"restricted");
+    assert.equal(info.reason,"conflict");
+    assert.equal(info.raw,"");
+    assert.equal(info.reported,"運行中");
+    assert.equal(info.note,note);
+  }
+  for(const note of [null,undefined])assert.equal(read(note).kind,"unknown");
+  for(const note of ["強風のため運休する場合があります","明日は点検のため運休","運休を解除しました","現在運休していません","運休中。運行再開しました"])
+    assert.equal(read(note).kind,"running",note);
+});

@@ -54,7 +54,7 @@ test("single-day exports omit the redundant date and format wind dates consisten
   const env={
     document:{createElement:()=>canvas}, getComputedStyle:()=>({getPropertyValue:()=>"white"}),
     Path2D:class {}, state:{lang:"en",posterMode:"day",allDates:["2026-12-19"]},
-    getPosterData:()=>({scope:{peak:"Yotei"},rows:[{r:{all_wind_kmh:[60]},amount:1,peak:"2026-12-19",wind:0}]}),
+    getPosterData:()=>({scope:{peak:"Yotei"},rows:[{r:{all_wind_kmh:[60]},amount:1,peak:"2026-12-19",wind:0,windLabel:"12/19 · Regional gust 118 km/h"}]}),
     getResortTitle:()=>"Resort",getPrefName:()=>"Hokkaido",fmtWind:()=>"60 km/h",t:()=>"Source"
   };
   vm.runInNewContext(source,env);
@@ -63,7 +63,8 @@ test("single-day exports omit the redundant date and format wind dates consisten
     env.state.posterMode=mode;
     env.downloadRanking();
     const note=labels.find(s=>s?.startsWith("Hokkaido"));
-    assert.equal(note.match(/12\/19/g).length,mode==="7day"?2:1);
+    assert.equal(note.includes("12/19"),mode==="7day");
+    assert.deepEqual(labels.filter(v=>v?.includes("⚠")),["⚠ 12/19 · Regional gust 118 km/h"]);
     assert.ok(!note.includes("12-19"));
   }
 });
